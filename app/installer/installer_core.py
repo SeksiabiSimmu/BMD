@@ -1606,8 +1606,9 @@ def manage_status(layout, registry, extra=None, probe=True):
     else:
         comp('app-files', 'Program files', 'na', 'not installed')
 
-    # 4. Brave browser (a fact the caller collects, as diagnose does).
-    browser = (extra or {}).get('browser')
+    # 4. Brave browser (a fact the caller collects, as diagnose does). Setup.ps1 writes it
+    #    under the 'path' key of browser.json; 'browser' is accepted for older callers.
+    browser = (extra or {}).get('browser') or (extra or {}).get('path')
     comp('brave', 'Brave browser', 'ok' if browser else 'missing',
          str(browser) if browser else 'not found in its usual locations')
 

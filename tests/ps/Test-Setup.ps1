@@ -1174,6 +1174,42 @@ Check 'manage-renders-table' {
     Assert-Same 'Recommended action: Install to update (settings and history are kept).' ((ConvertTo-ManageLines $report)[-1]) 'the update recommendation'
 }
 
+Check 'manager-window-renders' {
+    # The manager window must render a report with REAL WPF controls without throwing.
+    # Found on a real Windows PC: WPF's BrushConverter rejects bare hex colors, so the
+    # first assessment crashed the whole manager after the engine had succeeded.
+    Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
+    [xml]$xaml = $script:WindowXaml
+    $window = [System.Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
+    $controls = @{}
+    foreach ($name in 'Subheading', 'ProgressPanel', 'Status', 'Detail', 'Details', 'Bar', 'Secondary', 'Primary',
+                       'ManagerPanel', 'ManagerHeadline', 'ManagerRows', 'ManagerHint', 'ManagerActions',
+                       'ManagerInstall', 'ManagerRepair', 'ManagerUninstall', 'OperationButtons') {
+        $controls[$name] = $window.FindName($name)
+    }
+    Assert ($null -ne $controls.ManagerPanel) 'the manager panel exists in the XAML'
+    $report = [pscustomobject]@{
+        version = '2.6.0'; installed_version = '2.5.0'; overall = 'update'; update_available = $true
+        legacy = $false; interrupted = $false
+        headline = 'Brave Music Downloader 2.5.0 is installed; this setup contains 2.6.0.'
+        root = 'C:\Apps'; components = @(
+            [pscustomobject]@{ id = 'record'; label = 'Installation record'; state = 'ok'; detail = 'x'; version = '2.5.0' },
+            [pscustomobject]@{ id = 'brave'; label = 'Brave browser'; state = 'ok'; detail = 'C:\Brave\brave.exe'; version = '' },
+            [pscustomobject]@{ id = 'yt-dlp'; label = 'yt-dlp'; state = 'missing'; detail = 'missing'; version = '' })
+    }
+    Show-ManagerChecking -Controls $controls -Note ''
+    Assert ($controls.ManagerPanel.Visibility -eq 'Visible') 'checking state shows the manager panel'
+    Assert (-not $controls.ManagerInstall.IsEnabled) 'actions are unavailable while checking'
+    Show-ManageStatus -Controls $controls -Report $report -Note ''
+    Assert ($controls.ManagerRows.Children.Count -eq 3) 'one row per component'
+    Assert ($controls.ManagerInstall.IsEnabled) 'Install stays available'
+    Assert ($controls.ManagerInstall.Content -eq 'Install update') 'the update wording on an older install'
+    Assert ($controls.ManagerRepair.IsEnabled) 'Repair is available'
+    Show-ManagerOperation -Controls $controls -Action 'Repair'
+    Assert ($controls.ManagerPanel.Visibility -eq 'Collapsed') 'the operation hides the manager panel'
+    Assert ($controls.ProgressPanel.Visibility -eq 'Visible') 'and shows the progress panel'
+}
+
 # ==== Setup.ps1: the entry point in a child process ==========================================
 
 Check 'entry-uninstall-nothing' {

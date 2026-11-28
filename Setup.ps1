@@ -981,7 +981,8 @@ function Show-ManagerChecking($Controls, [string]$Note) {
 
 # The status table: one colored line per component, headline colored by overall state,
 # buttons enabled for what the state allows. Install always stays available: it completes,
-# updates, or re-checks without touching healthy components.
+# updates, or re-checks without touching healthy components. Color strings carry the '#':
+# WPF's BrushConverter rejects bare hex ("Token is not valid") under Windows PowerShell 5.1.
 function Show-ManageStatus($Controls, $Report, [string]$Note) {
     $Controls.ManagerPanel.Visibility = 'Visible'
     $Controls.ManagerActions.Visibility = 'Visible'
@@ -989,11 +990,11 @@ function Show-ManageStatus($Controls, $Report, [string]$Note) {
     $Controls.ProgressPanel.Visibility = 'Collapsed'
     $Controls.Bar.Visibility = 'Collapsed'
     $Controls.ManagerRows.Children.Clear()
-    $colors = @{ ok = 'FF1E8E3E'; warn = 'FFB06000'; missing = 'FFD93025'; broken = 'FFD93025'; na = 'FF5F6368' }
+    $colors = @{ ok = '#FF1E8E3E'; warn = '#FFB06000'; missing = '#FFD93025'; broken = '#FFD93025'; na = '#FF5F6368' }
     $marks = @{ ok = '[+]'; warn = '[!]'; missing = '[x]'; broken = '[x]'; na = '[ ]' }
     $brush = New-Object System.Windows.Media.BrushConverter
     $overall = [string]$Report.overall
-    $headlineColor = switch ($overall) { 'ok' { 'FF1E8E3E' } 'update' { 'FFB06000' } 'repair' { 'FFD93025' } default { 'FF202124' } }
+    $headlineColor = switch ($overall) { 'ok' { '#FF1E8E3E' } 'update' { '#FFB06000' } 'repair' { '#FFD93025' } default { '#FF202124' } }
     $Controls.ManagerHeadline.Text = [string]$Report.headline
     $Controls.ManagerHeadline.Foreground = $brush.ConvertFromString($headlineColor)
     foreach ($component in @($Report.components)) {

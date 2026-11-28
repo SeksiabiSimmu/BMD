@@ -15,6 +15,10 @@ The setup program becomes an installation manager: it checks what is on the mach
 ### Changed
 - `(no option)` now opens the manager instead of installing right away. Scripts are unaffected: `/S` installs silently as before.
 
+### Fixed
+- **The manager window crashed on launch under Windows PowerShell 5.1** (the install log showed `Exception calling "ConvertFromString" ... "Token is not valid."`): WPF's BrushConverter requires a `#` prefix on hex color strings; the status table's color literals now carry it, and a real render of the manager window under PowerShell 5.1 is part of the verification.
+- **The manager showed the Brave browser as missing on a healthy install**: the status engine read the browser fact under the wrong key (Setup.ps1 writes it as `path`); the engine now accepts either key.
+
 ## 2.5.0
 
 The installer rebuilt as one program, and a release build that refuses to hand out a tree that is not ready.
