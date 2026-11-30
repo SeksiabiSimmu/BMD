@@ -366,3 +366,38 @@ test('the sidebar shows the installed version from the manifest, not a page lite
   await h.flush();
   assert.equal(h.byId.appVersion.textContent, 'v2.5.0');
 });
+
+test('clearFinished resets extraPages so cleared jobs from page 2 do not reappear', async () => {
+  let cleared = false;
+  let page = 0;
+  const h = harness({ rpc: (m) => {
+    if (m === 'clear') { cleared = true; return { ok: true, data: { removed: 2 } }; }
+    if (m !== 'jobs') return { ok: true, data: {} };
+    if (cleared) return { ok: true, data: { jobs: [], counts: {}, next_cursor: null } };
+    page += 1;
+    if (page === 1) return { ok: true, data: { jobs: [{ id: 'a', state: 'done', title: 'Page1', percent: 100 }], counts: { done: 2 }, next_cursor: 'c1' } };
+    return { ok: true, data: { jobs: [{ id: 'b', state: 'done', title: 'Page2', percent: 100 }], counts: { done: 2 }, next_cursor: null } };
+  } });
+  await h.flush(); await h.flush(); await h.flush();
+  await h.byId.loadMore.click();
+  await h.flush(); await h.flush();
+  assert.equal(h.byId.downloadList.children.length, 2);
+  await h.byId.clearFinished.click();
+  await h.flush(); await h.flush();
+  assert.equal(h.byId.downloadList.children.length, 1);
+  assert.match(h.byId.downloadList.children[0].textContent, /No matching jobs/);
+});
+
+test('quickDownload and preview reject empty URLs without sending a native RPC', async () => {
+  const h = harness();
+  await h.flush(); await h.flush(); await h.flush();
+  const sentBefore = h.sent.length;
+  h.byId.singleUrl.value = '   ';
+  await h.byId.singleAdd.click();
+  h.byId.playlistUrl.value = '   ';
+  await h.byId.preview.click();
+  await h.flush();
+  assert.equal(h.sent.length, sentBefore, 'empty inputs do not hit native messaging');
+  assert.match(h.byId.singleStatus.textContent, /YouTube video URL/);
+  assert.match(h.byId.importStatus.textContent, /YouTube playlist URL/);
+});

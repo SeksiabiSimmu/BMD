@@ -15,6 +15,7 @@ from support import (calls, fake_tool_file, ffprobe_json, make_launchable_tool, 
                      set_mode, tmpdir, tool_data_file)
 
 import bmdfs
+import audio_core
 import helper
 import native_host
 import store as store_mod
@@ -1043,6 +1044,90 @@ class DiagnosticsTests(Base):
             self.assertIn('deno is missing', report['issues'])
             self.assertFalse(report['requirements_ok'])
         self.assertEqual(report['database']['synchronous'], 2)
+
+
+class AuditRegressionTests(Base):
+    def test_trim_start_is_not_applied_twice_during_encode(self):
+        # Regression: run_download trimmed leading silence into trimmed.wav, measured loudness on
+        # trimmed.wav, and then still passed trim_start=True to encode_command.
+        from unittest import mock
+        ident = self.enqueue(vid=VID, trim_start=True, normalize=True, metadata=False, artwork=False)
+        encode_calls = []
+        real_encode = helper.encode_command
+
+        def spy_encode(*args, **kwargs):
+            encode_calls.append((args, kwargs))
+            return real_encode(*args, **kwargs)
+
+        with mock.patch.object(helper, 'encode_command', side_effect=spy_encode), \
+                mock.patch.object(helper, 'measure_loudness', return_value=None), \
+                mock.patch.object(helper, 'source_sample_rate', return_value=48000), \
+                mock.patch.object(helper, 'validate_wav', return_value=10.0), \
+                mock.patch.object(helper, 'trim_leading_silence', side_effect=lambda _i, _s, o: (o.write_bytes(b'RIFF' + b'\x00' * 44), o)[1]):
+            if HAS_FFMPEG:
+                helper.process_job(ident)
+            else:
+                with mock.patch.object(helper, 'tool', side_effect=lambda n: str(self.tools / n)), \
+                        mock.patch.object(helper, 'command', return_value=(0, 'ok')):
+                    helper.process_job(ident)
+        self.assertTrue(encode_calls, 'encode_command was called')
+        # Positional arg index 7 is trim_start in encode_command(source, dst, tags, fmt, norm, rate, meas, trim_start)
+        self.assertIs(encode_calls[0][0][7], False, 'encode_command must receive trim_start=False after pre-trim')
+
+    def test_binary_command_keeps_full_30s_pcm_and_4byte_alignment(self):
+        # Regression: command(binary=True) sliced [-400000:], truncating 30s 8kHz f32le (960,000 B) to 12.5s.
+        ident = self.enqueue(vid=VID)
+        script = self.tmp / 'emit_pcm.py'
+        script.write_text('import sys; sys.stdout.buffer.write(b"\\x00\\x00\\x80\\x3f" * 240000)', encoding='utf-8')
+        rc, out = helper.command(ident, [sys.executable, str(script)], timeout=30, binary=True)
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(out), 960000)
+        self.assertEqual(len(out) % 4, 0)
+
+    def test_worker_loop_wakes_immediately_on_wake_event(self):
+        # Regression: worker_loop previously waited on WORKER_STOP.wait(1) instead of WAKE.wait(1),
+        # adding up to 1s latency per queued job despite WAKE.set().
+        from unittest import mock
+        done_at = []
+        orig_process = helper.process_job
+
+        def quick_process(ident):
+            done_at.append(time.monotonic())
+            self.store.update(ident, state='done', stage='done', percent=100)
+
+        helper.WORKER_STOP.clear()
+        helper.WAKE.clear()
+        worker = threading.Thread(target=helper.worker_loop, daemon=True)
+        with mock.patch.object(helper, 'process_job', side_effect=quick_process):
+            worker.start()
+            time.sleep(0.15)  # ensure worker is waiting on WAKE
+            t0 = time.monotonic()
+            self.enqueue(vid=VID)
+            helper.WAKE.set()
+            deadline = time.monotonic() + 2.0
+            while not done_at and time.monotonic() < deadline:
+                time.sleep(0.01)
+            helper.WORKER_STOP.set()
+            helper.WAKE.set()
+            worker.join(3)
+            helper.WORKER_STOP.clear()
+        self.assertTrue(done_at, 'worker picked up job')
+        self.assertLess(done_at[0] - t0, 0.35, 'worker woke immediately instead of waiting 1s')
+
+    def test_bpm_prefix_envelope_detects_synthetic_tempo_and_handles_edge_inputs(self):
+        import math
+        sr = 8000
+        n = sr * 30
+        floats = [0.0] * n
+        beat = sr // 2  # 120 BPM
+        for i in range(0, n, beat):
+            for k in range(min(400, n - i)):
+                floats[i + k] = 0.8 * math.sin(2 * math.pi * 220 * k / sr)
+        bpm = audio_core._bpm_from_envelope(floats, sr)
+        self.assertIsNotNone(bpm)
+        self.assertTrue(118 <= bpm <= 122, f'expected ~120 BPM, got {bpm}')
+        self.assertIsNone(audio_core._bpm_from_envelope([0.0] * 100, sr))
+        self.assertIsNone(audio_core._bpm_from_envelope([0.0] * (sr * 2), sr))
 
 
 if __name__ == '__main__':

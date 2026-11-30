@@ -5,7 +5,7 @@ const pageNames = {overview:'Overview',downloads:'Download queue',import:'Playli
 const PAGE_SIZE = 50;
 let jobs = [], recent = [], counts = {}, selection = [], filter = 'all', queueInFlight = false;
 let nextCursor = null, extraPages = [];
-let connected = false;
+let connected = false, mutationInFlight = false;
 
 async function rpc(method, params = {}) {
   const response = await chrome.runtime.sendMessage({type:'BMD_RPC',method,params});
@@ -22,6 +22,7 @@ function page(name) {
   document.querySelectorAll('.nav').forEach(button => button.classList.toggle('active',button.dataset.page === name));
   for (const item of Object.keys(pageNames)) E('page-' + item).hidden = item !== name;
   setText('heading',pageNames[name]);
+  if (name === 'overview' && filter !== 'all') refresh();
   if (name === 'diagnostics') checkDiagnostics(false);
   if (name === 'downloads') renderJobs();
 }
@@ -78,7 +79,8 @@ async function refresh() {
     // pages the person already loaded are kept underneath it.
     jobs = merge(data.jobs || [], extraPages);
     if (!extraPages.length) nextCursor = data.next_cursor || null;
-    recent = filter === 'all' ? jobs : (await rpc('jobs',{limit:6})).jobs || [];
+    if (filter === 'all') recent = jobs;
+    else if (!E('page-overview').hidden || !recent.length) recent = (await rpc('jobs',{limit:6})).jobs || [];
     E('signal').classList.add('online');
     setText('connection','Connected');
     renderJobs();
@@ -111,11 +113,15 @@ async function remember(ids) {
   if (ids?.length) chrome.runtime.sendMessage({type:'BMD_TRACK_ENQUEUED',ids}).catch(()=>{});
 }
 async function jobAction(method,id) {
+  if (mutationInFlight) return;
+  mutationInFlight = true;
   try {await rpc(method,{id});await refresh();setText('queueStatus',method === 'cancel' ? 'Canceled job.' : 'Job returned to queue.');}
   catch (error) {setText('queueStatus',describe(error));if (error.ambiguous) await refresh();}
+  finally {mutationInFlight = false;}
 }
 async function quickDownload() {
   const url=E('singleUrl').value.trim();
+  if (!url) { setText('singleStatus','Paste a supported YouTube video URL.'); return; }
   E('singleAdd').disabled=true;
   setText('singleStatus','Adding track…');
   try {
@@ -126,11 +132,13 @@ async function quickDownload() {
   } catch (error) {setText('singleStatus',describe(error));if (error.ambiguous) await refresh();} finally {E('singleAdd').disabled=false;}
 }
 async function preview() {
+  const url=E('playlistUrl').value.trim();
+  if (!url) { setText('importStatus','Paste a supported YouTube playlist URL.'); return; }
   E('preview').disabled = true;
   E('playlistPreview').hidden = true;
   setText('importStatus','Reading playlist…');
   try {
-    const data = await rpc('preview',{url:E('playlistUrl').value.trim()});
+    const data = await rpc('preview',{url});
     selection = data.items.map(track=>({...track,selected:true}));
     setText('playlistName',data.title);
     const container = E('previewItems');container.replaceChildren();
@@ -279,8 +287,27 @@ async function init() {
   });
   E('importSelected').addEventListener('click',importSelected);
   E('clearFinished').addEventListener('click',async()=>{
-    try {const x=await rpc('clear');setText('queueStatus',x.removed+' jobs removed from history.');await refresh();}
+    if (mutationInFlight) return;
+    mutationInFlight = true;
+    E('clearFinished').disabled = true;
+    try {
+      const x=await rpc('clear');
+      resetPaging();
+      setText('queueStatus',x.removed+' jobs removed from history.');
+      await refresh();
+    }
     catch(error){setText('queueStatus',error.message);}
+    finally{E('clearFinished').disabled = false;mutationInFlight = false;}
+  });
+  chrome.storage?.onChanged?.addListener?.((changes, area) => {
+    if (area !== 'local') return;
+    for (const name of controls) {
+      if (changes[name] && typeof changes[name].newValue === 'boolean') E(name).checked = changes[name].newValue;
+    }
+    if (changes.format && ['wav','flac','mp3'].includes(changes.format.newValue)) {
+      E('format').value = changes.format.newValue;
+      showProfile(E('format').value);
+    }
   });
   E('checkDependencies').addEventListener('click',() => checkDiagnostics(true));
   E('loadMore').addEventListener('click',loadMore);

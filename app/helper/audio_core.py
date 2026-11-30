@@ -165,31 +165,29 @@ def detect_bpm(job_command, job_id, source, ffmpeg="ffmpeg", max_seconds=30):
     samples = output
     if len(samples) < 8000 * 2:        # need at least ~1 s of f32 mono
         return None
-    # Unpack little-endian float32; onsets = abs(sample) above a moving threshold.
+    # Unpack little-endian float32 in C; onsets = RMS envelope periodicity.
     n = len(samples) // 4
-    floats = list(_iter_floats(samples, n))
+    floats = _iter_floats(samples, n)
     return _bpm_from_envelope(floats, 8000)
 
 
 def _iter_floats(data, n):
     import struct
-    for i in range(0, n * 4, 4):
-        yield struct.unpack_from('<f', data, i)[0]
+    return struct.unpack_from(f'<{n}f', data) if n > 0 else ()
 
 
 def _envelope(floats, frame=256, hop=128):
-    """RMS envelope at ~62.5 frames/s (8000 Hz, 128-sample hop)."""
-    env = []
-    i = 0
+    """RMS envelope at ~62.5 frames/s (8000 Hz, 128-sample hop) in O(N) via prefix sums."""
     n = len(floats)
-    while i + frame <= n:
-        s = 0.0
-        for j in range(i, i + frame):
-            v = floats[j]
-            s += v * v
-        env.append(math.sqrt(s / frame))
-        i += hop
-    return env
+    if n < frame:
+        return []
+    prefix = [0.0] * (n + 1)
+    acc = 0.0
+    for idx, v in enumerate(floats, 1):
+        acc += v * v
+        prefix[idx] = acc
+    return [math.sqrt(max(0.0, prefix[i + frame] - prefix[i]) / frame)
+            for i in range(0, n - frame + 1, hop)]
 
 
 def _bpm_from_envelope(floats, sample_rate, min_bpm=60, max_bpm=200):

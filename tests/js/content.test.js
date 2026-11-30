@@ -233,3 +233,18 @@ test('refresh is debounced: many rapid mutations fire refresh only once per tick
   await h.flush();
   assert.equal(h.host.children.length, before, 'coalesced mutations did not duplicate the button');
 });
+
+test('SPA navigation to a new video resets stale button status from the previous track', async () => {
+  const h = harness({ onMessage: () => ({ added: true, message: 'Queued' }) });
+  await h.flush();
+  const btn = h.button();
+  await btn.click();
+  await h.flush();
+  assert.match(btn.textContent, /Queued/);
+  assert.equal(btn.disabled, true);
+  h.setHref('https://www.youtube.com/watch?v=xyz12345678');
+  h.fireWindowEvent('yt-navigate-finish');
+  await h.flush();
+  assert.equal(btn.textContent, '↓ Save');
+  assert.equal(btn.disabled, false);
+});

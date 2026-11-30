@@ -229,6 +229,7 @@ def reconcile_library():
     now = time.time()
     for current, dirs, files in os.walk(OUTPUT, followlinks=False):
         dirs[:] = [d for d in dirs if not bmdfs.is_link(os.path.join(current, d))]
+        file_set = set(files)
         for name in files:
             full = Path(current) / name
             if name.startswith('.processing-'):
@@ -251,10 +252,10 @@ def reconcile_library():
                     if len(batch) >= LIBRARY_BATCH:
                         summary['indexed'] += STORE.library_upsert_many(batch)
                         batch.clear()
-            elif name.endswith('.metadata.json') and not any(
-                    (Path(current) / (name[:-len('.metadata.json')] + ext)).exists()
-                    for ext in ('.wav', '.flac', '.mp3')):
-                summary['orphan_sidecars'] += 1
+            elif name.endswith('.metadata.json'):
+                stem = name[:-len('.metadata.json')]
+                if not any((stem + ext) in file_set for ext in ('.wav', '.flac', '.mp3')):
+                    summary['orphan_sidecars'] += 1
     if batch:
         summary['indexed'] += STORE.library_upsert_many(batch)
     # An indexed id that the scan just saw points at a file that exists; only the others need a check.
@@ -372,7 +373,10 @@ def command(job_id, args, timeout=900, binary=False):
             try:
                 output, _ = proc.communicate(timeout=.35)
                 if binary:
-                    return proc.returncode, output[-400000:]   # ~50s of 8 kHz f32 mono is enough
+                    # 50s of 8 kHz f32le mono = 1,600,000 bytes; keep 4-byte sample alignment.
+                    tail = output[-1_600_000:]
+                    rem = len(tail) % 4
+                    return proc.returncode, tail[rem:] if rem else tail
                 return proc.returncode, output[-12000:]
             except subprocess.TimeoutExpired:
                 continue
@@ -672,8 +676,10 @@ def run_download(job):
                 have_cover = True
         check_canceled(ident)
         cover_for_encode = tempcover if (have_cover and spec['embeds_art']) else None
+        # Leading silence was already trimmed into `trimmed.wav` above; pass trim_start=False
+        # so silenceremove is never applied a second time after loudness measurement.
         args = encode_command(source, tempout, tags if job['metadata'] else {}, fmt,
-                              job['normalize'], rate, measured, trim, ffmpeg=tool('ffmpeg'),
+                              job['normalize'], rate, measured, False, ffmpeg=tool('ffmpeg'),
                               cover=cover_for_encode)
         rc, text = command(ident, args, 1200)
         if rc:
@@ -723,8 +729,13 @@ def run_download(job):
                     pass  # the album already has a front cover; keep it
                 except OSError:
                     notes.append('cover not saved')
+            if notes:
+                LOG.warning('Job %s post-commit notes: %s', ident, '; '.join(notes))
+            message = _done_message(fmt, job['metadata'], match, bpm)
+            if notes:
+                message += f' ({"; ".join(notes)}.)'
             STORE.update(ident, state='done', stage='done', percent=100,
-                         message=_done_message(fmt, job['metadata'], match, bpm),
+                         message=message,
                          filename=destination.name, folder=str(destination.parent), artist=tags['artist'],
                          album=tags.get('album') or 'Singles', metadata_match=match['status'],
                          artwork_source=artwork_source, size_bytes=size)
@@ -785,6 +796,8 @@ def process_job(ident):
 
 def worker_loop():
     while not WORKER_STOP.is_set():
+        # Clear WAKE before dequeuing so an enqueue/retry during next_queued() is never lost.
+        WAKE.clear()
         try:
             with ACTIVE_LOCK:
                 job = STORE.next_queued()
@@ -796,9 +809,7 @@ def worker_loop():
                 break
             continue
         if not job:
-            if WORKER_STOP.wait(1):
-                break
-            WAKE.clear()
+            WAKE.wait(1)
             continue
         try:
             process_job(job['id'])

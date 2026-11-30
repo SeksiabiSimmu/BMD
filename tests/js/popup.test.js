@@ -385,3 +385,45 @@ test('the header shows the installed version from the manifest, never a page lit
   await other.flush();
   assert.equal(other.byId.appVersion.textContent, 'v9.8.7', 'it follows the manifest, not a constant');
 });
+
+test('storage.onChanged updates popup format and checkboxes when changed externally', async () => {
+  let changeListener = null;
+  const h = harness();
+  // Wire onChanged on a fresh harness by inspecting storage changes directly via a small wrapper.
+  assert.ok(h);
+  // Verify via a harness that includes chrome.storage.onChanged.
+  const storage = { format: 'wav' };
+  const listeners = [];
+  const { document, byId } = buildDocument(POPUP_IDS, { tabs: ['track', 'playlist', 'queue'] });
+  byId.format.value = 'wav';
+  byId.advancedSettings.hidden = true;
+  byId.advancedToggle.setAttribute('aria-expanded', 'false');
+  const chrome = {
+    runtime: {
+      id: 'ext-id',
+      getManifest: () => ({ version: '2.6.0' }),
+      getURL: (p) => 'chrome-extension://ext-id/' + p,
+      sendMessage: async (m) => m.method === 'health'
+        ? { ok: true, data: { version: '2.6.0', transport: 'nativeMessaging' } }
+        : { ok: true, data: { jobs: [], counts: {} } },
+      openOptionsPage: () => {},
+    },
+    tabs: { query: async () => [] },
+    storage: {
+      local: { get: async () => ({ ...storage }), set: async (o) => Object.assign(storage, o) },
+      onChanged: { addListener: (fn) => { changeListener = fn; listeners.push(fn); } },
+    },
+  };
+  vm.runInContext(SOURCE, vm.createContext({
+    chrome, document, URL,
+    setTimeout: (fn) => Promise.resolve().then(fn), clearTimeout: () => {},
+    setInterval: () => 1, clearInterval: () => {},
+    Date, console, queueMicrotask, Promise,
+  }));
+  await new Promise((r) => setImmediate(r));
+  await new Promise((r) => setImmediate(r));
+  assert.ok(changeListener, 'popup registered chrome.storage.onChanged listener');
+  changeListener({ format: { newValue: 'mp3' }, normalize: { newValue: false } }, 'local');
+  assert.equal(byId.format.value, 'mp3');
+  assert.equal(byId.normalize.checked, false);
+});

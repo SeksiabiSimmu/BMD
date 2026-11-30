@@ -8,6 +8,8 @@ let busyAdd = false;
 let requestBusy = false;
 let activeTabName = 'track';
 let queueTimer = null;
+let queueInFlight = false;
+let lastQueuePayload = null;
 
 function isVideo(url) {
   try {
@@ -42,7 +44,10 @@ function openTab(name) {
     button.setAttribute('aria-pressed', String(active));
   });
   for (const key of ['track','playlist','queue']) el('pane-' + key).hidden = key !== name;
-  if (name === 'queue') refreshQueue();
+  if (name === 'queue') {
+    if (lastQueuePayload) renderQueue(lastQueuePayload);
+    refreshQueue();
+  }
 }
 async function api(path, method = 'GET', payload = null) {
   const commands = {'/health':'health', '/jobs':'jobs', '/playlist/preview':'preview',
@@ -167,20 +172,39 @@ function renderQueue(payload) {
   });
 }
 async function refreshQueue() {
-  if (!helperConnected) return;
+  if (!helperConnected || queueInFlight) return;
+  queueInFlight = true;
   try {
-    const payload=await api('/jobs');
+    const payload = await api('/jobs');
     el('connected').classList.add('online');
-    el('connected').title='Helper connected';
-    renderQueue(payload);
+    el('connected').title = 'Helper connected';
+    lastQueuePayload = payload;
+    const counts = payload.counts || {};
+    const active = (counts.queued || 0) + (counts.running || 0);
+    setText('queueCount', String(active));
+    if (activeTabName === 'queue') renderQueue(payload);
   } catch (error) {
     el('connected').classList.remove('online');
-    setText('queueStatus','Helper unavailable: '+error.message);
+    setText('queueStatus', 'Helper unavailable: ' + error.message);
+  } finally {
+    queueInFlight = false;
   }
 }
-el('clear').addEventListener('click',async()=>{
-  try {const result=await api('/clear','POST',{});setText('queueStatus',`${result.removed} finished jobs cleared from history.`);await refreshQueue();}
-  catch(error){setText('queueStatus',error.message);}
+el('clear').addEventListener('click', async () => {
+  if (requestBusy) return;
+  requestBusy = true;
+  el('clear').disabled = true;
+  try {
+    const result = await api('/clear', 'POST', {});
+    setText('queueStatus', `${result.removed} finished jobs cleared from history.`);
+    lastQueuePayload = null;
+  } catch (error) {
+    setText('queueStatus', error.message);
+  } finally {
+    el('clear').disabled = false;
+    requestBusy = false;
+  }
+  await refreshQueue();
 });
 el('openDashboard').addEventListener('click', () => chrome.runtime.openOptionsPage());
 // The helper reports its real VERSION (currently 2.5.0) over native messaging. The manifest pins the
@@ -248,10 +272,25 @@ document.querySelectorAll('.tab').forEach((button)=>button.addEventListener('cli
     el('playlistUrl').value = tab.url;
     if (!currentVideo) openTab('playlist');
   }
+  chrome.storage?.onChanged?.addListener?.((changes, area) => {
+    if (area !== 'local') return;
+    for (const name of ['metadata','normalize','musicbrainz','artwork','organize','trim_start','notifications']) {
+      if (changes[name] && typeof changes[name].newValue === 'boolean') el(name).checked = changes[name].newValue;
+    }
+    if (changes.format && ['wav','flac','mp3'].includes(changes.format.newValue)) el('format').value = changes.format.newValue;
+  });
   updateButtons();
   el('checkHost').click();
-  queueTimer = setInterval(async () => {
-    if (!helperConnected) return;
-    await refreshQueue();
-  }, 2000);
+  const startPolling = () => {
+    if (queueTimer !== null || document.hidden) return;
+    queueTimer = setInterval(() => { if (!document.hidden) refreshQueue(); }, 2000);
+  };
+  const stopPolling = () => {
+    if (queueTimer !== null) { clearInterval(queueTimer); queueTimer = null; }
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopPolling();
+    else { refreshQueue(); startPolling(); }
+  });
+  startPolling();
 })().catch(error => setText('trackStatus', 'Startup failed: ' + error.message));

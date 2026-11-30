@@ -22,7 +22,15 @@ let port = null;
 let seq = 0;
 let failures = 0;        // consecutive connections that died before answering anything
 let blockedUntil = 0;    // while set, do not dial again (host missing or crashing at start)
+let lastBadgeText = null;
+let watchChain = Promise.resolve();
 const waiting = new Map();
+
+function withWatchedStates(fn) {
+  const next = watchChain.then(fn, fn);
+  watchChain = next.catch(() => {});
+  return next;
+}
 
 class HostError extends Error {
   constructor(message, flags = {}) { super(message); Object.assign(this, flags); }
@@ -161,10 +169,12 @@ async function enqueueTrack(raw, title) {
   const existing = result.existing?.length || 0;
   const message = added ? `Queued for ${format.toUpperCase()} download.` : existing ? 'Already saved in your library.' : duplicate ? 'Already in the queue.' : 'No new tracks added.';
   if (added) {
-    const {bmdWatchedStates} = await chrome.storage.local.get('bmdWatchedStates');
-    const seen = bmdWatchedStates || {};
-    for (const job of result.added) seen[job] = 'queued';
-    await chrome.storage.local.set({bmdWatchedStates:trimSeen(seen)});
+    await withWatchedStates(async () => {
+      const {bmdWatchedStates} = await chrome.storage.local.get('bmdWatchedStates');
+      const seen = bmdWatchedStates || {};
+      for (const job of result.added) seen[job] = 'queued';
+      await chrome.storage.local.set({bmdWatchedStates:trimSeen(seen)});
+    });
   }
   showNotice('Brave Music Downloader', message);
   return {added,duplicate,existing,message};
@@ -173,21 +183,29 @@ function trimSeen(seen) { return Object.fromEntries(Object.entries(seen).slice(-
 async function watchJobs() {
   let payload;
   try { payload = await native('jobs'); } catch { return; }
-  const {bmdWatchedStates} = await chrome.storage.local.get('bmdWatchedStates');
-  const seen = bmdWatchedStates || {};
-  const fresh = bmdWatchedStates === undefined;
-  for (const job of payload.jobs || []) {
-    if (!job?.id) continue;
-    if (!fresh && ['done','error'].includes(job.state) && seen[job.id] && seen[job.id] !== job.state)
-      await showNotice(job.state === 'done' ? 'Download complete' : 'Download failed',
-        `${(job.title || job.filename || 'Track').slice(0,100)} — ${job.message || job.state}`,
-        `bmd-${job.state}-${job.id}`);
-    seen[job.id] = job.state;
-  }
-  await chrome.storage.local.set({bmdWatchedStates:trimSeen(seen)});
+  await withWatchedStates(async () => {
+    const {bmdWatchedStates} = await chrome.storage.local.get('bmdWatchedStates');
+    const seen = bmdWatchedStates || {};
+    const fresh = bmdWatchedStates === undefined;
+    let changed = fresh;
+    for (const job of payload.jobs || []) {
+      if (!job?.id) continue;
+      if (!fresh && ['done','error'].includes(job.state) && seen[job.id] && seen[job.id] !== job.state)
+        await showNotice(job.state === 'done' ? 'Download complete' : 'Download failed',
+          `${(job.title || job.filename || 'Track').slice(0,100)} — ${job.message || job.state}`,
+          `bmd-${job.state}-${job.id}`);
+      if (seen[job.id] !== job.state) changed = true;
+      seen[job.id] = job.state;
+    }
+    if (changed) await chrome.storage.local.set({bmdWatchedStates:trimSeen(seen)});
+  });
   const active = (payload.counts?.queued || 0) + (payload.counts?.running || 0);
-  await chrome.action.setBadgeText({text:active ? String(active > 99 ? '99+' : active) : ''});
-  await chrome.action.setBadgeBackgroundColor({color:'#356bea'});
+  const badgeText = active ? String(active > 99 ? '99+' : active) : '';
+  if (badgeText !== lastBadgeText) {
+    lastBadgeText = badgeText;
+    await chrome.action.setBadgeText({text:badgeText});
+    await chrome.action.setBadgeBackgroundColor({color:'#356bea'});
+  }
 }
 function installMenus() {
   chrome.contextMenus.removeAll(() => {
@@ -226,10 +244,11 @@ chrome.runtime.onMessage.addListener((message,sender,respond) => {
     if (sender.id !== chrome.runtime.id || !isOwnPage(sender.url)) return;
     const ids = message.ids;
     if (!Array.isArray(ids) || ids.length > 200 || !ids.every(x => typeof x === 'string' && /^[0-9a-f]{32}$/.test(x))) return;
-    chrome.storage.local.get('bmdWatchedStates').then(({bmdWatchedStates}) => {
+    withWatchedStates(async () => {
+      const {bmdWatchedStates} = await chrome.storage.local.get('bmdWatchedStates');
       const seen = bmdWatchedStates || {};
       for (const id of ids) seen[id] = 'queued';
-      return chrome.storage.local.set({bmdWatchedStates:trimSeen(seen)});
+      await chrome.storage.local.set({bmdWatchedStates:trimSeen(seen)});
     }).then(() => respond({ok:true})).catch(() => respond({ok:false}));
     return true;
   }

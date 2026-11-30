@@ -1028,17 +1028,18 @@ class UninstallTests(InstallBase):
         self.assertEqual((music / 'keep me.wav').read_bytes(), b'MUSIC')
         self.assertFalse(self.layout.app.exists())
 
-    @unittest.expectedFailure
-    def test_KNOWN_GAP_a_music_folder_inside_the_cache_is_not_protected_yet(self):
-        # The uninstaller removes the whole cache folder. If a custom music folder were placed inside it,
-        # the music would go too. 2.3 has no setting for this (only the BMD_OUTPUT variable), and changing
-        # deletion logic needs approval; this test records the gap and starts passing once it is closed.
+    def test_a_music_folder_inside_the_cache_is_protected(self):
+        # Guard against data loss if a user points BMD_OUTPUT inside the cache directory.
         music = self.layout.cache / 'music'
         music.mkdir(parents=True)
         (music / 'keep me.wav').write_bytes(b'MUSIC')
+        jobs = self.layout.cache / 'jobs'
+        jobs.mkdir(parents=True, exist_ok=True)
+        (jobs / 'stale.tmp').write_bytes(b'TMP')
         self.layout.output = music
         ic.uninstall(self.layout, self.registry)
-        self.assertTrue((music / 'keep me.wav').exists())
+        self.assertEqual((music / 'keep me.wav').read_bytes(), b'MUSIC')
+        self.assertFalse(jobs.exists(), 'unrelated cache entries are still cleaned up')
 
     def test_nothing_installed_means_nothing_deleted(self):
         other = ic.Layout(self.tmp / 'Elsewhere' / 'BMD', self.tmp / 'Roaming' / 'BMD', self.tmp / 'Music')

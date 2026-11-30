@@ -52,7 +52,7 @@ def _musicbrainz_request(url):
     global _LAST_REQUEST
     contact = os.environ.get('BMD_MUSICBRAINZ_CONTACT', '').strip()[:180]
     contact = contact if contact and ('@' in contact or contact.startswith('https://')) else 'personal local installation'
-    headers = {'User-Agent': f'BraveMusicDownloader/2.5.0 ({contact})', 'Accept':'application/json'}
+    headers = {'User-Agent': f'BraveMusicDownloader/2.6.0 ({contact})', 'Accept':'application/json'}
     with _THROTTLE:
         wait = 1.2 - (time.monotonic() - _LAST_REQUEST)
         if wait > 0:
@@ -170,7 +170,7 @@ def fetch_cover(release_id, target_file, fetch_bytes=None):
     url = f'https://coverartarchive.org/release/{release_id}/front-500'
     try:
         if fetch_bytes is None:
-            req = Request(url, headers={'User-Agent':'BraveMusicDownloader/2.5.0 (personal local installation)'})
+            req = Request(url, headers={'User-Agent':'BraveMusicDownloader/2.6.0 (personal local installation)'})
             with build_opener(_HttpsOnly()).open(req,timeout=10) as reply:
                 data = reply.read(MAX_COVER+1)
         else:

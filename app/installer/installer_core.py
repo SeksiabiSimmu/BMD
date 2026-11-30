@@ -1325,6 +1325,19 @@ def uninstall(layout, registry, *, remove_history=False, confirm=None, dry_run=F
         return _uninstall(layout, registry, remove_history, dry_run)
 
 
+def _prune_cache_excluding(folder, boundary, protected):
+    """Remove cache contents inside `folder` without touching `protected` or its ancestors."""
+    for entry in list(folder.iterdir()):
+        if bmdfs.is_within(entry, protected, allow_equal=True):
+            continue
+        if not bmdfs.is_link(entry) and entry.is_dir() and bmdfs.is_within(protected, entry):
+            _prune_cache_excluding(entry, boundary, protected)
+        elif entry.is_dir() and not bmdfs.is_link(entry):
+            bmdfs.safe_rmtree(entry, boundary)
+        else:
+            bmdfs.safe_unlink(entry, boundary)
+
+
 def _uninstall(layout, registry, remove_history, dry_run):
     manifest = load_manifest(layout)
     legacy = False
@@ -1405,7 +1418,11 @@ def _uninstall(layout, registry, remove_history, dry_run):
                 acts.kept.append('app folder still holds files this app did not create: ' + ', '.join(leftovers[:8]))
 
     if layout.cache.exists():
-        acts.do('temporary cache', lambda: bmdfs.safe_rmtree(layout.cache, layout.root))
+        if bmdfs.is_within(layout.output, layout.cache, allow_equal=True):
+            acts.do('temporary cache (preserving music folder)',
+                    lambda: _prune_cache_excluding(layout.cache, layout.root, layout.output))
+        else:
+            acts.do('temporary cache', lambda: bmdfs.safe_rmtree(layout.cache, layout.root))
     for name in ('musicbrainz-cache', 'native-host.lock', 'extension-contact.json',   # helper's own runtime files
                  'access_token.txt'):                                                 # legacy 2.0.x cache/secret
         path = layout.data_dir / name

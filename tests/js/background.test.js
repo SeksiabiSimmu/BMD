@@ -327,3 +327,23 @@ test('a URL with a timestamp fragment is queued by its video id instead of being
     assert.equal(posted, undefined, 'and nothing reaches the helper');
   }
 });
+
+test('watchJobs skips redundant storage writes and badge updates when state is unchanged', async () => {
+  let setCalls = 0;
+  const h = harness({ storage: { bmdWatchedStates: { ['a'.repeat(32)]: 'running' } },
+    behave: (port, m) => {
+      const data = m.method === 'jobs'
+        ? { jobs: [{ id: 'a'.repeat(32), state: 'running', title: 'Track' }], counts: { running: 1 }, next_cursor: null }
+        : { ok: true, version: '2.6.0' };
+      queueMicrotask(() => port.deliver({ id: m.id, ok: true, data }));
+    } });
+  h.chrome.storage.local.set = async () => { setCalls += 1; };
+  await sleep(20);
+  h.listeners.alarm({ name: 'bmd-v2-queue-watch' });
+  await sleep(40);
+  const badgeAfterFirst = h.badge.length;
+  assert.equal(setCalls, 0, 'unchanged job states do not write to chrome.storage.local');
+  h.listeners.alarm({ name: 'bmd-v2-queue-watch' });
+  await sleep(40);
+  assert.equal(h.badge.length, badgeAfterFirst, 'unchanged badge count does not re-call setBadgeText');
+});
