@@ -131,6 +131,52 @@ class MetadataEmbedTests(unittest.TestCase):
         self.assert_full_tags(tags, ('isrc', 'tsrc'))
         self.assertTrue(pictures, 'the MP3 APIC frame is readable')
 
+    def test_from_info_extracts_extended_fields_and_prefers_release_year(self):
+        info = {'track': 'Song', 'artist': 'Artist', 'album': 'Alb', 'album_artist': 'AA',
+                'track_number': 3, 'disc_number': 1, 'disc_total': 2,
+                'release_year': 2020, 'upload_date': '20240115', 'genre': 'Electronic',
+                'composer': 'Comp', 'publisher': 'Pub', 'isrc': 'USRC1234567',
+                'id': 'abcdefghijk', 'acodec': 'aac'}
+        tags = audio_core.metadata_from_info(info, 'https://www.youtube.com/watch?v=abcdefghijk')
+        self.assertEqual(tags['album_artist'], 'AA')
+        self.assertEqual(tags['disc_number'], '1')
+        self.assertEqual(tags['disc_total'], '2')
+        self.assertEqual(tags['composer'], 'Comp')
+        self.assertEqual(tags['publisher'], 'Pub')
+        self.assertEqual(tags['isrc'], 'USRC1234567')
+        self.assertEqual(tags['date'], '2020', 'release year wins over upload date')
+
+    def test_placeholder_artist_is_not_embedded(self):
+        tags = dict(TAGS, artist='Unknown artist', album_artist='Unknown Artist')
+        flac = self.encode('flac', tags)
+        got, _, _ = probe(flac)
+        self.assertNotIn('artist', got, 'the fallback placeholder is a display value, not a tag')
+        self.assertNotIn('album_artist', got)
+
+    def test_unicode_metadata_roundtrips(self):
+        tags = dict(TAGS, title='Tëst Sóng – 你好', artist='Ünïcödé Bänd', album='日本語 Album')
+        flac = self.encode('flac', tags)
+        got, _, _ = probe(flac)
+        self.assertEqual(got.get('title'), 'Tëst Sóng – 你好')
+        self.assertEqual(got.get('artist'), 'Ünïcödé Bänd')
+        self.assertEqual(got.get('album'), '日本語 Album')
+
+    def test_placeholder_artist_not_embedded_in_wav_either(self):
+        # Both WAV containers derive from the same tag dict: neither RIFF INFO (via the
+        # encoder args) nor the injected ID3 chunk may carry the placeholder.
+        tags = dict(TAGS, artist='Unknown artist')
+        out = self.encode('wav', tags)
+        self.assertTrue(audio_core.embed_wav_metadata(out, tags, None))
+        got, _, _ = probe(out)
+        self.assertNotIn('artist', got)
+
+    def test_unicode_wav_title_roundtrips(self):
+        tags = dict(TAGS, title='Tëst Sóng – 你好')
+        out = self.encode('wav', tags)
+        self.assertTrue(audio_core.embed_wav_metadata(out, tags, None))
+        got, _, _ = probe(out)
+        self.assertEqual(got.get('title'), 'Tëst Sóng – 你好')
+
     def test_missing_fields_stay_absent(self):
         out = self.encode('flac', {'title': 'Only Title'})
         tags, _, _ = probe(out)

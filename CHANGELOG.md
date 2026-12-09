@@ -21,11 +21,19 @@
   The library scan also re-indexes clean-named files after a database loss by
   recovering the video id from the embedded Source comment.
 
+### Fixed
+- **MusicBrainz covers never reached the FLAC/MP3 encoder** (the fetched bytes were
+  never written to the temp cover file), so encodes with a MusicBrainz cover failed.
+  Covers are now written, decode-probed before encoding, and dropped with a warning
+  when unusable — the audio is never lost to artwork. The `Unknown artist`
+  display fallback is no longer embedded as a tag, and interrupted WAV embeds
+  (`.id3tmp` leftovers) are swept by the library scan.
+
 ### Tests
 - Filename unit tests (id shapes, legitimate brackets, Unicode, reserved names,
   collisions) and `tests/test_metadata_embed.py`: real encodes read back with
   ffprobe (and mutagen where available) for WAV/FLAC/MP3 tags, artwork, BPM/key,
-  re-embed replacement, and post-embed decodability.
+  Unicode, placeholder absence, re-embed replacement, and post-embed decodability.
 
 ## 2.7.0
 

@@ -45,7 +45,30 @@ in [`README.md`](README.md). This file is the developer map.
 5. Metadata (title/artist/album/BPM/key/source URL) and artwork are embedded in the
    audio file itself for every format — no sidecars. Analysis is best-effort: a
    failed BPM/key/artwork step degrades to “no tag”, never to a failed download,
-   and rescued low-confidence tempos are never written to the `TBPM` tag.
+   and rescued low-confidence tempos are never written to the `TBPM` tag. A failed
+   WAV embed is recorded on the job (`metadata_error`) with the audio preserved;
+   recovery is remove-the-file and re-queue (no partial tag rewrites).
+
+### Embedded metadata by format
+
+One canonical tag set (`metadata_from_info` + MusicBrainz enrichment) is mapped per
+format; missing fields stay absent (the `Unknown artist` display fallback is never
+embedded as if real). Verified by reading files back with ffprobe/mutagen in
+`tests/test_metadata_embed.py`:
+
+| Field | WAV | FLAC | MP3 |
+| --- | --- | --- | --- |
+| Title/artist/album/album artist | RIFF INFO + ID3 | Vorbis | ID3v2.4 |
+| Track/disc (+totals), date, genre, comment | INFO + ID3 (disc totals ride ID3 only) | Vorbis | ID3 |
+| Composer/publisher/ISRC | ID3 (TCOM/TPUB/TSRC) | Vorbis | ID3 (ISRC as `TXXX:isrc`, FFmpeg's mapping) |
+| BPM/key | ID3 TBPM/TKEY | TBPM + INITIALKEY | TBPM/TKEY |
+| Artwork | ID3 APIC | Picture block | APIC |
+
+WAV has no standard picture/BPM container: those ride the injected ID3 chunk, which
+some DAWs ignore — FLAC is the most portable target. Filenames are clean
+(`choose_output` strips positively identified source-id suffixes, collisions become
+`Name (2).ext`); the library scan recovers ids for clean names from the embedded
+Source comment after a database loss.
 
 ## BPM and key detection
 

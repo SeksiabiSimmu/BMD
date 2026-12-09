@@ -260,10 +260,12 @@ def source_video_id(path):
             head = fh.read(1 << 18)
     except OSError:
         return None
+    # Anchored to BMD's own "Source: <url>" comment (written into every format), so a
+    # third-party file that merely mentions a watch URL in lyrics/a comment is not claimed.
     for decoded in (head.decode('utf-8', 'ignore'), head.decode('utf-16-le', 'ignore')):
-        match = re.search(r'youtube\.com/watch\?v=([A-Za-z0-9_-]{11})', decoded)
+        match = re.search(r'Source: https?://(www\.|music\.)?youtube\.com/watch\?v=([A-Za-z0-9_-]{11})', decoded)
         if match:
-            return match.group(1)
+            return match.group(2)
     return None
 
 
@@ -284,6 +286,16 @@ def reconcile_library():
         for name in files:
             full = Path(current) / name
             if name.startswith('.processing-'):
+                try:
+                    if now - full.stat().st_mtime > STALE_TEMP_SECONDS:
+                        bmdfs.safe_unlink(full, OUTPUT)
+                        summary['stale_temp_removed'] += 1
+                except OSError:
+                    pass
+                continue
+            if name.endswith('.wav.id3tmp'):
+                # Interrupted WAV metadata embeds (crash/power loss) leave these beside the
+                # temp output; sweep stale ones like the .processing- temps above.
                 try:
                     if now - full.stat().st_mtime > STALE_TEMP_SECONDS:
                         bmdfs.safe_unlink(full, OUTPUT)
@@ -691,7 +703,7 @@ def run_download(job):
     if job['metadata'] and job.get('musicbrainz', True):
         STORE.update(ident, stage='matching', percent=73, message='Checking MusicBrainz for accurate tags…')
         tags, match = match_track(tags, MB_CACHE)
-    STORE.update(ident, metadata_match=match['status'], artist=tags['artist'], album=tags.get('album', ''))
+    STORE.update(ident, metadata_match=match['status'], artist=tags.get('artist') or 'Unknown artist', album=tags.get('album', ''))
     check_canceled(ident)
     fmt = (job.get('format') or 'wav').lower()
     fmt = fmt if fmt in ('wav', 'flac', 'mp3') else 'wav'
@@ -743,14 +755,40 @@ def run_download(job):
             release_id = match.get('release_id')
             cover_bytes = fetch_cover(release_id, None) if release_id else None
             if cover_bytes:
-                artwork_source = 'MusicBrainz Cover Art Archive'
-                have_cover = True
-            else:
+                # The encoder reads the cover from tempcover for FLAC/MP3; the MusicBrainz
+                # path must write the fetched bytes there (previously it never did, so
+                # FLAC/MP3 encodes with a MusicBrainz cover failed on a missing input).
+                try:
+                    tempcover.write_bytes(cover_bytes)
+                except OSError as exc:
+                    LOG.warning('Job %s: cover artwork could not be staged (%s); saving without it', ident, exc)
+                    cover_bytes = None
+                else:
+                    artwork_source = 'MusicBrainz Cover Art Archive'
+                    have_cover = True
+            if not have_cover:
                 # MusicBrainz had no (usable) front cover: fall back to the YouTube thumbnail.
                 if fallback_thumbnail(ident, work, tempcover):
                     artwork_source = 'YouTube thumbnail (fallback)'
                     have_cover = True
                     cover_bytes = tempcover.read_bytes()
+            if have_cover:
+                # A cover the decoder cannot read must never fail the encode (or poison the
+                # WAV APIC): probe it once and drop it if unusable, keeping the audio.
+                # command() raises on timeout/cancel instead of returning rc, so failures
+                # (other than an explicit cancel) also drop the cover rather than the job.
+                try:
+                    rc, _ = command(ident, [tool('ffmpeg'), '-v', 'error', '-nostdin', '-y', '-i',
+                                            str(tempcover), '-frames:v', '1', '-f', 'null', '-'], 30)
+                except Canceled:
+                    raise
+                except Exception:
+                    rc = 1
+                if rc:
+                    LOG.warning('Job %s: cover artwork could not be decoded; saving without it', ident)
+                    have_cover = False
+                    cover_bytes = None
+                    artwork_source = 'none (unusable cover dropped)'
         check_canceled(ident)
         # Every format gets the cover inside the file: FLAC/MP3 via the encoder, WAV through the
         # ID3 chunk injected after encoding. Leading silence was already trimmed into `trimmed.wav`
@@ -800,7 +838,7 @@ def run_download(job):
                                     contested=bpm_contested)
             STORE.update(ident, state='done', stage='done', percent=100,
                          message=message,
-                         filename=destination.name, folder=str(destination.parent), artist=tags['artist'],
+                         filename=destination.name, folder=str(destination.parent), artist=tags.get('artist') or 'Unknown artist',
                          album=tags.get('album') or 'Singles', metadata_match=match['status'],
                          artwork_source=artwork_source, size_bytes=size,
                          **({'metadata_error': metadata_error} if metadata_error else {}))

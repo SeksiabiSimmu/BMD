@@ -543,6 +543,23 @@ class PipelineTests(Base):
         self.assertNotIn(b'id3 ', [cid for cid, _ in wav_chunks(wav)], 'injection really failed')
         self.assertIn('metadata', self.store.get(ident).get('metadata_error', ''),
                       'the metadata failure is recorded on the job, audio preserved')
+
+    def test_failed_id3_recovers_by_requeue_after_removing_the_file(self):
+        # Recovery path for a metadata-only failure: the audio is preserved and the job is
+        # done, so the fix is to remove the file and queue again (find_existing then misses,
+        # and the fresh download embeds tags normally). Partial-tag rewriting of the existing
+        # file is deliberately not attempted: it could drop BPM/key/track frames.
+        with mock.patch.object(helper, 'embed_wav_metadata', return_value=False):
+            ident, job = self.run_job(format='wav', metadata=True, vid='RW000000001')
+        self.assertEqual(job['state'], 'done')
+        wav = Path(job['folder']) / job['filename']
+        self.assertTrue(wav.is_file())
+        wav.unlink()
+        ident2, job2 = self.run_job(format='wav', metadata=True, vid='RW000000001')
+        self.assertEqual(job2['state'], 'done', job2['message'])
+        wav2 = Path(job2['folder']) / job2['filename']
+        self.assertIn(b'id3 ', dict(wav_chunks(wav2)), 'the re-queued download embeds tags')
+        self.assertNotIn('metadata_error', job2)
         self.assertEqual(list(self.out.rglob('*.cover.jpg')), [], 'no sidecar is written either way')
 
     def test_bpm_and_key_are_written_into_the_file_when_found(self):

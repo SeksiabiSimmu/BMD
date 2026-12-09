@@ -55,7 +55,9 @@ def metadata_from_info(info, url):
 
     return {
         "title": val("track", "title") or "Untitled",
-        "artist": val("artist", "artists", "creator", "uploader", "channel") or "Unknown artist",
+        # Empty when the source names no artist: display fallbacks ("Unknown artist") are
+        # applied at filename/UI time, never embedded as if they were the real artist.
+        "artist": val("artist", "artists", "creator", "uploader", "channel"),
         "album": val("album"),
         "album_artist": val("album_artist"),
         "track_number": val("track_number"),
@@ -96,14 +98,22 @@ def audio_filters(normalize, measurements=None, trim_start=False):
     return ','.join(filters)
 
 
+def _is_placeholder_artist(value):
+    """The extraction fallback for a missing artist. Filenames/UI may need a display
+    value, but a placeholder must never be embedded as if it were the real artist."""
+    return str(value or '').strip().casefold() == 'unknown artist'
+
+
 def _metadata_args(tags, fmt):
     """Textual metadata arguments. The same fields map cleanly to WAV RIFF INFO,
     FLAC VORBIS_COMMENT and MP3 ID3v2 tags."""
     args = []
     for field in ("title", "artist", "album", "date", "genre"):
+        if field == 'artist' and _is_placeholder_artist(tags.get(field)):
+            continue
         if tags.get(field):
             args += ["-metadata", f"{field}={tags[field]}"]
-    if tags.get("album_artist"):
+    if tags.get("album_artist") and not _is_placeholder_artist(tags['album_artist']):
         args += ["-metadata", f"album_artist={tags['album_artist']}"]
     track = str(tags.get("track_number") or '')
     if tags.get("total_tracks") and track.isdigit():
@@ -945,8 +955,10 @@ def wav_id3_tag(tags, cover_bytes=None):
     frames = bytearray()
     _text = lambda fid, val: frames.extend(_text_frame(fid, val))
     _text('TIT2', tags.get('title'))
-    _text('TPE1', tags.get('artist'))
-    _text('TPE2', tags.get('album_artist'))
+    if not _is_placeholder_artist(tags.get('artist')):
+        _text('TPE1', tags.get('artist'))
+    if not _is_placeholder_artist(tags.get('album_artist')):
+        _text('TPE2', tags.get('album_artist'))
     _text('TALB', tags.get('album'))
     date = tags.get('date')
     if date:
@@ -966,10 +978,10 @@ def wav_id3_tag(tags, cover_bytes=None):
     _text('TPUB', tags.get('publisher'))
     _text('TSRC', tags.get('isrc'))
     if tags.get('source_url'):
-        # COMM (ISO-8859-1, language eng, empty description): the same source line the
-        # encoder writes for MP3/FLAC, so ID3-only readers (and the library scan's
-        # video-id recovery) find the provenance in the WAV tag too, not just in RIFF INFO.
-        comm = b'\x00eng\x00' + str(tags['source_url']).encode('ascii', 'ignore')
+        # COMM (ISO-8859-1, language eng, empty description): the same "Source: <url>" line
+        # the encoder writes for MP3/FLAC, so ID3-only readers (and the library scan's
+        # anchored video-id recovery) find the provenance in the WAV tag too, not just INFO.
+        comm = b'\x00eng\x00' + ('Source: ' + str(tags['source_url'])).encode('ascii', 'ignore')
         frames.extend(_id3_frame('COMM', comm))
     if tags.get('bpm') is not None:
         _text('TBPM', int(tags['bpm']))
