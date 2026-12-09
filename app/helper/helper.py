@@ -47,8 +47,10 @@ VIDEO_ID = re.compile(r'^[a-zA-Z0-9_-]{11}$')
 PLAYLIST_ID = re.compile(r'^[a-zA-Z0-9_-]{8,128}$')
 PERCENT = re.compile(r'\[download\]\s+(\d+(?:\.\d+)?)%')
 LOUDNESS = re.compile(r'\{\s*"input_i"\s*:\s*".*?\}', re.DOTALL)
-# Matches the finished files the app writes: "Artist - Title [videoId].<ext>".
-AUDIO_NAME = re.compile(r'^.+ \[([A-Za-z0-9_-]{11})\]\.(wav|flac|mp3)$', re.IGNORECASE)
+# Matches the finished files the app writes: legacy "Artist - Title [videoId].<ext>" and
+# current clean names "Artist - Title.<ext>" / "Artist - Title (2).<ext>". The id group is
+# legacy-only; clean names recover the id from the embedded Source comment (source_video_id).
+AUDIO_NAME = re.compile(r'^.+?(?: \[([A-Za-z0-9_-]{11})\])?(?: \(\d+\))?\.(wav|flac|mp3)$', re.IGNORECASE)
 MAX_ITEMS = 200
 MAX_ATTEMPTS = 3
 RETRY_DELAYS = (5, 15)          # seconds before attempt 2 and 3
@@ -171,6 +173,37 @@ def safe_part(value, maxlen=76):
     return '_' + value if value.split('.')[0].upper() in reserved else value
 
 
+def clean_title(title, video_id):
+    """Title for the user-facing filename: drop a trailing bracketed source identifier.
+
+    Older builds appended `` [video_id]`` to every filename, and a source title may itself
+    end with one. Only a positively identified identifier is removed: this video's own id,
+    or an 11-character token mixing digits with letters (the YouTube id shape). Legitimate
+    bracketed text ("[Official Video]", "[ExtendedMix]", "[Remix]") is preserved verbatim.
+    The id stays in the job/library records; only the filename loses it.
+    """
+    text = str(title or '')
+    match = re.search(r'\s*\[\s*([A-Za-z0-9_-]{11})\s*\]\s*$', text)
+    if match and (match.group(1) == video_id or
+                  (any(c.isdigit() for c in match.group(1)) and any(c.isalpha() for c in match.group(1)))):
+        text = text[:match.start()].rstrip()
+    return text or 'Untitled'
+
+
+def unique_destination(outdir, filename):
+    """First free variant of filename in outdir ('name.ext', 'name (2).ext', ...).
+
+    Never overwrites: two different videos that share a clean title keep both files.
+    """
+    stem, dot, ext = filename.rpartition('.')
+    candidate = outdir / filename
+    counter = 1
+    while candidate.exists():
+        counter += 1
+        candidate = outdir / (f'{stem} ({counter}).{ext}' if dot else f'{filename} ({counter})')
+    return candidate
+
+
 # --------------------------------------------------------------- tools ----
 def exe_name(name):
     return name + '.exe' if os.name == 'nt' else name
@@ -215,6 +248,25 @@ def find_existing(video_id):
 LIBRARY_BATCH = 1000
 
 
+def source_video_id(path):
+    """Video id from the embedded ``Source: <url>`` comment BMD writes into every file.
+
+    Clean filenames carry no id, so the library scan recovers it from the tags instead:
+    the WAV/MP3 ID3 comment (UTF-16) or the FLAC Vorbis comment (UTF-8) — and, for WAV,
+    FFmpeg's RIFF INFO comment. Bounded read; None when no source comment is present.
+    """
+    try:
+        with open(path, 'rb') as fh:
+            head = fh.read(1 << 18)
+    except OSError:
+        return None
+    for decoded in (head.decode('utf-8', 'ignore'), head.decode('utf-16-le', 'ignore')):
+        match = re.search(r'youtube\.com/watch\?v=([A-Za-z0-9_-]{11})', decoded)
+        if match:
+            return match.group(1)
+    return None
+
+
 def reconcile_library():
     """Index audio files already in the save folder and forget ones that were removed.
 
@@ -246,8 +298,11 @@ def reconcile_library():
                 except OSError:
                     continue
                 if size > 44:
-                    seen.add(match.group(1))
-                    batch.append((match.group(1), str(full), size, now))
+                    vid = match.group(1) or source_video_id(full)
+                    if not vid:
+                        continue          # not one of ours (no embedded source), leave it unindexed
+                    seen.add(vid)
+                    batch.append((vid, str(full), size, now))
                     if len(batch) >= LIBRARY_BATCH:
                         summary['indexed'] += STORE.library_upsert_many(batch)
                         batch.clear()
@@ -556,7 +611,12 @@ def choose_output(tags, video_id, organize, fmt='wav'):
     spec = format_spec(fmt)
     artist = safe_part(tags.get('artist') or 'Unknown artist', 55)
     album = safe_part(tags.get('album') or 'Singles', 65)
-    name = safe_part(tags.get('title') or 'Untitled', 90) + f' [{video_id}].{spec["ext"]}'
+    title = clean_title(tags.get('title') or 'Untitled', video_id)
+    # A title that already ends with this format's extension would double it ("Song.wav.wav").
+    title = title.strip().rstrip('.')
+    while re.search(r'\.' + re.escape(spec['ext']) + r'$', title, flags=re.IGNORECASE):
+        title = re.sub(r'\.' + re.escape(spec['ext']) + r'$', '', title, flags=re.IGNORECASE).rstrip(' .')
+    name = safe_part(title, 90) + f'.{spec["ext"]}'
     directory = OUTPUT / artist / album if organize else OUTPUT
     return directory, name
 
@@ -704,13 +764,16 @@ def run_download(job):
         duration = None if trim else info.get('duration')
         validate_wav(ident, tempout, duration if isinstance(duration, (int, float)) else None)
         bmdfs.fsync_file(tempout)
+        metadata_error = None
         if spec['container'] == 'wav' and (job['metadata'] or have_cover):
             try:
                 id3_tags = tags if job['metadata'] else {}
                 if not embed_wav_metadata(tempout, id3_tags, cover_bytes if have_cover else None):
-                    LOG.warning('Job %s: WAV ID3 metadata could not be embedded', ident)
+                    metadata_error = 'WAV metadata could not be embedded'
+                    LOG.warning('Job %s: WAV metadata could not be embedded (audio saved without it)', ident)
             except Exception as exc:  # never let metadata embedding kill a download
-                LOG.warning('Job %s: WAV ID3 metadata failed: %s', ident, exc)
+                metadata_error = f'WAV metadata embedding failed: {exc}'
+                LOG.warning('Job %s: WAV metadata embedding failed: %s (audio saved)', ident, exc)
         check_canceled(ident)
         with STORE.lock:
             check_canceled(ident)
@@ -718,12 +781,18 @@ def run_download(job):
             if existing:
                 _mark_done_existing(ident, existing)
                 return
-            try:
-                bmdfs.commit_new_file(tempout, destination)      # the one atomic step
-            except FileExistsError:
-                _mark_done_existing(ident, destination)
-                STORE.library_put(video_id, destination, destination.stat().st_size)
-                return
+            if destination.exists():
+                # A different video already owns this clean filename: keep both files.
+                destination = unique_destination(outdir, destination.name)
+            for _attempt in range(100):
+                try:
+                    bmdfs.commit_new_file(tempout, destination)      # the one atomic step
+                    break
+                except FileExistsError:
+                    # Taken between the check and the commit (external writer): take the next free name.
+                    destination = unique_destination(outdir, destination.name)
+            else:
+                raise RuntimeError('Could not allocate a free destination filename')
             size = destination.stat().st_size
             STORE.library_put(video_id, destination, size)
             message = _done_message(fmt, job['metadata'], match, bpm, key,
@@ -733,7 +802,8 @@ def run_download(job):
                          message=message,
                          filename=destination.name, folder=str(destination.parent), artist=tags['artist'],
                          album=tags.get('album') or 'Singles', metadata_match=match['status'],
-                         artwork_source=artwork_source, size_bytes=size)
+                         artwork_source=artwork_source, size_bytes=size,
+                         **({'metadata_error': metadata_error} if metadata_error else {}))
     finally:
         for temp in (tempout, tempcover):
             temp.unlink(missing_ok=True)

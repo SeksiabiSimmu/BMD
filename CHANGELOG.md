@@ -1,5 +1,32 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- **Clean download filenames.** Files no longer carry the source video id suffix
+  (`Song [dQw4w9WgXcQ].wav` → `Song.wav`); a trailing bracketed identifier is removed
+  only when positively identified (this video's own id, or an 11-character
+  digit+letter token), so legitimate bracketed title text (`[ExtendedMix]`,
+  `[Official Video]`, `(VIP Remix)`) is preserved. Accidental duplicate extensions
+  are prevented, and a different video that cleans to the same title lands as
+  `Name (2).wav`, `(3)`, … — existing files are never overwritten. Video ids remain
+  in the job/library records for deduplication and history.
+- **Wider embedded metadata.** Composer, publisher, ISRC and disc totals are now
+  carried through whenever the source provides them (MusicBrainz additionally
+  supplies disc totals; absent stays absent, never invented): WAV gets them in
+  the ID3 chunk (TCOM/TPUB/TSRC, TPOS total) alongside FFmpeg's RIFF INFO list,
+  FLAC gets Vorbis comments, MP3 gets ID3 frames (ISRC as `TXXX:isrc`, as FFmpeg
+  writes it). A failed WAV metadata embed is recorded on the job
+  (`metadata_error`) with the audio preserved, instead of only a log line.
+  The library scan also re-indexes clean-named files after a database loss by
+  recovering the video id from the embedded Source comment.
+
+### Tests
+- Filename unit tests (id shapes, legitimate brackets, Unicode, reserved names,
+  collisions) and `tests/test_metadata_embed.py`: real encodes read back with
+  ffprobe (and mutagen where available) for WAV/FLAC/MP3 tags, artwork, BPM/key,
+  re-embed replacement, and post-embed decodability.
+
 ## 2.7.0
 
 Detection you can interrogate, and a release you can reproduce. The full BPM/key

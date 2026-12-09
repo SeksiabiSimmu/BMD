@@ -293,6 +293,8 @@ def match_track(tags, cache_dir, request_json=None):
             updated['track_number'] = str(track['number']).split('/')[0]
         if medium.get('position'):
             updated['disc_number'] = str(medium['position'])
+        if len(release.get('media') or []) > 1:
+            updated['disc_total'] = str(len(release['media']))
         if medium.get('track-count') or release.get('track-count'):
             updated['total_tracks'] = str(medium.get('track-count') or release.get('track-count'))
     elif recording.get('first-release-date'):

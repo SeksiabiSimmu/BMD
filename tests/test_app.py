@@ -146,6 +146,74 @@ class JsonFileTests(unittest.TestCase):
         self.assertIsNone(bmdfs.read_json(self.tmp))                            # PermissionError / IsADirectoryError: an OSError
 
 
+class CleanFilenameTests(unittest.TestCase):
+    """User-facing filenames: clean titles, no source id, no collisions, Windows-safe."""
+
+    def setUp(self):
+        self.saved_output = helper.OUTPUT
+        self.tmp = tmpdir()
+        helper.OUTPUT = self.tmp / 'Music'
+
+    def tearDown(self):
+        helper.OUTPUT = self.saved_output
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def name(self, title, vid=VID, fmt='wav'):
+        return helper.choose_output({'title': title, 'artist': 'Artist', 'album': ''}, vid, False, fmt)[1]
+
+    def test_own_video_id_suffix_is_removed(self):
+        self.assertEqual(self.name(f'Song Title [{VID}]'), 'Song Title.wav')
+
+    def test_generic_youtube_shaped_id_suffix_is_removed(self):
+        self.assertEqual(self.name('Song [a1b2c3d4e5f]'), 'Song.wav')          # 11 chars, digits+letters
+        self.assertEqual(self.name('Song [dQw4w9WgXcQ]'), 'Song.wav')          # the classic example
+
+    def test_legitimate_bracketed_text_is_preserved(self):
+        self.assertEqual(self.name('Song [ExtendedMix]'), 'Song [ExtendedMix].wav')
+        self.assertEqual(self.name('Artist - Song (Official Audio)'), 'Artist - Song (Official Audio).wav')
+        self.assertEqual(self.name('Song [Official Video]'), 'Song [Official Video].wav')
+        self.assertEqual(self.name('Song (VIP Remix)'), 'Song (VIP Remix).wav')
+        self.assertEqual(self.name('Song [Live]'), 'Song [Live].wav')
+
+    def test_non_own_id_shaped_tokens_are_preserved(self):
+        self.assertEqual(self.name('Song [abcdefghijk]', vid='ZZZZZZZZZZZ'), 'Song [abcdefghijk].wav')
+        self.assertEqual(self.name('Song [12345678901]'), 'Song [12345678901].wav')
+
+    def test_own_id_with_dash_and_underscore_is_removed(self):
+        self.assertEqual(self.name('Song [ab-cd_ef123]', vid='ab-cd_ef123'), 'Song.wav')
+
+    def test_repeated_and_dotted_extensions_collapse_to_one(self):
+        self.assertEqual(self.name('Song.wav.wav'), 'Song.wav')
+        self.assertEqual(self.name('Song.wav.'), 'Song.wav')
+
+    def test_unicode_and_invalid_characters(self):
+        self.assertEqual(self.name('Tëst Sóng – 你好'), 'Tëst Sóng – 你好.wav')
+        cleaned = self.name('a<b>c:d"E/F?G*H|I')
+        self.assertNotRegex(cleaned, r'[<>:"/\\|?*]')
+
+    def test_no_duplicate_extension_and_empty_title(self):
+        self.assertEqual(self.name('Song.wav'), 'Song.wav')
+        self.assertEqual(self.name('Song.mp3', fmt='mp3'), 'Song.mp3')
+        self.assertEqual(self.name(''), 'Untitled.wav')
+
+    def test_long_title_is_truncated_without_trailing_dot_or_space(self):
+        name = self.name('A very long song title ' * 20)
+        self.assertLessEqual(len(name), 90 + len('.wav'))
+        self.assertFalse(name[:-4].endswith((' ', '.')))
+
+    def test_reserved_windows_names_are_made_safe(self):
+        self.assertEqual(self.name('CON'), '_CON.wav')
+
+    def test_unique_destination_numbers_collisions(self):
+        folder = self.tmp / 'Music'
+        folder.mkdir(parents=True)
+        (folder / 'Song.wav').write_bytes(b'x')
+        self.assertEqual(helper.unique_destination(folder, 'Song.wav').name, 'Song (2).wav')
+        (folder / 'Song (2).wav').write_bytes(b'x')
+        self.assertEqual(helper.unique_destination(folder, 'Song.wav').name, 'Song (3).wav')
+        self.assertEqual(helper.unique_destination(folder, 'Free.wav').name, 'Free.wav')
+
+
 class UrlTests(unittest.TestCase):
     def test_canonical(self):
         self.assertEqual(helper.canonical_video('https://youtu.be/' + VID), 'https://www.youtube.com/watch?v=' + VID)
@@ -458,7 +526,7 @@ class PipelineTests(Base):
         # the library's find_existing does not short-circuit this job.
         ident2, job2 = self.run_job(format='wav', artwork=True, vid='WA000000001')
         self.assertEqual(job2['state'], 'done', job2['message'])
-        wav = next(p for p in self.out.rglob('*.wav') if 'WA000000001' in p.name)
+        wav = Path(job2['folder']) / job2['filename']
         chunks = dict(wav_chunks(wav))
         self.assertIn(b'id3 ', chunks, 'WAV carries metadata/art in an ID3 chunk')
         self.assertIn(b'APIC', chunks[b'id3 '], 'the cover is embedded in the WAV itself')
@@ -471,8 +539,10 @@ class PipelineTests(Base):
         with mock.patch.object(helper, 'embed_wav_metadata', return_value=False):
             ident, job = self.run_job(format='wav', artwork=True, metadata=True, vid='WF000000001')
         self.assertEqual(job['state'], 'done', 'a metadata failure must not fail the download')
-        wav = next(p for p in self.out.rglob('*.wav') if 'WF000000001' in p.name)
+        wav = Path(job['folder']) / job['filename']
         self.assertNotIn(b'id3 ', [cid for cid, _ in wav_chunks(wav)], 'injection really failed')
+        self.assertIn('metadata', self.store.get(ident).get('metadata_error', ''),
+                      'the metadata failure is recorded on the job, audio preserved')
         self.assertEqual(list(self.out.rglob('*.cover.jpg')), [], 'no sidecar is written either way')
 
     def test_bpm_and_key_are_written_into_the_file_when_found(self):
@@ -487,7 +557,7 @@ class PipelineTests(Base):
         self.assertEqual(job['state'], 'done', job['message'])
         self.assertIn('BPM: 128', job['message'])
         self.assertIn('Key: Am', job['message'])
-        wav = next(p for p in self.out.rglob('*.wav') if 'BK000000001' in p.name)
+        wav = Path(job['folder']) / job['filename']
         id3 = dict(wav_chunks(wav))[b'id3 ']
         self.assertIn(b'TBPM', id3, 'BPM travels in an ID3 TBPM frame')
         self.assertIn(b'TKEY', id3, 'key travels in an ID3 TKEY frame')
@@ -504,7 +574,7 @@ class PipelineTests(Base):
             ident, job = self.run_job(metadata=True, vid='BC000000001')
         self.assertEqual(job['state'], 'done', job['message'])
         self.assertIn('BPM: 87 (alternative 174, contested)', job['message'])
-        wav = next(p for p in self.out.rglob('*.wav') if 'BC000000001' in p.name)
+        wav = Path(job['folder']) / job['filename']
         self.assertIn('87'.encode('utf-16'), dict(wav_chunks(wav))[b'id3 '])
 
     def test_rescued_bpm_is_never_written_to_the_file(self):
@@ -517,7 +587,7 @@ class PipelineTests(Base):
             ident, job = self.run_job(metadata=True, vid='BR000000001')
         self.assertEqual(job['state'], 'done', job['message'])
         self.assertNotIn('BPM:', job['message'])
-        wav = next(p for p in self.out.rglob('*.wav') if 'BR000000001' in p.name)
+        wav = Path(job['folder']) / job['filename']
         self.assertNotIn(b'TBPM', dict(wav_chunks(wav))[b'id3 '])
 
     def test_analysis_failure_does_not_fail_the_download(self):
@@ -527,7 +597,7 @@ class PipelineTests(Base):
                 mock.patch.object(helper, 'detect_key_segments', return_value=None):
             ident, job = self.run_job(metadata=True, vid='BF000000001')
         self.assertEqual(job['state'], 'done', job['message'])
-        wav = next(p for p in self.out.rglob('*.wav') if 'BF000000001' in p.name)
+        wav = Path(job['folder']) / job['filename']
         self.assertNotIn(b'TBPM', dict(wav_chunks(wav))[b'id3 '])
 
     def test_unsupported_format_rejected_at_the_native_host_boundary(self):
@@ -632,12 +702,15 @@ class PipelineTests(Base):
 
     def test_existing_destination_is_never_overwritten(self):
         ident = self.enqueue()
-        dest = self.out / 'Test Artist' / 'Singles' / f'Test Song [{VID}].wav'
+        dest = self.out / 'Test Artist' / 'Singles' / 'Test Song.wav'
         dest.parent.mkdir(parents=True)
         dest.write_bytes(b'RIFF' + b'k' * 200)            # user file, not in the index
         helper.process_job(ident)
         self.assertEqual(self.store.get(ident)['state'], 'done')
         self.assertEqual(dest.read_bytes(), b'RIFF' + b'k' * 200)
+        second = self.out / 'Test Artist' / 'Singles' / 'Test Song (2).wav'
+        self.assertTrue(second.is_file(), 'the download lands beside it under a (2) name, never over it')
+        self.assertEqual(self.store.get(ident)['filename'], 'Test Song (2).wav')
         self.assertEqual(list(self.out.rglob('.processing-*')), [])
 
     def test_validate_wav_rejects_truncated_output(self):
@@ -857,6 +930,18 @@ class LibraryScanTests(Base):
         found = helper.find_existing('abcdefghijk')
         self.assertTrue(found.is_file() and found.name == name)
         self.assertEqual(self.store.conn.execute('SELECT COUNT(*) FROM library').fetchone()[0], 1)
+
+    def test_clean_named_file_reindexes_from_embedded_source(self):
+        # Current clean filenames carry no id; after a database loss the scan must recover
+        # the video id from the embedded Source comment instead of skipping the file.
+        clean = self.out / 'Clean Artist' / 'Singles' / 'Clean Song.wav'
+        clean.parent.mkdir(parents=True)
+        make_wav(clean)
+        tags = {'title': 'Clean Song', 'artist': 'Clean Artist', 'album': 'Singles',
+                'source_url': 'https://www.youtube.com/watch?v=ZZZZZZZZZZZ'}
+        self.assertTrue(audio_core.embed_wav_metadata(clean, tags, None))
+        helper.reconcile_library()
+        self.assertEqual(helper.find_existing('ZZZZZZZZZZZ'), clean)
 
     def test_scan_runs_alongside_busy_queue_traffic_without_errors(self):
         self.make_wavs(3000)

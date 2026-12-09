@@ -57,9 +57,15 @@ def metadata_from_info(info, url):
         "title": val("track", "title") or "Untitled",
         "artist": val("artist", "artists", "creator", "uploader", "channel") or "Unknown artist",
         "album": val("album"),
+        "album_artist": val("album_artist"),
         "track_number": val("track_number"),
-        "date": val("release_date", "upload_date"),
+        "disc_number": val("disc_number"),
+        "disc_total": val("disc_total"),
+        "date": val("release_date", "release_year", "upload_date"),
         "genre": val("genre"),
+        "composer": val("composer"),
+        "publisher": val("publisher", "label"),
+        "isrc": val("isrc"),
         "source_url": url,
         "video_id": val("id"),
         "source_codec": val("acodec"),
@@ -104,8 +110,19 @@ def _metadata_args(tags, fmt):
         track = f"{track}/{tags['total_tracks']}"
     if track:
         args += ["-metadata", f"track={track}"]
-    if tags.get("disc_number"):
-        args += ["-metadata", f"disc={tags['disc_number']}"]
+    disc = str(tags.get("disc_number") or '')
+    if tags.get("disc_total") and disc.isdigit():
+        disc = f"{disc}/{tags['disc_total']}"
+    if disc:
+        args += ["-metadata", f"disc={disc}"]
+    # Composer/publisher/ISRC are rare in video metadata but are passed through whenever the
+    # source (or a MusicBrainz match) provides them; absent fields stay absent, never invented.
+    if tags.get("composer"):
+        args += ["-metadata", f"composer={tags['composer']}"]
+    if tags.get("publisher"):
+        args += ["-metadata", f"publisher={tags['publisher']}"]
+    if tags.get("isrc"):
+        args += ["-metadata", f"isrc={tags['isrc']}"]
     if tags.get("source_url"):
         args += ["-metadata", f"comment=Source: {tags['source_url']}"]
     if tags.get("bpm"):
@@ -940,8 +957,20 @@ def wav_id3_tag(tags, cover_bytes=None):
         track = f"{track}/{tags['total_tracks']}"
     if track:
         _text('TRCK', track)
-    if tags.get('disc_number'):
-        _text('TPOS', tags['disc_number'])
+    disc = str(tags.get('disc_number') or '')
+    if tags.get('disc_total') and disc.isdigit():
+        disc = f"{disc}/{tags['disc_total']}"
+    if disc:
+        _text('TPOS', disc)
+    _text('TCOM', tags.get('composer'))
+    _text('TPUB', tags.get('publisher'))
+    _text('TSRC', tags.get('isrc'))
+    if tags.get('source_url'):
+        # COMM (ISO-8859-1, language eng, empty description): the same source line the
+        # encoder writes for MP3/FLAC, so ID3-only readers (and the library scan's
+        # video-id recovery) find the provenance in the WAV tag too, not just in RIFF INFO.
+        comm = b'\x00eng\x00' + str(tags['source_url']).encode('ascii', 'ignore')
+        frames.extend(_id3_frame('COMM', comm))
     if tags.get('bpm') is not None:
         _text('TBPM', int(tags['bpm']))
     key = tags.get('key')
