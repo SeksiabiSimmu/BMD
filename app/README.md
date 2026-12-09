@@ -1,8 +1,8 @@
-# Brave Music Downloader — v2.6.1
+# Brave Music Downloader — v2.7.0
 
 Download only content you own or have permission to save. Output: **WAV (24-bit PCM), FLAC (24-bit lossless) or MP3 (320 kbps)**, chosen per download. Tags, BPM, musical key and cover artwork are embedded in the file for every format. Optional loudness normalization, conservative MusicBrainz matching, playlist queue and browser actions. A lossless export cannot restore the quality of lossy YouTube audio.
 
-> **Status: Windows-verified 2.6.1, with a follow-up clean-up pass.** The helper, the installer engine (now also the installation manager's assessment), the setup program's file container, the extension and the setup script are covered by the Python, JavaScript and C test suites in `tests/`. For 2.6.1 they were green on a real Windows 10 PC (Brave 158), where install, the installation manager, repair, diagnose, uninstall and a live download were verified end to end, and again on the cleaned-up tree. What still needs other machines: the power-loss cases, a PC without Brave, Windows 7 / 32-bit, the offline installer on a truly offline PC, and SmartScreen behavior of the unsigned file.
+> **Status: 2.7.0.** 2.6.1 was Windows-verified on a real Windows 10 PC (Brave 158), where install, the installation manager, repair, diagnose, uninstall and a live download were verified end to end. This tree passes the Python, JavaScript, browser (real Chromium/Brave builds, unpacked extension) and production-build suites; see `DEVELOPMENT.md` for the commands. What still needs other machines: the power-loss cases, a PC without Brave, Windows 7 / 32-bit, the offline installer on a truly offline PC, clean-VM install/upgrade, and SmartScreen behavior of the unsigned file.
 
 ## Install (Windows 10/11, 64-bit)
 

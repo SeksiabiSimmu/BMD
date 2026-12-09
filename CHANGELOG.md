@@ -1,13 +1,10 @@
 # Changelog
 
-## Unreleased
+## 2.7.0
 
-Not yet released: `VERSION` still reads 2.6.1 and the v2.6.1 tag below remains the
-current published release. A maintainer draft of the next release’s notes is kept
-in `RELEASE_NOTES.md`; the entries below summarise the verified working-tree
-changes that will go into it. The full BPM/key evidence base is
-`BPM_KEY_AUDIT.md` (Stages 1–8); figures quoted there are results of those
-evaluations, not guarantees for arbitrary audio.
+Detection you can interrogate, and a release you can reproduce. The full BPM/key
+evidence base is `BPM_KEY_AUDIT.md` (Stages 1–8); figures quoted there are results
+of those evaluations, not guarantees for arbitrary audio.
 
 ### Added
 - **Structured tempo result.** Detection now reports competing metrical
@@ -38,6 +35,12 @@ evaluations, not guarantees for arbitrary audio.
   shows a short reason (reload tab / helper unavailable / timed out …) instead of
   a bare “! Error”, detects an orphaned content copy after an extension reload,
   and treats a missing background reply as a failure rather than “already queued”.
+- **The installer no longer ships the Stage 5/6 research modules.** `beat_tracker.py`
+  and `timbre.py` stay in the tree with their experiments as evidence, but
+  production never imports them, so the payload excludes them (`RESEARCH_ONLY`
+  in `scripts/build_release.py`).
+- **Licensed under MIT.** The repository now carries a `LICENSE` file (MIT,
+  maintainer decision); bundled tools keep their own licenses.
 
 ### Fixed
 - **Mutating requests survive a helper that dies before answering.** A fresh
@@ -59,12 +62,22 @@ evaluations, not guarantees for arbitrary audio.
 - No permission, protocol or dependency changes. `tools.lock.json` pins are
   unchanged (Python 3.12.10, yt-dlp, Deno, FFmpeg; SHA-256 verified at install).
 
-### Known limitations of this unreleased state
-- Live in-browser verification of this exact build is still outstanding
-  (headless Chromium could not be run in the validation environment); the
-  Python/JS suites and real helper-path runs are the evidence. Installers remain
-  unsigned; SmartScreen behaviour is unverified. There is still no `LICENSE`
-  file (default copyright applies) — see `README.md`.
+### Tests
+- The browser suite now runs against real Chromium and Brave binaries
+  (Playwright, unpacked extension, isolated profiles): 16 checks cover MV3
+  registration, the service worker, permissions, page rendering, the content
+  script, and both helper states (absent, and installed against an isolated
+  temporary host). Separately, one framed protocol-level live download was run
+  through the native bridge against that temporary install. A stale
+  button-contract expectation in that suite (bare
+  “! Error” text and reset timing after the short-reason UI) was corrected to
+  the shipped behaviour; see `tests/test_browser.py`.
+
+### Known limitations
+- Installers remain unsigned; SmartScreen and antivirus behaviour on first run
+  are unverified on other machines — verify downloads against `SHA256SUMS.txt`
+  (see `SECURITY.md`). Clean-VM install/upgrade was validated through the
+  simulated installer suites, not a disposable VM.
 
 ## 2.6.1
 

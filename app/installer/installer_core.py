@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Brave Music Downloader 2.6.1: installer / uninstaller engine (stdlib only).
+"""Brave Music Downloader 2.7.0: installer / uninstaller engine (stdlib only).
 
 The native launcher only unpacks the bootstrap files and starts PowerShell; Setup.ps1 only
 bootstraps a verified portable Python and then runs this file. All risky logic (downloads,
@@ -50,14 +50,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bmdfs  # noqa: E402
 import payload_container  # noqa: E402
 
-VERSION = '2.6.1'
+VERSION = '2.7.0'
 HOST_NAME = 'com.bravemusic.downloader'
 EXTENSION_NAME = 'Brave Music Downloader'
 # 2.3.0 and earlier shipped the extension as "Brave Music Downloader (WAV)". An upgrade
 # over such an install must still be recognized, or setup would refuse to replace it.
 LEGACY_EXTENSION_NAMES = {'Brave Music Downloader (WAV)'}
 APP_ENTRIES = ('extension', 'helper', 'bridge', 'installer', 'python', 'tools',
-               'README.md', 'Uninstall.ps1', 'tools.lock.json')
+               'README.md', 'Uninstall.ps1', 'tools.lock.json', 'LICENSE')
 TOOL_FILES = ('yt-dlp.exe', 'deno.exe', 'ffmpeg.exe', 'ffprobe.exe')
 REQUIRED_PAYLOAD = ('extension/manifest.json', 'helper/native_host.py', 'helper/helper.py',
                     'helper/bmdfs.py', 'bridge/NativeLauncher.cs', 'installer/installer_core.py',

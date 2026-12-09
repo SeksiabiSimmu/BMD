@@ -360,7 +360,7 @@ class ExtensionInChromium(unittest.TestCase):
         self.addCleanup(dash.close)
         dash.click('.nav[data-page="diagnostics"]')
         dash.click('#checkDependencies')
-        # Connected state: the dashboard appends version and transport ("Connected · v2.6.1 · …"),
+        # Connected state: the dashboard appends version and transport ("Connected · v2.7.0 · …"),
         # so match the prefix; a refused connection is exactly "Disconnected". (This used to match
         # the whole text against the two bare words, which cannot ever be true while connected -
         # it only ever passed on a machine without a helper.)
@@ -423,12 +423,18 @@ class ExtensionInChromium(unittest.TestCase):
         page.goto('https://www.youtube.com/watch?v=dQw4w9WgXcQ')
         page.wait_for_selector('#' + BUTTON, timeout=15000)
         page.click('#' + BUTTON)
-        page.wait_for_function("() => document.getElementById('%s').textContent === '! Error'" % BUTTON, timeout=20000, polling=100)
+        # The button face now carries the short reason ("! Error — helper unavailable", or
+        # "run setup repair" when the detail surfaces without the retrying-in wording); the
+        # full detail stays in the title. A never-answered connection is replayed bounded
+        # (background MUTATING_DEADLINE_MS = 45 s), so the wait must outlast the deadline.
+        page.wait_for_function("() => /^! Error — (helper unavailable|run setup repair)$/.test(document.getElementById('%s').textContent)" % BUTTON, timeout=70000, polling=100)
         title = page.get_attribute('#' + BUTTON, 'title')
         self.assertIn('setup again to repair it', title)
         self.assertNotIn('before confirming', title, 'a request that was never sent has no unknown outcome')
+        # An error result dwells on the button for 12 s before resetting (content.js), so the
+        # reset wait must outlast that dwell.
         page.wait_for_function("() => document.getElementById('%s').textContent === '↓ Save' && !document.getElementById('%s').disabled" % (BUTTON, BUTTON),
-                               timeout=10000, polling=100)
+                               timeout=20000, polling=100)
 
     def test_zz_nothing_logged_an_error_a_warning_or_an_exception(self):
         # Runs last (hence the name): it reports what the worker and every page of the suite said.

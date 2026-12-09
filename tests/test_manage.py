@@ -109,7 +109,7 @@ class ManageStatusTests(unittest.TestCase):
 
     def test_the_probe_asks_the_installed_helper_its_own_version(self):
         # On a real PC an update was reported BROKEN ("the helper reports version 2.5.0,
-        # expected 2.6.1"): the round trip must expect the installed version - an older
+        # expected 2.7.0"): the round trip must expect the installed version - an older
         # helper is an update waiting to happen, not broken native messaging.
         layout, registry = build_install(self)
         (layout.app / 'bridge' / 'BraveMusicNativeHost.exe').write_bytes(b'MZ')

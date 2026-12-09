@@ -1,4 +1,4 @@
-# Brave Music Downloader 2.6.1 - setup script.
+# Brave Music Downloader 2.7.0 - setup script.
 #
 # The setup program (BraveMusicDownloader-Setup.exe) unpacks this file, the application archive and,
 # in the offline build, a Python archive into a private temporary folder and starts Windows
@@ -39,7 +39,7 @@ param(
     [switch]$AllowUnverified
 )
 
-$script:Version = '2.6.1'
+$script:Version = '2.7.0'
 $script:ExtensionId = 'lliokngbogdlnnjffdfgdjabpmjpobab'
 $script:StartMenuFolder = 'Brave Music Downloader'
 $script:LogFile = ''          # set by Invoke-Main; the engine gets a copy through --log-file
@@ -1271,7 +1271,7 @@ function Confirm-Uninstall([string]$Version) {
 
 # The manager loop: assess, show the component table, run the chosen operation, assess again.
 # Read-only until the user picks an action; the window stays open for repeated operations.
-# What an operation ended with - "Updated 2.5.0 -> 2.6.1." and the steps in Brave, or the reason
+# What an operation ended with - "Updated 2.6.1 -> 2.7.0." and the steps in Brave, or the reason
 # it failed - is the headline and the note above the fresh status, until the next re-check.
 # (The note used to be dropped when the status arrived: after a successful install nothing said
 # what to do in Brave, after a failed one nothing said why.)

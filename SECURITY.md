@@ -62,7 +62,7 @@ archive handling (`app/installer/`, `Setup.ps1`), the deletion boundaries in
 
 ## License
 
-No license file is included in this repository yet, so default copyright applies
-and no reuse rights are granted until the maintainer adds one. Bundled third-party
-tools (Python, yt-dlp, Deno, FFmpeg) keep their own licenses. Do not assume a
-license from the absence of this note — see the License section of `README.md`.
+Brave Music Downloader is released under the MIT License (see `LICENSE`).
+Bundled third-party tools (Python, yt-dlp, Deno, FFmpeg) keep their own
+licenses; their texts are not redistributed inside the installer payload
+beyond what the downloads themselves carry.

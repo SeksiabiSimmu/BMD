@@ -6,7 +6,7 @@ key and cover artwork embedded in the audio file itself. A Chromium (Brave) exte
 queues downloads; a small helper that runs on your own PC does the downloading and
 conversion. There is no server and no account.
 
-## Download — current version 2.6.1
+## Download — current published version 2.6.1
 
 **[⬇ BraveMusicDownloader-Setup.exe](https://github.com/SeksiabiSimmu/BMD/releases/download/v2.6.1/BraveMusicDownloader-Setup.exe)** (272 KB) — the current official release ([v2.6.1 release page](https://github.com/SeksiabiSimmu/BMD/releases/tag/v2.6.1)). Double-click it and follow Install below.
 
@@ -139,10 +139,14 @@ do not upload, tag, or publish without the maintainer's go-ahead.
 
 ## Status and known limitations
 
-This tree is version 2.6.1 (see `VERSION` and `CHANGELOG.md`).
+This tree is version 2.7.0 (see `VERSION` and `CHANGELOG.md`); the current
+published download above remains 2.6.1 until 2.7.0 is released.
 
-Install, repair, diagnostics, uninstall and live downloads were verified on a real
-Windows 10 PC with Brave. Still unverified (needs other machines/VMs): power-loss
+For 2.6.1, install, repair, diagnostics, uninstall and live downloads were verified
+on a real Windows 10 PC with Brave; 2.7.0 additionally passed the full local and
+CI suites, real-browser checks, a framed live download, and packaged
+2.6.1→2.7.0 upgrade/uninstall runs against temporary installs. Still unverified
+(needs other machines/VMs): power-loss
 during install, a truly offline PC for the offline installer, a PC without Brave,
 Windows 7/32-bit (refused with exit code 8), and SmartScreen behaviour of the
 unsigned installer. YouTube extraction depends on yt-dlp; when YouTube changes,
@@ -172,8 +176,8 @@ as best-effort measurements, not facts.
 
 ## License
 
-No license file is included in this repository yet, so default copyright applies
-and no reuse rights are granted until the maintainer adds one. The bundled
-third-party tools (Python, yt-dlp, Deno, FFmpeg) keep their own licenses.
+Brave Music Downloader is released under the MIT License — see
+[`LICENSE`](LICENSE). The bundled third-party tools (Python, yt-dlp, Deno,
+FFmpeg) keep their own licenses.
 
 Download only content you own or have permission to save.

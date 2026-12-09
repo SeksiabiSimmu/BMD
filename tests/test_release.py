@@ -175,10 +175,12 @@ class ReleaseBuildTests(unittest.TestCase):
         for required in ic.REQUIRED_PAYLOAD:
             self.assertIn(required, names)
         self.assertEqual(sorted({name.split('/')[0] for name in names}),
-                         ['README.md', 'Uninstall.ps1', 'bridge', 'extension', 'helper', 'installer', 'tools.lock.json'])
+                         ['LICENSE', 'README.md', 'Uninstall.ps1', 'bridge', 'extension', 'helper', 'installer', 'tools.lock.json'])
         self.assertFalse([n for n in names if n.startswith(('tests', 'scripts', 'docs', 'bench', 'installer/launcher/'))],
                          'the setup program\'s own sources are compiled in, not installed')
         self.assertIn('bridge/setup.ico', names)
+        for research in br.RESEARCH_ONLY:      # Stage 5/6 evidence stays in the tree, never ships
+            self.assertNotIn('helper/' + Path(research).name, names)
         self.assertEqual(stored['tools.lock.json'], (ROOT / 'tools.lock.json').read_bytes())
         self.assertNotIn('Setup.ps1', names)                    # Setup.ps1 travels next to the zip
         for name in names:                                      # every file is exactly the one in the tree

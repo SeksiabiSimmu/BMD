@@ -24,7 +24,7 @@ in [`README.md`](README.md). This file is the developer map.
 | Setup program | `app/installer/launcher/` (C, built with Zig) + `Setup.ps1` | Single-file exe: verifies and unpacks the payload, then runs the PowerShell manager UI, which calls the engine. |
 | Payload format | `app/installer/payload_container.py` ↔ `launcher_core.c` | `BMDPKG` container appended to the setup PE; both sides must stay byte-compatible (`tests/test_container.py`). |
 | Tools pin | `tools.lock.json` | Pinned Python/yt-dlp/Deno/FFmpeg versions + SHA-256; refreshed only by `scripts/refresh_tool_lock.py`. |
-| Research modules | `app/helper/beat_tracker.py`, `app/helper/timbre.py` | Experimental Stage 5/6 components. **Not imported by production code**; kept with their experiments/tests as evidence. See `BPM_KEY_AUDIT.md`. |
+| Research modules | `app/helper/beat_tracker.py`, `app/helper/timbre.py` | Experimental Stage 5/6 components. **Not imported by production code** and excluded from the installer payload (`RESEARCH_ONLY` in `scripts/build_release.py`); kept in the tree with their experiments/tests as evidence. See `BPM_KEY_AUDIT.md`. |
 
 ## Download flow
 

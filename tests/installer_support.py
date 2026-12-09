@@ -75,7 +75,8 @@ def make_payload(folder, extra=None, drop=()):
              'helper/native_host.py': '#host', 'helper/helper.py': '#h', 'helper/bmdfs.py': '#fs',
              'bridge/NativeLauncher.cs': '// launcher', 'installer/installer_core.py': '#core',
              'installer/payload_container.py': '#container',
-             'README.md': 'readme', 'Uninstall.ps1': '# un', 'tools.lock.json': '{}'}
+             'README.md': 'readme', 'Uninstall.ps1': '# un', 'tools.lock.json': '{}',
+             'LICENSE': 'MIT License (fake payload fixture)'}
     files.update(extra or {})
     for name in drop:
         files.pop(name, None)

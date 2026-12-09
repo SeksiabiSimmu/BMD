@@ -1,4 +1,4 @@
-"""Brave Music Downloader 2.6.1: native-messaging stdio host.
+"""Brave Music Downloader 2.7.0: native-messaging stdio host.
 
 Launched by the Windows native launcher. Stdout carries ONLY little-endian
 length-prefixed JSON messages; everything else goes to stderr.

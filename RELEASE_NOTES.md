@@ -1,4 +1,4 @@
-# Brave Music Downloader — release notes (draft for maintainer review, not published)
+# Brave Music Downloader 2.7.0 — release notes
 
 ## What's new
 
@@ -25,6 +25,16 @@
   because optional analysis could not run.
 - Rescued low-confidence tempo readings (very soft tracks) are reported
   internally with low confidence and are **never** written to TBPM.
+- Mutating requests whose connection died before the helper ever answered are
+  now replayed (bounded: 5 tries / 45 s) instead of being reported lost; a
+  connection that answered keeps the single-replay behaviour.
+- The YouTube page button shows a short error reason on its face (helper
+  unavailable, run setup repair, reload tab) with the full detail in its
+  tooltip/accessible name, and detects an orphaned content copy after an
+  extension reload.
+- The installer payload no longer ships the Stage 5/6 research modules
+  (`beat_tracker.py`, `timbre.py`); they remain in the source tree with their
+  experiments as evidence.
 - Release gates now also cover the root README version statement; a Windows
   CRLF false-alarm in that gate was fixed in the test harness.
 
@@ -41,7 +51,9 @@
 
 ## Installation changes
 
-None. Native messaging, permissions and the download workflow are unchanged.
+None to the flow: per-user install, transactional setup, repair and upgrade
+behaviour are unchanged. This release is published under the MIT License
+(see `LICENSE`).
 
 ## Dependencies
 
@@ -56,12 +68,18 @@ dependencies; the helper remains standard-library Python.
 - Windows 10/11 64-bit; Brave is the tested browser (other Chromium-based
   browsers use the same unpacked-extension flow).
 
+## Validation for this release
+
+- Python, JavaScript, browser (real Chromium and Brave builds with the
+  unpacked extension, isolated profiles) and production-build suites pass;
+  the build is reproducible (two clean builds, identical SHA-256 sums).
+- One live end-to-end download was run against an isolated temporary install
+  (browser protocol framing through the native bridge to a real WAV encoding).
+- Clean-VM install/upgrade was validated through the automated installer
+  suites, not a disposable VM.
+
 ## Known limitations
 
-- Live in-browser verification of this exact build is still outstanding
-  (headless Chromium could not be run in the validation environment);
-  unit/integration suites and real helper-path runs pass (85 app tests,
-  48/52 synthetic BPM audit, 36/36 synthetic key audit).
-- Installers are unsigned; SmartScreen behaviour on first run is unverified.
-- No LICENSE file is included yet — default copyright applies until the
-  maintainer adds one (see README).
+- Installers are unsigned; SmartScreen behaviour on first run is unverified
+  on other machines. Verify downloads against `SHA256SUMS.txt`.
+- The extension is loaded unpacked (Developer mode); there is no store listing.

@@ -103,7 +103,8 @@ PowerShell suites (several tests pin the literal):
 - `app/helper/helper.py` (`VERSION`)
 - `app/installer/installer_core.py` (`VERSION`)
 - `Setup.ps1` (`$script:Version`)
-- `app/installer/launcher/setup_version.h` (`SETUP_VERSION_TEXT`)
+- `app/installer/launcher/setup_version.h` (`SETUP_VERSION_TEXT` plus the
+  `SETUP_VER_MAJOR`/`MINOR`/`PATCH` defines the PE version resources compile from)
 - `app/installer/launcher/setup.manifest` (`assemblyIdentity version`)
 - `CHANGELOG.md` (new top `## x.y.z` section — the first version heading wins)
 - `app/README.md` (title version) and `README.md` (“This tree is version …”)

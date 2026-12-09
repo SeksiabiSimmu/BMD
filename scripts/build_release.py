@@ -48,9 +48,13 @@ from pe_tools import pe_info, program_problems  # noqa: E402
 PAYLOAD = [('app/extension', 'extension'), ('app/helper', 'helper'), ('app/installer', 'installer'),
            ('app/installer/launcher/setup.ico', 'bridge/setup.ico'),
            ('app/bridge/NativeLauncher.cs', 'bridge/NativeLauncher.cs'), ('app/README.md', 'README.md'),
-           ('app/Uninstall.ps1', 'Uninstall.ps1'), ('tools.lock.json', 'tools.lock.json')]
+           ('app/Uninstall.ps1', 'Uninstall.ps1'), ('tools.lock.json', 'tools.lock.json'),
+           ('LICENSE', 'LICENSE')]               # MIT: the notice travels with every distribution
 # The setup program's own sources are compiled into the exe; they are not installed.
 NOT_INSTALLED = ('app/installer/launcher/',)
+# Stage 5/6 research modules (BPM_KEY_AUDIT.md): measured, kept in the tree with their
+# experiments as evidence, but production never imports them, so they are not installed.
+RESEARCH_ONLY = ('app/helper/beat_tracker.py', 'app/helper/timbre.py')
 # Windows PowerShell 5.1 reads a script without byte-order mark as ANSI text: these must be ASCII.
 SCRIPTS = ('Setup.ps1', 'app/Uninstall.ps1')
 FORBIDDEN_SUFFIXES = {'.exe', '.dll', '.pyd', '.pyc', '.so', '.msi', '.obj', '.o', '.lib', '.res', '.pdb'}
@@ -122,6 +126,8 @@ def collect(source):
             if path.suffix.lower() in FORBIDDEN_SUFFIXES:
                 raise ReleaseError(f'Binary files must not be bundled: {path.relative_to(source).as_posix()}')
             if not listed and path.relative_to(source).as_posix().startswith(NOT_INSTALLED):
+                continue
+            if path.relative_to(source).as_posix() in RESEARCH_ONLY:
                 continue
             name = dest if listed else f'{dest}/{path.relative_to(base).as_posix()}'
             entries.append((name, path))
