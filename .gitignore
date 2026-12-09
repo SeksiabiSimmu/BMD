@@ -5,6 +5,7 @@ dist/
 dist-check/
 .zig-cache/
 .release-cache/
+.serena/
 node_modules/
 .vscode/
 .venv/

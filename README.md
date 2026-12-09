@@ -89,9 +89,9 @@ extension only sees YouTube pages.
   `Setup.exe /SELFTEST` checks a file's contents without installing anything.
 - Please report vulnerabilities privately via the repository's GitHub
   **Report a vulnerability** feature (Security tab), with version, install method,
-  and reproduction steps. The sensitive surfaces are the installer's download
-  verification and archive handling, the deletion boundaries in
-  `app/helper/bmdfs.py`, the native-messaging protocol in
+  and reproduction steps — see [`SECURITY.md`](SECURITY.md). The sensitive surfaces
+  are the installer's download verification and archive handling, the deletion
+  boundaries in `app/helper/bmdfs.py`, the native-messaging protocol in
   `app/helper/native_host.py`, and the service worker's sender checks in
   `app/extension/background.js`.
 
@@ -110,34 +110,29 @@ install; the single-file setup gains its payload from the container defined in
 ## Build and test
 
 Requirements: Python 3.12+, Zig 0.14.1, Node 20+ (JavaScript tests), FFmpeg/ffprobe
-(audio-pipeline tests), PowerShell 7 (`pwsh`, setup-script tests). Playwright's
-Chromium is needed only for the browser suite. Run the binary-icon restore once
-after cloning:
-
-```
-python scripts/restore_binaries.py
-PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -t tests
-node --test tests/js/poller.test.js tests/js/background.test.js tests/js/popup.test.js \
-           tests/js/dashboard.test.js tests/js/content.test.js tests/js/shared.test.js
-python scripts/check_extension.py app/extension
-python scripts/build_release.py --out dist --require-pinned
-```
-
-Suites that need a missing tool skip with their reason; they never count as a
-pass — set `BMD_TEST_BROWSER=1` to turn a missing browser into a failure. Payload
-files must stay LF-only and the PowerShell scripts ASCII-only; the release build
-refuses the tree otherwise. Two builds from the same sources, Zig version and
-tool lock produce byte-identical installers — build twice and compare
-`SHA256SUMS.txt` to verify.
+(audio-pipeline tests), PowerShell 7 (`pwsh`, setup-script tests); Playwright's
+Chromium only for the browser suite. Full instructions — setup, test suites, the
+release build, debugging and conventions — are in
+[`DEVELOPMENT.md`](DEVELOPMENT.md). In short: run
+`python scripts/restore_binaries.py` once after cloning, then
+`PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -t tests`,
+`node --test tests/js/poller.test.js tests/js/background.test.js tests/js/popup.test.js tests/js/dashboard.test.js tests/js/content.test.js tests/js/shared.test.js`
+and `python scripts/check_extension.py app/extension`. Suites that need a missing
+tool skip with their reason; they
+never count as a pass. Payload files must stay LF-only and the PowerShell scripts
+ASCII-only; the release build refuses the tree otherwise.
 
 Contributions: work on a branch, keep changes small, and never report a test
-result you did not run. Match the surrounding code's naming and comment style.
+result you did not run. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Releasing
 
 `python scripts/build_release.py --out dist --require-pinned` writes both setup
 files, the extension zip, `Application.zip` + `Setup.ps1`, `SHA256SUMS.txt` and
-`release.json` into `dist/`. Nothing is signed by the build; signing the finished
+`release.json` into `dist/`. Building first removes the previous release's
+`BraveMusicDownloader-*` files from the output folder, so only the newest
+release is ever kept there — do not accumulate per-version copies of the
+outputs elsewhere either. Nothing is signed by the build; signing the finished
 installers with `signtool` afterwards is the documented last step, after which
 the sums must be regenerated. Publishing a release is a separate, explicit step:
 do not upload, tag, or publish without the maintainer's go-ahead.
@@ -152,6 +147,28 @@ during install, a truly offline PC for the offline installer, a PC without Brave
 Windows 7/32-bit (refused with exit code 8), and SmartScreen behaviour of the
 unsigned installer. YouTube extraction depends on yt-dlp; when YouTube changes,
 install a newer setup to refresh the pinned tools.
+
+BPM and key are measured from the audio, and both can be wrong or refused. Tempo
+has competing metrical interpretations (a track read at 87 BPM may equally be
+heard at 174); when the evidence cannot settle it, the completion notice says the
+reading is contested and names the alternative, and the confidence shown is a
+score, not a calibrated probability. Key detection refuses to name a key when the
+harmony is ambiguous — on a 600-track real-world EDM benchmark it answered 46%
+of tracks and was exact on about a quarter of all tracks (about half of the
+answered ones), versus perfect scores on synthetic test tones. Treat both tags
+as best-effort measurements, not facts.
+
+## Documentation
+
+| Document | Contents |
+| --- | --- |
+| [`app/README.md`](app/README.md) | Installation, command-line options, uninstall, troubleshooting (installed with the app) |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Components, download flow, installer chain, invariants |
+| [`DEVELOPMENT.md`](DEVELOPMENT.md) | Setup, tests, build, debugging, conventions, version-bump checklist |
+| [`SECURITY.md`](SECURITY.md) | Vulnerability reporting, data handling, security model |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Contribution short version |
+| [`CHANGELOG.md`](CHANGELOG.md) | Version history |
+| [`BPM_KEY_AUDIT.md`](BPM_KEY_AUDIT.md) | BPM/key detection audit: eight stages, experiments, validation results and limitations |
 
 ## License
 

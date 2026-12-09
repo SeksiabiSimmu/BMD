@@ -42,7 +42,7 @@ function harness(opts = {}) {
   const messageResponder = opts.onMessage ?? (() => ({ added: true, message: 'Queued' }));
   const chrome = {
     runtime: {
-      id: 'ext-id',
+      id: opts.runtimeId === undefined ? 'ext-id' : opts.runtimeId,
       sendMessage: (message) => { sent.push(message); return Promise.resolve(messageResponder(message)); },
     },
   };
@@ -200,6 +200,51 @@ test('if sendMessage throws, the button shows ! Error without crashing the page'
   await btn.click();
   await h.flush();
   assert.match(btn.textContent, /Error/);
+});
+
+test('a missing reply is an error on the button face, not a false ✓ Exists', async () => {
+  // Regression: a reply-less sendMessage (the background ignored the sender or went away)
+  // resolved undefined, whose falsy added count read as "already saved".
+  const h = harness({ onMessage: () => undefined });
+  await h.flush();
+  const btn = h.button();
+  await btn.click();
+  await h.flush();
+  assert.match(btn.textContent, /! Error — reload tab/);
+  assert.match(btn.title, /did not answer/);
+});
+
+test('the short reason is on the button face and the full detail stays in the title', async () => {
+  // Regression: the button showed only "! Error"; the reason was solely in the tooltip, so a
+  // person clicking saw an unexplained error.
+  for (const [message, short, full] of [
+    ['The helper disconnected before confirming this action. Check the queue before trying again.', /helper lost/, /before confirming/],
+    ['Native helper unavailable; retrying in 4s. Run the Brave Music Downloader setup again to repair it.', /helper unavailable/, /retrying in/],
+    ['Specified native messaging host not found. Run the Brave Music Downloader setup again to repair it.', /helper missing/, /not found/],
+  ]) {
+    const h = harness({ onMessage: () => ({ error: message }) });
+    await h.flush();
+    const btn = h.button();
+    await btn.click();
+    await h.flush();
+    assert.match(btn.textContent, short, message);
+    assert.match(btn.title, full, message);
+  }
+});
+
+test('an orphaned copy labels its existing button without a click and injects nothing new', async () => {
+  const h = harness();
+  await h.flush();
+  const btn = h.button();
+  assert.ok(btn);
+  h.chrome.runtime.id = undefined;   // the extension was reloaded under this tab's old script
+  h.fireInterval();
+  await h.flush();
+  assert.match(btn.textContent, /! Error — reload tab/);
+  assert.match(btn.title, /Reload this YouTube tab/);
+  const fresh = harness({ runtimeId: null });
+  await fresh.flush();
+  assert.equal(fresh.button(), null, 'a copy that starts orphaned never paints a working-looking button');
 });
 
 test('SPA navigation (yt-navigate-finish) re-runs refresh and re-injects after the host changes', async () => {

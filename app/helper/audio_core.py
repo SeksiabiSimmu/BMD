@@ -158,13 +158,14 @@ def encode_command(source, destination, tags, fmt, normalize, rate, measurements
 
 
 # ----------------------------------------------------------------- tempo and key ----
-# Both come from one decode of the first seconds: mono 8 kHz float PCM on a pipe. No extra
-# tools, no numpy. The tempo is the periodicity of the onset envelope; the key is the
+# Both come from one decode of the opening minutes: mono 8 kHz float PCM on a pipe. No extra
+# tools, no numpy. The tempo is the onset envelope's Fourier tempogram, aggregated over 30 s
+# windows so a drumless intro or a breakdown does not decide the answer; the key is the
 # pitch-class balance (Goertzel probes at the 12 pitch classes over four octaves, the bass
-# weighted most) matched against the Krumhansl-Kessler major/minor profiles. MusicBrainz
-# holds neither value, so they are measured.
+# weighted most) matched against the Krumhansl-Kessler major/minor profiles over blocks spread
+# through the same audio. MusicBrainz holds neither value, so they are measured.
 DECODE_RATE = 8000
-DECODE_SECONDS = 30
+DECODE_SECONDS = 120
 
 
 def decode_mono(job_command, job_id, source, ffmpeg='ffmpeg', max_seconds=DECODE_SECONDS):
@@ -177,6 +178,69 @@ def decode_mono(job_command, job_id, source, ffmpeg='ffmpeg', max_seconds=DECODE
         return None
     n = len(output) // 4
     return struct.unpack_from(f'<{n}f', output) if n > 0 else None
+
+
+# Tracks longer than this are sampled at distributed windows instead of only their opening
+# minutes: long electronic intros and delayed drum entrances otherwise decide the answer.
+_SEGMENT_THRESHOLD_SECONDS = 150
+
+
+def probe_duration(job_command, job_id, source, ffprobe='ffprobe'):
+    """Track duration in seconds via ffprobe, or None when it cannot be determined."""
+    args = [ffprobe, "-v", "error", "-show_entries", "format=duration",
+            "-of", "default=nw=1:nk=1", str(source)]
+    try:
+        rc, output = job_command(job_id, args, 30, binary=True)
+        if rc:
+            return None
+        duration = float(output.decode('utf-8', 'replace').splitlines()[0])
+        return duration if duration > 0 else None
+    except (ValueError, IndexError, UnicodeDecodeError, OSError):
+        # OSError covers a missing ffprobe executable (FileNotFoundError from the runner):
+        # duration is best-effort here - callers fall back to the opening stretch.
+        return None
+
+
+def decode_window(job_command, job_id, source, start_seconds, seconds=30, ffmpeg='ffmpeg'):
+    """Decode one seeked stretch of mono float PCM. Returns a float tuple, or None."""
+    args = [ffmpeg, "-hide_banner", "-nostdin", "-ss", f"{start_seconds:.3f}", "-i", str(source),
+            "-map", "0:a:0", "-vn", "-ac", "1", "-ar", str(DECODE_RATE), "-t", str(seconds),
+            "-f", "f32le", "pipe:1"]
+    try:
+        rc, output = job_command(job_id, args, 180, binary=True)
+    except OSError:
+        return None
+    if rc or len(output) < DECODE_RATE * 4:
+        return None
+    n = len(output) // 4
+    return struct.unpack_from(f'<{n}f', output) if n > 0 else None
+
+
+def decode_segments(job_command, job_id, source, ffmpeg='ffmpeg', ffprobe='ffprobe'):
+    """Decode [(offset_seconds, samples)] representative stretches of the track.
+
+    Short tracks decode as one opening stretch (the historical behaviour). Longer tracks are
+    sampled with 30 s windows spread from beginning to end, so the analysis hears the main
+    sections rather than only a long intro.
+    """
+    duration = probe_duration(job_command, job_id, source, ffprobe=ffprobe)
+    if duration is None or duration <= _SEGMENT_THRESHOLD_SECONDS:
+        try:
+            samples = decode_mono(job_command, job_id, source, ffmpeg=ffmpeg)
+        except OSError:
+            return []
+        return [(0.0, samples)] if samples else []
+    window = float(_BPM_WINDOW_SECONDS)
+    count = 4 if duration > 240 else 3
+    last_start = max(0.0, duration - window)
+    starts = [round(last_start * i / (count - 1), 3) for i in range(count)]
+    segments = []
+    for start in starts:
+        samples = decode_window(job_command, job_id, source, start, _BPM_WINDOW_SECONDS,
+                                ffmpeg=ffmpeg)
+        if samples:
+            segments.append((start, samples))
+    return segments
 
 
 def _rms_envelope(samples, frame=256, hop=128):
@@ -193,42 +257,498 @@ def _rms_envelope(samples, frame=256, hop=128):
             for i in range(0, n - frame + 1, hop)]
 
 
-def detect_bpm(samples, min_bpm=60, max_bpm=200):
-    """Estimate the tempo from the onset envelope's autocorrelation. Returns an int, or None."""
+def _goertzel_mag(data, frequency_hz, rate):
+    """Magnitude of one DFT bin, by Goertzel recurrence (the envelope is short)."""
+    coefficient = 2 * math.cos(2 * math.pi * frequency_hz / rate)
+    s1 = s2 = 0.0
+    for v in data:
+        s0 = v + coefficient * s1 - s2
+        s2 = s1
+        s1 = s0
+    return math.sqrt(max(0.0, s1 * s1 + s2 * s2 - coefficient * s1 * s2))
+
+
+# A tempo is only reported when some candidate stands this far above the average candidate:
+# white noise reaches ~2.6x, real pulse patterns exceed 10x (measured on synthetic ground truth).
+BPM_MIN_STRENGTH = 5.0
+# Preferring the slower octave needs the subharmonic to score at least this fraction of the peak.
+BPM_SUBHARMONIC_RATIO = 0.8
+# Double-time arbitration (see _detect_window): all three cues must agree before the peak is
+# halved, because each alone also fires on genuine fast tempos (measured on synthetic ground
+# truth: genuine four-floor sits at harm-ratio ~0.29 and offbeat-ratio ~1.0; genuine DnB/rock
+# at offbeat-ratio 0.45-0.48; the doubled slow patterns at harm-ratio 0.59-0.71 with
+# offbeat-ratio 0.31-0.41. The threshold sits in the measured gap; a 72 BPM hip-hop pattern
+# at offbeat-ratio 0.45 is knowingly left doubled rather than endangering genuine 174.)
+BPM_OCTAVE_HARM_MIN = 0.55      # half-tempo candidate must reach this fraction of the peak score
+BPM_OFFBEAT_RATIO_MAX = 0.42    # mean onset at offbeats must be at most this fraction of on-beat
+BPM_ALT_RATIO = 0.55            # an octave rival this strong is reported as the alternative tempo
+BPM_CONTESTED_RATIO = 0.70      # ... and at this fraction the result counts as contested
+# Swing arbitration (see _swing_deviation): a swung subdivision sits measurably off the straight
+# midpoint. Measured: straight patterns fold to deviation 0 bins, a 0.62-swing synth pattern and
+# a real swung jazz track to 1-3 bins (of 16 per beat), with the true beat's harm score at
+# 0.58-0.98 of the doubled peak. Genuine fast straight tempos score harm-ratio ~0.29, so the
+# harm gate - not the phase - is what protects them.
+BPM_SWING_HARM_MIN = 0.55       # ... for the half-tempo (double-time) swing reading
+BPM_SWING_TRIPLET_HARM_MIN = 0.8  # ... and this much stronger for the third-tempo reading
+BPM_SWING_SEC_MIN = 0.15        # subdivision must carry at least this fraction of beat strength
+# Soft-music rescue: windows whose peak fails the strength gate still vote, but only when at
+# least three of them independently agree (white-noise peaks scatter; a real soft pulse does not).
+BPM_RESCUE_MIN_WINDOWS = 3
+BPM_RESCUE_MIN_EVIDENCE = 2.5
+_BPM_WINDOW_SECONDS = 30
+_BPM_LONG_SECONDS = 35          # audio longer than this is analysed window by window
+# Supported detection range (40 was measured and rejected: a sparse genuine 85 BPM pattern,
+# whose onsets articulate only every second beat, collapses to 42.5 under the subharmonic
+# preference - envelope-identical to a genuine 40. The 50 floor keeps 85 safe; slower pulses
+# fold to double tempo and are documented as out of range). TBPM carries the value as found.
+BPM_RANGE = (50, 300)
+
+
+def _tempo_prior(bpm):
+    """Mild musical prior (~110 BPM tapping centre, 0.8-octave spread), used only to arbitrate
+    between octave rivals that already agree on the other cues."""
+    return math.exp(-0.5 * (math.log2(bpm / 110.0) / 0.8) ** 2)
+
+
+def _offbeat_ratio(env, slow_bpm, frame_rate):
+    """Mean onset strength at the eighth-note offbeats of `slow_bpm`, relative to its beats.
+
+    When a slow pattern was read at double tempo, the offbeat positions of the true beat hold
+    only hats or nothing; at a genuine fast tempo every candidate beat carries an onset.
+    """
+    period = 60 * frame_rate / slow_bpm
+    window = max(1, int(0.18 * period))
+    n = len(env)
+    on_sum = on_count = off_sum = off_count = 0
+    k = 0
+    while True:
+        for centre, is_beat in ((int(round(k * period)), True), (int(round((k + 0.5) * period)), False)):
+            for i in range(centre - window, centre + window + 1):
+                if 0 <= i < n:
+                    if is_beat:
+                        on_sum += env[i]
+                        on_count += 1
+                    else:
+                        off_sum += env[i]
+                        off_count += 1
+        k += 1
+        if k * period - window >= n and (k + 0.5) * period - window >= n:
+            break
+    on_mean = on_sum / on_count if on_count else 0.0
+    return (off_sum / off_count / on_mean) if on_mean > 0 and off_count else 1.0
+
+
+def _swing_deviation(env, bpm, frame_rate):
+    """Where the subdivisions of `bpm` actually sit: (deviation in 16ths of a beat, strength).
+
+    The envelope is folded at the candidate beat period (16 phase bins); the strongest bin is
+    the beat (tracks need not start on beat 1), and the strongest bin a quarter-to-three-quarter
+    beat later is the subdivision. Straight subdivisions sit exactly half a beat after the beat
+    (deviation 0); swung ones sit late (deviation 1-3 bins). Returns (bins, sec/beat strength).
+    """
+    period = 60 * frame_rate / bpm
+    bins = [0.0] * 16
+    counts = [0] * 16
+    for i, value in enumerate(env):
+        slot = int(((i / period) % 1.0) * 16)
+        bins[slot] += value
+        counts[slot] += 1
+    profile = [bins[i] / counts[i] if counts[i] else 0.0 for i in range(16)]
+    beat = max(range(16), key=lambda i: profile[i])
+    if profile[beat] <= 0:
+        return 0, 0.0
+    offset = max(range(4, 13), key=lambda k: profile[(beat + k) % 16])
+    return abs(offset - 8), profile[(beat + offset) % 16] / profile[beat]
+
+
+def _accent_modulation(env, bpm, frame_rate):
+    """Per-cycle onset amplitudes: (period-4 modulation, period-2 modulation,
+    every-4th-cycle accent ratio, every-2nd-cycle accent ratio), all normalized.
+
+    A pure eighth-note pulse read at its subdivision rate accents every fourth cycle;
+    a genuine fast tempo accents every second cycle at most (clap on 2 and 4). Two views
+    of the same accent structure are measured because each alone is generator-sensitive:
+    the modulation spectrum (subdivision pulses: period-4 depth 0.11-0.18, ratio to
+    period-2 of 2.9-10.7; genuine four-floor 200-300: ratio 0.56-2.03) and the direct
+    accent ratio (subdivision pulses 1.3-2.3 with accent4 >= 1.3x accent2; genuine
+    patterns keep accent2 dominant or accent4 near 1). Used only as a final guard,
+    with the tempo prior's agreement required.
+    """
+    period = 60 * frame_rate / bpm
+    window = max(1, int(0.18 * period))
+    amps = []
+    k = 0
+    n = len(env)
+    while int(round(k * period)) + window < n:
+        centre = int(round(k * period))
+        amps.append(max(env[max(0, centre - window):centre + window + 1]))
+        k += 1
+    if len(amps) < 16:
+        return 0.0, 0.0, 1.0, 1.0
+    mean_amp = sum(amps) / len(amps) or 1.0
+
+    def modulation(freq):
+        re = sum(a * math.cos(2 * math.pi * freq * i) for i, a in enumerate(amps))
+        im = -sum(a * math.sin(2 * math.pi * freq * i) for i, a in enumerate(amps))
+        return math.hypot(re, im) / (len(amps) * mean_amp)
+
+    def accent(period_cycles):
+        best = 1.0
+        for rotation in range(period_cycles):
+            chosen = [a for i, a in enumerate(amps) if i % period_cycles == rotation]
+            rest = [a for i, a in enumerate(amps) if i % period_cycles != rotation]
+            if chosen and rest and sum(rest) > 0:
+                best = max(best, (sum(chosen) / len(chosen)) / (sum(rest) / len(rest)))
+        return best
+
+    return modulation(0.25), modulation(0.5), accent(4), accent(2)
+
+
+def _detect_window(samples, min_bpm, max_bpm):
+    """One tempogram reading over a single stretch of audio. Returns a dict or None.
+
+    A reading whose peak fails the strength gate is still returned, flagged `gated`: soft
+    music has a real peak with weak evidence, and several such windows agreeing is itself
+    evidence (see the rescue path in _aggregate_windows). Silence/DC still return None.
+    """
     rms = _rms_envelope(samples)
     if len(rms) < 17:
         return None
-    # The onset envelope is the positive change of the energy: beats show up as peaks. A steady
-    # signal has no onsets; float rounding would otherwise look like periodicity.
+    # A steady signal has no onsets; float rounding would otherwise look like periodicity.
     env = [max(0.0, b - a) for a, b in zip(rms, rms[1:])]
     if max(env) < 0.05 * (sum(rms) / len(rms) or 1.0):
         return None
     mean = sum(env) / len(env)
     centred = [e - mean for e in env]
     frame_rate = DECODE_RATE / 128.0
-    min_lag = max(2, int(60 * frame_rate / max_bpm))
-    max_lag = min(len(centred) // 2, int(60 * frame_rate / min_bpm))
-    scores = []
-    for lag in range(min_lag, max_lag + 1):
-        scores.append(sum(a * b for a, b in zip(centred, centred[lag:])))
-    if not scores or max(scores) <= 0:
-        return None
-    peak = scores.index(max(scores))
-    # A parabola through the peak's neighbourhood reads the period between two frames.
-    shift = 0.0
-    if 0 < peak < len(scores) - 1:
-        left, mid, right = scores[peak - 1], scores[peak], scores[peak + 1]
+    step = 0.5
+    grid = [min_bpm + step * i for i in range(int((max_bpm - min_bpm) / step) + 1)]
+    magnitudes = {bpm: _goertzel_mag(centred, bpm / 60.0, frame_rate) for bpm in grid}
+
+    def score(bpm):
+        return (magnitudes[bpm]
+                + 0.5 * _goertzel_mag(centred, 2 * bpm / 60.0, frame_rate)
+                + 0.33 * _goertzel_mag(centred, 3 * bpm / 60.0, frame_rate))
+
+    scores = {bpm: score(bpm) for bpm in grid}
+    raw_peak = max(scores, key=scores.get)
+    peak = raw_peak
+    mean_mag = sum(magnitudes.values()) / len(magnitudes)
+    mean_score = sum(scores.values()) / len(scores)
+    gated = magnitudes[peak] < BPM_MIN_STRENGTH * mean_mag \
+        and scores[peak] < BPM_MIN_STRENGTH * mean_score
+    evidence = scores[raw_peak] / mean_score if mean_score else 0.0
+    # Swing arbitration: when subdivisions sit measurably off the straight midpoint of a
+    # slower candidate that itself scores strongly, the fast peak is swung subdivision
+    # energy, not the beat. A one-bin deviation also needs the tempo prior's support; two
+    # or more bins stand on their own (genuine fast straight tempos are kept out by the
+    # harm-score gate, which they fail at ~0.29).
+    swung = False
+    for divisor, harm_min in ((2, BPM_SWING_HARM_MIN), (3, BPM_SWING_TRIPLET_HARM_MIN)):
+        candidate = min(grid, key=lambda bpm: abs(bpm - peak / divisor))
+        if candidate < min_bpm or candidate == peak or scores[candidate] < harm_min * scores[peak]:
+            continue
+        deviation, sec_strength = _swing_deviation(env, candidate, frame_rate)
+        if deviation == 0 or sec_strength < BPM_SWING_SEC_MIN:
+            continue
+        if deviation < 2 and _tempo_prior(candidate) <= _tempo_prior(peak):
+            continue
+        peak = candidate
+        swung = True
+        break
+    # Double-time arbitration: eighth-note activity can make the doubled candidate win the
+    # plain score. Halve it only when the slower rival is genuinely strong (harm ratio), the
+    # doubled grid's offbeats are musically empty (offbeat ratio), and the tempo prior does
+    # not prefer the fast reading (which protects a true 120 from becoming 60).
+    if not swung:
+        half = min(grid, key=lambda bpm: abs(bpm - peak / 2))
+        if half >= min_bpm and scores[half] >= BPM_OCTAVE_HARM_MIN * scores[peak] \
+                and _tempo_prior(half) > _tempo_prior(peak) \
+                and _offbeat_ratio(env, half, frame_rate) <= BPM_OFFBEAT_RATIO_MAX:
+            peak = half
+    # Subdivision-pulse guard: a steady eighth-note pulse whose only accents fall every
+    # fourth cycle is a slower beat with subdivisions, not a fast tempo (see
+    # _accent_modulation for the measured separation from genuine 200-300 BPM patterns).
+    half = min(grid, key=lambda bpm: abs(bpm - peak / 2))
+    if half >= min_bpm and _tempo_prior(half) > _tempo_prior(peak):
+        mod4, mod2, accent4, accent2 = _accent_modulation(env, peak, frame_rate)
+        if (mod4 >= 0.10 and mod4 >= 2.5 * mod2) \
+                or (accent4 >= 1.6 and accent4 >= 1.3 * accent2):
+            peak = half
+    # Octave preference: when the slower candidate is nearly as strong, it is the beat -
+    # unless the tempo prior strongly prefers the faster reading. The 0.35 prior-ratio guard
+    # sits between the measured collapse cases (sparse 85 -> 42.5 at ratio 0.26, now also
+    # below the 50 BPM floor) and a genuine 50 BPM pulse read at 100 (ratio 0.43).
+    for _ in range(2):
+        half = min(grid, key=lambda bpm: abs(bpm - peak / 2))
+        if half < min_bpm or scores[half] < BPM_SUBHARMONIC_RATIO * scores[peak] \
+                or _tempo_prior(half) < 0.35 * _tempo_prior(peak):
+            break
+        peak = half
+    # A parabola through the peak's neighbourhood reads the tempo between grid points.
+    bpm = peak
+    index = grid.index(peak)
+    if 0 < index < len(grid) - 1:
+        left, mid, right = scores[grid[index - 1]], scores[peak], scores[grid[index + 1]]
         denominator = left - 2 * mid + right
         if denominator < 0:
-            shift = max(-1.0, min(1.0, 0.5 * (left - right) / denominator))
-    lag = peak + min_lag + shift
-    bpm = 60 * frame_rate / lag
-    # Fold into the musical 60-200 envelope: half/double-time detection.
-    while bpm < min_bpm:
-        bpm *= 2
-    while bpm > max_bpm:
-        bpm /= 2
-    return int(round(bpm))
+            bpm = peak + step * max(-1.0, min(1.0, 0.5 * (left - right) / denominator))
+    bpm = max(min_bpm, min(max_bpm, bpm))
+    # The strongest octave rival, for honest reporting: a sparse pattern that articulates
+    # only every second beat supports both readings, and pretending otherwise would be a guess.
+    alt_bpm, alt_ratio = None, 0.0
+    for rival in (min(grid, key=lambda x: abs(x - peak / 2)),
+                  min(grid, key=lambda x: abs(x - peak * 2))):
+        if rival != peak and scores[peak] > 0:
+            ratio = scores[rival] / scores[peak]
+            if ratio > alt_ratio:
+                alt_bpm, alt_ratio = rival, ratio
+    rival_ratio = alt_ratio
+    if alt_ratio < BPM_ALT_RATIO:
+        alt_bpm, alt_ratio = None, 0.0
+    confidence = max(0.0, min(0.99, 1.0 - mean_score / scores[peak])) if scores[peak] > 0 else 0.0
+    return {'bpm': bpm, 'confidence': confidence,
+            'strength': scores[peak] / mean_score if mean_score else 0.0,
+            'evidence': evidence, 'gated': gated, 'swung': swung, 'rival_ratio': rival_ratio,
+            'alt_bpm': alt_bpm, 'alt_ratio': alt_ratio,
+            'contested': alt_ratio >= BPM_CONTESTED_RATIO}
+
+
+def _empty_detail():
+    return {'bpm': None, 'confidence': 0.0, 'alt_bpm': None, 'contested': False,
+            'rescued': False, 'sections': [], 'section_times': [],
+            'candidates': [], 'ambiguity': 'insufficient-evidence',
+            'confidence_detail': {'signal_quality': 0.0, 'evidence_strength': 0.0,
+                                  'candidate_separation': 0.0, 'section_agreement': 0.0},
+            'confidence_label': 'insufficient', 'coverage': 0.0}
+
+
+def _relationship(primary, alt):
+    """How `alt` relates to `primary`: double/half-time, triplet-related, or subdivision.
+
+    A label is assigned only when the rival is within 2% of the exact ratio; a merely
+    mathematically related candidate with no detector evidence behind it is never
+    promoted into `candidates` by the aggregator in the first place.
+    """
+    if primary is None or alt is None or primary <= 0:
+        return None
+    ratio = alt / primary
+    for target, label in ((2.0, 'double-time'), (0.5, 'half-time'),
+                          (1.5, 'triplet-related'), (2.0 / 3.0, 'triplet-related')):
+        if abs(ratio - target) <= 0.02 * target:
+            return label
+    return 'subdivision'
+
+
+def _confidence_label(confidence, bpm, contested=False, alt_score=0.0):
+    """Qualitative label for the confidence score (a score, not a calibrated probability).
+
+    A strong periodicity alone does not earn 'high' when a rival interpretation scores
+    nearly as well: contested readings are capped at 'moderate', and at 'low' when the
+    rival reaches 85% of the primary's score.
+    """
+    if bpm is None:
+        return 'insufficient'
+    if confidence >= 0.8:
+        label = 'high'
+    elif confidence >= 0.55:
+        label = 'moderate'
+    elif confidence >= 0.3:
+        label = 'low'
+    else:
+        return 'insufficient'
+    if contested and alt_score >= 0.85 and label in ('high', 'moderate'):
+        return 'low'
+    if contested and label == 'high':
+        return 'moderate'
+    return label
+
+
+def _cluster_windows(windows):
+    """Group readings whose tempos agree within 2.5%, heaviest cluster first.
+
+    Weight is the raw peak's evidence, not the arbitrated peak's score: a window whose
+    doubled peak was swung down to the true beat must not vote weaker than a window that
+    kept the doubled reading (measured on a real swung track: two windows arbitrated to
+    the published tempo were outvoted by one that did not).
+    """
+    clusters = []
+    for window in sorted(windows, key=lambda w: w['bpm']):
+        weight = min(max(window['strength'], window.get('evidence', 0.0)), 25.0)
+        if clusters and window['bpm'] <= (clusters[-1][0] / clusters[-1][1]) * 1.025:
+            clusters[-1][0] += weight * window['bpm']
+            clusters[-1][1] += weight
+            clusters[-1][2].append(window)
+        else:
+            clusters.append([weight * window['bpm'], weight, [window]])
+    clusters.sort(key=lambda cluster: cluster[1], reverse=True)
+    return clusters
+
+
+def _aggregate_windows(readings):
+    """Aggregate (start_seconds, window-or-None) readings into the detailed result.
+
+    Valid readings cluster normally. When none pass the strength gate, gated readings from
+    soft music can still rescue a result - but only when at least BPM_RESCUE_MIN_WINDOWS of
+    them independently agree on the tempo with at least BPM_RESCUE_MIN_EVIDENCE each: noise
+    peaks scatter, a real soft pulse does not. Rescued results are flagged and capped at
+    low confidence; detect_bpm() declines to return them as plain tempos.
+    """
+    sections = [int(round(w['bpm'])) if w else None for _, w in readings]
+    section_times = [start + _BPM_WINDOW_SECONDS / 2 for start, _ in readings]
+    valid = [w for _, w in readings if w and not w['gated']]
+    gated_all = [w for _, w in readings if w and w['gated']]
+    coverage = ((len(valid) + 0.5 * len(gated_all)) / len(readings)) if readings else 0.0
+    if not valid:
+        gated = [w for w in gated_all if w['evidence'] >= BPM_RESCUE_MIN_EVIDENCE]
+        clusters = _cluster_windows(gated)
+        if clusters and len(clusters[0][2]) >= BPM_RESCUE_MIN_WINDOWS:
+            members = clusters[0][2]
+            weight_total = sum(min(w['strength'], 25.0) for w in members)
+            bpm = int(round(sum(w['bpm'] * min(w['strength'], 25.0) for w in members) / weight_total))
+            mean_evidence = sum(w['evidence'] for w in members) / len(members)
+            rivals = [w for w in members if w['alt_bpm']]
+            alt_bpm = None
+            if rivals:
+                alt_bpm = int(round(sum(w['alt_bpm'] * min(w['strength'], 25.0) for w in rivals)
+                                    / sum(min(w['strength'], 25.0) for w in rivals)))
+            contested = any(w['contested'] or w['rival_ratio'] >= 0.4 for w in members)
+            confidence = max(0.0, min(0.49, mean_evidence / 12.0))
+            gated_total_weight = sum(cluster[1] for cluster in clusters)
+            candidates = [{'bpm': bpm, 'relationship': 'primary', 'score': 1.0}]
+            if alt_bpm is not None:
+                candidates.append({'bpm': alt_bpm, 'relationship': _relationship(bpm, alt_bpm),
+                                   'score': max(w['rival_ratio'] for w in members)})
+            ambiguity = (_relationship(bpm, alt_bpm) if alt_bpm is not None
+                         else 'subdivision' if contested else 'none')
+            return {'bpm': bpm, 'confidence': confidence,
+                    'alt_bpm': alt_bpm, 'contested': contested, 'rescued': True,
+                    'sections': sections, 'section_times': section_times,
+                    'candidates': candidates, 'ambiguity': ambiguity,
+                    'confidence_detail': {
+                        'signal_quality': coverage,
+                        'evidence_strength': min(1.0, mean_evidence / 20.0),
+                        'candidate_separation': max(0.0, 1.0 - max(w['rival_ratio'] for w in members)),
+                        'section_agreement': clusters[0][1] / gated_total_weight if gated_total_weight else 0.0},
+                    'confidence_label': _confidence_label(confidence, bpm, contested, max(w['rival_ratio'] for w in members)),
+                    'coverage': coverage}
+        return dict(_empty_detail(), sections=sections, section_times=section_times,
+                    coverage=coverage)
+    clusters = _cluster_windows(valid)
+    dom_bpm = clusters[0][0] / clusters[0][1]
+    dom_weight = clusters[0][1]
+    total_weight = sum(cluster[1] for cluster in clusters)
+    alt_bpm = None
+    contested = False
+    section_disagreement = False
+    alt_score = 0.0
+    if len(clusters) > 1 and clusters[1][1] >= 0.4 * dom_weight:
+        alt_bpm = int(round(clusters[1][0] / clusters[1][1]))
+        contested = True
+        section_disagreement = True
+        alt_score = clusters[1][1] / dom_weight if dom_weight else 0.0
+    else:
+        # No rival section: fall back to the dominant windows' own octave rivals, so a track
+        # whose every window reads 70 with 140 nearly as strong still reports the ambiguity.
+        rivals = [w for w in clusters[0][2] if w['alt_bpm']]
+        if rivals:
+            alt_bpm = int(round(sum(w['alt_bpm'] * min(w['strength'], 25.0) for w in rivals)
+                                / sum(min(w['strength'], 25.0) for w in rivals)))
+            contested = any(w['contested'] for w in rivals)
+            alt_score = sum(w['alt_ratio'] * min(w['strength'], 25.0) for w in rivals) \
+                / sum(min(w['strength'], 25.0) for w in rivals)
+    dom_confidence = sum(w['confidence'] * min(w['strength'], 25.0)
+                         for w in clusters[0][2]) / dom_weight
+    confidence = max(0.0, min(0.99, dom_confidence * dom_weight / total_weight))
+    primary_bpm = int(round(dom_bpm))
+    members = clusters[0][2]
+    mean_evidence = sum(w['evidence'] for w in members) / len(members)
+    if section_disagreement:
+        ambiguity = 'section-disagreement'
+    elif alt_bpm is None:
+        ambiguity = 'none'
+    else:
+        relationship = _relationship(primary_bpm, alt_bpm)
+        ambiguity = ('swing-related' if relationship == 'double-time'
+                     and any(w.get('swung') for w in members) else relationship)
+    candidates = [{'bpm': primary_bpm, 'relationship': 'primary', 'score': 1.0}]
+    if alt_bpm is not None:
+        candidates.append({'bpm': alt_bpm,
+                           'relationship': _relationship(primary_bpm, alt_bpm),
+                           'score': round(alt_score, 4)})
+    return {'bpm': primary_bpm, 'confidence': confidence,
+            'alt_bpm': alt_bpm, 'contested': contested, 'rescued': False,
+            'sections': sections, 'section_times': section_times,
+            'candidates': candidates, 'ambiguity': ambiguity,
+            'confidence_detail': {
+                'signal_quality': coverage,
+                'evidence_strength': min(1.0, mean_evidence / 20.0),
+                'candidate_separation': max(0.0, 1.0 - alt_score),
+                'section_agreement': dom_weight / total_weight if total_weight else 0.0},
+            'confidence_label': _confidence_label(confidence, primary_bpm, contested, alt_score),
+            'coverage': coverage}
+
+
+def _window_readings(segments, min_bpm, max_bpm):
+    """Readings for [(offset_seconds, samples)]: each stretch sliced into 30 s windows."""
+    readings = []
+    size = _BPM_WINDOW_SECONDS * DECODE_RATE
+    for offset, samples in segments:
+        if not samples:
+            continue
+        if len(samples) <= _BPM_LONG_SECONDS * DECODE_RATE:
+            readings.append((offset, _detect_window(samples, min_bpm, max_bpm)))
+            continue
+        starts = list(range(0, len(samples) - size + 1, size))
+        if len(samples) - size - starts[-1] >= 10 * DECODE_RATE:
+            starts.append(len(samples) - size)
+        for start in starts:
+            readings.append((offset + start / DECODE_RATE,
+                             _detect_window(samples[start:start + size], min_bpm, max_bpm)))
+    return readings
+
+
+def bpm_from_segments(segments, min_bpm=BPM_RANGE[0], max_bpm=BPM_RANGE[1]):
+    """Detailed tempo from distributed [(offset_seconds, samples)] stretches of one track."""
+    return _aggregate_windows(_window_readings(segments, min_bpm, max_bpm))
+
+
+def detect_bpm_detailed(samples, min_bpm=BPM_RANGE[0], max_bpm=BPM_RANGE[1]):
+    """Estimate the tempo, with confidence and ambiguity made explicit.
+
+    Returns {'bpm', 'confidence', 'alt_bpm', 'contested', 'rescued', 'sections',
+    'section_times'}: `bpm` is the dominant tempo (int) or None; `alt_bpm` is the strongest
+    rival tempo when one is genuinely supported (a competing octave reading, or another
+    tempo in another section); `contested` means the rival is nearly as strong as the
+    winner; `rescued` means the reading came only from sub-gate windows agreeing across
+    sections (soft music - reported here, withheld from detect_bpm's plain answer);
+    `sections`/`section_times` list the per-window readings and their centre times in
+    seconds (None for a window with no readable pulse, e.g. a drumless intro). Audio
+    longer than _BPM_LONG_SECONDS is read in 30 s windows and aggregated by
+    confidence-weighted clusters, so intros, breakdowns and tempo changes surface instead
+    of silently deciding the single number. The supported range is BPM_RANGE (50-300);
+    values are reported as found - a genuine 214 BPM stays 214.
+    """
+    if not samples:
+        return _empty_detail()
+    return _aggregate_windows(_window_readings([(0.0, samples)], min_bpm, max_bpm))
+
+
+def detect_bpm(samples, min_bpm=BPM_RANGE[0], max_bpm=BPM_RANGE[1]):
+    """Estimate the tempo from the onset envelope's Fourier tempogram. Returns an int, or None.
+
+    The onset envelope is the positive change of the energy. Each candidate tempo is scored by
+    the DFT magnitudes at its own frequency and the first two harmonics (1, 1/2, 1/3): impulses
+    at every beat then score full at the beat rate, while the half-rate bin only sees the
+    accents that alternate between beats. (Autocorrelation of the envelope gets this backwards:
+    a clap on beats 2 and 4 makes the two-beat lag correlate better than the one-beat lag, so
+    160 BPM came back as 80.) Longer audio is aggregated over windows, swung subdivisions and
+    doubled candidates are arbitrated, and the supported range is 50-300 BPM. A reading that
+    only soft, sub-gate windows support is reported by detect_bpm_detailed as `rescued` and
+    withheld here, so a plain tempo tag is never a guess.
+    """
+    detail = detect_bpm_detailed(samples, min_bpm, max_bpm)
+    return None if detail['rescued'] else detail['bpm']
 
 
 # Krumhansl-Kessler key profiles: how much each of the 12 pitch classes belongs to a major/minor
@@ -259,8 +779,13 @@ def _correlate(a, b):
 
 
 def _octave_powers(block):
-    """Goertzel power of every pitch class in each of the four octaves C2..B5."""
-    data = [v * w for v, w in zip(block, _HANN)]
+    """Goertzel power of every pitch class in each of the four octaves C2..B5.
+
+    The block mean is removed first: a DC offset otherwise leaks through the Hann window's
+    sidelobes into the lowest probes (C2 upward) and reads as a convincing C-major chroma.
+    """
+    offset = sum(block) / len(block)
+    data = [(v - offset) * w for v, w in zip(block, _HANN)]
     powers = []
     for k in range(12):
         row = []
@@ -297,19 +822,64 @@ def detect_key(samples):
     tonic chord - is reported as unclear instead of guessed.
     """
     size = DECODE_RATE * _KEY_WINDOW
-    blocks = [samples[i:i + size] for i in range(0, len(samples) - size + 1, size)][:_MAX_KEY_WINDOWS]
+    starts = list(range(0, len(samples) - size + 1, size))
+    if not starts:
+        return None
+    if len(starts) > _MAX_KEY_WINDOWS:
+        # Spread the measured blocks through the decoded audio instead of only hearing the
+        # opening: an intro need not state the tonic, and a later section may state it better.
+        picks = sorted({round(i * (len(starts) - 1) / (_MAX_KEY_WINDOWS - 1))
+                        for i in range(_MAX_KEY_WINDOWS)})
+        starts = [starts[i] for i in picks]
+    blocks = []
+    for start in starts:
+        block = samples[start:start + size]
+        if sum(v * v for v in block) / size >= 1e-7:   # silent blocks carry no harmony: skip
+            blocks.append(block)
+    return _key_from_blocks(blocks)
+
+
+def detect_key_segments(segments):
+    """Name the key from distributed [(offset_seconds, samples)] stretches of one track.
+
+    Blocks are gathered from every stretch, silent ones skipped, and at most
+    _MAX_KEY_WINDOWS of them spread across the whole set are scored - so a track whose
+    harmony only settles minutes in is still heard. Same gates as detect_key.
+    """
+    size = DECODE_RATE * _KEY_WINDOW
+    blocks = []
+    for _, samples in segments:
+        for start in range(0, len(samples) - size + 1, size):
+            block = samples[start:start + size]
+            if sum(v * v for v in block) / size >= 1e-7:
+                blocks.append(block)
+    if len(blocks) > _MAX_KEY_WINDOWS:
+        picks = sorted({round(i * (len(blocks) - 1) / (_MAX_KEY_WINDOWS - 1))
+                        for i in range(_MAX_KEY_WINDOWS)})
+        blocks = [blocks[i] for i in picks]
+    return _key_from_blocks(blocks)
+
+
+def _key_from_blocks(blocks):
+    """Score pre-selected non-silent blocks against all 24 keys. None when unclear."""
     if not blocks:
         return None
-    if sum(v * v for v in samples[:size]) / size < 1e-7:
-        return None
     chromas = [_chroma(_octave_powers(block)) for block in blocks]
+    # The opening and closing blocks weigh more: songs state their tonic there, and relative
+    # keys share every pitch class, so that emphasis is what separates C major from A minor
+    # (measured: it lifts a true minor's tonic margin from ~0.04 to ~0.12 without letting a
+    # tonic-less loop or a modulation through the 0.05 gate below).
+    weights = [1.0] * len(blocks)
+    if len(blocks) > 2:
+        weights[0] = weights[-1] = 1.5
+    weight_total = sum(weights)
     scores = {}
     for tonic in range(12):
         for mode, profile in (('', _MAJOR), ('m', _MINOR)):
             total = 0.0
-            for chroma in chromas:
-                total += _correlate(chroma[tonic:] + chroma[:tonic], profile)
-            scores[(tonic, mode)] = total / len(blocks)
+            for weight, chroma in zip(weights, chromas):
+                total += weight * _correlate(chroma[tonic:] + chroma[:tonic], profile)
+            scores[(tonic, mode)] = total / weight_total
     # Stage one: the tonic. Both modes of a tonic compete together, so a song that is clearly
     # in A (but debatably major or minor) is not outvoted by an unrelated C major.
     tonic_score = {tonic: max(scores[(tonic, '')], scores[(tonic, 'm')]) for tonic in range(12)}

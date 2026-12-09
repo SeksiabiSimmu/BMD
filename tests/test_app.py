@@ -478,9 +478,11 @@ class PipelineTests(Base):
     def test_bpm_and_key_are_written_into_the_file_when_found(self):
         # The fake yt-dlp produces a steady 440 Hz sine, whose envelope does not fluctuate, so
         # the real detector may legitimately find no tempo. The wiring is what matters here:
-        # whatever detect_bpm/detect_key return must end up as tags inside the file.
-        with mock.patch.object(helper, 'detect_bpm', return_value=128), \
-                mock.patch.object(helper, 'detect_key', return_value='Am'):
+        # whatever the segment analysis returns must end up as tags inside the file.
+        detail = {'bpm': 128, 'confidence': 0.9, 'alt_bpm': None, 'contested': False,
+                  'rescued': False, 'sections': [128], 'section_times': [15.0]}
+        with mock.patch.object(helper, 'bpm_from_segments', return_value=detail), \
+                mock.patch.object(helper, 'detect_key_segments', return_value='Am'):
             ident, job = self.run_job(metadata=True, vid='BK000000001')
         self.assertEqual(job['state'], 'done', job['message'])
         self.assertIn('BPM: 128', job['message'])
@@ -491,6 +493,42 @@ class PipelineTests(Base):
         self.assertIn(b'TKEY', id3, 'key travels in an ID3 TKEY frame')
         self.assertIn('128'.encode('utf-16'), id3)
         self.assertIn('Am'.encode('utf-16'), id3)
+
+    def test_contested_bpm_names_the_alternative_in_the_message(self):
+        # Stage-7: a contested dominant tempo is still written, but the completion
+        # message names the rival interpretation instead of presenting one number.
+        detail = {'bpm': 87, 'confidence': 0.6, 'alt_bpm': 174, 'contested': True,
+                  'rescued': False, 'sections': [87], 'section_times': [15.0]}
+        with mock.patch.object(helper, 'bpm_from_segments', return_value=detail), \
+                mock.patch.object(helper, 'detect_key_segments', return_value=None):
+            ident, job = self.run_job(metadata=True, vid='BC000000001')
+        self.assertEqual(job['state'], 'done', job['message'])
+        self.assertIn('BPM: 87 (alternative 174, contested)', job['message'])
+        wav = next(p for p in self.out.rglob('*.wav') if 'BC000000001' in p.name)
+        self.assertIn('87'.encode('utf-16'), dict(wav_chunks(wav))[b'id3 '])
+
+    def test_rescued_bpm_is_never_written_to_the_file(self):
+        # Stage-7 safeguard: a reading only sub-gate windows support reaches the
+        # detailed API but must not become a TBPM tag or a BPM claim in the message.
+        detail = {'bpm': 128, 'confidence': 0.4, 'alt_bpm': None, 'contested': False,
+                  'rescued': True, 'sections': [128], 'section_times': [15.0]}
+        with mock.patch.object(helper, 'bpm_from_segments', return_value=detail), \
+                mock.patch.object(helper, 'detect_key_segments', return_value='Am'):
+            ident, job = self.run_job(metadata=True, vid='BR000000001')
+        self.assertEqual(job['state'], 'done', job['message'])
+        self.assertNotIn('BPM:', job['message'])
+        wav = next(p for p in self.out.rglob('*.wav') if 'BR000000001' in p.name)
+        self.assertNotIn(b'TBPM', dict(wav_chunks(wav))[b'id3 '])
+
+    def test_analysis_failure_does_not_fail_the_download(self):
+        # Stage-7 reliability: pattern/key analysis is best-effort only.
+        with mock.patch.object(helper, 'bpm_from_segments',
+                               side_effect=RuntimeError('decoder exploded')), \
+                mock.patch.object(helper, 'detect_key_segments', return_value=None):
+            ident, job = self.run_job(metadata=True, vid='BF000000001')
+        self.assertEqual(job['state'], 'done', job['message'])
+        wav = next(p for p in self.out.rglob('*.wav') if 'BF000000001' in p.name)
+        self.assertNotIn(b'TBPM', dict(wav_chunks(wav))[b'id3 '])
 
     def test_unsupported_format_rejected_at_the_native_host_boundary(self):
         # The native host rejects an unknown format before it reaches the queue.
@@ -1032,8 +1070,6 @@ class MaintenanceTests(Base):
         self.store.conn.execute('UPDATE jobs SET updated=? WHERE id=?', (old, err_old))
         self.store.conn.commit()
         removed = set(helper.sweep_cache())
-        import json as _j
-        print('SWEEP-DEBUG states:', _j.dumps(helper.STORE.states([done, running, err_old, err_new, orphan])), ' removed:', sorted(removed))
         self.assertEqual(removed, {done, err_old, orphan} | ({running} if self.store.get(running)['state'] != 'running' else set()))
         self.assertTrue((self.cache / err_new).exists())
         self.assertTrue((self.cache / 'not-a-job').exists())
@@ -1308,7 +1344,7 @@ class AuditRegressionTests(Base):
         self.assertTrue(done_at, 'worker picked up job')
         self.assertLess(done_at[0] - t0, 0.35, 'worker woke immediately instead of waiting 1s')
 
-    def test_bpm_autocorrelation_detects_synthetic_tempo_and_handles_edge_inputs(self):
+    def test_bpm_detects_synthetic_tempo_and_handles_edge_inputs(self):
         import math
         sr = audio_core.DECODE_RATE
         n = sr * 30
@@ -1324,6 +1360,299 @@ class AuditRegressionTests(Base):
         self.assertIsNone(audio_core.detect_bpm([0.0] * (sr * 2)), 'silence has no tempo')
         # A steady tone has no onsets either: no false periodicity from float rounding.
         self.assertIsNone(audio_core.detect_bpm([0.5] * (sr * 20)))
+
+    def test_bpm_octave_errors_and_noise(self):
+        # Regression (BPM/key audit): autocorrelation of the onset envelope preferred the
+        # two-beat lag whenever a clap/snare accented alternate beats (160->80, 174->87,
+        # rock 120->60) and reported a tempo for white noise. The Fourier tempogram must
+        # read the kick rate, refuse the noise, and not double slow tempos with hats.
+        import math
+        import random
+        sr = audio_core.DECODE_RATE
+        rng = random.Random(7)
+
+        def track(bpm, kind):
+            buf = [0.0] * (sr * 30)
+            spb = 60.0 / bpm
+
+            def kick(at, amp=0.9):
+                for k in range(min(int(0.18 * sr), len(buf) - at)):
+                    t = k / sr
+                    buf[at + k] += amp * math.exp(-t * 18) * math.sin(2 * math.pi * 100 * t)
+                    if k < 60:
+                        buf[at + k] += amp * 0.5 * math.exp(-t * 220)
+
+            def burst(at, dur, amp, decay):
+                for k in range(min(int(dur * sr), len(buf) - at)):
+                    buf[at + k] += amp * math.exp(-k / sr * decay) * rng.uniform(-1, 1)
+
+            beat = 0
+            t = 0.0
+            while t < 30:
+                at = int(t * sr)
+                if kind == 'four_floor':
+                    kick(at)
+                    if beat % 2 == 1:
+                        burst(at, 0.12, 0.4, 40)
+                    t += spb
+                elif kind == 'rock':
+                    if beat % 4 in (0, 2):
+                        kick(at)
+                    if beat % 4 in (1, 3):
+                        burst(at, 0.18, 0.6, 25)
+                    burst(at, 0.04, 0.18, 100)
+                    burst(at + int(spb * sr / 2), 0.04, 0.12, 100)
+                    t += spb
+                elif kind == 'edm_hats':
+                    kick(at)
+                    burst(at + int(spb * sr / 2), 0.05, 0.35, 90)
+                    if beat % 2 == 1:
+                        burst(at, 0.15, 0.5, 35)
+                    t += spb
+                elif kind == 'hiphop_hats':
+                    if beat % 4 == 0 or (beat % 4 == 2 and rng.random() < 0.8):
+                        kick(at)
+                    if beat % 4 == 3:
+                        kick(at + int(spb * sr / 2), 0.8)
+                    if beat % 4 in (1, 3):
+                        burst(at, 0.2, 0.55, 22)
+                    burst(at, 0.04, 0.16, 100)
+                    burst(at + int(spb * sr / 2), 0.04, 0.12, 100)
+                    t += spb
+                else:  # every eighth accented on the beat
+                    kick(at, 0.9 if beat % 4 == 0 else 0.45)
+                    t += spb / 2
+                beat += 1
+            return buf
+
+        for bpm, kind in ((160, 'four_floor'), (174, 'four_floor'), (180, 'four_floor'),
+                          (120, 'rock'), (95, 'rock'), (85, 'edm_hats'), (90, 'hiphop_hats'),
+                          (120, 'eighths')):
+            got = audio_core.detect_bpm(track(bpm, kind))
+            self.assertTrue(got is not None and abs(got - bpm) <= max(1, 0.02 * bpm),
+                            f'{kind} {bpm} BPM read as {got}')
+        noise = [rng.uniform(-1, 1) for _ in range(sr * 30)]
+        self.assertIsNone(audio_core.detect_bpm(noise), 'white noise has no tempo')
+
+    def test_bpm_long_audio_windows_and_honest_ambiguity(self):
+        # Stage-2 audit: a drumless intro must not decide the tempo (35 s sustained chord,
+        # then 128 BPM), a track that changes tempo must report itself contested with both
+        # readings, and a pattern articulating only every second beat must name its rival.
+        import math
+        sr = audio_core.DECODE_RATE
+
+        def kicks(bpm, seconds):
+            buf = [0.0] * (sr * seconds)
+            at = 0
+            while at < len(buf):
+                for k in range(min(int(0.18 * sr), len(buf) - at)):
+                    t = k / sr
+                    buf[at + k] += 0.9 * math.exp(-t * 18) * math.sin(2 * math.pi * 100 * t)
+                at += int(60.0 / bpm * sr)
+            return buf
+
+        intro = [0.0] * (sr * 35)
+        for midi in (57, 60, 64):
+            freq = 440.0 * 2 ** ((midi - 69) / 12)
+            for i in range(len(intro)):
+                intro[i] += 0.15 * math.sin(2 * math.pi * freq * i / sr)
+        self.assertEqual(audio_core.detect_bpm(intro + kicks(128, 60)), 128)
+
+        changed = audio_core.detect_bpm_detailed(kicks(120, 60) + kicks(140, 60))
+        self.assertTrue(changed['contested'], changed)
+        self.assertEqual({changed['bpm'], changed['alt_bpm']}, {120, 140}, changed)
+
+        sparse = [0.0] * (sr * 30)
+        for beat in range(60):
+            if beat % 4 in (0, 2):
+                start = int(beat * 60.0 / 140 * sr)
+                for k in range(min(int(0.18 * sr), len(sparse) - start)):
+                    t = k / sr
+                    sparse[start + k] += 0.9 * math.exp(-t * 18) * math.sin(2 * math.pi * 100 * t)
+        detail = audio_core.detect_bpm_detailed(sparse)
+        self.assertEqual(detail['bpm'], 70, detail)
+        self.assertEqual(detail['alt_bpm'], 140, detail)
+        self.assertTrue(detail['contested'], detail)
+
+    def test_bpm_range_swing_segments_and_soft_rescue(self):
+        # Stage-3 audit: tempos above the old 200 cap must not fold (214 stays 214, 300 works),
+        # swung subdivisions must not double the tempo, distributed segments must find the
+        # main section minutes into a track, and sub-gate windows may only rescue a result
+        # when at least three of them independently agree.
+        import math
+        import random
+        sr = audio_core.DECODE_RATE
+        rng = random.Random(11)
+
+        def kicks(bpm, seconds, swing=0.0):
+            buf = [0.0] * (sr * seconds)
+            spb = 60.0 / bpm
+            t = 0.0
+            while t < seconds:
+                at = int(t * sr)
+                for k in range(min(int(0.18 * sr), len(buf) - at)):
+                    tt = k / sr
+                    buf[at + k] += 0.9 * math.exp(-tt * 18) * math.sin(2 * math.pi * 100 * tt)
+                if swing:
+                    hat = int((t + swing * spb) * sr)
+                    for k in range(min(int(0.05 * sr), len(buf) - hat)):
+                        buf[hat + k] += 0.3 * math.exp(-k / sr * 80) * rng.uniform(-1, 1)
+                t += spb
+            return buf
+
+        for bpm in (214, 300):
+            got = audio_core.detect_bpm(kicks(bpm, 30))
+            self.assertTrue(got is not None and abs(got - bpm) <= 2, f'{bpm} BPM read as {got}')
+        swung = audio_core.detect_bpm(kicks(89, 30, swing=0.62))
+        self.assertTrue(swung is not None and abs(swung - 89) <= 3, f'swung 89 read as {swung}')
+
+        detail = audio_core.bpm_from_segments(
+            [(0.0, [0.0] * (sr * 30)), (180.0, kicks(128, 30)), (360.0, kicks(128, 30))])
+        self.assertEqual(detail['bpm'], 128, detail)
+        self.assertEqual(detail['sections'], [None, 128, 128], detail)
+        self.assertEqual(detail['section_times'], [15.0, 195.0, 375.0], detail)
+
+        def window(bpm, gated, evidence):
+            return {'bpm': float(bpm), 'confidence': 0.5, 'strength': evidence,
+                    'evidence': evidence, 'gated': gated, 'rival_ratio': 0.2,
+                    'alt_bpm': None, 'alt_ratio': 0.0, 'contested': False}
+
+        rescued = audio_core._aggregate_windows(
+            [(0.0, window(105, True, 3.0)), (30.0, window(105, True, 3.2)),
+             (60.0, window(106, True, 2.8)), (90.0, window(78, True, 2.9))])
+        self.assertTrue(rescued['rescued'] and rescued['bpm'] == 105, rescued)
+        self.assertLessEqual(rescued['confidence'], 0.49, rescued)
+        scattered = audio_core._aggregate_windows(
+            [(0.0, window(90, True, 3.0)), (30.0, window(150, True, 3.0)),
+             (60.0, window(190, True, 3.0)), (90.0, window(70, True, 3.0))])
+        self.assertIsNone(scattered['bpm'], scattered)
+
+
+class TempoResultTests(unittest.TestCase):
+    """Stage-7 structured tempo result: relationships, decomposed confidence, ambiguity."""
+
+    def test_candidate_relationships(self):
+        rel = audio_core._relationship
+        self.assertEqual(rel(87, 174), 'double-time')
+        self.assertEqual(rel(174, 87), 'half-time')
+        self.assertEqual(rel(120, 60), 'half-time')
+        self.assertEqual(rel(90, 135), 'triplet-related')
+        self.assertEqual(rel(135, 90), 'triplet-related')
+        self.assertEqual(rel(120, 63), 'subdivision')
+        self.assertIsNone(rel(120, None))
+        self.assertIsNone(rel(None, 120))
+
+    def test_ambiguous_sparse_pattern_is_labelled_honestly(self):
+        detail = audio_core.detect_bpm_detailed(_sparse_half_signal())
+        self.assertEqual(detail['bpm'], 70)
+        self.assertEqual(detail['alt_bpm'], 140)
+        self.assertEqual(detail['ambiguity'], 'double-time')
+        self.assertEqual(detail['candidates'][1]['relationship'], 'double-time')
+        self.assertNotEqual(detail['confidence_label'], 'high')
+        self.assertEqual(set(detail['confidence_detail']),
+                         {'signal_quality', 'evidence_strength',
+                          'candidate_separation', 'section_agreement'})
+        self.assertEqual(detail['coverage'], 1.0)
+
+    def test_unambiguous_pattern_has_no_ambiguity(self):
+        detail = audio_core.detect_bpm_detailed(_kick_track(180))
+        self.assertEqual(detail['bpm'], 180)
+        self.assertIsNone(detail['alt_bpm'])
+        self.assertEqual(detail['ambiguity'], 'none')
+        self.assertEqual(len(detail['candidates']), 1)
+        self.assertEqual(detail['confidence_label'], 'high')
+
+    def test_tempo_change_is_section_disagreement(self):
+        detail = audio_core.detect_bpm_detailed(_kick_track(120, 60) + _kick_track(140, 60))
+        self.assertEqual(detail['ambiguity'], 'section-disagreement')
+        self.assertTrue(detail['contested'])
+        self.assertEqual({detail['bpm'], detail['alt_bpm']}, {120, 140})
+
+    def test_noise_is_insufficient_evidence(self):
+        import random
+        rng = random.Random(3)
+        detail = audio_core.detect_bpm_detailed([rng.uniform(-1, 1) for _ in range(8000 * 30)])
+        self.assertIsNone(detail['bpm'])
+        self.assertEqual(detail['ambiguity'], 'insufficient-evidence')
+        self.assertEqual(detail['confidence_label'], 'insufficient')
+
+    def test_missing_tools_degrade_to_none_not_exceptions(self):
+        def boom(*_args, **_kw):
+            raise FileNotFoundError('ffmpeg.exe not found')
+
+        self.assertIsNone(audio_core.probe_duration(boom, 'x', 'nowhere.mp3'))
+        self.assertIsNone(audio_core.decode_window(boom, 'x', 'nowhere.mp3', 0.0))
+
+    def test_decode_segments_survives_missing_executables(self):
+        # Stage-8 reliability: no ffprobe and no ffmpeg must yield [], not an exception,
+        # so the helper's best-effort analysis path degrades to "no tags" cleanly.
+        def boom(*_args, **_kw):
+            raise FileNotFoundError('missing executable')
+
+        self.assertEqual(audio_core.decode_segments(boom, 'x', 'nowhere.mp3'), [])
+
+    def test_decode_segments_falls_back_when_ffprobe_missing(self):
+        # ffprobe unavailable but ffmpeg present: probe returns None and the opening
+        # stretch is decoded exactly as short tracks always have been.
+        import struct
+        pcm = struct.pack('<8000f', *([0.05] * 8000))
+
+        def fake(job_id, args, _timeout, binary=False):
+            if 'ffprobe' in args[0]:
+                raise FileNotFoundError('no ffprobe')
+            return 0, pcm
+
+        segments = audio_core.decode_segments(fake, 'x', 'song.mp3')
+        self.assertEqual(len(segments), 1)
+        self.assertEqual(segments[0][0], 0.0)
+        self.assertEqual(len(segments[0][1]), 8000)
+
+    def test_partial_segmented_decode_keeps_surviving_windows(self):
+        # One seeked window failing must not lose the others (partial segmented decode).
+        import struct
+        pcm = struct.pack('<8000f', *([0.05] * 8000))
+
+        def fake(job_id, args, _timeout, binary=False):
+            if 'ffprobe' in args[0]:
+                return 0, b'400.0\n'
+            start = float(args[args.index('-ss') + 1])
+            if abs(start - 123.333) < 1.0:
+                return 1, b''
+            return 0, pcm
+
+        segments = audio_core.decode_segments(fake, 'x', 'long.mp3')
+        starts = [round(s, 1) for s, _ in segments]
+        self.assertEqual(starts, [0.0, 246.7, 370.0])
+
+
+def _kick_track(bpm, seconds=30):
+    import math
+    sr = audio_core.DECODE_RATE
+    buf = [0.0] * (sr * seconds)
+    for start in range(0, len(buf), int(60.0 / bpm * sr)):
+        for k in range(min(int(0.18 * sr), len(buf) - start)):
+            t = k / sr
+            buf[start + k] += 0.9 * math.exp(-t * 18) * math.sin(2 * math.pi * 100 * t)
+    return buf
+
+
+def _sparse_half_signal():
+    import math
+    sr = audio_core.DECODE_RATE
+    buf = [0.0] * (sr * 30)
+    import random
+    rng = random.Random(7)
+    for beat in range(70):
+        if beat % 4 == 0:
+            start = int(beat * 60.0 / 140 * sr)
+            for k in range(min(int(0.18 * sr), len(buf) - start)):
+                t = k / sr
+                buf[start + k] += 0.9 * math.exp(-t * 18) * math.sin(2 * math.pi * 100 * t)
+        elif beat % 4 == 2:
+            start = int(beat * 60.0 / 140 * sr)
+            for k in range(min(int(0.2 * sr), len(buf) - start)):
+                buf[start + k] += 0.6 * math.exp(-k / sr * 25) * rng.uniform(-1, 1)
+    return buf
 
 
 class KeyDetectionTests(unittest.TestCase):
@@ -1395,6 +1724,41 @@ class KeyDetectionTests(unittest.TestCase):
     def test_silence_and_too_short_audio_are_refused(self):
         self.assertIsNone(audio_core.detect_key([0.0] * (self.SR * 16)))
         self.assertIsNone(audio_core.detect_key([0.1] * 4000), 'shorter than one chroma frame')
+
+    def test_low_minor_keys_bass_heavy_and_dc_offset(self):
+        # Regression (BPM/key audit): C minor and C# minor won the tonic vote by < 0.05 and
+        # were refused; weighing the opening/closing tonic blocks more fixes them without
+        # weakening the gate. A DC offset leaked into the lowest Goertzel probes and read as
+        # C major; the block mean is now removed before the probes.
+        import math
+
+        def prog(root, minor, bass_amp=0.30, chord_amp=0.20):
+            ivals = ([(0, (0, 3, 7)), (8, (0, 4, 7)), (3, (0, 4, 7)), (10, (0, 4, 7)), (0, (0, 3, 7))]
+                     if minor else
+                     [(0, (0, 4, 7)), (7, (0, 4, 7)), (9, (0, 3, 7)), (5, (0, 4, 7)), (0, (0, 4, 7))])
+            buf = [0.0] * (self.SR * 4 * len(ivals))
+            for ci, (off, tri) in enumerate(ivals):
+                notes = [(root + off, bass_amp, (1.0, 0.4, 0.2))] + \
+                        [(root + 12 + off + iv, chord_amp, (1.0, .5, .3, .18, .1)) for iv in tri]
+                for midi, amp, harms in notes:
+                    freq = 440.0 * 2 ** ((midi - 69) / 12)
+                    start = ci * self.SR * 4
+                    for i in range(self.SR * 4):
+                        t = i / self.SR
+                        buf[start + i] += amp * sum(a * math.sin(2 * math.pi * freq * h * t)
+                                                     for h, a in enumerate(harms, 1))
+            return buf
+
+        self.assertEqual(audio_core.detect_key(prog(36, True)), 'Cm')
+        self.assertEqual(audio_core.detect_key(prog(37, True)), 'C#m')
+        self.assertEqual(audio_core.detect_key(prog(45, True, bass_amp=0.55, chord_amp=0.08)), 'Am')
+        self.assertIsNone(audio_core.detect_key([0.4] * (self.SR * 16)), 'a DC offset is not a key')
+        # Stage-2 audit: 20 s of silence before the progression used to fail the opening-block
+        # energy check outright; spread blocks now skip silent blocks wherever they are.
+        self.assertEqual(audio_core.detect_key([0.0] * (self.SR * 20) + prog(45, True)), 'Am')
+        # Stage-3 audit: harmony arriving only in a late distributed segment is still heard.
+        self.assertEqual(audio_core.detect_key_segments(
+            [(0.0, [0.0] * (self.SR * 30)), (300.0, prog(45, True))]), 'Am')
 
 
 if __name__ == '__main__':

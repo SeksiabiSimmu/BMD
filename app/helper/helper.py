@@ -30,7 +30,8 @@ from urllib.parse import parse_qs, urlsplit
 
 import bmdfs
 import paths
-from audio_core import (audio_filters, decode_mono, detect_bpm, detect_key, encode_command,
+from audio_core import (audio_filters, bpm_from_segments, decode_mono, decode_segments,
+                         detect_key_segments, encode_command,
                          metadata_from_info, format_spec, SUPPORTED_FORMATS, embed_wav_metadata)  # noqa: F401  (native_host reads core.SUPPORTED_FORMATS)
 from music_metadata import fetch_cover, match_track
 from store import JOB_ID, Store
@@ -566,13 +567,18 @@ def _encode_message(fmt, normalize):
     return f'Writing {label}{suffix}…'
 
 
-def _done_message(fmt, metadata, match, bpm, key=None):
+def _done_message(fmt, metadata, match, bpm, key=None, alt_bpm=None, contested=False):
     label = {'wav': 'WAV', 'flac': 'FLAC', 'mp3': 'MP3'}[fmt]
     parts = [f'{label} saved successfully.']
     if metadata:
         parts.append(' Metadata: ' + match['status'] + '.')
     if bpm:
-        parts.append(f' BPM: {bpm}.')
+        # A contested reading still writes its dominant tempo tag, but the message says so
+        # and names the rival interpretation instead of presenting one number as certain.
+        if contested and alt_bpm:
+            parts.append(f' BPM: {bpm} (alternative {alt_bpm}, contested).')
+        else:
+            parts.append(f' BPM: {bpm}.')
     if key:
         parts.append(f' Key: {key}.')
     return ''.join(parts)
@@ -638,18 +644,25 @@ def run_download(job):
     rate = source_sample_rate(ident, source)
     check_canceled(ident)
     # Tempo and key are measured from one decoded stretch of the audio; MusicBrainz holds neither.
-    bpm, key = None, None
+    bpm, key, bpm_alt, bpm_contested = None, None, None, False
     if job['metadata']:
         STORE.update(ident, stage='beatdetect', percent=82, message='Detecting tempo and key…')
         try:
-            samples = decode_mono(command, ident, source, ffmpeg=tool('ffmpeg'))
-            if samples:
-                bpm = detect_bpm(samples)
-                key = detect_key(samples)
+            segments = decode_segments(command, ident, source, ffmpeg=tool('ffmpeg'),
+                                       ffprobe=tool('ffprobe'))
+            if segments:
+                # A reading only soft, sub-gate windows support is reported as rescued by
+                # the detailed API and deliberately not written as a tempo tag.
+                detail = bpm_from_segments(segments)
+                bpm = None if detail['rescued'] else detail['bpm']
+                if bpm and detail.get('contested'):
+                    bpm_alt = detail.get('alt_bpm')
+                    bpm_contested = bool(bpm_alt)
+                key = detect_key_segments(segments)
         except Canceled:
             raise
         except Exception:               # tempo/key are best-effort; never let them stop a download
-            bpm, key = None, None
+            bpm, key, bpm_alt, bpm_contested = None, None, None, False
         if bpm:
             tags['bpm'] = bpm
         if key:
@@ -713,7 +726,9 @@ def run_download(job):
                 return
             size = destination.stat().st_size
             STORE.library_put(video_id, destination, size)
-            message = _done_message(fmt, job['metadata'], match, bpm, key)
+            message = _done_message(fmt, job['metadata'], match, bpm, key,
+                                    alt_bpm=bpm_alt if bpm_contested else None,
+                                    contested=bpm_contested)
             STORE.update(ident, state='done', stage='done', percent=100,
                          message=message,
                          filename=destination.name, folder=str(destination.parent), artist=tags['artist'],

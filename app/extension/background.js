@@ -67,15 +67,17 @@ function failPending(error, notSent = false) {
   for (const item of waiting.values()) {
     clearTimeout(item.timer);
     // What was posted on a connection whose helper was never started cannot have reached it:
-    // that request is known not to have happened, not of unknown outcome.
-    item.reject(new HostError(error.message, {disconnected: true, sent: item.sent && !notSent}));
+    // that request is known not to have happened, not of unknown outcome. Whether the connection
+    // ever answered anything is kept too: a helper that dies before answering even once (it was
+    // still waiting for the previous helper's lock, for instance) never read the request either.
+    item.reject(new HostError(error.message, {disconnected: true, sent: item.sent && !notSent, answered: item.port?.answered === true}));
   }
   waiting.clear();
 }
 function connect() {
   if (port) return port;
   const wait = blockedUntil - Date.now();
-  if (wait > 0) throw new HostError(`Native helper unavailable; retrying in ${Math.ceil(wait / 1000)}s. ${REPAIR_HINT}`, {disconnected: true, sent: false});
+  if (wait > 0) throw new HostError(`Native helper unavailable; retrying in ${Math.ceil(wait / 1000)}s. ${REPAIR_HINT}`, {disconnected: true, sent: false, retryAfterMs: wait});
   const next = chrome.runtime.connectNative(NATIVE_HOST);
   next.answered = false;
   port = next;
@@ -116,7 +118,8 @@ function send(method, params) {
     }, timeout);
     waiting.set(number, item);
     try {
-      connect().postMessage({id: number, method, params});
+      item.port = connect();
+      item.port.postMessage({id: number, method, params});
       item.sent = true;
     } catch (error) {
       clearTimeout(item.timer);
@@ -126,17 +129,26 @@ function send(method, params) {
   });
 }
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
-// Mutating requests are retried once after a helper disconnect. Every one of them is idempotent in
+// Mutating requests are retried after a helper disconnect. Every one of them is idempotent in
 // the helper (enqueue dedups per video and by existing file; cancel, retry and clear act on known
 // states), so a replay after a connection died mid-flight can double nothing — it only rescues the
-// request that was lost when the previous helper was still shutting down.
+// request that was lost when the previous helper was still shutting down. A connection that has
+// answered something gets exactly one replay, as before. A fresh connection whose helper died
+// before answering even once never read the request (it was still waiting for the previous
+// helper's lock, which takes up to 14 s), so those get further replays, bounded in count and time,
+// including waiting out the dial back-off those deaths have armed.
 const MUTATING_RETRY_MS = 1200;
+const MUTATING_MAX_TRIES = 5;
+const MUTATING_DEADLINE_MS = 45000;
 const UNKNOWN_OUTCOME = 'The helper disconnected before confirming this action. Check the queue before trying again.';
 async function native(method, params = {}) {
   const readOnly = READ_ONLY.has(method);
   if (!readOnly && !MUTATING.has(method)) throw new Error('Unknown native operation');
   let leftTheBrowser = false;   // did any attempt actually leave the browser?
-  for (let attempt = 0; ; attempt++) {
+  let sawAnswered = false;      // did any attempt's connection ever answer a request?
+  let tries = 0;
+  const startedAt = Date.now();
+  for (;;) {
     try {
       return await send(method, params);
     } catch (error) {
@@ -145,16 +157,26 @@ async function native(method, params = {}) {
       if (error.timedOut && error.sent && !readOnly)
         throw new HostError(UNKNOWN_OUTCOME, {disconnected: true, sent: true, ambiguous: true});
       if (!(error instanceof HostError) || !error.disconnected) throw error;
+      tries += 1;
       leftTheBrowser = leftTheBrowser || error.sent === true;
-      // Only a request that was posted is replayed: one that the browser never sent (no host
-      // registered, or dialling is backed off) already has a known outcome — nothing happened.
-      if (attempt === 0 && error.sent) {
-        await pause(readOnly ? RETRY_PAUSE_MS + Math.random() * RETRY_JITTER_MS : MUTATING_RETRY_MS);
+      sawAnswered = sawAnswered || error.answered === true;
+      // A posted request is replayed. One the browser never sent (no host registered, or dialling
+      // is backed off) already has a known outcome — nothing happened — and fails at once, unless
+      // an earlier attempt of this same call did post one to a helper that died unanswering: then
+      // waiting out the back-off those deaths armed is part of the same rescue.
+      const freshMutating = !readOnly && !sawAnswered;
+      const posted = error.sent === true;
+      const mayRetry = posted && (tries === 1 || (freshMutating && tries < MUTATING_MAX_TRIES));
+      const mayWaitOutBackoff = !posted && freshMutating && leftTheBrowser && tries < MUTATING_MAX_TRIES;
+      if ((mayRetry || mayWaitOutBackoff) && Date.now() - startedAt < MUTATING_DEADLINE_MS) {
+        const wait = mayRetry && !mayWaitOutBackoff ? MUTATING_RETRY_MS
+          : Math.max(MUTATING_RETRY_MS, (error.retryAfterMs || 0) + 250);
+        await pause(readOnly ? RETRY_PAUSE_MS + Math.random() * RETRY_JITTER_MS : wait);
         continue;
       }
       if (!readOnly && leftTheBrowser) {
-        // The request left the browser on a connection that died without an answer, and the one
-        // replay did not reach a helper either: whether the first one arrived is unknowable.
+        // The request left the browser on a connection that died without an answer, and the
+        // replay(s) did not reach a helper either: whether the first one arrived is unknowable.
         throw new HostError(UNKNOWN_OUTCOME, {disconnected: true, sent: true, ambiguous: true});
       }
       throw error;

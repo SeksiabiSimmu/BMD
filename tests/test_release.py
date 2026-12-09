@@ -225,10 +225,11 @@ class ReleaseBuildTests(unittest.TestCase):
         again = self.tmp / 'stale'
         again.mkdir()
         old_extension = br.EXTENSION_ZIP.format(version='0.0.1')
-        for name in (*br.STALE_OUTPUTS, br.OFFLINE, old_extension, 'notes.txt'):
+        stray = 'BraveMusicDownloader-Setup-old.exe'
+        for name in (*br.STALE_OUTPUTS, br.OFFLINE, old_extension, stray, 'notes.txt'):
             (again / name).write_bytes(b'old')
         self.assertEqual(br.main(['--source', str(self.src), '--out', str(again), '--online-only', '--zig', ZIG]), 0)
-        for name in (*br.STALE_OUTPUTS, br.OFFLINE, old_extension):
+        for name in (*br.STALE_OUTPUTS, br.OFFLINE, old_extension, stray):
             self.assertFalse((again / name).exists(), name)
         self.assertTrue((again / br.EXTENSION_ZIP.format(version=VERSION)).is_file())
         self.assertTrue((again / 'notes.txt').is_file(), 'unrelated files are left alone')
@@ -460,31 +461,31 @@ class ReleaseGateTests(unittest.TestCase):
                 self.edit(rel, old, new)
                 self.assertIn(f"'{label}': '0.0.1'", self.gate())
                 path = self.src / rel                      # repair before the next statement is tried
-                path.write_text(path.read_text(encoding='utf-8').replace(new, old), encoding='utf-8')
+                path.write_bytes(path.read_text(encoding='utf-8').replace(new, old).replace('\r\n', '\n').encode('utf-8'))
         with self.subTest(statement='CHANGELOG'):
             path = self.src / 'CHANGELOG.md'
-            path.write_text(path.read_text(encoding='utf-8').replace(f'## {VERSION}', '## 0.0.1', 1), encoding='utf-8')
+            path.write_bytes(path.read_text(encoding='utf-8').replace(f'## {VERSION}', '## 0.0.1', 1).replace('\r\n', '\n').encode('utf-8'))
             self.assertIn("'CHANGELOG': '0.0.1'", self.gate())
-            path.write_text((ROOT / 'CHANGELOG.md').read_text(encoding='utf-8'), encoding='utf-8')
+            path.write_bytes((ROOT / 'CHANGELOG.md').read_bytes())
         with self.subTest(statement='README'):
             path = self.src / 'app/README.md'
             text = path.read_text(encoding='utf-8')
             self.assertRegex(text, rf'(?:v|version ){VERSION}')
-            path.write_text(text.replace(VERSION, '0.0.1', 1), encoding='utf-8')
+            path.write_bytes(text.replace(VERSION, '0.0.1', 1).replace('\r\n', '\n').encode('utf-8'))
             self.assertIn("'README': '0.0.1'", self.gate())
-            path.write_text((ROOT / 'app/README.md').read_text(encoding='utf-8'), encoding='utf-8')
+            path.write_bytes((ROOT / 'app/README.md').read_bytes())
         with self.subTest(statement='root README'):
             path = self.src / 'README.md'
             text = path.read_text(encoding='utf-8')
             self.assertIn(f'This tree is version {VERSION}', text)
-            path.write_text(text.replace(VERSION, '0.0.1', 1), encoding='utf-8')
+            path.write_bytes(text.replace(f'This tree is version {VERSION}', 'This tree is version 0.0.1', 1).replace('\r\n', '\n').encode('utf-8'))
             self.assertIn("'root README': '0.0.1'", self.gate())
-            path.write_text((ROOT / 'README.md').read_text(encoding='utf-8'), encoding='utf-8')
+            path.write_bytes((ROOT / 'README.md').read_bytes())
         with self.subTest(statement='metadata user-agent'):
             path = self.src / 'app/helper/music_metadata.py'
             text = path.read_text(encoding='utf-8')
             self.assertIn(f'BraveMusicDownloader/{VERSION} (', text)
-            path.write_text(text.replace(VERSION, '0.0.1', 1), encoding='utf-8')
+            path.write_bytes(text.replace(VERSION, '0.0.1', 1).replace('\r\n', '\n').encode('utf-8'))
             self.assertIn("'metadata user-agent': '0.0.1'", self.gate())
 
     def test_missing_version_statement_is_a_gate_not_a_crash(self):
@@ -632,6 +633,26 @@ class ExtensionArchiveTests(unittest.TestCase):
 
 
 class SourceContractTests(unittest.TestCase):
+    def test_clean_old_outputs_keeps_only_what_the_new_build_produces(self):
+        tmp = tmpdir()
+        try:
+            folder = tmp / 'clean'
+            folder.mkdir()
+            current = br.EXTENSION_ZIP.format(version=VERSION)
+            for name in (br.ONLINE, br.OFFLINE, current, br.EXTENSION_ZIP.format(version='0.0.1'),
+                         'BraveMusicDownloader-anything.zip', 'notes.txt', *br.STALE_OUTPUTS):
+                (folder / name).write_bytes(b'old')
+            br.clean_old_outputs(folder, VERSION, online_only=True)
+            self.assertEqual(sorted(p.name for p in folder.iterdir()),
+                             sorted([br.ONLINE, current, 'notes.txt']),
+                             'old BMD files go; the current release names and unrelated files stay')
+            (folder / br.OFFLINE).write_bytes(b'old')           # a full build produces it, so it stays
+            br.clean_old_outputs(folder, VERSION, online_only=False)
+            self.assertTrue((folder / br.OFFLINE).is_file())
+            self.assertTrue((folder / br.ONLINE).is_file())
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
     def test_powershell_scripts_are_ascii_so_windows_powershell_5_1_reads_them_correctly(self):
         for rel in br.SCRIPTS:
             self.assertTrue((ROOT / rel).read_bytes().isascii(), rel)

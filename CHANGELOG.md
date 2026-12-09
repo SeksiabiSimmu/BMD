@@ -1,5 +1,71 @@
 # Changelog
 
+## Unreleased
+
+Not yet released: `VERSION` still reads 2.6.1 and the v2.6.1 tag below remains the
+current published release. A maintainer draft of the next release’s notes is kept
+in `RELEASE_NOTES.md`; the entries below summarise the verified working-tree
+changes that will go into it. The full BPM/key evidence base is
+`BPM_KEY_AUDIT.md` (Stages 1–8); figures quoted there are results of those
+evaluations, not guarantees for arbitrary audio.
+
+### Added
+- **Structured tempo result.** Detection now reports competing metrical
+  interpretations explicitly (primary/rival candidates with double-time,
+  half-time, triplet or subdivision relationships, an eight-way ambiguity label,
+  decomposed confidence, signal quality, coverage and swing flags). When evidence
+  cannot settle the tempo, the completion notice names the rival
+  (`BPM: 87 (alternative 174, contested)`) instead of presenting one number as
+  certain; the embedded `TBPM` tag still carries the dominant reading and
+  `detect_bpm()` semantics are unchanged for plain callers (rescued
+  low-confidence readings are withheld, never tagged).
+- **Wider tempo range (50–300 BPM) and full-track sampling.** Fast material above
+  200 BPM is no longer folded to half tempo, and tracks longer than ~2.5 minutes
+  are sampled with windows spread across the whole recording (ffprobe-guided).
+  Swung subdivisions are recognised as subdivisions of the beat.
+
+### Changed
+- **Honest key refusal on real material.** Key detection declines to name a key
+  when harmony is ambiguous or modal (no key tag written). On the 600-track
+  GiantSteps+ EDM benchmark it answered 46% of tracks and was exact on about a
+  quarter of all tracks (about half of answered ones) — versus perfect scores on
+  synthetic test tones. Treat BPM/key tags as best-effort measurements.
+- **Release build keeps one release per folder.** `build_release.py` now removes
+  every previous `BraveMusicDownloader-*` output from the output directory before
+  writing (newest release only), including the offline installer in online-only
+  builds.
+- **Page-button errors are visible on the button.** The YouTube page button now
+  shows a short reason (reload tab / helper unavailable / timed out …) instead of
+  a bare “! Error”, detects an orphaned content copy after an extension reload,
+  and treats a missing background reply as a failure rather than “already queued”.
+
+### Fixed
+- **Mutating requests survive a helper that dies before answering.** A fresh
+  connection whose helper exits while waiting for the previous helper’s lock never
+  read the request, so those are now replayed (bounded: 5 tries / 45 s, waiting
+  out the dial back-off) instead of being reported lost after one attempt.
+  Connections that answered keep the single-replay behaviour; idempotency in the
+  helper is unchanged.
+- **Analysis can no longer be failed by a missing tool.** Missing/broken FFmpeg
+  or FFprobe, corrupt or empty audio and analysis exceptions degrade to “no
+  BPM/key tag”; downloads themselves never fail because optional analysis could
+  not run.
+- **Release gate covers the root README version statement**, and a Windows CRLF
+  false alarm in that gate’s test harness was fixed. Repository cleanup: this
+  changelog plus `ARCHITECTURE.md`, `SECURITY.md`, `DEVELOPMENT.md` and
+  `CONTRIBUTING.md` document the current tree; the `.serena/` tool cache is ignored.
+
+### Security
+- No permission, protocol or dependency changes. `tools.lock.json` pins are
+  unchanged (Python 3.12.10, yt-dlp, Deno, FFmpeg; SHA-256 verified at install).
+
+### Known limitations of this unreleased state
+- Live in-browser verification of this exact build is still outstanding
+  (headless Chromium could not be run in the validation environment); the
+  Python/JS suites and real helper-path runs are the evidence. Installers remain
+  unsigned; SmartScreen behaviour is unverified. There is still no `LICENSE`
+  file (default copyright applies) — see `README.md`.
+
 ## 2.6.1
 
 A clean-up pass after 2.6.0: the file itself is the whole deliverable, and the key tag is worth trusting.

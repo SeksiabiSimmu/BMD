@@ -1,0 +1,68 @@
+# Security
+
+## Reporting a vulnerability
+
+Please report vulnerabilities privately via this repository’s GitHub
+**Report a vulnerability** feature (Security tab) — not as a public issue. Include
+the version (see `VERSION`), install method (online/offline setup, extension zip,
+or `Setup.ps1` + `Application.zip`), and reproduction steps. The maintainer will
+acknowledge and coordinate a fix and disclosure timeline with you.
+
+## What BMD does with data
+
+- Everything runs locally: no server, account, telemetry or analytics. Downloads
+  happen only when you queue them, through the helper on your own machine.
+- Local state: settings and queue-watch state in the extension’s local storage;
+  download history in SQLite (`%APPDATA%\BraveMusicDownloader\queue.sqlite3`);
+  helper log under `%LOCALAPPDATA%\BraveMusicDownloader\logs\`; install log at
+  `%LOCALAPPDATA%\BraveMusicDownloader\Install.log`. Music goes to
+  `Music\Brave Music Downloader`.
+- The only network destinations are the pinned tool downloads during setup
+  (Python, yt-dlp, Deno, FFmpeg), YouTube (via yt-dlp), and — only if you enable
+  MusicBrainz matching/artwork — MusicBrainz/CAA over HTTPS.
+
+## Security model
+
+- **Pinned tools.** Every tool setup fetches must match the SHA-256 pinned in
+  `tools.lock.json` for the release; a mismatch aborts the install. Refresh pins
+  only via `scripts/refresh_tool_lock.py`, which re-verifies each hash against the
+  publisher’s own checksum/signature evidence. A pin protects against corruption
+  and a manipulated download, not against a compromised publisher.
+- **Least privilege.** Per-user install only (`%LOCALAPPDATA%`): no administrator
+  rights, no PATH edits, no browser policies, nothing that disables security
+  software.
+- **Extension permissions are minimal** (`storage`, `contextMenus`, `notifications`,
+  `alarms`, `nativeMessaging`, plus YouTube host permissions). There is deliberately
+  no `tabs` permission and no all-sites access; the native host accepts only this
+  extension’s pinned ID, and the service worker checks senders before relaying
+  requests.
+- **Deletion boundaries.** All file deletion goes through `app/helper/bmdfs.py`,
+  which refuses paths outside the app’s own folders and never follows symlinks or
+  junctions. The uninstaller removes only what the install record says the app
+  owns, and keeps music, settings and history by default.
+- **Transactional install.** Setup builds in a staging folder, verifies everything
+  (including a live helper round trip), and swaps in only on success; an
+  interrupted setup restores the previous install on the next run.
+
+## Sensitive surfaces
+
+Defects are most consequential in: the installer’s download verification and
+archive handling (`app/installer/`, `Setup.ps1`), the deletion boundaries in
+`app/helper/bmdfs.py`, the native-messaging protocol in
+`app/helper/native_host.py`, and the service worker’s sender checks in
+`app/extension/background.js`. Reports against these are especially welcome.
+
+## Known limitations
+
+- The installers are **not code-signed** (`release.json` says so). SmartScreen may
+  warn; verify downloads against the published `SHA256SUMS.txt`, and
+  `Setup.exe /SELFTEST` checks a file’s contents without installing anything.
+- YouTube extraction depends on yt-dlp and its Deno challenge solver; it can break
+  when YouTube changes. Installing a newer setup refreshes the pinned tools.
+
+## License
+
+No license file is included in this repository yet, so default copyright applies
+and no reuse rights are granted until the maintainer adds one. Bundled third-party
+tools (Python, yt-dlp, Deno, FFmpeg) keep their own licenses. Do not assume a
+license from the absence of this note — see the License section of `README.md`.

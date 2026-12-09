@@ -14,7 +14,9 @@ with Zig) followed by the files to install, in the layout of app/installer/paylo
 The folder also gets Application.zip with a copy of Setup.ps1 (run it next to the archive to install
 without the exe), BraveMusicDownloader-extension-<version>.zip (the extension alone, manifest.json at
 the root of the archive), SHA256SUMS.txt and release.json. The same sources, Zig version and lock
-always give the same bytes. Nothing here signs the files: see README.md (Releasing).
+always give the same bytes. Building into a folder first removes the previous release's files
+from it (an older extension zip, stray installer copies), so the folder holds one release only.
+Nothing here signs the files: see README.md (Releasing).
 
 Exit codes: 0 built, 1 the build failed, 2 a release gate refused the tree (the reason is printed).
 """
@@ -67,6 +69,10 @@ EXTENSION_PREFIX = 'extension/'                  # where the extension sits insi
 BUNDLED = ('python', 'yt-dlp', 'deno', 'ffmpeg')    # by lock name; the launcher unpacks python before PowerShell starts
 # Files of earlier release layouts that must not be handed out with this one.
 STALE_OUTPUTS = ('Build-Exe.cmd', 'Install-Dev.cmd', 'SetupStub.cs', 'installer_launcher.generated.c')
+# Every file a release is handed out under. A new build deletes the ones it does not itself
+# produce (earlier versions, the offline installer in an online-only build, stray renames), so
+# the output folder never mixes two releases; files this build produces are overwritten in place.
+RELEASE_PREFIX = 'BraveMusicDownloader-'
 
 
 class ReleaseError(Exception):
@@ -75,6 +81,23 @@ class ReleaseError(Exception):
 
 def sha256(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def clean_old_outputs(out, version, online_only=False):
+    """Delete the previous release's files from `out` before a new one is written there.
+
+    Files this build produces are kept (they are overwritten below); everything else named
+    like a release file — an older extension zip, the offline installer of an online-only
+    build, earlier layouts, stray renames — goes, so a folder that is handed out contains
+    one release, not two. Unrelated files in `out` are left alone."""
+    keep = {ONLINE, EXTENSION_ZIP.format(version=version)}
+    if not online_only:
+        keep.add(OFFLINE)
+    for name in STALE_OUTPUTS:
+        (out / name).unlink(missing_ok=True)
+    for stale in out.glob(RELEASE_PREFIX + '*'):
+        if stale.is_file() and stale.name not in keep:
+            stale.unlink()
 
 
 def extension_id(key_b64):
@@ -335,14 +358,8 @@ def installer_problems(data, version, expected):
 def build(source, out, facts, lock, zig=None, online_only=False, cache=None, opener=ic.default_opener):
     """Write the release into `out`. Returns what is also written as release.json."""
     out.mkdir(parents=True, exist_ok=True)
-    for name in STALE_OUTPUTS:
-        (out / name).unlink(missing_ok=True)
-    if online_only:
-        (out / OFFLINE).unlink(missing_ok=True)
+    clean_old_outputs(out, facts['version'], online_only)
     extension_zip = out / EXTENSION_ZIP.format(version=facts['version'])
-    for stale in out.glob(EXTENSION_ZIP.format(version='*')):      # the extension of another version
-        if stale.name != extension_zip.name:
-            stale.unlink()
     entries = collect(source)
     payload = out / 'Application.zip'
     build_zip(entries, payload)

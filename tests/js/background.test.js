@@ -167,6 +167,28 @@ test('state-changing requests get one idempotent retry and then report an unknow
   }
 });
 
+test('a mutating request posted to fresh helpers that die unanswering is rescued by a later dial', async () => {
+  // Regression (real browser): the page button showed "! Error" (helper disconnected before
+  // confirming) although no helper ever read the request — each fresh helper was still waiting
+  // for the previous helper's lock when it exited unanswering. Connections that never answered
+  // get further replays (waiting out the dial back-off those deaths arm), unlike an answered
+  // connection, which keeps exactly one replay per the test above.
+  let enqueuePosts = 0;
+  const h = harness({ behave: (port, m) => {
+    if (m.method === 'enqueue') {
+      enqueuePosts += 1;
+      if (enqueuePosts < 3) return queueMicrotask(() => port.drop('Native host has exited.'));
+      return queueMicrotask(() => port.deliver({ id: m.id, ok: true, data: enqueueAnswer }));
+    }
+    if (m.method === 'jobs') return queueMicrotask(() => port.deliver({ id: m.id, ok: true, data: { jobs: [], counts: {} } }));
+    queueMicrotask(() => port.drop('Native host has exited.'));   // warm-up health dies unanswering too
+  } });
+  await sleep(1200);   // let the warm-up's 1 s dial back-off lapse
+  const result = await h.rpc('enqueue', { url: 'https://youtu.be/abcdefghijk' });
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(h.count('enqueue'), 3, 'posted to two dying helpers, rescued by the third');
+});
+
 test('a request to a host the browser never started is reported as not sent, not as unknown', async () => {
   // Regression (real-browser run at 2.5.0, no helper installed): the page button said "The helper
   // disconnected before confirming this action. Check the queue before trying again." for a
