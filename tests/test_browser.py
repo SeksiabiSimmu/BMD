@@ -427,8 +427,25 @@ class ExtensionInChromium(unittest.TestCase):
         # No helper ever answers, so the request provably never arrived: the button must
         # report not-sent (repair hint in the title, short reason on its face), never the
         # unknown-outcome wording. Bounded replays run to the 45 s deadline, and a slow
-        # attempt can add its own 20 s send timeout on top.
-        page.wait_for_function("() => /^! Error — (helper unavailable|run setup repair)$/.test(document.getElementById('%s').textContent)" % BUTTON, timeout=150000, polling=100)
+        # attempt can add its own 20 s send timeout on top. Poll manually while poking the
+        # service worker: left alone it can idle-terminate during the long retry pauses
+        # (observed on CI runners), which would orphan the click's pending promise forever.
+        deadline = time.time() + 150
+        face = ''
+        while time.time() < deadline:
+            face = page.locator('#' + BUTTON).inner_text()
+            if face in ('! Error — helper unavailable', '! Error — run setup repair'):
+                break
+            for worker in page.context.service_workers:
+                if worker.url.startswith(self.base):
+                    try:
+                        worker.evaluate('() => 1')
+                    except Exception:
+                        pass
+                    break
+            page.wait_for_timeout(4000)
+        self.assertIn(face, ('! Error — helper unavailable', '! Error — run setup repair'),
+                      'the button face after bounded replays')
         title = page.get_attribute('#' + BUTTON, 'title')
         self.assertIn('setup again to repair it', title)
         self.assertNotIn('before confirming', title, 'a request that was never sent has no unknown outcome')
