@@ -114,7 +114,7 @@ function send(method, params) {
     const item = {resolve, reject, sent: false, timer: null};
     item.timer = setTimeout(() => {
       waiting.delete(number);
-      reject(new HostError('Native helper timed out', {timedOut: true, sent: item.sent}));
+      reject(new HostError('Native helper timed out', {timedOut: true, sent: item.sent, answered: item.port?.answered === true}));
     }, timeout);
     waiting.set(number, item);
     try {
@@ -153,9 +153,15 @@ async function native(method, params = {}) {
       return await send(method, params);
     } catch (error) {
       // A mutating request that timed out after leaving the browser may still take effect in the
-      // helper, so it is reported as ambiguous (outcome unknown), not as a definite failure.
-      if (error.timedOut && error.sent && !readOnly)
-        throw new HostError(UNKNOWN_OUTCOME, {disconnected: true, sent: true, ambiguous: true});
+      // helper, so it is reported as ambiguous (outcome unknown), not as a definite failure —
+      // but only when some connection has actually answered (the helper is alive and may have
+      // read it). A timeout on a connection that never answered is a dial that went nowhere,
+      // like a disconnect before answering: fall through to the bounded rescue below.
+      if (error.timedOut && error.sent && !readOnly) {
+        if (sawAnswered || error.answered === true)
+          throw new HostError(UNKNOWN_OUTCOME, {disconnected: true, sent: true, ambiguous: true});
+        error = new HostError(error.message, {disconnected: true, sent: true, answered: false});
+      }
       if (!(error instanceof HostError) || !error.disconnected) throw error;
       tries += 1;
       leftTheBrowser = leftTheBrowser || error.sent === true;

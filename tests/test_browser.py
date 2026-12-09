@@ -426,8 +426,9 @@ class ExtensionInChromium(unittest.TestCase):
         page.click('#' + BUTTON)
         # No helper ever answers, so the request provably never arrived: the button must
         # report not-sent (repair hint in the title, short reason on its face), never the
-        # unknown-outcome wording. Bounded replays can take up to the 45 s deadline.
-        page.wait_for_function("() => /^! Error — (helper unavailable|run setup repair)$/.test(document.getElementById('%s').textContent)" % BUTTON, timeout=70000, polling=100)
+        # unknown-outcome wording. Bounded replays run to the 45 s deadline, and a slow
+        # attempt can add its own 20 s send timeout on top.
+        page.wait_for_function("() => /^! Error — (helper unavailable|run setup repair)$/.test(document.getElementById('%s').textContent)" % BUTTON, timeout=150000, polling=100)
         title = page.get_attribute('#' + BUTTON, 'title')
         self.assertIn('setup again to repair it', title)
         self.assertNotIn('before confirming', title, 'a request that was never sent has no unknown outcome')
