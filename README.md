@@ -6,6 +6,12 @@ key and cover artwork embedded in the audio file itself. A Chromium (Brave) exte
 queues downloads; a small helper that runs on your own PC does the downloading and
 conversion. There is no server and no account.
 
+## Download — current version 2.6.1
+
+**[⬇ BraveMusicDownloader-Setup.exe](https://github.com/SeksiabiSimmu/BMD/releases/download/v2.6.1/BraveMusicDownloader-Setup.exe)** (272 KB) — the current official release ([v2.6.1 release page](https://github.com/SeksiabiSimmu/BMD/releases/tag/v2.6.1)). Double-click it and follow Install below.
+
+Also on the [same release page](https://github.com/SeksiabiSimmu/BMD/releases/tag/v2.6.1): `BraveMusicDownloader-Setup-offline.exe` for PCs without internet, and `BraveMusicDownloader-extension-2.6.1.zip` (the extension alone, for a PC that already has the helper). Older releases remain in the repository history for reference; **2.6.1 above is the current version to download.**
+
 ## Requirements
 
 - Windows 10/11, 64-bit
@@ -13,8 +19,9 @@ conversion. There is no server and no account.
 
 ## Install
 
-1. Download `BraveMusicDownloader-Setup.exe` from the latest release (about 275 KB).
+1. Download [`BraveMusicDownloader-Setup.exe`](https://github.com/SeksiabiSimmu/BMD/releases/download/v2.6.1/BraveMusicDownloader-Setup.exe) (272 KB).
    On a PC without internet, download `BraveMusicDownloader-Setup-offline.exe`
+   from the same [v2.6.1 release](https://github.com/SeksiabiSimmu/BMD/releases/tag/v2.6.1)
    instead — Python, yt-dlp, Deno and FFmpeg are included in it.
 2. Double-click it. The installation manager checks every component (Brave, program
    files, Python, yt-dlp, Deno, FFmpeg, native messaging, the extension link) and
