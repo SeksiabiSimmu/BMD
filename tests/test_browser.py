@@ -427,26 +427,31 @@ class ExtensionInChromium(unittest.TestCase):
         # No helper ever answers, so the request provably never arrived: the button must
         # report not-sent (repair hint in the title, short reason on its face), never the
         # unknown-outcome wording. Bounded replays run to the 45 s deadline, and a slow
-        # attempt can add its own 20 s send timeout on top. Poll manually while poking the
-        # service worker: left alone it can idle-terminate during the long retry pauses
-        # (observed on CI runners), which would orphan the click's pending promise forever.
-        deadline = time.time() + 150
-        face = ''
+        # attempt can add its own 20 s send timeout on top. Poll frequently (the error face
+        # dwells only ~12 s before resetting) while poking the service worker: left alone
+        # it can idle-terminate during the long retry pauses (observed on CI runners),
+        # which would orphan the click's pending promise forever. Capture face AND title
+        # at the first error sighting; the exact short reason is content.js's mapping,
+        # covered by the JS suites — here the semantics (title) are what is pinned.
+        deadline = time.time() + 180
+        face = title = ''
+        polls = 0
         while time.time() < deadline:
             face = page.locator('#' + BUTTON).inner_text()
-            if face in ('! Error — helper unavailable', '! Error — run setup repair'):
+            if face.startswith('! Error'):
+                title = page.get_attribute('#' + BUTTON, 'title')
                 break
-            for worker in page.context.service_workers:
-                if worker.url.startswith(self.base):
-                    try:
-                        worker.evaluate('() => 1')
-                    except Exception:
-                        pass
-                    break
-            page.wait_for_timeout(4000)
-        self.assertIn(face, ('! Error — helper unavailable', '! Error — run setup repair'),
-                      'the button face after bounded replays')
-        title = page.get_attribute('#' + BUTTON, 'title')
+            polls += 1
+            if polls % 10 == 0:
+                for worker in page.context.service_workers:
+                    if worker.url.startswith(self.base):
+                        try:
+                            worker.evaluate('() => 1')
+                        except Exception:
+                            pass
+                        break
+            page.wait_for_timeout(500)
+        self.assertTrue(face.startswith('! Error'), 'the button shows an error after bounded replays')
         self.assertIn('setup again to repair it', title)
         self.assertNotIn('before confirming', title, 'a request that was never sent has no unknown outcome')
         # An error result dwells on the button for 12 s before resetting (content.js).
