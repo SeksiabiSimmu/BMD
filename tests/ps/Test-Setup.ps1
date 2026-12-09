@@ -1700,6 +1700,20 @@ function Get-UninstallRecord([string]$Path) {
 
 $script:Removed = '{"ok": true, "code": 0, "category": null, "message": null, "result": {"removed": ["tool yt-dlp.exe"], "kept": ["your music (never touched): C:\\Users\\me\\Music\\Brave Music Downloader"], "skipped": [], "failed": [], "legacy_install": false, "dry_run": false}}'
 
+function Resolve-LongPath([string]$Path) {
+    # $env:TEMP may carry an 8.3 short name (RUNNER~1) while a child process resolves the long
+    # form (runneradmin); Resolve-Path preserves the short form, so expand via Win32.
+    if (-not ('BmdLongPath' -as [type])) {
+        Add-Type -Namespace Bmd -Name LongPath -MemberDefinition @'
+[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+public static extern uint GetLongPathName(string lpszShortPath, System.Text.StringBuilder lpszLongPath, uint cchBuffer);
+'@
+    }
+    $builder = New-Object System.Text.StringBuilder 1024
+    if ([Bmd.LongPath]::GetLongPathName($Path, $builder, 1024) -eq 0) { return $Path }
+    return $builder.ToString()
+}
+
 Check 'uninstall-silent' {
     if (-not $python) { Skip 'needs BMD_TEST_PYTHON' }
     $app = New-FakeApp 'u-silent-app'
@@ -1715,7 +1729,7 @@ Check 'uninstall-silent' {
     Assert-Same 'installer_core.py, payload_container.py' (@($record.Files) -join ', ') 'the engine runs from a private copy that has the second engine file too'
     Assert-Same 'bmdfs.py' (@($record.Helper) -join ', ') 'and the helper module'
     Assert-Same 'uninstall' $record.Arguments[0] 'the command'
-    Assert-Same (Resolve-Path (Split-Path -Parent $app)).Path $record.Arguments[$record.Arguments.IndexOf('--root') + 1] 'the installation folder'
+    Assert-Same (Resolve-LongPath (Split-Path -Parent $app)) (Resolve-LongPath $record.Arguments[$record.Arguments.IndexOf('--root') + 1]) 'the installation folder'
     Assert (-not (@($record.Arguments) -contains '--confirm')) 'nothing about history unless asked'
     Assert-Same @() @(Get-ChildItem -LiteralPath $environment['TEMP'] -Directory -Filter 'bmd-uninstall-*') 'the private copy is removed afterwards'
     Assert (-not (Test-Path -LiteralPath (Join-Path $app 'Uninstall.ps1'))) 'the uninstaller removed its own copy'
