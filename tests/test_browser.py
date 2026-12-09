@@ -422,19 +422,17 @@ class ExtensionInChromium(unittest.TestCase):
         page = self.youtube()
         page.goto('https://www.youtube.com/watch?v=dQw4w9WgXcQ')
         page.wait_for_selector('#' + BUTTON, timeout=15000)
+        reset = "() => document.getElementById('%s').textContent === '↓ Save' && !document.getElementById('%s').disabled" % (BUTTON, BUTTON)
         page.click('#' + BUTTON)
-        # The button face now carries the short reason ("! Error — helper unavailable", or
-        # "run setup repair" when the detail surfaces without the retrying-in wording); the
-        # full detail stays in the title. A never-answered connection is replayed bounded
-        # (background MUTATING_DEADLINE_MS = 45 s), so the wait must outlast the deadline.
+        # No helper ever answers, so the request provably never arrived: the button must
+        # report not-sent (repair hint in the title, short reason on its face), never the
+        # unknown-outcome wording. Bounded replays can take up to the 45 s deadline.
         page.wait_for_function("() => /^! Error — (helper unavailable|run setup repair)$/.test(document.getElementById('%s').textContent)" % BUTTON, timeout=70000, polling=100)
         title = page.get_attribute('#' + BUTTON, 'title')
         self.assertIn('setup again to repair it', title)
         self.assertNotIn('before confirming', title, 'a request that was never sent has no unknown outcome')
-        # An error result dwells on the button for 12 s before resetting (content.js), so the
-        # reset wait must outlast that dwell.
-        page.wait_for_function("() => document.getElementById('%s').textContent === '↓ Save' && !document.getElementById('%s').disabled" % (BUTTON, BUTTON),
-                               timeout=20000, polling=100)
+        # An error result dwells on the button for 12 s before resetting (content.js).
+        page.wait_for_function(reset, timeout=20000, polling=100)
 
     def test_zz_nothing_logged_an_error_a_warning_or_an_exception(self):
         # Runs last (hence the name): it reports what the worker and every page of the suite said.

@@ -48,7 +48,8 @@ of those evaluations, not guarantees for arbitrary audio.
   read the request, so those are now replayed (bounded: 5 tries / 45 s, waiting
   out the dial back-off) instead of being reported lost after one attempt.
   Connections that answered keep the single-replay behaviour; idempotency in the
-  helper is unchanged.
+  helper is unchanged. A request no helper ever answered is now reported as not
+  sent (repair hint) rather than as an unknown outcome.
 - **Analysis can no longer be failed by a missing tool.** Missing/broken FFmpeg
   or FFprobe, corrupt or empty audio and analysis exceptions degrade to “no
   BPM/key tag”; downloads themselves never fail because optional analysis could

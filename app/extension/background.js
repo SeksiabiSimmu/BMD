@@ -175,6 +175,13 @@ async function native(method, params = {}) {
         continue;
       }
       if (!readOnly && leftTheBrowser) {
+        if (!sawAnswered) {
+          // No attempt was ever answered, so no helper ever read the request (each dial died
+          // before answering - still waiting on the previous helper's lock, or no helper is
+          // installed at all - even though postMessage accepted the frames). The outcome is
+          // known: nothing happened. Report it as not sent, not as an unknown outcome.
+          throw new HostError(`Native helper unavailable. ${REPAIR_HINT}`, {disconnected: true, sent: false});
+        }
         // The request left the browser on a connection that died without an answer, and the
         // replay(s) did not reach a helper either: whether the first one arrived is unknowable.
         throw new HostError(UNKNOWN_OUTCOME, {disconnected: true, sent: true, ambiguous: true});

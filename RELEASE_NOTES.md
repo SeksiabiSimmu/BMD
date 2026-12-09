@@ -26,8 +26,9 @@
 - Rescued low-confidence tempo readings (very soft tracks) are reported
   internally with low confidence and are **never** written to TBPM.
 - Mutating requests whose connection died before the helper ever answered are
-  now replayed (bounded: 5 tries / 45 s) instead of being reported lost; a
-  connection that answered keeps the single-replay behaviour.
+  replayed (bounded: 5 tries / 45 s) instead of being reported lost; a
+  connection that answered keeps the single-replay behaviour. A request no
+  helper ever answered is reported as not sent, not as an unknown outcome.
 - The YouTube page button shows a short error reason on its face (helper
   unavailable, run setup repair, reload tab) with the full detail in its
   tooltip/accessible name, and detects an orphaned content copy after an

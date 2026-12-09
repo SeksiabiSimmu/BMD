@@ -167,6 +167,20 @@ test('state-changing requests get one idempotent retry and then report an unknow
   }
 });
 
+test('a mutating request no helper ever answered is reported as not sent, not unknown', async () => {
+  // No connection ever answers (helpers die unanswering, or none is installed at all):
+  // postMessage accepts the frames, but nothing was ever read. After the bounded replays
+  // the outcome is known - nothing happened - so the report is the not-sent repair hint,
+  // not the unknown-outcome warning an answered connection keeps (test above).
+  const h = harness({ behave: (port) => queueMicrotask(() => port.drop('Native host has exited.')) });
+  await sleep(1200);   // let the warm-up's 1 s dial back-off lapse
+  const result = await h.rpc('enqueue', { url: 'https://youtu.be/abcdefghijk' });
+  assert.equal(result.ok, false, JSON.stringify(result));
+  assert.notEqual(result.ambiguous, true, 'never answered: nothing was read, so the outcome is known');
+  assert.match(result.error, /setup again to repair/);
+  assert.doesNotMatch(result.error, /before confirming/);
+});
+
 test('a mutating request posted to fresh helpers that die unanswering is rescued by a later dial', async () => {
   // Regression (real browser): the page button showed "! Error" (helper disconnected before
   // confirming) although no helper ever read the request — each fresh helper was still waiting

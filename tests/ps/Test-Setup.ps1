@@ -1236,7 +1236,7 @@ Check 'work-install' {
                   '--python-zip', 'C:\Temp\BMD-Setup-1-2\python', '--python-verified', 'sha256')
     Assert-Same ($expected -join ' ') ($calls[0] -join ' ') 'the engine is told everything it needs, and nothing more'
     Assert-Same 'phase' (@($events | ForEach-Object { $_.event }) -join ', ') 'the first event is the preparing phase'
-    Assert (($context.Outcome.Lines -join "`n") -match 'Brave Music Downloader 2\.6\.0 is installed') 'the result line'
+    Assert (($context.Outcome.Lines -join "`n") -match ("Brave Music Downloader " + [regex]::Escape($script:Version) + " is installed")) 'the result line'
     Assert (($context.Outcome.Lines -join "`n") -match 'Kept unchanged components: python, deno') 'what was reused'
     Assert (($context.Outcome.Lines -join "`n") -match 'brave://extensions') 'how to finish in Brave'
 
@@ -1262,7 +1262,7 @@ Check 'work-install-update-and-failure' {
     $code = Invoke-SetupWork -Setup $context -Report { param($event) } -Pump { }
     Assert-Same 0 $code 'a repair succeeds'
     Assert-Same 'install' $calls[0][1] 'a repair is an install over the existing files'
-    Assert (($context.Outcome.Lines -join "`n") -match 'Updated 2\.4\.0 -> 2\.6\.0') 'the update line'
+    Assert (($context.Outcome.Lines -join "`n") -match ("Updated 2\.4\.0 -> " + [regex]::Escape($script:Version))) 'the update line'
     Assert (($context.Outcome.Lines -join "`n") -match 'Repaired components: ffmpeg') 'what was repaired'
     Assert (($calls[0] -join ' ') -like '*--python-verified authenticode*') 'how Python was verified'
 
@@ -1503,7 +1503,7 @@ Check 'manager-window-renders' {
     Assert ($controls.ManagerInstall.Content -eq 'Install update') 'the update wording on an older install'
     Assert ($controls.ManagerRepair.IsEnabled) 'Repair is available'
     Assert ($controls.ManagerRecheck.IsEnabled) 'Re-check is available'
-    Assert ($controls.ManagerHeadline.Text.StartsWith('Brave Music Downloader 2.5.0')) 'the report headline'
+    Assert ($controls.ManagerHeadline.Text.StartsWith('Brave Music Downloader 2.6.1')) 'the report headline'
     Assert ($controls.ManagerOpenBrave.Visibility -eq 'Collapsed') 'no Open Brave button before an install'
     # After an install the outcome is the headline, the steps in Brave the note (found on a real
     # PC: the manager never showed what the user still had to do).
@@ -1715,7 +1715,7 @@ Check 'uninstall-silent' {
     Assert-Same 'installer_core.py, payload_container.py' (@($record.Files) -join ', ') 'the engine runs from a private copy that has the second engine file too'
     Assert-Same 'bmdfs.py' (@($record.Helper) -join ', ') 'and the helper module'
     Assert-Same 'uninstall' $record.Arguments[0] 'the command'
-    Assert-Same (Split-Path -Parent $app) $record.Arguments[$record.Arguments.IndexOf('--root') + 1] 'the installation folder'
+    Assert-Same (Resolve-Path (Split-Path -Parent $app)).Path $record.Arguments[$record.Arguments.IndexOf('--root') + 1] 'the installation folder'
     Assert (-not (@($record.Arguments) -contains '--confirm')) 'nothing about history unless asked'
     Assert-Same @() @(Get-ChildItem -LiteralPath $environment['TEMP'] -Directory -Filter 'bmd-uninstall-*') 'the private copy is removed afterwards'
     Assert (-not (Test-Path -LiteralPath (Join-Path $app 'Uninstall.ps1'))) 'the uninstaller removed its own copy'
