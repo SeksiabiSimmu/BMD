@@ -17,6 +17,10 @@ function page(name) {
   });
   for (const item of Object.keys(pageNames)) E('page-' + item).hidden = item !== name;
   setText('heading',pageNames[name]);
+  // Move keyboard focus to the new page's heading, so it is not left on a nav button whose page
+  // is now hidden behind a different section.
+  const heading = E('heading');
+  if (heading && typeof heading.focus === 'function') heading.focus();
   if (name === 'overview' && filter !== 'all') refresh();
   if (name === 'diagnostics') checkDiagnostics(false);
   if (name === 'downloads') renderJobs();
@@ -90,12 +94,16 @@ async function refresh() {
         if (generation !== pagingGeneration) continue;
         E('signal').classList.add('online');
         setText('connection','Connected');
+        const overviewStatus = E('overviewStatus'); if (overviewStatus) overviewStatus.textContent = '';
         renderJobs();
       } catch (error) {
         if (generation !== pagingGeneration) continue;
         E('signal').classList.remove('online');
         setText('connection','Disconnected');
         setText('queueStatus',error.message);
+        // queueStatus lives on the Download queue page; the Overview is where a disconnected
+        // helper is first noticed, so it gets its own visible line there.
+        const overviewStatus = E('overviewStatus'); if (overviewStatus) overviewStatus.textContent = error.message;
         // The Overview is the first page a new user sees: say why "Recent activity" is empty.
         if (!recent.length) hint(E('recent'),'Nothing to show while the helper is disconnected.');
       }
@@ -109,6 +117,7 @@ async function loadMore() {
   // to the old list and must not be merged into the new one.
   const generation = pagingGeneration;
   const cursor = nextCursor;
+  const restoreFocus = focusKept(E('loadMore'));
   E('loadMore').disabled = true;
   try {
     const data = await rpc('jobs',{limit:PAGE_SIZE,cursor,state:serverFilter()});
@@ -117,7 +126,7 @@ async function loadMore() {
     nextCursor = data.next_cursor || null;
     jobs = merge(jobs, extraPages);
     renderJobs();
-  } catch (error) { if (generation === pagingGeneration) setText('queueStatus',error.message); } finally {E('loadMore').disabled = false;}
+  } catch (error) { if (generation === pagingGeneration) setText('queueStatus',error.message); } finally {E('loadMore').disabled = false;restoreFocus();}
 }
 function resetPaging() { pagingGeneration++; extraPages = []; nextCursor = null; jobs = []; }
 async function jobAction(method,id) {
@@ -132,17 +141,19 @@ async function jobAction(method,id) {
 async function quickDownload() {
   const url = videoUrl(E('singleUrl').value.trim());
   if (!url) { setText('singleStatus','Paste a supported YouTube video URL.'); return; }
+  const restoreFocus = focusKept(E('singleAdd'));
   E('singleAdd').disabled=true;
   setText('singleStatus','Adding track…');
   try {
     const result=await rpc('enqueue',{...enqueueOptions(),url,title:'YouTube track'});
     setText('singleStatus',enqueueSummary(enqueueCounts(result)));
     await refresh();
-  } catch (error) {setText('singleStatus',error.message);if (error.ambiguous) await refresh();} finally {E('singleAdd').disabled=false;}
+  } catch (error) {setText('singleStatus',error.message);if (error.ambiguous) await refresh();} finally {E('singleAdd').disabled=false;restoreFocus();}
 }
 async function preview() {
   const url = playlistUrl(E('playlistUrl').value.trim());
   if (!url) { setText('importStatus','Paste a supported YouTube playlist URL.'); return; }
+  const restoreFocus = focusKept(E('preview'));
   E('preview').disabled = true;
   E('playlistPreview').hidden = true;
   setText('importStatus','Reading playlist…');
@@ -163,7 +174,7 @@ async function preview() {
     E('playlistPreview').hidden=false;
     updateSelection();
     setText('importStatus',data.count+' tracks loaded' + (data.truncated ? ' · first 200 only' : ''));
-  } catch (error) {setText('importStatus',error.message);} finally {E('preview').disabled=false;}
+  } catch (error) {setText('importStatus',error.message);} finally {E('preview').disabled=false;restoreFocus();}
 }
 function updateSelection() {
   const selected = selection.filter(x=>x.selected).length;
@@ -175,13 +186,14 @@ function updateSelection() {
 async function importSelected() {
   const items=selection.filter(x=>x.selected).map(({id,title})=>({id,title}));
   if (!items.length) return;
+  const restoreFocus = focusKept(E('importSelected'));
   E('importSelected').disabled=true;
   setText('importStatus','Adding selected tracks…');
   try {
     const res=await rpc('enqueue',{items,...enqueueOptions()});
     setText('importStatus',enqueueSummary(enqueueCounts(res)));
     await refresh();page('downloads');
-  } catch(error){setText('importStatus',error.message);if (error.ambiguous) await refresh();}finally{E('importSelected').disabled=false;}
+  } catch(error){setText('importStatus',error.message);if (error.ambiguous) await refresh();}finally{E('importSelected').disabled=false;restoreFocus();}
 }
 function formatBytes(value) {
   if (!Number.isFinite(value)) return 'unknown';
@@ -288,6 +300,7 @@ async function init() {
   E('clearFinished').addEventListener('click',async()=>{
     if (mutationInFlight) return;
     mutationInFlight = true;
+    const restoreFocus = focusKept(E('clearFinished'));
     E('clearFinished').disabled = true;
     try {
       const x=await rpc('clear');
@@ -296,7 +309,7 @@ async function init() {
       await refresh();
     }
     catch(error){setText('queueStatus',error.message);}
-    finally{E('clearFinished').disabled = false;mutationInFlight = false;}
+    finally{E('clearFinished').disabled = false;mutationInFlight = false;restoreFocus();}
   });
   E('checkDependencies').addEventListener('click',() => checkDiagnostics(true));
   E('loadMore').addEventListener('click',loadMore);

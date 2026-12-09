@@ -73,7 +73,7 @@ function harness(opts = {}) {
   const setInterval = (fn) => { intervalFn = fn; return 1; };
   const clearInterval = () => { intervalFn = null; };
   // setTimeout: the IIFE's debounced refresh() uses 280ms and must run so the button gets injected.
-  // The click handler's 2400ms text-reset timer must NOT fire during a test (it would clobber the
+  // The click handler's long text-reset timer must NOT fire during a test (it would clobber the
   // ✓ Queued/✓ Exists/! Error state the test asserts). So auto-run only short timers (<= 350ms) and
   // record long ones so a test can inspect/flush them explicitly if needed.
   const longTimers = [];
@@ -276,8 +276,8 @@ test('the name announced for the button follows its state', async () => {
   assert.equal(btn.getAttribute('aria-label'), 'Add this track to your Brave Music download queue');
   await btn.click();
   await h.flush();
-  assert.equal(btn.getAttribute('aria-label'), 'Queued for FLAC download.', 'the result is announced, not the idle text');
-  assert.equal(btn.title, 'Queued for FLAC download.');
+  assert.equal(btn.getAttribute('aria-label'), '✓ Queued. Queued for FLAC download.', 'the name starts with the visible words and announces the result');
+  assert.equal(btn.title, '✓ Queued. Queued for FLAC download.');
 });
 
 test('after the extension is reloaded, the button says to reload the tab', async () => {
@@ -298,8 +298,8 @@ test('the result gives way to the idle label after a moment', async () => {
   await btn.click();
   await h.flush();
   assert.equal(btn.textContent, '✓ Exists');
-  assert.equal(btn.getAttribute('aria-label'), 'Already saved in your library.');
-  // The harness holds the script's 2.4-second timer; run it.
+  assert.equal(btn.getAttribute('aria-label'), '✓ Exists. Already saved in your library.');
+  // The harness holds the script's result timer; run it.
   assert.equal(h.longTimers.length, 1);
   h.longTimers.shift().fn();
   assert.equal(btn.textContent, '↓ Save');

@@ -15,7 +15,7 @@
     <div class="sidefoot"><div class="connection"><span class="signal" id="signal" aria-hidden="true"></span><span id="connection" role="status">Checking helper</span></div><small>Local native-messaging connection</small></div>
   </aside>
   <main>
-    <header><div><div class="eyebrow">YOUR LOCAL MUSIC STUDIO</div><h1 id="heading">Overview</h1></div><button class="subtle" id="refresh">↻ Refresh</button></header>
+    <header><div><div class="eyebrow">YOUR LOCAL MUSIC STUDIO</div><h1 id="heading" tabindex="-1">Overview</h1></div><button class="subtle" id="refresh">↻ Refresh</button></header>
     <section id="page-overview" class="page">
       <div class="stats">
         <div class="stat"><span>Active jobs</span><strong id="statActive">—</strong><small>Queued + processing</small></div>
@@ -33,7 +33,7 @@
           <button class="subtle" id="goSettings">Configure options</button>
         </section>
       </div>
-      <section class="panel"><div class="sectionhead"><h2>Recent activity</h2><button class="subtle" id="goQueue">View full queue</button></div><div id="recent" class="joblist"><p>Loading…</p></div></section>
+      <section class="panel"><div class="sectionhead"><h2>Recent activity</h2><button class="subtle" id="goQueue">View full queue</button></div><div id="overviewStatus" class="status" role="status"></div><div id="recent" class="joblist"><p>Loading…</p></div></section>
     </section>
     <section id="page-downloads" class="page" hidden>
       <section class="panel"><div class="sectionhead"><div><h2>Download queue</h2><p>Persistent queue, status, retries and cancel controls</p></div><button class="subtle" id="clearFinished">Clear finished</button></div>

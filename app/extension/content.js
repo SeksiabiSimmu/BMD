@@ -70,16 +70,21 @@
       try {
         const response = await chrome.runtime.sendMessage({type:'BMD_ENQUEUE_CURRENT',title:document.title});
         if (response?.error) throw new Error(response.error);
-        if (buttonUrl === clickUrl) setLabel(button, response?.added ? '✓ Queued' : '✓ Exists', response?.message || 'Queued');
+        // The accessible name starts with the visible words (label-in-name) and then says why.
+        if (buttonUrl === clickUrl) {
+          const text = response?.added ? '✓ Queued' : '✓ Exists';
+          setLabel(button, text, `${text}. ${response?.message || 'Queued'}`);
+        }
       } catch (err) {
         if (buttonUrl === clickUrl) {
-          setLabel(button, '! Error', /extension context invalidated/i.test(err.message) ? RELOAD_LABEL : err.message || 'Could not queue track');
+          const detail = /extension context invalidated/i.test(err.message) ? RELOAD_LABEL : err.message || 'Could not queue track';
+          setLabel(button, '! Error', `! Error. ${detail}`);
         }
       }
-      // The result stays on the button for a moment so it can be read.
+      // The result stays on the button long enough to be read and heard.
       setTimeout(() => {
         if (button.isConnected && buttonUrl === clickUrl) resetButton(button);
-      }, 2400);
+      }, 5000);
     });
     target.appendChild(button);
   }

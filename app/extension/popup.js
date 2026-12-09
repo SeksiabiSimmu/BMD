@@ -11,6 +11,7 @@ let busyAdd = false;
 let requestBusy = false;
 let activeTabName = 'track';
 let queueInFlight = false;
+let queueAgain = false;
 let lastQueuePayload = null;
 
 function canRequest() { return helperConnected; }
@@ -33,6 +34,7 @@ function openTab(name) {
   }
 }
 async function enqueue(items, isSingle = false) {
+  const restoreFocus = focusKept(isSingle ? el('enqueueTrack') : el('enqueueSelected'));
   busyAdd = true;
   updateButtons();
   const status = isSingle ? 'trackStatus' : 'playlistStatus';
@@ -47,7 +49,7 @@ async function enqueue(items, isSingle = false) {
     setText(status, error.message);
     // The action may have happened after all: show the queue as it is now.
     if (error.ambiguous) await refreshQueue();
-  } finally { busyAdd = false; updateButtons(); }
+  } finally { busyAdd = false; updateButtons(); restoreFocus(); }
 }
 el('enqueueTrack').addEventListener('click', () => enqueue([], true));
 el('playlistUrl').addEventListener('keydown', (event) => {
@@ -88,6 +90,7 @@ el('selectAll').addEventListener('change', (event) => {
 el('preview').addEventListener('click', async () => {
   const url = playlistUrl(el('playlistUrl').value.trim());
   if (!url) { setText('playlistStatus','Paste a supported YouTube playlist URL.'); return; }
+  const restoreFocus = focusKept(el('preview'));
   busyPreview=true; updateButtons();
   setText('playlistStatus','Reading playlist track list…');
   el('previewArea').hidden=true;
@@ -96,7 +99,7 @@ el('preview').addEventListener('click', async () => {
     renderPreview(data);
     setText('playlistStatus',`${data.count} tracks listed${data.truncated?' (first 200 only)':''}. Choose tracks below.`);
   } catch (error) { setText('playlistStatus',error.message); }
-  finally {busyPreview=false;updateButtons();}
+  finally {busyPreview=false;updateButtons();restoreFocus();}
 });
 el('enqueueSelected').addEventListener('click', () => {
   const selected=playlistPreview.filter((x)=>x.selected).map(({id,title})=>({id,title}));
@@ -161,20 +164,28 @@ function renderQueue(payload) {
     (card, job) => { card.querySelector('progress').value = percentOf(job); });
 }
 async function refreshQueue() {
-  if (!helperConnected || queueInFlight) return;
+  if (!helperConnected) return;
+  // A refresh requested while one is in flight runs again afterwards instead of being dropped,
+  // so the reply that lands is never older than the action that asked for the refresh.
+  if (queueInFlight) { queueAgain = true; return; }
   queueInFlight = true;
   try {
-    const payload = await rpc('jobs');
-    lastQueuePayload = payload;
-    setOnline(true);
-    setText('queueCount', String(activeCount(payload.counts || {})));
-    if (activeTabName === 'queue') renderQueue(payload);
-  } catch (error) {
-    // The buttons stay as they are: the next poll, or the next click, reports whether the helper
-    // is back, and a click that fails says why instead of leaving a disabled button with no reason.
-    setOnline(false);
-    queueUnavailable();
-    setText('queueStatus', error.message);
+    do {
+      queueAgain = false;
+      try {
+        const payload = await rpc('jobs');
+        lastQueuePayload = payload;
+        setOnline(true);
+        setText('queueCount', String(activeCount(payload.counts || {})));
+        if (activeTabName === 'queue') renderQueue(payload);
+      } catch (error) {
+        // The buttons stay as they are: the next poll, or the next click, reports whether the helper
+        // is back, and a click that fails says why instead of leaving a disabled button with no reason.
+        setOnline(false);
+        queueUnavailable();
+        setText('queueStatus', error.message);
+      }
+    } while (queueAgain && helperConnected);
   } finally {
     queueInFlight = false;
   }
@@ -190,6 +201,7 @@ function setOnline(online) {
 }
 el('clear').addEventListener('click', async () => {
   if (requestBusy) return;
+  const restoreFocus = focusKept(el('clear'));
   requestBusy = true;
   el('clear').disabled = true;
   try {
@@ -201,6 +213,7 @@ el('clear').addEventListener('click', async () => {
   } finally {
     el('clear').disabled = false;
     requestBusy = false;
+    restoreFocus();
   }
   await refreshQueue();
 });

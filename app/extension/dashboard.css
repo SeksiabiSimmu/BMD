@@ -4,3 +4,4 @@
 @media (forced-colors:active){.dot,.signal{border:1px solid ButtonText;background:Highlight}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (max-width:900px){.tools{grid-template-columns:1fr}.meta{grid-template-columns:1fr}.sectionhead{flex-wrap:wrap}}
+#heading:focus{outline:none}

@@ -133,7 +133,9 @@ def check_versions(source):
             ('setup manifest', 'app/installer/launcher/setup.manifest',
              r'assemblyIdentity[^>]*version="(\d+\.\d+\.\d+)\.0"'),
             ('CHANGELOG', 'CHANGELOG.md', r'^## (\d+\.\d+\.\d+)'),
-            ('README', 'app/README.md', r'(?:v|version )(\d+\.\d+\.\d+)')]:
+            ('README', 'app/README.md', r'(?:v|version )(\d+\.\d+\.\d+)'),
+            ('root README', 'README.md', r'This tree is version (\d+\.\d+\.\d+)'),
+            ('metadata user-agent', 'app/helper/music_metadata.py', r'BraveMusicDownloader/(\d+\.\d+\.\d+) \(')]:
         match = re.search(pattern, text_of(source, rel), re.M)
         found[label] = match.group(1) if match else None
     wrong = {k: v for k, v in found.items() if v != version}

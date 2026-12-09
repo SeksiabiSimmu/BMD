@@ -47,6 +47,7 @@ function makeElement(tag) {
     toString() { return [...this._set].join(' '); },
   };
   el.setAttribute = (name, value) => { el[name] = value; };
+  el.focus = () => { el._focused = true; };
   el.getAttribute = (name) => el[name];
   el.removeAttribute = (name) => { delete el[name]; };
   Object.defineProperty(el, 'parentElement', { get: () => el.parentNode });

@@ -293,6 +293,10 @@ function Get-VerifiedDownload {
             if ($Sha256 -and -not (Test-Sha256 $partial $Sha256)) {
                 Remove-Item -LiteralPath $partial -Force -ErrorAction SilentlyContinue
                 throw (New-SetupError 'download' "Checksum mismatch for $(Get-DownloadName $Url): the file is not the one this setup expects. It was discarded.")
+            } elseif (-not $Sha256) {
+                # Only reachable on the explicit unverified path: say so in the log instead of
+                # silently skipping the check.
+                Write-Log "WARNING: no checksum pin for $(Get-DownloadName $Url); accepting the download unverified."
             }
             Move-Item -LiteralPath $partial -Destination $Destination -Force
             & $Report (New-ProgressEvent 'downloaded' @{ url = $Url; bytes = $received })
@@ -351,9 +355,29 @@ function Expand-Zip([string]$Zip, [string]$Target) {
     New-Item -ItemType Directory -Force -Path $Target | Out-Null
     $archive = [System.IO.Compression.ZipFile]::OpenRead($Zip)
     try {
+        # The same limits as the engine's safe_extract (installer_core.py): an archive that fails
+        # them is refused before anything is written, not part-way through.
+        if ($archive.Entries.Count -gt 30000) { throw 'The archive holds too many files.' }
+        $fullTarget = [System.IO.Path]::GetFullPath($Target)
+        if (-not $fullTarget.EndsWith([System.IO.Path]::DirectorySeparatorChar.ToString())) {
+            $fullTarget += [System.IO.Path]::DirectorySeparatorChar
+        }
+        $total = [long]0
         foreach ($entry in $archive.Entries) {
-            if ($entry.FullName -match '(^|/)\.\.(/|$)') { throw 'The archive holds a path that leaves its folder.' }
-            $path = Join-Path $Target ($entry.FullName.Replace('/', [System.IO.Path]::DirectorySeparatorChar))
+            $name = $entry.FullName.Replace('\', '/')
+            if ($name.StartsWith('/') -or $name -match '^[A-Za-z]:' -or $name.Split('/') -contains '..') {
+                throw 'The archive holds a path that leaves its folder.'
+            }
+            if ((($entry.ExternalAttributes -shr 16) -band 0xF000) -eq 0xA000) {
+                throw 'The archive holds a link, which setup does not follow.'
+            }
+            $path = Join-Path $Target ($name.Replace('/', [System.IO.Path]::DirectorySeparatorChar))
+            $fullPath = [System.IO.Path]::GetFullPath($path)
+            if (-not $fullPath.StartsWith($fullTarget, [System.StringComparison]::OrdinalIgnoreCase)) {
+                throw 'The archive holds a path that leaves its folder.'
+            }
+            $total += $entry.Length
+            if ($total -gt 2GB) { throw 'The archive expands to an unexpected size.' }
             if ($entry.FullName.EndsWith('/')) { New-Item -ItemType Directory -Force -Path $path | Out-Null; continue }
             $parent = Split-Path -Parent $path
             if ($parent -and -not (Test-Path -LiteralPath $parent)) { New-Item -ItemType Directory -Force -Path $parent | Out-Null }

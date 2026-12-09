@@ -100,6 +100,14 @@ function bindAdvancedToggle(saved) {
   });
 }
 
+// Disabling the focused button drops keyboard focus to <body> and it never comes back on its own.
+// Capture whether the element had focus before disabling it, and call the returned function after
+// re-enabling to put focus back where the keyboard left it.
+function focusKept(element) {
+  const had = Boolean(element) && document.activeElement === element;
+  return () => { if (had && element.isConnected !== false) element.focus(); };
+}
+
 // ---- Jobs ------------------------------------------------------------------------------------------
 // The options sent with every enqueue: the output format and the checkboxes other than the
 // notification preference, which the service worker reads for itself.
@@ -154,5 +162,5 @@ function syncList(container, items, keyOf, stampOf, build, update) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { youtubeParts, videoUrl, playlistUrl, applySettings, enqueueOptions, enqueueCounts, enqueueSummary, activeCount, percentOf, jobStamp, syncList };
+  module.exports = { youtubeParts, videoUrl, playlistUrl, applySettings, enqueueOptions, enqueueCounts, enqueueSummary, activeCount, percentOf, jobStamp, syncList, focusKept };
 }

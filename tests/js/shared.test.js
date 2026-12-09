@@ -228,3 +228,23 @@ test('both pages load common.js, then poller.js, then their own script', () => {
   const text = read('common.js');
   assert.equal(/connectNative|runtime\.onMessage/.test(text), false, 'only the service worker talks to the helper');
 });
+
+test('focusKept restores focus only to the element that had it', () => {
+  const el = makeElement('button');
+  const other = makeElement('button');
+  const previous = global.document;
+  try {
+    global.document = { activeElement: el };
+    const restore = common.focusKept(el);
+    restore();
+    assert.equal(el._focused, true, 'the focused button gets its focus back after being re-enabled');
+    el._focused = false;
+    global.document = { activeElement: other };
+    common.focusKept(el)();
+    assert.equal(el._focused, false, 'a button that never had focus is not focused');
+    el.isConnected = false;
+    global.document = { activeElement: el };
+    common.focusKept(el)();
+    assert.equal(el._focused, false, 'a removed button is not focused');
+  } finally { global.document = previous; }
+});

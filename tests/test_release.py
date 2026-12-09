@@ -472,6 +472,20 @@ class ReleaseGateTests(unittest.TestCase):
             self.assertRegex(text, rf'(?:v|version ){VERSION}')
             path.write_text(text.replace(VERSION, '0.0.1', 1), encoding='utf-8')
             self.assertIn("'README': '0.0.1'", self.gate())
+            path.write_text((ROOT / 'app/README.md').read_text(encoding='utf-8'), encoding='utf-8')
+        with self.subTest(statement='root README'):
+            path = self.src / 'README.md'
+            text = path.read_text(encoding='utf-8')
+            self.assertIn(f'This tree is version {VERSION}', text)
+            path.write_text(text.replace(VERSION, '0.0.1', 1), encoding='utf-8')
+            self.assertIn("'root README': '0.0.1'", self.gate())
+            path.write_text((ROOT / 'README.md').read_text(encoding='utf-8'), encoding='utf-8')
+        with self.subTest(statement='metadata user-agent'):
+            path = self.src / 'app/helper/music_metadata.py'
+            text = path.read_text(encoding='utf-8')
+            self.assertIn(f'BraveMusicDownloader/{VERSION} (', text)
+            path.write_text(text.replace(VERSION, '0.0.1', 1), encoding='utf-8')
+            self.assertIn("'metadata user-agent': '0.0.1'", self.gate())
 
     def test_missing_version_statement_is_a_gate_not_a_crash(self):
         (self.src / 'app/installer/launcher/setup.manifest').unlink()
