@@ -113,11 +113,15 @@ def check_extension(folder: Path) -> list:
         for j, css in enumerate(entry.get('css', []) or []):
             must_exist(css, f'content_scripts[{i}].css[{j}]')
 
-    # Host permissions must keep the YouTube set so the content scripts can run.
+    # Host permissions must be exactly the YouTube set: a missing host breaks the page button,
+    # and an extra host (for example *://*/*) widens access beyond what was reviewed.
     host_perms = set(manifest.get('host_permissions', []) or [])
     missing_hosts = sorted(YOUTUBE_HOSTS - host_perms)
     if missing_hosts:
         findings.append('host_permissions missing YouTube hosts: ' + ', '.join(missing_hosts))
+    extra_hosts = sorted(host_perms - YOUTUBE_HOSTS)
+    if extra_hosts:
+        findings.append('host_permissions outside the documented YouTube set: ' + ', '.join(extra_hosts))
 
     # Command shortcut pages do not reference files, but their keys are validated by Chrome.
     return findings

@@ -1,4 +1,4 @@
-"""Brave Music Downloader 2.5.0: native-messaging stdio host.
+"""Brave Music Downloader 2.6.1: native-messaging stdio host.
 
 Launched by the Windows native launcher. Stdout carries ONLY little-endian
 length-prefixed JSON messages; everything else goes to stderr.
@@ -21,7 +21,11 @@ VERSION = core.VERSION
 MAX_MESSAGE = 1024 * 1024
 HOST = 'com.bravemusic.downloader'
 BOOT_ID = uuid.uuid4().hex
-LOCK_WAIT_SECONDS = 10
+# The browser may dial a new helper while the previous one is still shutting down (the MV3
+# service worker restarts often). The wait must outlast that shutdown; OS file locks die with
+# their process, so a stale holder never blocks here. 14 s still fits the browser's 20 s
+# request timeout with room for the request itself.
+LOCK_WAIT_SECONDS = 14
 LOCK_POLL_SECONDS = 0.05      # how often a starting helper retries the lock while the old one exits
 METHODS = {'health', 'diagnostics', 'jobs', 'status', 'preview', 'enqueue', 'cancel', 'retry', 'clear'}
 JOB_ID = re.compile(r'^[0-9a-f]{32}$')
@@ -208,7 +212,8 @@ def singleton_lock(path, wait=LOCK_WAIT_SECONDS):
             file.write(b'0')
             file.flush()
         file.seek(0)
-        deadline = time.monotonic() + wait
+        started = time.monotonic()
+        deadline = started + wait
         while True:
             try:
                 _try_lock(file)
@@ -217,6 +222,9 @@ def singleton_lock(path, wait=LOCK_WAIT_SECONDS):
                 if time.monotonic() >= deadline:
                     raise RuntimeError('Another Brave Music Downloader helper is already running') from None
                 time.sleep(LOCK_POLL_SECONDS)
+        waited = time.monotonic() - started
+        if waited > 1:
+            core.LOG.info('Helper waited %.1f s for the previous helper to exit', waited)
         try:
             yield
         finally:
@@ -272,7 +280,7 @@ def run(input_stream, output_stream, contact=False):
         except (ValueError, KeyError, TypeError) as error:
             answer = {'id': identifier if isinstance(identifier, int) else None, 'ok': False,
                       'error': str(error)[:400]}
-        except Exception as error:
+        except Exception:
             core.LOG.exception('Native request failed: %s', packet.get('method') if isinstance(packet, dict) else '?')
             answer = {'id': identifier if isinstance(identifier, int) else None, 'ok': False,
                       'error': 'Native host internal error'}

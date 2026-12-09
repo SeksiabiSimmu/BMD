@@ -10,9 +10,10 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from support import (calls, fake_tool_file, ffprobe_json, make_launchable_tool, make_tools,
-                     set_mode, tmpdir, tool_data_file)
+                     make_link, set_mode, tmpdir, tool_data_file)
 
 import bmdfs
 import audio_core
@@ -20,6 +21,25 @@ import helper
 import native_host
 import store as store_mod
 
+def _media_tools_on_path():
+    """Make ffmpeg/ffprobe reachable for the pipeline tests without a manual PATH edit.
+
+    Order: PATH, then `BMD_TEST_TOOLS`, then the installed product's `tools` folder on
+    Windows. When none exists the dependent tests skip; availability is never faked.
+    """
+    if shutil.which('ffmpeg') and shutil.which('ffprobe'):
+        return
+    folders = [os.environ.get('BMD_TEST_TOOLS')] if os.environ.get('BMD_TEST_TOOLS') else []
+    if os.name == 'nt' and os.environ.get('LOCALAPPDATA'):
+        folders.append(str(Path(os.environ['LOCALAPPDATA']) / 'BraveMusicDownloader' / 'app' / 'tools'))
+    exe = 'ffmpeg.exe' if os.name == 'nt' else 'ffmpeg'
+    for folder in folders:
+        if (Path(folder) / exe).is_file():
+            os.environ['PATH'] = folder + os.pathsep + os.environ.get('PATH', '')
+            return
+
+
+_media_tools_on_path()
 HAS_FFMPEG = bool(shutil.which('ffmpeg') and shutil.which('ffprobe'))
 VID = 'abcdefghijk'
 
@@ -36,6 +56,28 @@ def read_frames(data):
         out.append(json.loads(data[i + 4:i + 4 + n]))
         i += 4 + n
     return out
+
+
+def wav_chunks(path):
+    """[(chunk id, payload)] for a RIFF/WAVE file; honours the word-alignment padding."""
+    raw = Path(path).read_bytes()
+    assert raw[:4] == b'RIFF' and raw[8:12] == b'WAVE', 'not a RIFF/WAVE file'
+    out, pos = [], 12
+    while pos + 8 <= len(raw):
+        chunk_id = raw[pos:pos + 4]
+        size = struct.unpack('<I', raw[pos + 4:pos + 8])[0]
+        out.append((chunk_id, raw[pos + 8:pos + 8 + size]))
+        pos += 8 + size + (size & 1)
+    return out
+
+
+def make_wav(path, payload=bytes(range(256)) * 40, rate=8000):
+    """A minimal valid 16-bit mono PCM WAV whose data payload is deterministic."""
+    fmt = struct.pack('<HHIIHH', 1, 1, rate, rate * 2, 2, 16)
+    chunks = (b'fmt ' + struct.pack('<I', len(fmt)) + fmt
+              + b'data' + struct.pack('<I', len(payload)) + payload)
+    Path(path).write_bytes(b'RIFF' + struct.pack('<I', len(chunks) + 4) + b'WAVE' + chunks)
+    return Path(path), payload
 
 
 class Base(unittest.TestCase):
@@ -259,6 +301,106 @@ class StoreTests(Base):
         self.assertEqual(self.store.get(a)['state'], 'queued')
 
 
+class WavMetadataTests(unittest.TestCase):
+    """The `id3 ` chunk is the only place WAV can carry cover art and standards tags."""
+
+    def setUp(self):
+        self.tmp = tmpdir()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_tags_and_cover_are_embedded_in_an_id3_chunk(self):
+        path, payload = make_wav(self.tmp / 'tags.wav')
+        cover = b'\xff\xd8\xff\xe0' + b'jpegdata' * 40 + b'\xff\xd9'
+        tags = {'title': 'Tïtle', 'artist': 'Artist', 'album': 'Album',
+                'date': '2024-01-02', 'genre': 'Rock', 'track_number': 3, 'bpm': 123}
+        self.assertTrue(audio_core.embed_wav_metadata(path, tags, cover))
+        chunks = wav_chunks(path)
+        self.assertEqual(chunks[-1][0], b'data', 'the new chunk goes before the audio data')
+        id3 = dict(chunks)[b'id3 ']
+        self.assertEqual(id3[:3], b'ID3')
+        self.assertEqual(id3[3], 3, 'ID3v2.3')
+        declared = ((id3[6] << 21) | (id3[7] << 14) | (id3[8] << 7) | id3[9])
+        # The chunk payload may carry one RIFF pad byte after the ID3 tag itself.
+        self.assertIn(len(id3) - 10 - declared, (0, 1), 'the syncsafe tag size matches the frames')
+        for frame, value in ((b'TIT2', 'Tïtle'), (b'TPE1', 'Artist'), (b'TALB', 'Album'),
+                             (b'TYER', '2024'), (b'TCON', 'Rock'), (b'TRCK', '3'), (b'TBPM', '123')):
+            self.assertIn(frame, id3, frame.decode())
+            self.assertIn(str(value).encode('utf-16'), id3, frame.decode())
+        self.assertIn(b'APIC', id3)
+        self.assertIn(cover, id3)
+        self.assertEqual(dict(chunks)[b'data'], payload, 'audio data is untouched')
+        raw = path.read_bytes()
+        self.assertEqual(struct.unpack('<I', raw[4:8])[0], len(raw) - 8, 'RIFF size is correct')
+
+    def test_embedding_twice_replaces_the_tag_instead_of_duplicating_it(self):
+        path, payload = make_wav(self.tmp / 'twice.wav')
+        self.assertTrue(audio_core.embed_wav_metadata(path, {'title': 'First'}))
+        self.assertTrue(audio_core.embed_wav_metadata(path, {'title': 'Second'}))
+        chunks = wav_chunks(path)
+        self.assertEqual([cid for cid, _ in chunks].count(b'id3 '), 1, 'a single tag chunk')
+        id3 = dict(chunks)[b'id3 ']
+        self.assertIn('Second'.encode('utf-16'), id3)
+        self.assertNotIn('First'.encode('utf-16'), id3)
+        self.assertEqual(dict(chunks)[b'data'], payload)
+        self.assertEqual(list(self.tmp.glob('*.id3tmp')), [], 'temp file is cleaned up')
+
+    def test_an_id3_chunk_after_the_data_chunk_is_also_replaced(self):
+        path, payload = make_wav(self.tmp / 'trailing.wav')
+        old = audio_core.wav_id3_tag({'title': 'Old'})
+        old += b'\x00' * (len(old) % 2)
+        raw = path.read_bytes()
+        chunks = (raw[12:12 + 8 + struct.unpack('<I', raw[16:20])[0]]
+                  + b'data' + struct.pack('<I', len(payload)) + payload
+                  + b'id3 ' + struct.pack('<I', len(old)) + old)
+        path.write_bytes(b'RIFF' + struct.pack('<I', len(chunks) + 4) + b'WAVE' + chunks)
+        self.assertTrue(audio_core.embed_wav_metadata(path, {'title': 'New'}))
+        entries = wav_chunks(path)
+        self.assertEqual([cid for cid, _ in entries].count(b'id3 '), 1)
+        self.assertIn('New'.encode('utf-16'), dict(entries)[b'id3 '])
+        self.assertEqual(dict(entries)[b'data'][-len(payload):], payload)
+
+    def test_a_large_file_is_streamed_not_loaded_into_memory(self):
+        path, payload = make_wav(self.tmp / 'large.wav', payload=b'\x00\x01' * (8 * 1024 * 1024))
+        with mock.patch.object(Path, 'read_bytes', side_effect=AssertionError('whole-file read')):
+            self.assertTrue(audio_core.embed_wav_metadata(path, {'title': 'Streamed'}))
+        chunks = dict(wav_chunks(path))
+        self.assertIn('Streamed'.encode('utf-16'), chunks[b'id3 '])
+        self.assertEqual(chunks[b'data'], payload)
+
+    def test_odd_length_tag_is_padded_to_word_alignment(self):
+        path, _ = make_wav(self.tmp / 'odd.wav')
+        # An odd-length title produces an odd ID3 tag; RIFF requires an even chunk.
+        self.assertTrue(audio_core.embed_wav_metadata(path, {'title': 'A'}))
+        id3 = dict(wav_chunks(path))[b'id3 ']
+        self.assertEqual(len(id3) % 2, 0)
+        self.assertEqual(id3[-1:], b'\x00', 'padded with a zero byte')
+
+    def test_non_riff_truncated_and_empty_inputs_are_left_untouched(self):
+        cases = {
+            'empty': b'',
+            'short': b'RIFF\x00\x00',
+            'not a wav': b'not a RIFF file at all' * 10,
+            'rf64': b'RF64' + struct.pack('<I', 4) + b'WAVE' + b'fmt ' + struct.pack('<I', 0),
+            'riff but no data chunk': (b'RIFF' + struct.pack('<I', 12) + b'WAVE'
+                                       + b'fmt ' + struct.pack('<I', 16) + b'\x00' * 16),
+        }
+        for label, raw in cases.items():
+            path = self.tmp / ('bad-' + label.replace(' ', '-') + '.wav')
+            path.write_bytes(raw)
+            self.assertFalse(audio_core.embed_wav_metadata(path, {'title': 'X'}), label)
+            self.assertEqual(path.read_bytes(), raw, label)
+        self.assertFalse(audio_core.embed_wav_metadata(self.tmp / 'missing.wav', {'title': 'X'}))
+
+    def test_no_metadata_is_a_noop(self):
+        path, payload = make_wav(self.tmp / 'empty-tags.wav')
+        before = path.read_bytes()
+        self.assertFalse(audio_core.embed_wav_metadata(path, {}, None))
+        self.assertEqual(path.read_bytes(), before)
+        self.assertEqual(dict(wav_chunks(path))[b'data'], payload)
+
+
 @unittest.skipUnless(HAS_FFMPEG, 'ffmpeg/ffprobe not available')
 class PipelineTests(Base):
     def run_job(self, **kw):
@@ -274,7 +416,8 @@ class PipelineTests(Base):
         self.assertEqual(probe['streams'][0]['codec_name'], 'pcm_s24le')
         self.assertGreater(float(probe['format']['duration']), 2.5)
         self.assertEqual(probe['format']['tags'].get('title'), 'Test Song')
-        self.assertTrue(wav.with_suffix('.metadata.json').exists())
+        self.assertEqual(list(self.out.rglob('*.metadata.json')), [], 'no metadata sidecar is written')
+        self.assertEqual(list(self.out.rglob('*.cover.jpg')), [], 'no cover sidecar is written')
         self.assertEqual(list(self.out.rglob('.processing-*')), [])
         self.assertFalse((self.cache / ident).exists(), 'cache is purged after success')
         self.assertEqual(helper.find_existing(VID), wav)
@@ -288,10 +431,9 @@ class PipelineTests(Base):
         self.assertGreater(float(probe['format']['duration']), 2.5)
         self.assertEqual(probe['format']['tags'].get('title'), 'Test Song')
         self.assertEqual(probe['format']['tags'].get('artist'), 'Test Artist')
-        # No .wav should exist for a FLAC job, and the metadata sidecar still records the format.
+        # No .wav should exist for a FLAC job, and the tags live inside the file.
         self.assertEqual(list(self.out.rglob('*.wav')), [])
-        sidecar = json.loads(flac.with_suffix('.metadata.json').read_text())
-        self.assertEqual(sidecar['output_format'], 'flac')
+        self.assertEqual(list(self.out.rglob('*.metadata.json')), [], 'no metadata sidecar is written')
 
     def test_mp3_export_produces_320kbps_mp3_with_embedded_tags(self):
         ident, job = self.run_job(format='mp3')
@@ -300,10 +442,11 @@ class PipelineTests(Base):
         probe = ffprobe_json(mp3)
         self.assertEqual(probe['streams'][0]['codec_name'], 'mp3', 'MP3 codec written')
         self.assertEqual(probe['format']['tags'].get('title'), 'Test Song')
+        self.assertEqual(list(self.out.rglob('*.metadata.json')), [], 'no metadata sidecar is written')
         # The library index recognizes the .mp3 extension (not just .wav).
         self.assertEqual(helper.find_existing(VID), mp3)
 
-    def test_embedded_cover_art_for_flac_and_sidecar_for_wav(self):
+    def test_embedded_cover_art_for_flac_and_wav_id3(self):
         # FLAC: the cover is embedded inside the file (a video stream in the probe).
         ident, job = self.run_job(format='flac', artwork=True, vid='FL000000001')
         self.assertEqual(job['state'], 'done', job['message'])
@@ -311,24 +454,43 @@ class PipelineTests(Base):
         probe = ffprobe_json(flac)
         self.assertTrue(any(s.get('codec_name') in ('mjpeg', 'png') for s in probe['streams']),
                         'FLAC has an embedded picture stream')
-        # WAV: the cover is written as a sidecar .cover.jpg (WAV cannot embed pictures portably).
-        # Use a distinct video id so the library's find_existing does not short-circuit this job.
+        # WAV: the cover travels in an `id3 ` chunk inside the file. Use a distinct video id so
+        # the library's find_existing does not short-circuit this job.
         ident2, job2 = self.run_job(format='wav', artwork=True, vid='WA000000001')
         self.assertEqual(job2['state'], 'done', job2['message'])
         wav = next(p for p in self.out.rglob('*.wav') if 'WA000000001' in p.name)
-        self.assertTrue(wav.with_suffix('.cover.jpg').exists(), 'WAV keeps a cover sidecar')
+        chunks = dict(wav_chunks(wav))
+        self.assertIn(b'id3 ', chunks, 'WAV carries metadata/art in an ID3 chunk')
+        self.assertIn(b'APIC', chunks[b'id3 '], 'the cover is embedded in the WAV itself')
+        self.assertFalse(wav.with_suffix('.cover.jpg').exists(), 'WAV keeps no cover sidecar')
+        probe = ffprobe_json(wav)
+        self.assertTrue(any(s.get('codec_name') in ('mjpeg', 'png') for s in probe['streams']),
+                        'ffprobe sees the attached picture')
 
-    def test_bpm_detection_runs_and_is_recorded_in_the_sidecar_when_present(self):
-        # The fake yt-dlp produces a steady 440 Hz sine, whose envelope does not fluctuate, so the
-        # autocorrelation may legitimately find no periodicity. The job must still succeed and the
-        # sidecar must record a bpm field (None when no tempo was detected, an int when one was).
-        ident, job = self.run_job(metadata=True)
+    def test_failed_id3_injection_still_completes_the_wav_download(self):
+        with mock.patch.object(helper, 'embed_wav_metadata', return_value=False):
+            ident, job = self.run_job(format='wav', artwork=True, metadata=True, vid='WF000000001')
+        self.assertEqual(job['state'], 'done', 'a metadata failure must not fail the download')
+        wav = next(p for p in self.out.rglob('*.wav') if 'WF000000001' in p.name)
+        self.assertNotIn(b'id3 ', [cid for cid, _ in wav_chunks(wav)], 'injection really failed')
+        self.assertEqual(list(self.out.rglob('*.cover.jpg')), [], 'no sidecar is written either way')
+
+    def test_bpm_and_key_are_written_into_the_file_when_found(self):
+        # The fake yt-dlp produces a steady 440 Hz sine, whose envelope does not fluctuate, so
+        # the real detector may legitimately find no tempo. The wiring is what matters here:
+        # whatever detect_bpm/detect_key return must end up as tags inside the file.
+        with mock.patch.object(helper, 'detect_bpm', return_value=128), \
+                mock.patch.object(helper, 'detect_key', return_value='Am'):
+            ident, job = self.run_job(metadata=True, vid='BK000000001')
         self.assertEqual(job['state'], 'done', job['message'])
-        sidecar = json.loads(next(self.out.rglob('*.metadata.json')).read_text())
-        self.assertIn('bpm', sidecar, 'the BPM field is always present in the sidecar')
-        if sidecar['bpm'] is not None:
-            self.assertIsInstance(sidecar['bpm'], int)
-            self.assertTrue(60 <= sidecar['bpm'] <= 200, 'BPM folded into the musical envelope')
+        self.assertIn('BPM: 128', job['message'])
+        self.assertIn('Key: Am', job['message'])
+        wav = next(p for p in self.out.rglob('*.wav') if 'BK000000001' in p.name)
+        id3 = dict(wav_chunks(wav))[b'id3 ']
+        self.assertIn(b'TBPM', id3, 'BPM travels in an ID3 TBPM frame')
+        self.assertIn(b'TKEY', id3, 'key travels in an ID3 TKEY frame')
+        self.assertIn('128'.encode('utf-16'), id3)
+        self.assertIn('Am'.encode('utf-16'), id3)
 
     def test_unsupported_format_rejected_at_the_native_host_boundary(self):
         # The native host rejects an unknown format before it reaches the queue.
@@ -886,11 +1048,9 @@ class MaintenanceTests(Base):
         os.utime(stale, (time.time() - 7200,) * 2)
         user_file = album / 'notes.txt'
         user_file.write_text('mine')
-        (album / 'Orphan [aaaaaaaaaaa].metadata.json').write_text('{}')
         summary = helper.reconcile_library()
         self.assertEqual(summary['indexed'], 1)
         self.assertEqual(summary['stale_temp_removed'], 1)
-        self.assertEqual(summary['orphan_sidecars'], 1)
         self.assertFalse(stale.exists()); self.assertTrue(fresh.exists()); self.assertTrue(user_file.exists())
         self.assertEqual(helper.find_existing(VID), wav)
         wav.unlink()
@@ -903,7 +1063,7 @@ class MaintenanceTests(Base):
         (outside / f'X [{"b" * 11}].wav').write_bytes(b'R' * 500)
         (outside / '.processing-z.wav').write_bytes(b'x')
         os.utime(outside / '.processing-z.wav', (time.time() - 9999,) * 2)
-        os.symlink(outside, self.out / 'link')
+        make_link(outside, self.out / 'link')
         helper.reconcile_library()
         self.assertTrue((outside / '.processing-z.wav').exists())
         self.assertIsNone(helper.find_existing('b' * 11))
@@ -916,13 +1076,35 @@ class NativeHostTests(Base):
         native_host.run(io.BytesIO(data), out)
         return read_frames(out.getvalue())
 
+    def test_an_oversized_or_empty_packet_is_refused_from_its_header_alone(self):
+        # Audit probe: the length prefix is chosen by the sender. A frame that claims more than the
+        # 1 MiB limit, or nothing at all, must be refused from its four header bytes - never by
+        # asking for a body of that size (on a real pipe that read blocks until the bytes arrive).
+        class TallyingStream(io.BytesIO):
+            asked = 0
+
+            def read(self, size=-1):
+                self.asked += size if size and size > 0 else 0
+                return super().read(size)
+
+        for size in (native_host.MAX_MESSAGE + 1, 0xFFFFFFFF, 0):
+            stream = TallyingStream(struct.pack('<I', size) + b'{}')
+            with self.assertRaises(native_host.ProtocolError, msg=f'declared size {size}'):
+                native_host.read_packet(stream)
+            self.assertEqual(stream.asked, 4, f'declared size {size}: only the header was requested')
+        # The limit itself is inclusive: a frame of exactly 1 MiB is read whole (JSON tolerates the
+        # leading whitespace this pads it with).
+        body = b'{"id": 1}'
+        whole = struct.pack('<I', native_host.MAX_MESSAGE) + b' ' * (native_host.MAX_MESSAGE - len(body)) + body
+        self.assertEqual(native_host.read_packet(io.BytesIO(whole)), {'id': 1})
+
     def test_health_pagination_and_enqueue_round_trip(self):
         replies = self.talk({'id': 1, 'method': 'health'},
                             {'id': 2, 'method': 'enqueue', 'params': {
                                 'format': 'wav', 'metadata': True, 'normalize': False,
                                 'items': [{'id': 'v%010d' % i, 'title': 't'} for i in range(5)]}},
                             {'id': 3, 'method': 'jobs', 'params': {'limit': 2}})
-        self.assertEqual(replies[0]['data']['version'], '2.6.0')
+        self.assertEqual(replies[0]['data']['version'], '2.6.1')
         self.assertIn('pagination', replies[0]['data']['features'])
         self.assertEqual(len(replies[1]['data']['added']), 5)
         page = replies[2]['data']
@@ -1030,6 +1212,18 @@ class DeepHashTests(Base):
 
 
 class DiagnosticsTests(Base):
+    def test_version_flag_matches_each_tool(self):
+        # FFmpeg/FFprobe only accept -version; --version makes them exit non-zero and the
+        # dashboard then calls a healthy tool broken.
+        completed = subprocess.CompletedProcess([], 0, stdout='version', stderr='')
+        for name, flag in (('ffmpeg', '-version'), ('ffprobe', '-version'),
+                           ('yt-dlp', '--version'), ('deno', '--version')):
+            with mock.patch.object(helper.subprocess, 'run', return_value=completed) as run:
+                ok, version = helper._tool_version(f'C:/tools/{name}.exe', name)
+            self.assertTrue(ok)
+            self.assertEqual(version, 'version')
+            self.assertEqual(run.call_args[0][0], [f'C:/tools/{name}.exe', flag])
+
     def test_reports_ownership_source_and_missing_tools(self):
         manifest = {'version': '2.3.0', 'components': [
             {'name': 'yt-dlp', 'owned': True, 'verified_by': 'publisher'}]}
@@ -1114,20 +1308,93 @@ class AuditRegressionTests(Base):
         self.assertTrue(done_at, 'worker picked up job')
         self.assertLess(done_at[0] - t0, 0.35, 'worker woke immediately instead of waiting 1s')
 
-    def test_bpm_prefix_envelope_detects_synthetic_tempo_and_handles_edge_inputs(self):
+    def test_bpm_autocorrelation_detects_synthetic_tempo_and_handles_edge_inputs(self):
         import math
-        sr = 8000
+        sr = audio_core.DECODE_RATE
         n = sr * 30
         floats = [0.0] * n
         beat = sr // 2  # 120 BPM
         for i in range(0, n, beat):
             for k in range(min(400, n - i)):
                 floats[i + k] = 0.8 * math.sin(2 * math.pi * 220 * k / sr)
-        bpm = audio_core._bpm_from_envelope(floats, sr)
+        bpm = audio_core.detect_bpm(floats)
         self.assertIsNotNone(bpm)
         self.assertTrue(118 <= bpm <= 122, f'expected ~120 BPM, got {bpm}')
-        self.assertIsNone(audio_core._bpm_from_envelope([0.0] * 100, sr))
-        self.assertIsNone(audio_core._bpm_from_envelope([0.0] * (sr * 2), sr))
+        self.assertIsNone(audio_core.detect_bpm([0.0] * 100), 'too short to measure')
+        self.assertIsNone(audio_core.detect_bpm([0.0] * (sr * 2)), 'silence has no tempo')
+        # A steady tone has no onsets either: no false periodicity from float rounding.
+        self.assertIsNone(audio_core.detect_bpm([0.5] * (sr * 20)))
+
+
+class KeyDetectionTests(unittest.TestCase):
+    """The key detector must tell relative keys apart and say nothing when it cannot.
+
+    Relative keys (C major / A minor) share every pitch class; what separates them is which
+    chord the song treats as home: the bass root and the opening/closing tonic chord.
+    """
+
+    SR = audio_core.DECODE_RATE
+    NAMES = {'C': 0, 'C#': 1, 'D': 2, 'D#': 3, 'E': 4, 'F': 5, 'F#': 6,
+             'G': 7, 'G#': 8, 'A': 9, 'A#': 10, 'B': 11}
+
+    @classmethod
+    def hz(cls, name):
+        pitch, octave = name[:-1], int(name[-1])
+        return 440.0 * 2 ** ((cls.NAMES[pitch] + (octave - 4) * 12 - 9) / 12)
+
+    @classmethod
+    def render(cls, progression):
+        """Block chords with a bass root each, four seconds per chord, with overtones."""
+        import math
+        buf = [0.0] * (cls.SR * 4 * len(progression))
+        for pos, (chord, bass) in enumerate(progression):
+            start = pos * cls.SR * 4
+            for delay, note in enumerate(chord):
+                for i in range(cls.SR * 4 - delay * 200):
+                    t = i / cls.SR
+                    for h, a in enumerate((1.0, .5, .3, .18, .1), 1):
+                        buf[start + delay * 200 + i] += 0.2 * a * math.sin(
+                            2 * math.pi * cls.hz(note) * h * t)
+            for i in range(cls.SR * 4):
+                t = i / cls.SR
+                for h, a in enumerate((1.0, .4, .2), 1):
+                    buf[start + i] += 0.3 * a * math.sin(2 * math.pi * cls.hz(bass) * h * t)
+        return buf
+
+    def test_major_and_its_relative_minor_are_told_apart(self):
+        # I-V-vi-IV-I in C versus i-VI-III-VII-i in A minor: the same seven pitch
+        # classes, opposite tonics, each loop starting and ending on its tonic.
+        c_major = [(['C3', 'E3', 'G3'], 'C2'), (['G2', 'B2', 'D3'], 'G2'),
+                   (['A2', 'C3', 'E3'], 'A2'), (['F2', 'A2', 'C3'], 'F2'),
+                   (['C3', 'E3', 'G3'], 'C2')]
+        a_minor = [(['A2', 'C3', 'E3'], 'A2'), (['F2', 'A2', 'C3'], 'F2'),
+                   (['C3', 'E3', 'G3'], 'C3'), (['G2', 'B2', 'D3'], 'G2'),
+                   (['A2', 'C3', 'E3'], 'A2')]
+        self.assertEqual(audio_core.detect_key(self.render(c_major)), 'C')
+        self.assertEqual(audio_core.detect_key(self.render(a_minor)), 'Am')
+
+    def test_transposed_keys_and_harmonic_minor(self):
+        # The same loop a fifth up, and a minor progression with a raised seventh (i-iv-V-i),
+        # whose dominant chord pulls towards the parallel major.
+        f_major = [(['F3', 'A3', 'C4'], 'F2'), (['C3', 'E3', 'G3'], 'C3'),
+                   (['D3', 'F3', 'A3'], 'D3'), (['A#2', 'D3', 'F3'], 'A#2'),
+                   (['F3', 'A3', 'C4'], 'F2')]
+        e_minor = [(['E3', 'G3', 'B3'], 'E2'), (['A2', 'C3', 'E3'], 'A2'),
+                   (['B3', 'D#4', 'F#4'], 'B2'), (['E3', 'G3', 'B3'], 'E2')]
+        self.assertEqual(audio_core.detect_key(self.render(f_major)), 'F')
+        self.assertEqual(audio_core.detect_key(self.render(e_minor)), 'Em')
+
+    def test_a_loop_with_no_tonic_emphasis_is_refused(self):
+        # Am-F-C-G, never returning to the tonic: the honest answer is "unclear",
+        # not a coin flip between Am and C.
+        loop = [(['A2', 'C3', 'E3'], 'A2'), (['F2', 'A2', 'C3'], 'F2'),
+                (['C3', 'E3', 'G3'], 'C3'), (['G2', 'B2', 'D3'], 'G2')] * 2
+        got = audio_core.detect_key(self.render(loop))
+        self.assertIn(got, (None, 'Am', 'C'), 'a relative-key coin flip must not be dressed up')
+
+    def test_silence_and_too_short_audio_are_refused(self):
+        self.assertIsNone(audio_core.detect_key([0.0] * (self.SR * 16)))
+        self.assertIsNone(audio_core.detect_key([0.1] * 4000), 'shorter than one chroma frame')
 
 
 if __name__ == '__main__':

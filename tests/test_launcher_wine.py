@@ -7,7 +7,7 @@ it starts is tests/native/stub_powershell.c, put where the launcher expects Wind
 removed again afterwards.
 
 What this cannot show: how the window looks, and anything about real Windows PowerShell. Those
-steps are in WINDOWS_QA.md.
+steps need a real Windows machine (see README.md, Status).
 
 Needs Zig (ZIG=/path/to/zig, or `zig` on the PATH) and Wine (WINE=<wine binary or wrapper script>,
 or `wine64`/`wine` on the PATH; WINE_PREFIX=<prefix folder>, default ~/.wine). Without either,

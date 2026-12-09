@@ -10,7 +10,7 @@ as an independent check of what PowerShell downloads and hashes.
 Every harness case becomes one unittest: it passes, fails with the harness's reason, or skips.
 Needs PowerShell 7 (`pwsh` on the PATH, or BMD_TEST_PWSH=<file>); without it the module is skipped.
 What this cannot show is listed at the top of the harness (the window, the real registry, a real
-Brave, code signatures): those steps are in WINDOWS_QA.md.
+Brave, code signatures): those steps need a real Windows machine (see README.md, Status).
 """
 import os
 import shutil
@@ -28,9 +28,12 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 import build_release as br  # noqa: E402
 
 HARNESS = ROOT / 'tests' / 'ps' / 'Test-Setup.ps1'
-# The skips that remain on Windows when everything the harness can use is provided: these two
-# cases need a machine without Brave, and one without a desktop. Elsewhere nothing may skip.
-EXPECTED_SKIPS = {'nt': {'entry-require-brave', 'entry-no-window'}}
+# The skips that remain when everything the harness can use is provided. On Windows two cases need
+# a machine without Brave, and one without a desktop. On other systems three cases need Windows
+# itself (the window is WPF; one assessment runs the real engine against the registry): they are
+# skipped there, with that reason, and are NOT covered by a run on another system.
+EXPECTED_SKIPS = {'nt': {'entry-require-brave', 'entry-no-window'},
+                  'other': {'manager-window-renders', 'manager-render-plain-fakes', 'manage-status-engine-repair'}}
 
 
 def powershell():
@@ -137,7 +140,7 @@ class SetupHarnessTests(unittest.TestCase):
 
     def test_no_case_skipped_unless_it_needs_another_machine(self):
         skipped = {name for name, (kind, _) in self.results.items() if kind == 'skip'}
-        self.assertEqual(skipped, EXPECTED_SKIPS.get(os.name, set()),
+        self.assertEqual(skipped, EXPECTED_SKIPS['nt'] if os.name == 'nt' else EXPECTED_SKIPS['other'],
                          '\n'.join(f'{name}: {self.results[name][1]}' for name in sorted(skipped)))
 
 

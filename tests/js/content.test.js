@@ -95,7 +95,7 @@ function harness(opts = {}) {
   });
   vm.runInContext(SOURCE, context);
   return {
-    chrome, document, sent, observer, host,
+    chrome, document, sent, observer, host, longTimers,
     // Find the injected button wherever it currently lives (host target).
     button: () => host.children.find((c) => c.id === 'brave-music-download-wav') || null,
     fireObserver: () => observer && observer.fire(),
@@ -241,10 +241,118 @@ test('SPA navigation to a new video resets stale button status from the previous
   await btn.click();
   await h.flush();
   assert.match(btn.textContent, /Queued/);
-  assert.equal(btn.disabled, true);
+  assert.equal(btn.getAttribute('aria-disabled'), 'true');
   h.setHref('https://www.youtube.com/watch?v=xyz12345678');
   h.fireWindowEvent('yt-navigate-finish');
   await h.flush();
   assert.equal(btn.textContent, '↓ Save');
-  assert.equal(btn.disabled, false);
+  assert.equal(btn.getAttribute('aria-disabled'), 'false');
+});
+
+test('while a request is in flight the button stays enabled for the keyboard and takes no second click', async () => {
+  let answer;
+  const h = harness({ onMessage: () => new Promise((resolve) => { answer = resolve; }) });
+  await h.flush();
+  const btn = h.button();
+  const first = btn.click();
+  assert.equal(btn.textContent, 'Queuing…');
+  // A disabled attribute would move the keyboard focus off the button; aria-disabled does not.
+  assert.equal(btn.disabled, false, 'the button is not disabled, so it keeps the focus');
+  assert.equal(btn.getAttribute('aria-disabled'), 'true');
+  assert.equal(btn.title, 'Adding this track to your Brave Music download queue');
+  await btn.click();
+  await h.flush();
+  assert.equal(h.sent.length, 1, 'no second request while the first is unanswered');
+  answer({ added: true, message: 'Queued for WAV download.' });
+  await first;
+  await h.flush();
+  assert.equal(h.sent.length, 1);
+});
+
+test('the name announced for the button follows its state', async () => {
+  const h = harness({ onMessage: () => ({ added: true, message: 'Queued for FLAC download.' }) });
+  await h.flush();
+  const btn = h.button();
+  assert.equal(btn.getAttribute('aria-label'), 'Add this track to your Brave Music download queue');
+  await btn.click();
+  await h.flush();
+  assert.equal(btn.getAttribute('aria-label'), 'Queued for FLAC download.', 'the result is announced, not the idle text');
+  assert.equal(btn.title, 'Queued for FLAC download.');
+});
+
+test('after the extension is reloaded, the button says to reload the tab', async () => {
+  const h = harness({ onMessage: () => { throw new Error('Extension context invalidated.'); } });
+  await h.flush();
+  const btn = h.button();
+  await btn.click();
+  await h.flush();
+  assert.match(btn.textContent, /Error/);
+  assert.match(btn.title, /Reload this YouTube tab/);
+  assert.equal(btn.getAttribute('aria-label'), btn.title);
+});
+
+test('the result gives way to the idle label after a moment', async () => {
+  const h = harness({ onMessage: () => ({ added: false, message: 'Already saved in your library.' }) });
+  await h.flush();
+  const btn = h.button();
+  await btn.click();
+  await h.flush();
+  assert.equal(btn.textContent, '✓ Exists');
+  assert.equal(btn.getAttribute('aria-label'), 'Already saved in your library.');
+  // The harness holds the script's 2.4-second timer; run it.
+  assert.equal(h.longTimers.length, 1);
+  h.longTimers.shift().fn();
+  assert.equal(btn.textContent, '↓ Save');
+  assert.equal(btn.getAttribute('aria-disabled'), 'false');
+  assert.equal(btn.getAttribute('aria-label'), 'Add this track to your Brave Music download queue');
+  // The button can be used again.
+  await btn.click();
+  await h.flush();
+  assert.equal(h.sent.length, 2);
+});
+
+test('a new page resets the button at once, and a replaced host container gets a fresh button', async () => {
+  const h = harness({ onMessage: () => ({ added: false, message: 'Already saved in your library.' }) });
+  await h.flush();
+  const btn = h.button();
+  await btn.click();
+  await h.flush();
+  assert.equal(btn.textContent, '✓ Exists');
+  // Same container, new address: the old result must not be shown for the new track.
+  h.setHref('https://www.youtube.com/watch?v=zzz12345678');
+  h.fireWindowEvent('yt-navigate-finish');
+  await h.flush();
+  assert.equal(h.button(), btn, 'the button itself is kept');
+  assert.equal(btn.textContent, '↓ Save');
+  assert.equal(btn.getAttribute('aria-disabled'), 'false');
+  // YouTube replaced the container, as it does when the layout changes: the old button goes with it.
+  const oldHost = h.host;
+  const fresh = makeElement('div');
+  h.document.querySelector = () => fresh;
+  h.setHref('https://www.youtube.com/watch?v=yyy12345678');
+  h.fireWindowEvent('yt-navigate-finish');
+  await h.flush();
+  assert.equal(oldHost.children.length, 0, 'the old button was removed from the old container');
+  assert.equal(fresh.children.length, 1);
+  assert.equal(fresh.children[0].getAttribute('aria-label'), 'Add this track to your Brave Music download queue');
+});
+
+test('ordinary page changes, with the address and the button unchanged, do no work', async () => {
+  // YouTube mutates its page constantly; the observer must not look for the host container, or
+  // schedule a refresh, on every one of those changes.
+  const h = harness();
+  await h.flush();
+  const btn = h.button();
+  let lookups = 0;
+  const inner = h.document.querySelector;
+  h.document.querySelector = (sel) => { lookups += 1; return inner(sel); };
+  for (let i = 0; i < 50; i++) h.fireObserver();
+  await h.flush();
+  assert.equal(lookups, 0, 'no host lookup, so no refresh, for 50 ordinary mutations');
+  assert.equal(h.button(), btn, 'the button is left as it is');
+  // A changed address is acted on.
+  h.setHref('https://www.youtube.com/watch?v=zzz12345678');
+  h.fireObserver();
+  await h.flush();
+  assert.equal(lookups, 1, 'one refresh for the new address');
 });

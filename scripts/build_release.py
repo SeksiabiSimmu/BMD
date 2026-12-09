@@ -14,7 +14,7 @@ with Zig) followed by the files to install, in the layout of app/installer/paylo
 The folder also gets Application.zip with a copy of Setup.ps1 (run it next to the archive to install
 without the exe), BraveMusicDownloader-extension-<version>.zip (the extension alone, manifest.json at
 the root of the archive), SHA256SUMS.txt and release.json. The same sources, Zig version and lock
-always give the same bytes. Nothing here signs the files: see docs/RELEASE.md.
+always give the same bytes. Nothing here signs the files: see README.md (Releasing).
 
 Exit codes: 0 built, 1 the build failed, 2 a release gate refused the tree (the reason is printed).
 """
@@ -383,7 +383,7 @@ def build(source, out, facts, lock, zig=None, online_only=False, cache=None, ope
                'extension': {'file': extension_zip.name, 'bytes': extension_zip.stat().st_size,
                              'sha256': files[extension_zip.name], 'files': len(extension)},
                'installers': installers, 'files': files, 'signed': False,
-               'signature_note': 'Not signed. Sign the finished installers with signtool (docs/RELEASE.md); '
+               'signature_note': 'Not signed. Sign the finished installers with signtool (see README.md, Releasing); '
                                  'the container stays valid because it is found through the PE header.'}
     (out / 'release.json').write_text(json.dumps(release, indent=2) + '\n', encoding='utf-8')
     return release
@@ -397,7 +397,7 @@ def main(argv=None):
                         help='public release gate: every tool needs a pinned SHA-256')
     parser.add_argument('--online-only', action='store_true', help='skip the offline installer (no downloads)')
     parser.add_argument('--zig', help='the zig executable (default: $ZIG, or zig on the PATH)')
-    parser.add_argument('--cache', help=f'where verified tool downloads are kept (default: <source>/.release-cache)')
+    parser.add_argument('--cache', help='where verified tool downloads are kept (default: <source>/.release-cache)')
     args = parser.parse_args(argv)
     source, out = Path(args.source).resolve(), Path(args.out).resolve()
     try:

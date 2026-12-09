@@ -1,8 +1,10 @@
 'use strict';
-// v2.3: all computer access goes through browser-enforced Native Messaging.
-// No localhost API or shared bearer token. Content scripts only send safe intents.
-// The native port is persistent. After a disconnect, read-only requests are retried once;
-// state-changing requests are NEVER replayed automatically (their outcome may be unknown).
+// The service worker: the only code that talks to the native helper, over Native Messaging (no
+// localhost server, no shared token). The popup, the dashboard and the content script hand it their
+// requests; nothing else in the extension can reach the helper.
+// The native port is kept open. After a disconnect, a read-only request is sent again once. A
+// state-changing request is also sent again once (each of them is idempotent in the helper), and if
+// that does not get an answer either, the caller is told that the outcome is unknown.
 const NATIVE_HOST = 'com.bravemusic.downloader';
 const ALARM = 'bmd-v2-queue-watch';
 const MENU_PAGE = 'bmd-current-track';
@@ -35,6 +37,7 @@ function withWatchedStates(fn) {
 class HostError extends Error {
   constructor(message, flags = {}) { super(message); Object.assign(this, flags); }
 }
+// The helper's own rule (helper.py: canonical_video), kept in step by tests/test_link_rules_agree.py.
 function canonicalVideo(raw) {
   try {
     const u = new URL(raw);
@@ -42,7 +45,7 @@ function canonicalVideo(raw) {
     // the validated video id alone.
     if (u.protocol !== 'https:' || u.port || u.username || u.password || !WATCH_HOSTS.has(u.hostname)) return null;
     let vid = null;
-    if (u.hostname === 'youtu.be') vid = u.pathname.match(/^\/([A-Za-z0-9_-]{11})\/?$/)?.[1];
+    if (u.hostname === 'youtu.be') vid = u.pathname.replace(/^\/+|\/+$/g, '');
     else if (u.pathname === '/watch') vid = u.searchParams.get('v');
     else vid = u.pathname.match(/^\/shorts\/([A-Za-z0-9_-]{11})\/?$/)?.[1];
     return /^[A-Za-z0-9_-]{11}$/.test(vid || '') ? `https://www.youtube.com/watch?v=${vid}` : null;
@@ -123,17 +126,36 @@ function send(method, params) {
   });
 }
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+// Mutating requests are retried once after a helper disconnect. Every one of them is idempotent in
+// the helper (enqueue dedups per video and by existing file; cancel, retry and clear act on known
+// states), so a replay after a connection died mid-flight can double nothing — it only rescues the
+// request that was lost when the previous helper was still shutting down.
+const MUTATING_RETRY_MS = 1200;
+const UNKNOWN_OUTCOME = 'The helper disconnected before confirming this action. Check the queue before trying again.';
 async function native(method, params = {}) {
   const readOnly = READ_ONLY.has(method);
   if (!readOnly && !MUTATING.has(method)) throw new Error('Unknown native operation');
+  let leftTheBrowser = false;   // did any attempt actually leave the browser?
   for (let attempt = 0; ; attempt++) {
     try {
       return await send(method, params);
     } catch (error) {
+      // A mutating request that timed out after leaving the browser may still take effect in the
+      // helper, so it is reported as ambiguous (outcome unknown), not as a definite failure.
+      if (error.timedOut && error.sent && !readOnly)
+        throw new HostError(UNKNOWN_OUTCOME, {disconnected: true, sent: true, ambiguous: true});
       if (!(error instanceof HostError) || !error.disconnected) throw error;
-      if (readOnly && attempt === 0) { await pause(RETRY_PAUSE_MS + Math.random() * RETRY_JITTER_MS); continue; }
-      if (!readOnly && error.sent) {
-        throw new HostError('The helper disconnected before confirming this action. Check the queue before trying again.', {ambiguous: true});
+      leftTheBrowser = leftTheBrowser || error.sent === true;
+      // Only a request that was posted is replayed: one that the browser never sent (no host
+      // registered, or dialling is backed off) already has a known outcome — nothing happened.
+      if (attempt === 0 && error.sent) {
+        await pause(readOnly ? RETRY_PAUSE_MS + Math.random() * RETRY_JITTER_MS : MUTATING_RETRY_MS);
+        continue;
+      }
+      if (!readOnly && leftTheBrowser) {
+        // The request left the browser on a connection that died without an answer, and the one
+        // replay did not reach a helper either: whether the first one arrived is unknowable.
+        throw new HostError(UNKNOWN_OUTCOME, {disconnected: true, sent: true, ambiguous: true});
       }
       throw error;
     }
@@ -146,110 +168,161 @@ function reconnectNative() {
   failPending(new Error('Native helper connection was reset.'));
   return native('health');
 }
+// For failures nobody is waiting for (an alarm, an event). An unhandled rejection would be logged
+// by the browser as an error thrown by the extension; this names what failed instead.
+function report(what) {
+  return (error) => console.warn(`${what}: ${error?.message || error}`);
+}
+// Whether the person wants desktop notifications. The preference could not be read: the default
+// (on) applies, as it does for a preference that was never saved.
+async function noticesAllowed() {
+  try { const {notifications} = await chrome.storage.local.get('notifications'); return notifications !== false; }
+  catch { return true; }
+}
+// Shows a desktop notification. It never rejects: callers show notices after their real work is done,
+// from event handlers and alarms, where a failed notification must not turn into an unhandled error.
 async function showNotice(title, message, id) {
-  const {notifications} = await chrome.storage.local.get('notifications');
-  if (notifications === false) return;
+  if (!await noticesAllowed()) return;
   try { await chrome.notifications.create(id || '', {
     type:'basic', iconUrl:'icons/icon128.png',
     title:String(title).slice(0,120), message:String(message).slice(0,240), priority:0
   }); } catch { /* Notification permission may be unavailable. */ }
 }
+// Remembers the jobs a request just added, so that watchJobs() reports how each of them ends. Jobs
+// queued from a page need this: the alarm alone would only record them without announcing them,
+// like every job that is already in the queue when the extension starts.
+async function markWatched(ids) {
+  if (!Array.isArray(ids) || !ids.length) return;
+  try {
+    await withWatchedStates(async () => {
+      const {bmdWatchedStates} = await chrome.storage.local.get('bmdWatchedStates');
+      const seen = bmdWatchedStates || {};
+      for (const id of ids) if (typeof id === 'string') seen[id] = 'queued';
+      await chrome.storage.local.set({bmdWatchedStates:trimSeen(seen)});
+    });
+  } catch (error) {
+    // The jobs are queued whatever happens here; without the record they end without a notice.
+    console.warn('Watched jobs were not recorded:', error.message);
+  }
+}
+function countsOf(result) {
+  const size = (list) => Array.isArray(list) ? list.length : 0;
+  return {added:size(result?.added), duplicate:size(result?.duplicate), existing:size(result?.existing)};
+}
 async function enqueueTrack(raw, title) {
   const url = canonicalVideo(raw);
   if (!url) throw new Error('Open a supported YouTube video before downloading.');
-  const values = await chrome.storage.local.get([...Object.keys(DEFAULTS), 'format']);
+  // A storage failure must not fail the enqueue: the defaults below already cover missing values.
+  let values = {};
+  try { values = await chrome.storage.local.get([...Object.keys(DEFAULTS), 'format']); } catch { values = {}; }
   const settings = Object.fromEntries(Object.entries(DEFAULTS).map(([k,def]) => [k,typeof values[k] === 'boolean' ? values[k] : def]));
   // The saved output format travels with every enqueue (WAV, FLAC or MP3); an
   // unrecognised stored value falls back to WAV instead of failing the request.
   const format = ['wav','flac','mp3'].includes(values.format) ? values.format : 'wav';
   const {notifications, ...options} = settings;
   const result = await native('enqueue', {url,title:String(title || 'YouTube track').slice(0,240),...options,format});
-  const added = result.added?.length || 0;
-  const duplicate = result.duplicate?.length || 0;
-  const existing = result.existing?.length || 0;
+  const {added, duplicate, existing} = countsOf(result);
   const message = added ? `Queued for ${format.toUpperCase()} download.` : existing ? 'Already saved in your library.' : duplicate ? 'Already in the queue.' : 'No new tracks added.';
-  if (added) {
-    await withWatchedStates(async () => {
-      const {bmdWatchedStates} = await chrome.storage.local.get('bmdWatchedStates');
-      const seen = bmdWatchedStates || {};
-      for (const job of result.added) seen[job] = 'queued';
-      await chrome.storage.local.set({bmdWatchedStates:trimSeen(seen)});
-    });
-  }
+  await markWatched(result?.added);
+  // The queue has changed: update the toolbar badge now rather than at the next alarm.
+  watchJobs().catch(report('Queue watch failed'));
   showNotice('Brave Music Downloader', message);
   return {added,duplicate,existing,message};
 }
 function trimSeen(seen) { return Object.fromEntries(Object.entries(seen).slice(-500)); }
+// Reads the queue, announces the end of every job it has seen running and keeps the toolbar badge
+// at the number of jobs still to run. It never rejects: it runs from an alarm and after requests
+// that changed the queue, where nobody is waiting for an answer.
 async function watchJobs() {
   let payload;
-  try { payload = await native('jobs'); } catch { return; }
-  await withWatchedStates(async () => {
-    const {bmdWatchedStates} = await chrome.storage.local.get('bmdWatchedStates');
-    const seen = bmdWatchedStates || {};
-    const fresh = bmdWatchedStates === undefined;
-    let changed = fresh;
-    for (const job of payload.jobs || []) {
-      if (!job?.id) continue;
-      if (!fresh && ['done','error'].includes(job.state) && seen[job.id] && seen[job.id] !== job.state)
-        await showNotice(job.state === 'done' ? 'Download complete' : 'Download failed',
-          `${(job.title || job.filename || 'Track').slice(0,100)} — ${job.message || job.state}`,
-          `bmd-${job.state}-${job.id}`);
-      if (seen[job.id] !== job.state) changed = true;
-      seen[job.id] = job.state;
-    }
-    if (changed) await chrome.storage.local.set({bmdWatchedStates:trimSeen(seen)});
-  });
-  const active = (payload.counts?.queued || 0) + (payload.counts?.running || 0);
+  try { payload = await native('jobs', {limit:200}); } catch { return; }   // the next request or alarm reconnects
+  const jobs = Array.isArray(payload?.jobs) ? payload.jobs : [];
+  const ended = [];
+  try {
+    await withWatchedStates(async () => {
+      const {bmdWatchedStates} = await chrome.storage.local.get('bmdWatchedStates');
+      const seen = bmdWatchedStates || {};
+      // The first run after installation only records what is in the queue: it must not announce
+      // every job that was finished long before.
+      const fresh = bmdWatchedStates === undefined;
+      let changed = fresh;
+      for (const job of jobs) {
+        if (!job?.id) continue;
+        if (!fresh && ['done','error'].includes(job.state) && seen[job.id] && seen[job.id] !== job.state) ended.push(job);
+        if (seen[job.id] !== job.state) changed = true;
+        seen[job.id] = job.state;
+      }
+      if (changed) await chrome.storage.local.set({bmdWatchedStates:trimSeen(seen)});
+    });
+  } catch (error) {
+    // Nothing was recorded, so the next run reads these jobs as new; only this run's notices are lost.
+    console.warn('Job states were not recorded:', error.message);
+  }
+  for (const job of ended) {
+    await showNotice(job.state === 'done' ? 'Download complete' : 'Download failed',
+      `${String(job.title || job.filename || 'Track').slice(0,100)} — ${job.message || job.state}`,
+      `bmd-${job.state}-${job.id}`);
+  }
+  const count = (name) => Number(payload?.counts?.[name]) || 0;
+  const active = count('queued') + count('running');
   const badgeText = active ? String(active > 99 ? '99+' : active) : '';
   if (badgeText !== lastBadgeText) {
-    lastBadgeText = badgeText;
-    await chrome.action.setBadgeText({text:badgeText});
-    await chrome.action.setBadgeBackgroundColor({color:'#356bea'});
+    try {
+      await chrome.action.setBadgeText({text:badgeText});
+      await chrome.action.setBadgeBackgroundColor({color:'#356bea'});
+      lastBadgeText = badgeText;
+    } catch (error) { console.warn('Toolbar badge was not updated:', error.message); }   // retried by the next run
   }
 }
 function installMenus() {
   chrome.contextMenus.removeAll(() => {
+    // Reading lastError marks the result as handled; an unchecked one is logged as an extension error.
+    if (chrome.runtime.lastError) console.warn('Old context menu items were not removed:', chrome.runtime.lastError.message);
     const pages = ['https://youtube.com/*','https://www.youtube.com/*','https://music.youtube.com/*','https://m.youtube.com/*'];
-    chrome.contextMenus.create({id:MENU_PAGE,title:'Queue current track',contexts:['page'],documentUrlPatterns:pages});
-    chrome.contextMenus.create({id:MENU_LINK,title:'Queue linked YouTube track',contexts:['link'],documentUrlPatterns:pages});
+    const created = () => { if (chrome.runtime.lastError) console.warn('Context menu item was not created:', chrome.runtime.lastError.message); };
+    chrome.contextMenus.create({id:MENU_PAGE,title:'Queue current track',contexts:['page'],documentUrlPatterns:pages}, created);
+    chrome.contextMenus.create({id:MENU_LINK,title:'Queue linked YouTube track',contexts:['link'],documentUrlPatterns:pages}, created);
   });
 }
 async function ensureAlarm() {
   if (!await chrome.alarms.get(ALARM)) await chrome.alarms.create(ALARM,{periodInMinutes:1});
 }
-chrome.runtime.onInstalled.addListener(() => { installMenus(); ensureAlarm(); });
-chrome.runtime.onStartup.addListener(() => { ensureAlarm(); });
-chrome.alarms.onAlarm.addListener((alarm) => { if (alarm.name === ALARM) watchJobs(); });
+chrome.runtime.onInstalled.addListener(() => { installMenus(); ensureAlarm().catch(report('The queue-watch alarm was not created')); });
+chrome.runtime.onStartup.addListener(() => { ensureAlarm().catch(report('The queue-watch alarm was not created')); });
+chrome.alarms.onAlarm.addListener((alarm) => { if (alarm.name === ALARM) watchJobs().catch(report('Queue watch failed')); });
 chrome.contextMenus.onClicked.addListener((info,tab) => {
   if (![MENU_PAGE,MENU_LINK].includes(info.menuItemId) || !isYoutubePage(tab?.url || info.pageUrl || '')) return;
   const target = info.menuItemId === MENU_LINK ? info.linkUrl : tab?.url;
-  enqueueTrack(target,tab?.title).catch(error => showNotice('Track not queued', error.message));
+  enqueueTrack(target,tab?.title).catch((error) => showNotice('Track not queued',error.message));
 });
-chrome.commands.onCommand.addListener(async (key) => {
+// The listener itself is not async: a rejected promise inside one would be reported as an unhandled
+// rejection. The work runs in its own promise, and whatever it throws ends in a notification.
+chrome.commands.onCommand.addListener((key) => {
   if (key !== 'queue-current-wav') return;
-  const [tab] = await chrome.tabs.query({active:true,currentWindow:true});
-  if (!isYoutubePage(tab?.url || '')) return showNotice('Brave Music Downloader','Open a YouTube track first.');
-  enqueueTrack(tab.url,tab.title).catch(error => showNotice('Track not queued',error.message));
+  (async () => {
+    const [tab] = await chrome.tabs.query({active:true,currentWindow:true});
+    if (!isYoutubePage(tab?.url || '')) return showNotice('Brave Music Downloader','Open a YouTube track first.');
+    await enqueueTrack(tab.url,tab.title);
+  })().catch((error) => showNotice('Track not queued',error.message));
 });
+// One request from the popup or the dashboard. After a request that changes the queue the queue is
+// read again at once, so that the toolbar badge and the completion notices follow without waiting
+// for the next alarm.
+async function pageRequest(method, params) {
+  const data = method === 'reconnect' ? await reconnectNative() : await native(method, params);
+  if (MUTATING.has(method)) {
+    await markWatched(data?.added);
+    watchJobs().catch(report('Queue watch failed'));
+  }
+  return data;
+}
 chrome.runtime.onMessage.addListener((message,sender,respond) => {
   if (message?.type === 'BMD_RPC') {
-    // Native requests are accepted only from the extension's popup/dashboard.
+    // Native requests are accepted only from the extension's popup and dashboard pages.
     if (sender.id !== chrome.runtime.id || !isOwnPage(sender.url)) return;
-    const call = message.method === 'reconnect' ? reconnectNative() : native(message.method, message.params || {});
-    call.then(data => respond({ok:true,data}))
+    pageRequest(message.method, message.params || {})
+      .then(data => respond({ok:true,data}))
       .catch(error => respond({ok:false,error:error.message,ambiguous:error.ambiguous === true}));
-    return true;
-  }
-  if (message?.type === 'BMD_TRACK_ENQUEUED') {
-    if (sender.id !== chrome.runtime.id || !isOwnPage(sender.url)) return;
-    const ids = message.ids;
-    if (!Array.isArray(ids) || ids.length > 200 || !ids.every(x => typeof x === 'string' && /^[0-9a-f]{32}$/.test(x))) return;
-    withWatchedStates(async () => {
-      const {bmdWatchedStates} = await chrome.storage.local.get('bmdWatchedStates');
-      const seen = bmdWatchedStates || {};
-      for (const id of ids) seen[id] = 'queued';
-      await chrome.storage.local.set({bmdWatchedStates:trimSeen(seen)});
-    }).then(() => respond({ok:true})).catch(() => respond({ok:false}));
     return true;
   }
   if (message?.type !== 'BMD_ENQUEUE_CURRENT' || !sender.tab || !isYoutubePage(sender.url || '')) return;
@@ -257,5 +330,5 @@ chrome.runtime.onMessage.addListener((message,sender,respond) => {
     .then(respond).catch(error => respond({error:error.message}));
   return true;
 });
-ensureAlarm();
+ensureAlarm().catch(report('The queue-watch alarm was not created'));
 native('health').catch(() => { /* the next request or alarm reconnects */ });

@@ -418,13 +418,20 @@ class EngineCliContractTests(FlowBase):
         launcher.touch()
         request = urllib.request.Request('https://example.invalid/tool.zip')
         with mock.patch.object(ic.subprocess, 'run', record), mock.patch.object(ic, 'on_windows', return_value=True), \
-                mock.patch.dict(os.environ, WINDIR=str(self.tmp / 'Windows')), contextlib.redirect_stdout(io.StringIO()):
+                mock.patch.dict(os.environ, WINDIR=str(self.tmp / 'Windows')), contextlib.redirect_stdout(out := io.StringIO()):
             ic.smoke_test(staging)
             ic.build_launcher_windows(staging / 'NativeLauncher.cs', launcher)
             ic.stop_processes_under(staging)
-            ic.powershell_open(request)
+            # Closing the answer is the caller's job: it closes the file and removes the download folder.
+            with ic.powershell_open(request):
+                pass
         self.assertEqual(len(calls), 9)
         self.assertEqual(calls, [ic.NO_WINDOW] * 9)
+        # The install log must not print two unlabelled `python.exe` lines with different values.
+        log = out.getvalue()
+        self.assertIn('ok  python (sqlite)', log)
+        self.assertIn('ok  python helper import', log)
+        self.assertNotIn('ok  python.exe', log)
 
 
 class DiagnoseTests(FlowBase):

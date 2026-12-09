@@ -22,7 +22,6 @@ does not download them again.
   python scripts/refresh_tool_lock.py --lock other.json   # any lock file
 """
 import argparse
-import hashlib
 import json
 import re
 import shutil

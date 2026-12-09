@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Audit CSS selectors against the HTML/JS that use them (informational, not a gate)."""
 import re
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent

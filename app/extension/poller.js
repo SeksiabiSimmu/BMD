@@ -1,6 +1,7 @@
 // Polls while the page is visible. A hidden tab stops polling (no needless messages to the helper) and
 // refreshes immediately when it becomes visible again. Never runs two refreshes at once.
-function createPoller(task, intervalMs, doc, timers) {
+// `timers` is the page's own clock unless the tests pass theirs in.
+function createPoller(task, intervalMs, doc, timers = {setInterval: (fn, ms) => setInterval(fn, ms), clearInterval: (id) => clearInterval(id)}) {
   let timer = null;
   let busy = false;
   const tick = async () => {

@@ -14,4 +14,5 @@
   align-self: center;
 }
 #brave-music-download-wav:hover { filter: brightness(1.13) !important; }
-#brave-music-download-wav:disabled { opacity: .7 !important;cursor:wait !important; }
+#brave-music-download-wav[aria-disabled="true"] { opacity: .7 !important;cursor:wait !important; }
+#brave-music-download-wav:focus-visible{outline:2px solid #fff!important;outline-offset:2px!important;}

@@ -71,8 +71,13 @@ def serve(route):
     route.fulfill(status=200, content_type='text/html; charset=utf-8', body=body)
 
 
-def skip(reason):
-    raise unittest.SkipTest(reason) if not DEMANDED else AssertionError(reason)
+def skip(reason, required=False):
+    """Skip this test, unless it is an infrastructure requirement and BMD_TEST_BROWSER=1
+    demanded the browser: a run that was asked for the browser must not look like a pass
+    when the browser itself is missing. Helper-state skips (this machine has a helper, or
+    has none) are facts about the machine, not missing infrastructure, so they stay skips.
+    """
+    raise unittest.SkipTest(reason) if not (required and DEMANDED) else AssertionError(reason)
 
 
 class ExtensionInChromium(unittest.TestCase):
@@ -84,7 +89,7 @@ class ExtensionInChromium(unittest.TestCase):
             from playwright.sync_api import sync_playwright
             from playwright.sync_api import Error as PlaywrightError
         except ImportError:
-            skip('Playwright for Python is not installed (pip install playwright); the browser check did not run')
+            skip('Playwright for Python is not installed (pip install playwright); the browser check did not run', required=True)
         cls.extension = ROOT / 'app' / 'extension'
         cls.manifest = json.loads((cls.extension / 'manifest.json').read_text(encoding='utf-8'))
         cls.base = 'chrome-extension://' + EXT_ID + '/'
@@ -111,11 +116,16 @@ class ExtensionInChromium(unittest.TestCase):
         except PlaywrightError as exc:
             cls.context = None
             cls.tearDownClass()
-            skip('Chromium for Playwright could not start (playwright install chromium): ' + str(exc).splitlines()[0])
+            skip('Chromium for Playwright could not start (playwright install chromium): ' + str(exc).splitlines()[0], required=True)
         cls.browser = cls.context.browser.version if cls.context.browser else 'unknown'
         cls.events = []
         for pattern in HOSTS:
             cls.context.route(pattern, serve)
+
+        cls.context.on('serviceworker', lambda worker: cls.watch(worker, 'service worker'))
+        popup = cls.page('popup')
+        popup.set_viewport_size({'width': 420, 'height': 640})
+        popup.goto(cls.base + 'popup.html')
 
         worker, deadline = None, time.time() + 30
         while worker is None and time.time() < deadline:
@@ -127,10 +137,9 @@ class ExtensionInChromium(unittest.TestCase):
             cls.tearDownClass()
             raise AssertionError('the extension\'s service worker never started; does this browser honour '
                                  '--load-extension? workers seen: ' + str(seen))
-        cls.watch(worker, 'service worker')
         cls.worker = worker
         # Which helper this machine has: none at all, a working one, or one that is too old.
-        popup = cls.open_popup()
+        popup.wait_for_function(HOST_SETTLED, timeout=20000, polling=100)
         text = popup.locator('#hostStatus').inner_text()
         popup.close()
         if text.startswith('Connected via Native Messaging'):
@@ -250,6 +259,30 @@ class ExtensionInChromium(unittest.TestCase):
         popup.click('#advancedToggle')
         self.assertEqual(popup.evaluate(BEYOND_EDGE), [], 'advanced options open')
 
+    def test_the_popup_keeps_a_margin_under_its_last_line_and_its_tab_labels_inside_their_tabs(self):
+        # Regression (review of the screenshots): the bottom padding of the body lies above the content
+        # that runs past the body's height limit, so the disclaimer ended flush with the bottom edge
+        # of the popup on every pane.
+        popup = self.open_popup(405)
+        self.addCleanup(popup.close)
+        for tab in ('track', 'playlist', 'queue'):
+            popup.click('.tab[data-tab="%s"]' % tab)
+            layout = popup.evaluate("""() => {
+                const footer = document.querySelector('footer');
+                const range = document.createRange();
+                range.selectNodeContents(footer);
+                const last = range.getBoundingClientRect();
+                const labels = [...document.querySelectorAll('.tab')].map((button) => {
+                    const range = document.createRange();
+                    range.selectNodeContents(button);
+                    return {tab: button.dataset.tab, inside: range.getBoundingClientRect().right <= button.getBoundingClientRect().right - 4
+                            && range.getBoundingClientRect().left >= button.getBoundingClientRect().left + 4};
+                });
+                return {gap: document.documentElement.scrollHeight - last.bottom - window.scrollY, labels};
+            }""")
+            self.assertGreaterEqual(layout['gap'], 16, f'{tab} pane: the last line touches the bottom edge: {layout["gap"]}')
+            self.assertTrue(all(label['inside'] for label in layout['labels']), f'{tab} pane: a tab label touches the edge of its tab: {layout["labels"]}')
+
     def test_the_popup_reports_the_helper_it_found(self):
         popup = self.open_popup()
         self.addCleanup(popup.close)
@@ -327,7 +360,12 @@ class ExtensionInChromium(unittest.TestCase):
         self.addCleanup(dash.close)
         dash.click('.nav[data-page="diagnostics"]')
         dash.click('#checkDependencies')
-        dash.wait_for_function("() => ['Connected', 'Disconnected'].includes(document.getElementById('diagnosticConnection').textContent)",
+        # Connected state: the dashboard appends version and transport ("Connected · v2.6.1 · …"),
+        # so match the prefix; a refused connection is exactly "Disconnected". (This used to match
+        # the whole text against the two bare words, which cannot ever be true while connected -
+        # it only ever passed on a machine without a helper.)
+        dash.wait_for_function("() => { const t = document.getElementById('diagnosticConnection').textContent;"
+                               " return t.startsWith('Connected') || t === 'Disconnected'; }",
                                timeout=60000, polling=100)
         dash.wait_for_timeout(500)
         line, status = dash.evaluate("""() => [document.getElementById('diagnosticConnection').textContent,
@@ -336,7 +374,8 @@ class ExtensionInChromium(unittest.TestCase):
             self.assertEqual(line, 'Disconnected')
             self.assertRegex(status.lower(), r'setup again')
         elif self.helper == 'installed':
-            self.assertEqual(line, 'Connected', status)
+            self.assertTrue(line.startswith('Connected'), status)
+            self.assertIn('· v', line, status)
             self.assertNotIn('setup again', status.lower())
         else:
             skip('the helper registered here is neither absent nor current: ' + self.helper)

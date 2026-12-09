@@ -7,7 +7,7 @@
 #
 # What this cannot show: the window itself (WPF needs a Windows desktop; what its handlers decide
 # is tested here), the real registry, code signatures, a real Brave, Start menu shortcuts and the
-# Windows builds of the tools. WINDOWS_QA.md lists those steps.
+# Windows builds of the tools; those steps need a real Windows machine.
 #
 # Run it through tests/test_setup_ps.py, which starts the HTTP server and passes what the cases
 # need in the environment:
@@ -23,6 +23,34 @@ $ErrorActionPreference = 'Stop'
 $Repo = [System.IO.Path]::GetFullPath($Repo)
 $script:cases = New-Object System.Collections.ArrayList
 $python = $env:BMD_TEST_PYTHON
+# The folder of an interpreter that runs on its own. BMD_TEST_PYTHON may be a launcher whose own
+# folder has none (zcode-python.exe is such a shim), and a venv overlay's python.exe dies with
+# "No pyvenv.cfg" once its folder is copied or junctioned away from the venv root. The base
+# interpreter's folder (sys.base_prefix) always holds a python.exe that works standalone - and
+# that is what an installation's app\python is.
+$pythonDir = ''
+if ($python) {
+    try { $pythonDir = Split-Path -Parent ((& $python -c "import sys; print(sys.base_prefix if sys.prefix != sys.base_prefix else sys.executable)").Trim()) } catch { $pythonDir = '' }
+    if (-not ($pythonDir -and (Test-Path -LiteralPath (Join-Path $pythonDir 'python.exe') -PathType Leaf))) { $pythonDir = Split-Path -Parent $python }
+}
+
+# app\python as an installation has it: a folder whose python.exe runs on its own. A junction to
+# the interpreter's home, not a copy: a bare copied python.exe cannot find python312.dll (exit
+# -1073741515), and the product's Initialize-Python and Uninstall.ps1 both handle a junctioned
+# app\python explicitly (that is how a repair over a legacy install meets one).
+function New-InstalledPythonFolder([string]$App) {
+    $folder = Join-Parts $App @('python')
+    Remove-Item -LiteralPath $folder -ErrorAction SilentlyContinue
+    if ($onWindows) {
+        New-Item -ItemType Junction -Path $folder -Target $pythonDir | Out-Null
+    } else {
+        New-Item -ItemType Directory -Force -Path $folder | Out-Null
+        $launcher = '#!/bin/sh' + "`n" + 'exec "' + $python + '" "$@"' + "`n"
+        [System.IO.File]::WriteAllText((Join-Path $folder 'python.exe'), $launcher)
+        & chmod 755 (Join-Path $folder 'python.exe')
+    }
+    return $folder
+}
 $payload = $env:BMD_TEST_PAYLOAD
 $url = $env:BMD_TEST_URL
 $urlHash = $env:BMD_TEST_SHA256
@@ -86,6 +114,7 @@ function New-List { return ,(New-Object System.Collections.ArrayList) }
 
 # A zip archive from a folder (Compress-Archive needs the en-us culture, which this pwsh lacks).
 function New-ZipFromFolder([string]$Source, [string]$Zip) {
+    if (-not ('System.IO.Compression.ZipFile' -as [type])) { Add-Type -AssemblyName System.IO.Compression.FileSystem }
     if (Test-Path -LiteralPath $Zip) { Remove-Item -LiteralPath $Zip -Force }
     [System.IO.Compression.ZipFile]::CreateFromDirectory($Source, $Zip)
     return $Zip
@@ -183,17 +212,39 @@ function New-RecordingEngine($Calls, [string]$Outcome, [int]$Code = 0) {
     }.GetNewClosure()
 }
 
-# Controls of the window, as plain objects: the handlers only set properties.
+# The window assemblies of the product (WPF). They exist on Windows only; a case that needs them
+# skips elsewhere, with that reason, instead of failing as if the product were broken.
+function Test-WpfAvailable {
+    try { Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase -ErrorAction Stop; return $true } catch { return $false }
+}
+
+# Controls of the window, as plain objects: the handlers only set properties. The real
+# ManagerHeadline clears its foreground before the text is set, so the fake knows that method.
 function New-FakeControls {
+    $rows = New-Object System.Collections.ArrayList
+    $headline = New-Object psobject -Property @{ Text = ''; Foreground = $null }
+    $headline | Add-Member -MemberType ScriptMethod -Name ClearValue -Value { param($property) }
     return @{
-        Subheading     = (New-Object psobject -Property @{ Text = '' })
-        ProgressPanel  = (New-Object psobject -Property @{ Visibility = 'Visible' })
-        Status         = (New-Object psobject -Property @{ Text = '' })
-        Detail         = (New-Object psobject -Property @{ Text = '' })
-        Details        = (New-Object psobject -Property @{ Text = ''; Visibility = 'Collapsed' })
-        Bar            = (New-Object psobject -Property @{ IsIndeterminate = $true; Value = [double]0; Visibility = 'Visible' })
-        Secondary      = (New-Object psobject -Property @{ Content = 'Copy folder'; Visibility = 'Collapsed' })
-        Primary        = (New-Object psobject -Property @{ Content = 'Cancel'; IsEnabled = $true; IsDefault = $false })
+        Subheading      = (New-Object psobject -Property @{ Text = '' })
+        ProgressPanel   = (New-Object psobject -Property @{ Visibility = 'Visible' })
+        Status          = (New-Object psobject -Property @{ Text = '' })
+        Detail          = (New-Object psobject -Property @{ Text = '' })
+        Details         = (New-Object psobject -Property @{ Text = ''; Visibility = 'Collapsed' })
+        Bar             = (New-Object psobject -Property @{ IsIndeterminate = $true; Value = [double]0; Visibility = 'Visible' })
+        Secondary       = (New-Object psobject -Property @{ Content = 'Copy folder'; Visibility = 'Collapsed' })
+        Primary         = (New-Object psobject -Property @{ Content = 'Cancel'; IsEnabled = $true; IsDefault = $false })
+        ManagerPanel    = (New-Object psobject -Property @{ Visibility = 'Collapsed' })
+        ManagerHeadline = $headline
+        ManagerNote     = (New-Object psobject -Property @{ Text = ''; Visibility = 'Collapsed' })
+        ManagerRows     = (New-Object psobject -Property @{ Children = $rows })
+        ManagerHint     = (New-Object psobject -Property @{ Text = '' })
+        ManagerActions  = (New-Object psobject -Property @{ Visibility = 'Collapsed' })
+        ManagerInstall  = (New-Object psobject -Property @{ Content = 'Install'; IsEnabled = $false })
+        ManagerRepair   = (New-Object psobject -Property @{ Content = 'Repair'; IsEnabled = $false })
+        ManagerUninstall = (New-Object psobject -Property @{ Content = 'Uninstall'; IsEnabled = $false })
+        ManagerRecheck  = (New-Object psobject -Property @{ Content = 'Re-check'; IsEnabled = $false })
+        ManagerOpenBrave = (New-Object psobject -Property @{ Content = 'Open Brave'; IsEnabled = $true; Visibility = 'Collapsed' })
+        OperationButtons = (New-Object psobject -Property @{ Visibility = 'Collapsed' })
     }
 }
 
@@ -236,6 +287,9 @@ elif mode == 'wait-for-release':
 elif mode == 'no-result':
     emit({'event': 'download', 'url': 'https://example.invalid/y.zip', 'received': 10, 'announced': 100})
     sys.exit(3)
+elif mode == 'critical':
+    emit({'event': 'phase', 'phase': 'swapping', 'label': 'Activating', 'critical': True})
+    outcome = json.loads(os.environ['FAKE_RESULT'])
 else:
     for event in ({'event': 'phase', 'phase': 'preparing', 'label': 'Preparing', 'critical': False},
                   {'event': 'component', 'name': 'python', 'status': 'Installing python'},
@@ -283,10 +337,15 @@ Check 'scripts-parse-ascii' {
         Assert-Same @() @($problems | ForEach-Object { $_.Message }) "$relative parses"
         Assert-Same @() @($tokens | Where-Object { $newOperators -contains $_.Kind.ToString() } | ForEach-Object { $_.Text }) `
                     "${relative}: no operator that only PowerShell 7 knows"
+        # The AST types for the 7-only syntaxes exist only under PowerShell 7; check the ones this
+        # engine knows (on 5.1 that is none, and the parallel ForEach has no Parallel property).
+        $kinds = @('System.Management.Automation.Language.TernaryExpressionAst',
+                   'System.Management.Automation.Language.PipelineChainAst') |
+                 Where-Object { $_ -as [type] }
         $nodes = @($ast.FindAll({ param($node)
-            $node -is [System.Management.Automation.Language.TernaryExpressionAst] -or
-            $node -is [System.Management.Automation.Language.PipelineChainAst] -or
-            ($node -is [System.Management.Automation.Language.ForEachStatementAst] -and $node.Parallel) }, $true))
+            $kinds -contains $node.GetType().FullName -or
+            ($node -is [System.Management.Automation.Language.ForEachStatementAst] -and $node.Parallel)
+        }.GetNewClosure(), $true))
         Assert-Same @() @($nodes | ForEach-Object { $_.GetType().Name }) "${relative}: no syntax that only PowerShell 7 knows"
         foreach ($command in $ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.CommandAst] }, $true)) {
             $first = $command.CommandElements[0]
@@ -517,6 +576,176 @@ Check 'python-installed-copy' {
     Assert-Same 'installed' (Get-Content -LiteralPath $installed -Raw) 'the installed file itself is untouched'
 }
 
+Check 'python-work-folder-sequence' {
+    # The installation manager runs several operations in ONE work folder, so this runs
+    # Initialize-Python the way a manager session does: check, install, check, install, check.
+    # Found on a real PC (Windows PowerShell 5.1): the second check copied the installed Python
+    # onto the folder the first check had made - PowerShell nests it (python\python) and refuses
+    # from then on ("An item with the specified name ... already exists"), the status check
+    # never completed again, and the window could not be closed either.
+    $folder = New-Folder 'python-sequence'
+    $zip = New-PythonArchive (Join-Path $folder 'python.zip')
+    $report = { param($event) }
+    $log = New-List
+    $script:LogFile = Join-Path $folder 'setup.log'
+    try {
+        $context = New-SetupContextIn (Join-Path $folder 'w') 'Manage'
+        $context.EngineRoot = Join-Path $folder 'engine'
+        Write-Lock $context.EngineRoot (Get-FileSha256 $zip)
+        $installed = Join-Parts $context.App @('python', 'python.exe')
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $installed) | Out-Null
+        [System.IO.File]::WriteAllText($installed, 'installed')
+
+        $original = ${function:Write-Log}
+        try {
+            Set-Item function:Write-Log { param($m) [void]$log.Add([string]$m) }
+            # 1. The manager's first assessment: the installed copy.
+            $context.Action = 'Manage'
+            $r1 = Initialize-Python -Setup $context -PythonZip '' -AllowUnverified $false -Report $report -Pump { }
+            Assert-Same 'installed' $r1.Source 'first check: the installed copy'
+            Assert-Same 'installed' (Get-Content -LiteralPath $r1.Exe -Raw) 'its content'
+            # 2. An install: the archive replaces the copy - never nests into it.
+            $context.Action = 'Install'
+            $r2 = Initialize-Python -Setup $context -PythonZip $zip -AllowUnverified $false -Report $report -Pump { }
+            Assert-Same 'bundled' $r2.Source 'install: the bundled archive'
+            Assert-Same 'interpreter' (Get-Content -LiteralPath $r2.Exe -Raw) 'the archive content replaced the copy'
+            # 3. The re-check after the install: what the archive provided serves.
+            $context.Action = 'Manage'
+            $r3 = Initialize-Python -Setup $context -PythonZip '' -AllowUnverified $false -Report $report -Pump { }
+            Assert-Same 'bundled' $r3.Source 're-check: the provided Python is reused'
+            Assert-Same 'interpreter' (Get-Content -LiteralPath $r3.Exe -Raw) 'still the archive content'
+            # 4. Another install: reused again.
+            $context.Action = 'Install'
+            $r4 = Initialize-Python -Setup $context -PythonZip $zip -AllowUnverified $false -Report $report -Pump { }
+            Assert-Same 'bundled' $r4.Source 'second install: reused'
+            # 5. The installed Python is gone (the install replaced it): still no crash.
+            Remove-Item -LiteralPath (Join-Path $context.App 'python') -Recurse -Force
+            $context.Action = 'Manage'
+            $r5 = Initialize-Python -Setup $context -PythonZip '' -AllowUnverified $false -Report $report -Pump { }
+            Assert-Same 'interpreter' (Get-Content -LiteralPath $r5.Exe -Raw) 'the re-check after the re-check'
+            # 6. No stamp (another setup run's work folder is swept): a clean rebuild works.
+            Remove-Item -LiteralPath (Join-Path $context.Work 'python.source') -Force
+            $context.Action = 'Install'
+            $r6 = Initialize-Python -Setup $context -PythonZip $zip -AllowUnverified $false -Report $report -Pump { }
+            Assert-Same 'interpreter' (Get-Content -LiteralPath $r6.Exe -Raw) 'rebuilt cleanly'
+        } finally { Set-Item function:Write-Log $original }
+        Assert (-not (Test-Path -LiteralPath (Join-Path $context.Work 'python\python'))) 'nothing was nested'
+        Assert ((Get-ChildItem -LiteralPath $context.Work -Directory -Filter 'python*' | Measure-Object).Count -eq 1) 'one Python folder'
+        $stamp = Get-Content -LiteralPath (Join-Path $context.Work 'python.source') -Raw
+        Assert ($stamp -match '^bundled\|python$') ('the stamp says where it came from: ' + $stamp.Trim())
+        Assert (@($log | Where-Object { $_ -like '*provided earlier*' }).Count -ge 1) 'the reuse is logged'
+    } finally { $script:LogFile = '' }
+}
+
+Check 'python-archive-in-the-work-folder' {
+    # The offline installer as its setup program really leaves it. That program unpacks the
+    # bootstrap files into the work folder, the Python archive under its entry name: <work>\python,
+    # a FILE exactly where Initialize-Python puts the interpreter folder. The 2.6.1 offline
+    # installer deleted the archive as a "leftover folder" at the first operation that needed an
+    # interpreter, so every installation ended with "The bundled Python is not the version pinned
+    # for this release" (exit code 3) on a real PC. The archive must stay, and the interpreter
+    # must take a folder of its own, through a whole manager session.
+    $none = { param($event) }
+    $sessions = @(
+        @( $true,  @('Manage', 'Install', 'Manage', 'Install'), @('installed', 'bundled', 'bundled', 'bundled') ),
+        @( $false, @('Install', 'Manage', 'Install'),           @('bundled', 'bundled', 'bundled') ) )
+    foreach ($session in $sessions) {
+        $installedCopy = $session[0]
+        $rounds = $session[1]
+        $sources = $session[2]
+        $name = if ($installedCopy) { 'an earlier installation on this PC' } else { 'nothing installed yet' }
+        # A profile path as Windows allows them: spaces, parentheses and a non-ASCII character.
+        # A fresh profile per session: the setup program gives every run a work folder of its own.
+        $userFolder = Join-Path (New-Folder ('python-entry-' + [guid]::NewGuid().ToString('N').Substring(0, 8))) ('J' + [char]0x00FC + 'rgen (PC)')
+        $work = Join-Path $userFolder 'BMD-Setup-4242-987654'
+        New-Item -ItemType Directory -Force -Path $work | Out-Null
+        Copy-Item -LiteralPath (Join-Path $Repo 'Setup.ps1') -Destination $work
+        $zip = Join-Path $work 'python'
+        [void](New-PythonArchive $zip)
+        $zipHash = Get-FileSha256 $zip
+        $context = New-SetupContext -Root (Join-Path $userFolder 'BraveMusicDownloader') -Work $work -Mode 'Silent' -Action 'Manage'
+        $context.EngineRoot = Join-Path $work 'engine'
+        Write-Lock $context.EngineRoot $zipHash
+        if ($installedCopy) {
+            $installed = Join-Parts $context.App @('python', 'python.exe')
+            New-Item -ItemType Directory -Force -Path (Split-Path -Parent $installed) | Out-Null
+            [System.IO.File]::WriteAllText($installed, 'installed')
+        }
+        $log = New-List
+        $original = ${function:Write-Log}
+        try {
+            Set-Item function:Write-Log { param($m) [void]$log.Add([string]$m) }
+            for ($round = 0; $round -lt $rounds.Count; $round++) {
+                $context.Action = $rounds[$round]
+                $step = "with $name, round $($round + 1) ($($rounds[$round]))"
+                $result = Initialize-Python -Setup $context -PythonZip $zip -AllowUnverified $false -Report $none -Pump $none
+                Assert-Same $sources[$round] $result.Source "${step}: the source"
+                Assert (Test-Path -LiteralPath $result.Exe -PathType Leaf) "${step}: python.exe"
+                $content = if ($result.Source -eq 'installed') { 'installed' } else { 'interpreter' }
+                Assert-Same $content (Get-Content -LiteralPath $result.Exe -Raw) "${step}: the content of the $($result.Source) copy"
+                # The archive is the archive: still there, still the one that was unpacked.
+                Assert (Test-Path -LiteralPath $zip -PathType Leaf) "${step}: the archive is still in the work folder"
+                Assert-Same $zipHash (Get-FileSha256 $zip) "${step}: the archive is unchanged"
+                # An installation installs from the archive: it is handed on. A check needs none.
+                if ($rounds[$round] -eq 'Install') { Assert-Same $zip $result.Zip "${step}: the archive is handed on to the engine" }
+                else { Assert-Same '' $result.Zip "${step}: a check needs no archive" }
+            }
+        } finally { Set-Item function:Write-Log $original }
+        Assert-Same 'python-2' (@(Get-ChildItem -LiteralPath $work -Directory -Filter 'python*' | ForEach-Object { $_.Name }) -join ', ') `
+                    "with ${name}: one interpreter folder, named unlike the archive"
+        $stamp = ([System.IO.File]::ReadAllText((Join-Path $work 'python.source'))).Trim()
+        Assert-Same 'bundled|python-2' $stamp "with ${name}: the stamp names that folder"
+        Assert (@($log | Where-Object { $_ -like '*lies where the interpreter folder would go*' }).Count -ge 1) `
+               "with ${name}: the log tells where the interpreter went"
+        Assert (@($log | Where-Object { $_ -like '*still in use*' }).Count -eq 0) "with ${name}: the archive was not taken for a folder in use"
+    }
+}
+
+Check 'python-archive-missing' {
+    # The setup program unpacks the archive before it starts the script, so one that is not there
+    # is damaged goods - with a text of its own, not the hash comparison's.
+    $context = New-SetupContextIn (New-Folder 'python-archive-missing') 'Install'
+    Write-Lock $context.EngineRoot ('a' * 64)
+    Assert-Throws { Initialize-Python -Setup $context -PythonZip (Join-Path $context.Work 'python') -AllowUnverified $false `
+                                       -Report { param($event) } -Pump { } } `
+                   'damaged' '*archive the setup program unpacked is missing*' 'the archive the script was started with'
+}
+
+Check 'sha256-of-what-is-not-a-file' {
+    # Test-Sha256 is asked about the setup program's archive and about paths that may be folders or
+    # nothing at all. A path that is not a file answers false, and no error record is written
+    # ($ErrorActionPreference is Stop here, so a record would end the caller). What Get-FileHash
+    # does with such a path differs between the PowerShell versions; the answer must not.
+    $folder = New-Folder 'sha256'
+    $file = Join-Path $folder 'file.bin'
+    [System.IO.File]::WriteAllText($file, 'content')
+    $hash = Get-FileSha256 $file
+    $wrong = if ($hash -eq ('a' * 64)) { 'b' * 64 } else { 'a' * 64 }
+    Assert (Test-Sha256 $file $hash) 'a file with the expected hash'
+    Assert (-not (Test-Sha256 $file $wrong)) 'a file with another hash'
+    Assert (-not (Test-Sha256 $file '')) 'nothing to compare with'
+    Assert (-not (Test-Sha256 (Join-Path $folder 'missing.bin') $hash)) 'a file that does not exist'
+    Assert (-not (Test-Sha256 $folder $hash)) 'a folder'
+    Assert (-not (Test-Sha256 (Join-Path $folder 'missing\python.exe') $hash)) 'a path below a folder that does not exist'
+}
+
+Check 'free-folder-name' {
+    $folder = New-Folder 'free-folder'
+    Assert-Same 'python' (Split-Path -Leaf (Get-FreeFolder $folder 'python')) 'nothing of that name there yet'
+    [System.IO.File]::WriteAllText((Join-Path $folder 'python'), 'the archive')
+    Assert-Same 'python-2' (Split-Path -Leaf (Get-FreeFolder $folder 'python')) 'a file of that name counts as taken'
+    New-Item -ItemType Directory -Force -Path (Join-Path $folder 'python-2') | Out-Null
+    Assert-Same 'python-3' (Split-Path -Leaf (Get-FreeFolder $folder 'python')) 'a folder of that name too'
+    Assert-Same 'tools' (Split-Path -Leaf (Get-FreeFolder $folder 'tools')) 'another name is free'
+}
+
+Check 'brave-running-check' {
+    Assert (Test-BraveRunning @('chrome', 'brave', 'explorer')) 'brave in the list'
+    Assert (-not (Test-BraveRunning @('chrome', 'explorer'))) 'not in the list'
+    Assert (-not (Test-BraveRunning @())) 'an empty list'
+    Assert (Test-BraveRunning @('BRAVE')) 'the name is compared without case'
+}
+
 Check 'download-verified' {
     if (-not $url -or -not $urlHash) { Skip 'needs BMD_TEST_URL and BMD_TEST_SHA256' }
     $folder = New-Folder 'download'
@@ -602,14 +831,25 @@ Check 'window-xaml' {
     $manager.AddNamespace('x', $namespace)
     $named = @($xaml.SelectNodes("//*[@x:Name]", $manager) | ForEach-Object { $_.GetAttribute('Name', $namespace) } | Sort-Object -Unique)
     $source = Get-Content -LiteralPath (Join-Path $Repo 'Setup.ps1') -Raw
-    $lookedUp = @([regex]::Matches(($source -split "`n" | Where-Object { $_ -match 'foreach \(\$name in ' }), "'([^']+)'") |
-                  ForEach-Object { $_.Groups[1].Value } |
-                  Where-Object { $_ -notin @('ManagerInstall', 'ManagerRepair', 'ManagerUninstall') })
-    Assert-Same 8 $lookedUp.Count 'the code looks up the eight display controls (the manager buttons are simple flags)'
+    # The names New-SetupWindow looks up: the quoted names above `$controls[$name] = $window.FindName`,
+    # back to the `foreach` line (the list wraps over several lines).
+    $lines = @($source -split "`r?`n")
+    $buttons = @('ManagerInstall', 'ManagerRepair', 'ManagerUninstall', 'ManagerRecheck', 'ManagerOpenBrave')
+    $lookedUp = @()
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -notmatch '\$controls\[\$name\] = \$window\.FindName') { continue }
+        for ($j = $i - 1; $j -ge 0; $j--) {
+            $lookedUp += @([regex]::Matches($lines[$j], "'([^']+)'") | ForEach-Object { $_.Groups[1].Value })
+            if ($lines[$j] -match 'foreach \(\$name in ') { break }
+        }
+    }
+    $lookedUp = @($lookedUp | Where-Object { $_ -notin $buttons })
+    Assert-Same 15 $lookedUp.Count 'the code looks up its display controls (the manager buttons are simple flags)'
     foreach ($name in $lookedUp) { Assert ($named -contains $name) "the window has a control named $name" }
     Assert ($named -contains 'ManagerInstall' -and $named -contains 'ManagerRepair' -and $named -contains 'ManagerUninstall') 'the manager buttons exist'
-    Assert-Same 'Heading, ManagerActions, ManagerHeadline, ManagerHint, ManagerPanel, ManagerRows, OperationButtons' `
-        (@($named | Where-Object { $lookedUp -notcontains $_ -and $_ -notin @('ManagerInstall', 'ManagerRepair', 'ManagerUninstall') }) -join ', ') `
+    Assert ($named -contains 'ManagerRecheck' -and $named -contains 'ManagerOpenBrave') 'the re-check and Open Brave buttons exist'
+    Assert-Same 'Heading' `
+        (@($named | Where-Object { $lookedUp -notcontains $_ -and $_ -notin $buttons }) -join ', ') `
         'every other named control is static text or the manager display'
     Assert-Same 'Brave Music Downloader Setup' $xaml.Window.Title 'the title bar'
 }
@@ -643,24 +883,32 @@ Check 'window-progress' {
 }
 
 Check 'window-close-and-button' {
+    # Found on a real PC: the manager kept the close refusal of the install's last (critical)
+    # phase forever - its window could not be closed at all. The refusal now applies only while
+    # the engine is alive; the wish is remembered and the window closes itself afterwards.
     $controls = New-FakeControls
     $window = New-FakeWindow
-    $script:Critical = $false; $script:Finished = $false; $script:CancelRequested = $false; $script:BrowserToOpen = ''
+    $script:Critical = $false; $script:Finished = $false; $script:CancelRequested = $false
+    $script:EngineRunning = $false; $script:CloseWhenSafe = $false; $script:BrowserToOpen = ''
     $request = New-Object psobject -Property @{ Cancel = $false }
-    Set-WindowCloseRequest $request
+    Set-WindowCloseRequest $request $controls
     Assert ($script:CancelRequested) 'closing while setup runs is a cancel'
     Assert (-not $request.Cancel) 'and the window may close'
     $script:CancelRequested = $false
-    $script:Critical = $true
+    $script:Critical = $true; $script:EngineRunning = $true
     $request = New-Object psobject -Property @{ Cancel = $false }
-    Set-WindowCloseRequest $request
+    Set-WindowCloseRequest $request $controls
     Assert ($request.Cancel) 'closing during the swap is refused'
     Assert (-not $script:CancelRequested) 'and is not taken for a cancel'
-    $script:Finished = $true
+    Assert ($script:CloseWhenSafe) 'the wish to close is remembered'
+    Assert ($controls.Status.Text -like '*closes by itself*') 'the window says what is happening instead of ignoring the click'
+    $script:CancelRequested = $false
+    $script:EngineRunning = $false
     $request = New-Object psobject -Property @{ Cancel = $false }
-    Set-WindowCloseRequest $request
-    Assert (-not $request.Cancel) 'when the work is done the window closes, whatever phase it ended in'
-    $script:Critical = $false; $script:Finished = $false
+    Set-WindowCloseRequest $request $controls
+    Assert ($script:CancelRequested) 'with the engine stopped the same close is a cancel'
+    Assert (-not $request.Cancel) 'and the window may close - it used to be stuck here'
+    $script:CancelRequested = $false; $script:Critical = $false; $script:CloseWhenSafe = $false
     $controls.Primary.IsEnabled = $true
     Invoke-PrimaryClick -Window $window -Controls $controls
     Assert ($script:CancelRequested) 'the button cancels while setup runs'
@@ -679,12 +927,12 @@ Check 'window-close-and-button' {
 Check 'window-result' {
     $controls = New-FakeControls
     $script:FolderToCopy = ''; $script:BrowserToOpen = ''
-    $setup = @{ Outcome = @{ Kind = 'Installed'; Lines = @('Brave Music Downloader 2.6.0 is installed.', 'Finish in Brave:') }
+    $setup = @{ Outcome = @{ Kind = 'Installed'; Lines = @('Brave Music Downloader 2.6.1 is installed.', 'Finish in Brave:') }
                 ExtensionFolder = 'C:\Apps\extension'; Browser = 'C:\Brave\brave.exe' }
     Set-ResultControls -Setup $setup -Controls $controls
     Assert-Same 'Collapsed' $controls.ProgressPanel.Visibility ''
     Assert-Same 'Visible' $controls.Details.Visibility ''
-    Assert-Same "Brave Music Downloader 2.6.0 is installed.`r`nFinish in Brave:" $controls.Details.Text ''
+    Assert-Same "Brave Music Downloader 2.6.1 is installed.`r`nFinish in Brave:" $controls.Details.Text ''
     Assert-Same 'Visible' $controls.Secondary.Visibility 'the copy button appears after an install'
     Assert-Same 'C:\Apps\extension' $script:FolderToCopy ''
     Assert-Same 'Open Brave and close' $controls.Primary.Content ''
@@ -852,6 +1100,50 @@ Check 'engine-run-display' {
     }
 }
 
+Check 'engine-run-resets' {
+    # After the engine is gone, nothing is being swapped in any more: the close refusal of the
+    # install's last phase must not outlive it (found on a real PC as a manager window that
+    # could never be closed). A cancel that was asked for while the engine ran is not undone.
+    if (-not $python) { Skip 'needs BMD_TEST_PYTHON' }
+    $folder = New-Folder 'engine-resets'
+    $fake = Join-Path $folder 'fake_engine.py'
+    [System.IO.File]::WriteAllText($fake, $script:FakeEngine)
+    $context = New-SetupContextIn $folder 'Install'
+    $context.Python = @{ Exe = $python }
+    $controls = New-FakeControls
+    $seen = New-List
+    $script:Critical = $false; $script:EngineRunning = $false; $script:CancelRequested = $false
+    try {
+        $env:FAKE_ENGINE = 'critical'
+        $env:FAKE_ARGS = Join-Path $folder 'args.json'
+        $env:FAKE_RESULT = '{"ok": true, "code": 0, "category": "ok", "message": null, "result": {"fresh_install": true}}'
+        $run = Invoke-EngineRun -Setup $context -Arguments @($fake, 'install', '--root', 'C:\Apps') `
+                                -Report { param($event) Show-ProgressEvent -Event $event -Controls $controls
+                                          [void]$seen.Add($script:Critical) } -Pump { }
+        Assert-Same 0 $run.Code 'the critical-phase engine succeeds'
+        Assert (@($seen) -contains $true) 'the critical phase was shown as critical while it ran'
+        Assert (-not $script:Critical) 'and does not outlive the engine'
+        Assert (-not $script:EngineRunning) 'no engine is running any more'
+        Assert-Same 'Activating' $controls.Status.Text 'the window showed the phase'
+        # A cancel asked for while the engine ran stays asked for (the single-operation window
+        # ends on it); a cancelled run leaves no critical flag behind either.
+        $env:FAKE_ENGINE = 'wait-for-cancel'
+        $state = @{ pumps = 0 }
+        $run = Invoke-EngineRun -Setup $context -Arguments @($fake, 'install', '--root', 'C:\Apps') `
+                                -Report { param($event) } -Pump {
+            if (++($state.pumps) -eq 2) { $script:CancelRequested = $true }      # the user clicks Cancel
+            Start-Sleep -Milliseconds 20
+        }
+        Assert-Same 2 $run.Code 'the engine ended as cancelled'
+        Assert ($script:CancelRequested) 'a cancel that was asked for stays asked for'
+        Assert (-not $script:Critical) 'the cancelled run leaves no critical flag behind'
+        Assert (-not $script:EngineRunning) 'no engine runs after a cancel either'
+        $script:CancelRequested = $false
+    } finally {
+        Remove-Item Env:FAKE_ENGINE, Env:FAKE_ARGS, Env:FAKE_RESULT -ErrorAction SilentlyContinue
+    }
+}
+
 Check 'engine-run-real' {
     if (-not $python) { Skip 'needs BMD_TEST_PYTHON' }
     $folder = New-Folder 'engine-real'
@@ -866,7 +1158,7 @@ Check 'engine-run-real' {
                                                                 '--registry', 'fake') -Report { param($event) } -Pump { }
         Assert-Same 1 $run.Code 'nothing is installed: the diagnosis ends with exit code 1'
         Assert ($run.Result.result.checks.Count -gt 5) 'the report lists the checks'
-        Assert-Same ('Diagnosing Brave Music Downloader 2.6.0 (' + $root + ')') `
+        Assert-Same ('Diagnosing Brave Music Downloader 2.6.1 (' + $root + ')') `
                     (@(Get-Content -LiteralPath $log | Where-Object { $_ -like 'Diagnosing*' })[0]) 'the engine wrote into the setup log'
         Assert (@(Get-Content -LiteralPath $log | Where-Object { $_ -like 'FAIL installation record*' }).Count -eq 1) 'with its findings'
         $run = Invoke-EngineRun -Setup $context -Arguments @($core, 'uninstall', '--root', $root, '--data-dir', (Join-Path $folder 'data'),
@@ -885,23 +1177,22 @@ Check 'manage-status-engine-repair' {
     # Defined BEFORE work-install: that case stubs Invoke-EngineRun and Initialize-Python
     # and leaves the stubs, which this case must not run against.
     if (-not $python) { Skip 'needs BMD_TEST_PYTHON' }
+    if (-not $onWindows) { Skip 'the engine assesses an installation through the Windows registry' }
     $home2 = Join-Path $scratch ("manage-engine-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
     $app = Join-Parts $home2 @('BraveMusicDownloader', 'app')
     foreach ($rel in @('extension', 'bridge', 'helper', 'installer', 'tools')) {
         New-Item -ItemType Directory -Force -Path (Join-Parts $app $rel) | Out-Null
     }
     [System.IO.File]::WriteAllText((Join-Parts $app @('extension', 'manifest.json')),
-        '{"name": "Brave Music Downloader", "version": "2.6.0"}')
+        '{"name": "Brave Music Downloader", "version": "2.6.1"}')
     foreach ($rel in @('helper\native_host.py', 'helper\helper.py', 'helper\bmdfs.py',
                        'installer\installer_core.py', 'installer\payload_container.py',
                        'bridge\NativeLauncher.cs', 'README.md', 'tools.lock.json')) {
         [System.IO.File]::WriteAllText((Join-Path $app $rel), '# stub')
     }
     [System.IO.File]::WriteAllText((Join-Parts $app @('Uninstall.ps1')), '# un')
-    # A working interpreter at app\python, the way an installation has it (a junction to the real one).
-    $pythonFolder = Join-Parts $app @('python')
-    Remove-Item -LiteralPath $pythonFolder -ErrorAction SilentlyContinue
-    New-Item -ItemType Junction -Path $pythonFolder -Target (Split-Path -Parent $python) | Out-Null
+    # A working interpreter at app\python, the way an installation has it.
+    [void](New-InstalledPythonFolder $app)
     $context = New-SetupContextIn (Join-Path $home2 'work') 'Manage'
     $context.Root = (Split-Path -Parent $app)
     $context.App = (Join-Path $context.Root 'app')   # computed at creation from the old Root
@@ -957,7 +1248,10 @@ Check 'work-install' {
     $line = $calls[1] -join ' '
     Assert ($line -like ('*--bundle C:\Downloads\Brave Music Downloader Setup.exe*')) 'the bundle switch names the installer file'
     Assert ($line -like '*--allow-unverified --allow-downgrade*') 'the two permissions'
-    Assert (-not ($line -match 'Silent|Console|Gui')) 'the mode is not the engine''s business'
+    # Whole arguments only: a search for these letters anywhere in the line also found them in the
+    # name of a temporary folder (matching ignores case), which failed this case now and then.
+    $modeArguments = @($calls[1] | Where-Object { $_ -match '^(Silent|Console|Gui)$' -or $_ -like '--mode*' })
+    Assert ($modeArguments.Count -eq 0) ('the mode is not the engine''s business: ' + ($modeArguments -join ' '))
 }
 
 Check 'work-install-update-and-failure' {
@@ -1071,7 +1365,7 @@ Check 'work-diagnose' {
     $report = Join-Path $context.Root 'diagnosis.txt'
     Assert ($line -like ('*--json-report *diagnosis.json --log-file ' + $report)) 'the engine writes the text report itself'
     $header = @(Get-Content -LiteralPath $report)
-    Assert ($header[0] -like 'Brave Music Downloader 2.6.0 - diagnosis report, ????-??-?? ??:??:??') ('what setup knows goes in front; was: ' + $header[0])
+    Assert ($header[0] -like 'Brave Music Downloader 2.6.1 - diagnosis report, ????-??-?? ??:??:??') ('what setup knows goes in front; was: ' + $header[0])
     Assert-Same 'Setup mode: Gui; Brave: C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe' $header[1] ''
     $factsFile = $calls[0][$calls[0].IndexOf('--extra-json') + 1]
     $facts = Read-JsonFile $factsFile
@@ -1155,13 +1449,13 @@ Check 'manage-nothing-installed' {
 
 Check 'manage-renders-table' {
     # The renderer: markers per state, the headline first, the recommendation last.
-    $report = @{ headline = 'Brave Music Downloader 2.6.0 is installed and working.'; overall = 'ok'; components = @(
+    $report = @{ headline = 'Brave Music Downloader 2.6.1 is installed and working.'; overall = 'ok'; components = @(
         @{ id = 'a'; label = 'Brave browser'; state = 'ok'; detail = 'C:\Brave\brave.exe'; version = '' },
         @{ id = 'b'; label = 'yt-dlp'; state = 'missing'; detail = 'missing: tools\yt-dlp.exe'; version = '' },
         @{ id = 'c'; label = 'Browser extension'; state = 'warn'; detail = 'never contacted'; version = '' },
         @{ id = 'd'; label = 'Version'; state = 'na'; detail = 'nothing to compare'; version = '' }) }
     $lines = ConvertTo-ManageLines $report
-    Assert-Same 'Brave Music Downloader 2.6.0 is installed and working.' $lines[0] 'the headline first'
+    Assert-Same 'Brave Music Downloader 2.6.1 is installed and working.' $lines[0] 'the headline first'
     $text = (@($lines) -join "`n")
     Assert ($text -match 'ok +Brave browser') 'the ok marker'
     Assert ($text -match 'MISSING yt-dlp') 'the missing marker'
@@ -1175,39 +1469,77 @@ Check 'manage-renders-table' {
 }
 
 Check 'manager-window-renders' {
-    # The manager window must render a report with REAL WPF controls without throwing.
+    # The manager window must render every state with REAL WPF controls without throwing.
     # Found on a real Windows PC: WPF's BrushConverter rejects bare hex colors, so the
     # first assessment crashed the whole manager after the engine had succeeded.
-    Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
+    if (-not (Test-WpfAvailable)) { Skip 'the manager window is WPF, which exists on Windows only' }
     [xml]$xaml = $script:WindowXaml
     $window = [System.Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
     $controls = @{}
     foreach ($name in 'Subheading', 'ProgressPanel', 'Status', 'Detail', 'Details', 'Bar', 'Secondary', 'Primary',
-                       'ManagerPanel', 'ManagerHeadline', 'ManagerRows', 'ManagerHint', 'ManagerActions',
-                       'ManagerInstall', 'ManagerRepair', 'ManagerUninstall', 'OperationButtons') {
+                       'ManagerPanel', 'ManagerHeadline', 'ManagerNote', 'ManagerRows', 'ManagerHint', 'ManagerActions',
+                       'ManagerInstall', 'ManagerRepair', 'ManagerUninstall', 'ManagerRecheck', 'ManagerOpenBrave',
+                       'OperationButtons') {
         $controls[$name] = $window.FindName($name)
     }
     Assert ($null -ne $controls.ManagerPanel) 'the manager panel exists in the XAML'
     $report = [pscustomobject]@{
-        version = '2.6.0'; installed_version = '2.5.0'; overall = 'update'; update_available = $true
+        version = '2.6.1'; installed_version = '2.5.0'; overall = 'update'; update_available = $true
         legacy = $false; interrupted = $false
-        headline = 'Brave Music Downloader 2.5.0 is installed; this setup contains 2.6.0.'
+        headline = 'Brave Music Downloader 2.5.0 is installed; this setup contains 2.6.1.'
         root = 'C:\Apps'; components = @(
             [pscustomobject]@{ id = 'record'; label = 'Installation record'; state = 'ok'; detail = 'x'; version = '2.5.0' },
             [pscustomobject]@{ id = 'brave'; label = 'Brave browser'; state = 'ok'; detail = 'C:\Brave\brave.exe'; version = '' },
             [pscustomobject]@{ id = 'yt-dlp'; label = 'yt-dlp'; state = 'missing'; detail = 'missing'; version = '' })
     }
-    Show-ManagerChecking -Controls $controls -Note ''
+    Show-ManagerChecking -Controls $controls -Note 'Updated 2.5.0 -> 2.6.1.' -Lines @()
     Assert ($controls.ManagerPanel.Visibility -eq 'Visible') 'checking state shows the manager panel'
     Assert (-not $controls.ManagerInstall.IsEnabled) 'actions are unavailable while checking'
-    Show-ManageStatus -Controls $controls -Report $report -Note ''
+    Assert ($controls.ManagerHint.Text -like 'Updated*') 'the last result stays visible while checking'
+    Assert ($controls.ManagerNote.Visibility -eq 'Collapsed') 'no note before an outcome'
+    Show-ManageStatus -Controls $controls -Report $report -Note '' -Lines @() -Kind ''
     Assert ($controls.ManagerRows.Children.Count -eq 3) 'one row per component'
     Assert ($controls.ManagerInstall.IsEnabled) 'Install stays available'
     Assert ($controls.ManagerInstall.Content -eq 'Install update') 'the update wording on an older install'
     Assert ($controls.ManagerRepair.IsEnabled) 'Repair is available'
+    Assert ($controls.ManagerRecheck.IsEnabled) 'Re-check is available'
+    Assert ($controls.ManagerHeadline.Text.StartsWith('Brave Music Downloader 2.5.0')) 'the report headline'
+    Assert ($controls.ManagerOpenBrave.Visibility -eq 'Collapsed') 'no Open Brave button before an install'
+    # After an install the outcome is the headline, the steps in Brave the note (found on a real
+    # PC: the manager never showed what the user still had to do).
+    $outcome = @('Updated 2.5.0 -> 2.6.1.', '', @(Get-ExtensionSteps -ExtensionFolder 'C:\Apps\app\extension' -OnClipboard $true -Brief))
+    $lines = @($outcome | ForEach-Object { $_ })
+    Show-ManageStatus -Controls $controls -Report $report -Note '' -Lines $lines -Kind 'Installed' -BraveOpen $false
+    Assert ($controls.ManagerHeadline.Text -eq 'Updated 2.5.0 -> 2.6.1.') 'the result is the headline'
+    Assert ($controls.ManagerNote.Text -like '*brave://extensions*') 'the steps in Brave are the note'
+    Assert ($controls.ManagerNote.Text -like '*C:\Apps\app\extension*') 'with the folder to select'
+    Assert ($controls.ManagerOpenBrave.Visibility -eq 'Visible') 'Open Brave offers the last step again'
+    # The check failed: the reason is shown, not an advice to run a console and vanish.
+    Show-ManagerUnavailable -Controls $controls -Outcome @{ Kind = 'Failed'; Lines = @('Setup did not complete.', 'Details: the engine said no') }
+    Assert ($controls.ManagerHeadline.Text.StartsWith('The status check did not complete')) 'the honest headline'
+    Assert ($controls.ManagerNote.Text -like '*the engine said no*') 'the reason is in the window'
+    Assert ($controls.ManagerRecheck.IsEnabled) 'Re-check offers to try again'
+    Assert ($controls.ManagerInstall.IsEnabled) 'Install stays available'
+    Assert ($controls.ManagerRepair.IsEnabled -eq $false) 'Repair needs a working check first'
     Show-ManagerOperation -Controls $controls -Action 'Repair'
     Assert ($controls.ManagerPanel.Visibility -eq 'Collapsed') 'the operation hides the manager panel'
     Assert ($controls.ProgressPanel.Visibility -eq 'Visible') 'and shows the progress panel'
+}
+
+Check 'manager-render-plain-fakes' {
+    # The same renders against plain fakes: they check the flag logic. The handlers resolve one
+    # real WPF property (TextBlock.ForegroundProperty), so this needs the window assemblies too.
+    if (-not (Test-WpfAvailable)) { Skip 'needs the WPF assemblies, which exist on Windows only' }
+    $controls = New-FakeControls
+    $report = @{ headline = 'h'; overall = 'ok'; components = @(@{ id = 'a'; label = 'Brave'; state = 'ok'; detail = 'd'; version = '' }) }
+    Show-ManagerChecking -Controls $controls -Note '' -Lines @('Installed.', 'step two')
+    Assert ($controls.ManagerHint.Text -like 'Installed.*step two*') 'the outcome stays visible above the fresh status'
+    Show-ManageStatus -Controls $controls -Report $report -Note '' -Lines @() -Kind '' -BraveOpen $true
+    Assert ($controls.ManagerRows.Children.Count -eq 1) 'one row'
+    Assert ($controls.ManagerHint.Text -like '*Brave is open*') 'the open-Brave advice'
+    Assert ($controls.ManagerOpenBrave.Visibility -eq 'Collapsed') 'no button without an install'
+    Show-ManagerUnavailable -Controls $controls -Outcome $null
+    Assert ($controls.ManagerRecheck.IsEnabled) 'Re-check after a failed check'
 }
 
 # ==== Setup.ps1: the entry point in a child process ==========================================
@@ -1220,7 +1552,7 @@ Check 'entry-uninstall-nothing' {
     Assert-Same 9 $run.Code "exit code; output: $($run.Out) error: $($run.Error)"
     Assert ($run.Out -like '*nothing to remove*') 'the console says so'
     $text = Get-Content -LiteralPath (Join-Parts $environment['LOCALAPPDATA'] @('BraveMusicDownloader', 'Install.log')) -Raw
-    Assert ($text -match 'Brave Music Downloader v2.6.0 - setup \(Console mode, Uninstall\)') 'the log names version, mode and action'
+    Assert ($text -match 'Brave Music Downloader v2.6.1 - setup \(Console mode, Uninstall\)') 'the log names version, mode and action'
     Assert ($text -match 'Nothing is installed') 'and the reason'
     Assert ($text -match 'Exit code 9') 'and the exit code'
     # Silent: the same decision, without a word.
@@ -1275,7 +1607,7 @@ Check 'entry-unknown-mode' {
 }
 
 Check 'entry-no-window' {
-    if ($onWindows) { Skip 'on Windows the window opens and waits for the user: WINDOWS_QA.md' }
+    if ($onWindows) { Skip 'on Windows the window opens and waits for the user' }
     if (-not $payload) { Skip 'needs BMD_TEST_PAYLOAD' }
     # Where the window cannot be shown setup must say so and fail, not hang or install unseen.
     $work = New-WorkFolder 'entry-gui'
@@ -1341,20 +1673,19 @@ Check 'uninstall-prerequisites' {
 function New-FakeApp([string]$Name) {
     $home2 = New-Folder $Name
     $app = Join-Parts $home2 @('BraveMusicDownloader', 'app')
-    $pythonFolder = Join-Parts $app @('python')
-    New-Item -ItemType Directory -Force -Path $pythonFolder, (Join-Parts $app @('installer')), (Join-Parts $app @('helper')) | Out-Null
+    New-Item -ItemType Directory -Force -Path (Join-Parts $app @('installer')), (Join-Parts $app @('helper')) | Out-Null
     if ($onWindows) {
-        # a real interpreter needs its folder: a junction makes it appear as app\python
-        Remove-Item -LiteralPath $pythonFolder
-        New-Item -ItemType Junction -Path $pythonFolder -Target (Split-Path -Parent $python) | Out-Null
+        [void](New-InstalledPythonFolder $app)
     } else {
+        $pythonFolder = Join-Parts $app @('python')
+        New-Item -ItemType Directory -Force -Path $pythonFolder | Out-Null
         $launcher = '#!/bin/sh' + "`n" + 'exec "' + $python + '" "$@"' + "`n"
         [System.IO.File]::WriteAllText((Join-Path $pythonFolder 'python.exe'), $launcher)
         & chmod 755 (Join-Path $pythonFolder 'python.exe')
     }
-    [System.IO.File]::WriteAllText((Join-Path $app @('installer', 'installer_core.py')), $script:UninstallStandIn)
-    [System.IO.File]::WriteAllText((Join-Path $app @('installer', 'payload_container.py')), "# stand-in`n")
-    [System.IO.File]::WriteAllText((Join-Path $app @('helper', 'bmdfs.py')), "# stand-in`n")
+    [System.IO.File]::WriteAllText((Join-Parts $app @('installer', 'installer_core.py')), $script:UninstallStandIn)
+    [System.IO.File]::WriteAllText((Join-Parts $app @('installer', 'payload_container.py')), "# stand-in`n")
+    [System.IO.File]::WriteAllText((Join-Parts $app @('helper', 'bmdfs.py')), "# stand-in`n")
     Copy-Item -LiteralPath (Join-Path $Repo 'app\Uninstall.ps1') -Destination $app
     return $app
 }
@@ -1457,7 +1788,7 @@ Check 'uninstall-stop-processes-and-leftovers' {
     foreach ($process in $beside, $elsewhere, $noPath) { Assert (-not $process.Killed) "another program ($($process.Path)) is left alone" }
     # Leftovers: only the script itself and folders that have become empty; never anything recursive.
     $home2 = New-Folder 'u-leftover-app'
-    $real = Join-Path $home2 @('BraveMusicDownloader', 'app')
+    $real = Join-Parts $home2 @('BraveMusicDownloader', 'app')
     New-Item -ItemType Directory -Force -Path (Join-Path $real 'python') | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $real 'python\python.exe'), 'x')
     Copy-Item -LiteralPath (Join-Path $Repo 'app\Uninstall.ps1') -Destination $real

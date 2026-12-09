@@ -1,5 +1,8 @@
 'use strict';
-// Runs in the isolated content-script world. No local-helper tokens or API keys.
+// The content script, running in YouTube pages' isolated world. It adds one "↓ Save" button to a
+// watch or a Shorts page and sends an intent (BMD_ENQUEUE_CURRENT) when that button is clicked. It
+// holds no secret and cannot reach the helper: the service worker checks the page again and queues
+// the track.
 (() => {
   const ID = 'brave-music-download-wav';
   const valid = () => {
@@ -9,7 +12,11 @@
         /^\/shorts\/[a-zA-Z0-9_-]{11}\/?$/.test(u.pathname);
     } catch { return false; }
   };
-  const DEFAULT_TITLE = 'Add this track to your Brave Music download queue';
+  const IDLE_LABEL = 'Add this track to your Brave Music download queue';
+  const BUSY_LABEL = 'Adding this track to your Brave Music download queue';
+  // After the extension is reloaded or updated, a tab that was already open still runs this old copy
+  // of the script, whose connection to the extension is gone; only reloading the tab restores it.
+  const RELOAD_LABEL = 'The extension was reloaded or updated. Reload this YouTube tab, then try again.';
   let previousUrl = '';
   let buttonUrl = '';
   let timer = null;
@@ -20,10 +27,20 @@
       document.querySelector('ytd-watch-metadata #actions') ||
       document.querySelector('ytd-watch-flexy #top-level-buttons-computed');
   }
+  // The text on the button, and with it the tooltip and the name a screen reader announces, always
+  // say the same thing.
+  function setLabel(button, text, label) {
+    button.textContent = text;
+    button.title = label;
+    button.setAttribute('aria-label', label);
+  }
+  // The button is not disabled while a request is in flight: a disabled button loses the keyboard
+  // focus, so the result would never be announced. aria-disabled says the same to assistive
+  // technology, and the click handler refuses a second request.
+  function setBusy(button, busy) { button.setAttribute('aria-disabled', String(busy)); }
   function resetButton(btn) {
-    btn.disabled = false;
-    btn.textContent = '↓ Save';
-    btn.title = DEFAULT_TITLE;
+    setBusy(btn, false);
+    setLabel(btn, '↓ Save', IDLE_LABEL);
   }
   function refresh() {
     timer = null;
@@ -32,7 +49,7 @@
     if (!valid()) { if (old) old.remove(); buttonUrl = ''; return; }
     const target = host();
     if (!target) { if (old) old.remove(); buttonUrl = ''; return; }
-    if (old && (old.parentElement || old.parentNode) !== target) { old.remove(); buttonUrl = ''; }
+    if (old && old.parentElement !== target) { old.remove(); buttonUrl = ''; }
     const existing = document.getElementById(ID);
     if (existing) {
       if (buttonUrl !== location.href) { resetButton(existing); buttonUrl = location.href; }
@@ -41,29 +58,25 @@
     const button = document.createElement('button');
     button.id = ID;
     button.type = 'button';
-    button.textContent = '↓ Save';
-    button.title = DEFAULT_TITLE;
-    button.setAttribute('aria-label','Queue track for download');
+    setBusy(button, false);
+    setLabel(button, '↓ Save', IDLE_LABEL);
     buttonUrl = location.href;
     button.addEventListener('click', async (event) => {
       event.preventDefault(); event.stopPropagation();
-      if (!valid()) return;
+      if (button.getAttribute('aria-disabled') === 'true' || !valid()) return;
       const clickUrl = location.href;
-      button.disabled = true;
-      button.textContent = 'Queuing…';
+      setBusy(button, true);
+      setLabel(button, 'Queuing…', BUSY_LABEL);
       try {
         const response = await chrome.runtime.sendMessage({type:'BMD_ENQUEUE_CURRENT',title:document.title});
         if (response?.error) throw new Error(response.error);
-        if (buttonUrl === clickUrl) {
-          button.title = response?.message || 'Queued';
-          button.textContent = response?.added ? '✓ Queued' : '✓ Exists';
-        }
+        if (buttonUrl === clickUrl) setLabel(button, response?.added ? '✓ Queued' : '✓ Exists', response?.message || 'Queued');
       } catch (err) {
         if (buttonUrl === clickUrl) {
-          button.title = err.message || 'Could not queue track';
-          button.textContent = '! Error';
+          setLabel(button, '! Error', /extension context invalidated/i.test(err.message) ? RELOAD_LABEL : err.message || 'Could not queue track');
         }
       }
+      // The result stays on the button for a moment so it can be read.
       setTimeout(() => {
         if (button.isConnected && buttonUrl === clickUrl) resetButton(button);
       }, 2400);
@@ -77,11 +90,13 @@
   }
   function onMutation() {
     const existing = document.getElementById(ID);
+    // YouTube changes its page hundreds of times a second. Unless the address changed or the button
+    // went missing, there is nothing to do; in particular the address is not parsed again.
+    if (previousUrl === location.href && existing?.parentNode) return;
     if (!valid()) {
       if (existing) { existing.remove(); buttonUrl = ''; }
       return;
     }
-    if (existing && existing.parentNode && previousUrl === location.href) return;
     schedule();
   }
   const observer = new MutationObserver(onMutation);

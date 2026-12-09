@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      BMD_TEST_BROWSER: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: FFmpeg (the helper's audio tests drive the real encoder)
+        shell: pwsh
+        run: choco install ffmpeg -y --no-progress
+
+      - name: Zig 0.14.1 (compiles the setup program and the C core tests)
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri https://ziglang.org/download/0.14.1/zig-x86_64-windows-0.14.1.zip `
+            -OutFile $env:RUNNER_TEMP\zig.zip
+          Expand-Archive $env:RUNNER_TEMP\zig.zip -DestinationPath $env:RUNNER_TEMP\zig
+          Add-Content -Path $env:GITHUB_PATH -Value "$env:RUNNER_TEMP\zig\zig-x86_64-windows-0.14.1"
+          & "$env:RUNNER_TEMP\zig\zig-x86_64-windows-0.14.1\zig.exe" version
+
+      - name: Restore the binary icons
+        run: python scripts/restore_binaries.py
+
+      - name: Playwright Chromium (BMD_TEST_BROWSER=1 turns a missing browser into a failure)
+        run: |
+          python -m pip install playwright
+          python -m playwright install chromium
+
+      - name: Python suites
+        run: python -m unittest discover -s tests -t tests
+        shell: pwsh
+
+      - name: JavaScript suites
+        run: node --test tests/js/poller.test.js tests/js/background.test.js tests/js/popup.test.js tests/js/dashboard.test.js tests/js/content.test.js tests/js/shared.test.js
+
+      - name: Extension static gate
+        run: python scripts/check_extension.py app/extension
+
+      - name: Release gates and online build
+        run: python scripts/build_release.py --out dist-check --online-only --require-pinned

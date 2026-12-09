@@ -1,8 +1,8 @@
-# Brave Music Downloader — v2.6.0
+# Brave Music Downloader — v2.6.1
 
-Download only content you own or have permission to save. Output: **WAV (24-bit PCM), FLAC (24-bit lossless) or MP3 (320 kbps)**, chosen per download. Tags, BPM and cover artwork are embedded in the file (for WAV the cover is saved next to the track as `<track>.cover.jpg`). Optional loudness normalization, conservative MusicBrainz matching, playlist queue and browser actions. A lossless export cannot restore the quality of lossy YouTube audio.
+Download only content you own or have permission to save. Output: **WAV (24-bit PCM), FLAC (24-bit lossless) or MP3 (320 kbps)**, chosen per download. Tags, BPM, musical key and cover artwork are embedded in the file for every format. Optional loudness normalization, conservative MusicBrainz matching, playlist queue and browser actions. A lossless export cannot restore the quality of lossy YouTube audio.
 
-> **Status: Windows-verified 2.6.0.** The helper, the installer engine (now also the installation manager's assessment), the setup program's file container, the extension and the setup script are covered by 290 Python tests (49 of them drive the 49 PowerShell cases; 15 more load the extension into a real Chromium where Playwright is installed), 73 JavaScript tests and 670 checks of the setup program's C core — all green on a real Windows 10 PC (Brave 158), where install, the installation manager, repair, diagnose, uninstall and a live download were verified end to end (`BUILD_AND_TEST_REPORT.md`). What still needs other machines is in `WINDOWS_QA.md`: the power-loss cases, a PC without Brave, Windows 7 / 32-bit, the offline installer on a truly offline PC, and SmartScreen behavior of the unsigned file.
+> **Status: Windows-verified 2.6.1, with a follow-up clean-up pass.** The helper, the installer engine (now also the installation manager's assessment), the setup program's file container, the extension and the setup script are covered by the Python, JavaScript and C test suites in `tests/`. For 2.6.1 they were green on a real Windows 10 PC (Brave 158), where install, the installation manager, repair, diagnose, uninstall and a live download were verified end to end, and again on the cleaned-up tree. What still needs other machines: the power-loss cases, a PC without Brave, Windows 7 / 32-bit, the offline installer on a truly offline PC, and SmartScreen behavior of the unsigned file.
 
 ## Install (Windows 10/11, 64-bit)
 
@@ -44,7 +44,7 @@ Exit codes: 0 done · 1 failed · 2 cancelled · 3 installer damaged · 4 a down
 
 ## Choosing the output format
 
-The popup and the dashboard's **Audio settings** page both have a format dropdown (WAV · 24-bit PCM, FLAC · 24-bit lossless, MP3 · 320 kbps). The choice is remembered and used by every entry point — the page button, the right-click menu, the keyboard shortcut, the popup and the dashboard. Metadata (title, artist, album, BPM, source URL) is embedded in the file itself for all three formats; cover artwork is embedded inside FLAC and MP3 files, and saved for WAV as a `<track>.cover.jpg` file next to the track. The remaining options (metadata embedding, loudness normalization, MusicBrainz matching, artwork, library organization, leading-silence trimming, notifications) are under the **Advanced options** toggle.
+The popup and the dashboard's **Audio settings** page both have a format dropdown (WAV · 24-bit PCM, FLAC · 24-bit lossless, MP3 · 320 kbps). The choice is remembered and used by every entry point — the page button, the right-click menu, the keyboard shortcut, the popup and the dashboard. Metadata (title, artist, album, BPM, musical key, source URL) and the cover artwork are embedded in the file itself for all three formats — WAV carries them in an ID3v2.3 `id3 ` chunk after the audio data. The remaining options (metadata embedding, loudness normalization, MusicBrainz matching, artwork, library organization, leading-silence trimming, notifications) are under the **Advanced options** toggle.
 
 ## Uninstall
 

@@ -1,4 +1,4 @@
-# Brave Music Downloader 2.5.0 uninstaller.
+# Brave Music Downloader 2.6.1 uninstaller.
 #
 # Removes the program's own files: the app folder, its private tools, the temporary cache, the
 # native-host registration (only when it still points at this app) and the Start menu entries.

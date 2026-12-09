@@ -19,6 +19,19 @@ sys.path.insert(0, str(ROOT / 'app' / 'installer'))
 
 ON_WINDOWS = os.name == 'nt'
 
+
+def make_link(target, link):
+    """Create a link to `target` at `link`.
+
+    On Windows a directory junction is used, because creating a symlink needs Developer
+    Mode; on POSIX a symlink is created. `target` must be a directory on Windows.
+    """
+    if ON_WINDOWS:
+        import _winapi
+        _winapi.CreateJunction(os.fspath(target), os.fspath(link))
+    else:
+        os.symlink(os.fspath(target), os.fspath(link))
+
 FAKE_YTDLP_CODE = r'''
 import json, os, subprocess, sys, time
 from pathlib import Path

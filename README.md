@@ -1,70 +1,155 @@
-# Brave Music Downloader (BMD)
+# Brave Music Downloader
 
-**One download. One double-click. One step in Brave.** Brave Music Downloader saves audio you own or have permission to save from YouTube as WAV (24-bit PCM), FLAC (24-bit lossless) or MP3 (320 kbps), with tags, BPM and cover artwork embedded in the file, and a simple dashboard with an "Advanced options" toggle.
+Save audio you own or have permission to save from YouTube as **WAV (24-bit PCM)**,
+**FLAC (lossless)** or **MP3 (320 kbps)**, with title/artist/album tags, BPM, musical
+key and cover artwork embedded in the audio file itself. A Chromium (Brave) extension
+queues downloads; a small helper that runs on your own PC does the downloading and
+conversion. There is no server and no account.
 
-## Install (Windows 10/11, 64-bit)
+## Requirements
 
-1. **Download one file:** [`BraveMusicDownloader-Setup.exe`](https://github.com/SeksiabiSimmu/BMD/releases/latest) from the latest release (~226 KB). No internet on that PC? Download `BraveMusicDownloader-Setup-offline.exe` instead — Python, yt-dlp, Deno and FFmpeg are inside it.
-2. **Double-click it.** It opens the **installation manager**: a check of what is on the machine, each component shown green, yellow, red or grey. Click **Install** — the installer downloads what is missing (verified against pinned SHA-256 values), configures everything for your Windows user (no administrator rights), and verifies that the helper answers before it reports success.
-3. **One step in Brave** (its security rules do not allow silent extension installs): the installer opens the extension folder and `brave://extensions` for you — turn on **Developer mode**, click **Load unpacked**, pick the folder, done.
-4. Open the extension → **Full dashboard → Diagnostics → Run checks.** Files are saved in `Music\Brave Music Downloader`.
+- Windows 10/11, 64-bit
+- Brave (other Chromium browsers work the same way, but Brave is the tested target)
 
-The same manager handles **Repair** (it diagnoses first, fixes what is marked, keeps your data) and **Uninstall** (asks once; music, settings and history are kept) — and it re-checks the installation after every operation. Updating is the same one file; unchanged tools are reused. Details: `docs/INSTALLATION.md`.
+## Install
 
-## Status: Windows-verified
+1. Download `BraveMusicDownloader-Setup.exe` from the latest release (about 275 KB).
+   On a PC without internet, download `BraveMusicDownloader-Setup-offline.exe`
+   instead — Python, yt-dlp, Deno and FFmpeg are included in it.
+2. Double-click it. The installation manager checks every component (Brave, program
+   files, Python, yt-dlp, Deno, FFmpeg, native messaging, the extension link) and
+   shows each as working, attention-needed, missing/broken, or not applicable.
+   Click **Install**.
+3. Setup downloads what is missing, verifies each tool against the SHA-256 pinned
+   in `tools.lock.json`, and installs for your Windows user only — no administrator
+   rights, no PATH or policy changes. Installation is transactional: a failed or
+   interrupted setup leaves the previous install untouched.
+4. In Brave, turn on **Developer mode**, click **Load unpacked**, and select the
+   extension folder setup opens for you (`%LOCALAPPDATA%\BraveMusicDownloader\app\extension`).
+   This is the one step Brave does not allow setup to do silently.
+5. Open the extension's **Full dashboard → Diagnostics → Run checks** to confirm
+   everything answers. Downloads are saved in `Music\Brave Music Downloader`.
 
-Install, repair, diagnostics, uninstall and live downloads in Brave were verified on a real Windows 10 PC — the evidence is in `BUILD_AND_TEST_REPORT.md` and `docs/QA-REPORT-2.5.0.md`. What still needs other environments is listed in `WINDOWS_QA.md`: the power-loss cases, a PC without Brave, Windows 7 / 32-bit, the offline installer on a truly offline PC, and SmartScreen behavior of the unsigned file. `CHANGELOG.md` describes what each release contains.
+Updating is the same one file; unchanged tools are reused. **Repair** fixes exactly
+what the manager marks, keeping your music, settings and history. **Uninstall**
+removes only what the installation record owns and keeps your music by default.
+The full command-line options (`/S`, `/REPAIR`, `/UNINSTALL`, `/DIAGNOSE`,
+`/SELFTEST`, exit codes and more) are in the installed `app\README.md` and in
+`BraveMusicDownloader-Setup.exe /?`.
 
-## What is here
+## Usage
 
-| Path | What it is |
+- **Page button**: on a YouTube watch page, click *Download this track* under the
+  player. The right-click menu (*Queue current track* / *Queue linked YouTube
+  track*) and the `Alt+Shift+M` shortcut do the same.
+- **Popup**: queue the current track, preview a playlist and select tracks, pick
+  the output format (WAV/FLAC/MP3).
+- **Dashboard** (Full dashboard): queue single tracks or whole playlists, watch
+  the queue, filter and page through history, cancel/retry jobs, change audio
+  settings (format, metadata embedding, loudness normalization, artwork,
+  MusicBrainz matching, notifications), and run diagnostics.
+
+The chosen format applies to every entry point. Metadata and artwork are embedded
+in the file — WAV carries an ID3v2.3 `id3 ` chunk, FLAC Vorbis comments, MP3 ID3v2 —
+and the completion notice reports the detected musical key when one can be told
+unambiguously.
+
+## Permissions
+
+| Permission | Why |
 | --- | --- |
-| `app/extension` | The Brave extension (Manifest V3): page button, context menu, shortcut, popup, dashboard |
-| `app/helper` | The helper: downloads, converts to WAV/FLAC/MP3, embeds tags, BPM and artwork; SQLite queue; native host |
-| `app/installer` | The installer engine, the container format of the setup file, and the C setup program |
-| `app/bridge` | The native-messaging bridge, compiled on the user's PC during setup |
-| `scripts` | The release build with its gates, the tool lock, the icon and check scripts |
-| `tests` | Python, JavaScript, native C and PowerShell suites, and a suite that loads the extension into a real Chromium |
-| `docs` | Installation guide, release process, QA reports |
-| `bench` | The benchmark harness and its raw results |
+| `storage` | Settings, the queue-watch state, badge state |
+| `contextMenus` | "Queue current track" / "Queue linked YouTube track" |
+| `notifications` | Download-complete / failed notices |
+| `alarms` | Periodic queue watch while the browser is open |
+| `nativeMessaging` | Talk to the local helper (this extension's pinned ID only) |
+| Host permissions (youtube.com, music.youtube.com, m.youtube.com, youtu.be) | The page button on YouTube pages, and reading the active YouTube tab's URL/title |
 
-## One step after cloning
+There is deliberately **no `tabs` permission** and no all-sites access: the
+extension only sees YouTube pages.
 
-This repository was transferred through a text-only channel, so the four binary icon files travel base64-encoded inside `scripts/restore_binaries.py`. Run it once after cloning; it writes the files and verifies the SHA-256 of each:
+## Privacy and security
+
+- No telemetry, no analytics, no account, no external service. Downloads happen
+  only when you queue them, through the helper on your own machine.
+- The extension keeps its queue, settings and logs locally. The install log is at
+  `%LOCALAPPDATA%\BraveMusicDownloader\Install.log`.
+- Every tool the installer fetches must match the SHA-256 pinned in
+  `tools.lock.json` for the release (Python 3.12.10, yt-dlp 2026.11.23,
+  Deno 2.9.8, FFmpeg 9.1); a mismatch aborts the install.
+- The installers are **not code-signed** (`release.json` says so). SmartScreen may
+  warn; verify a download against the published `SHA256SUMS.txt`, and
+  `Setup.exe /SELFTEST` checks a file's contents without installing anything.
+- Please report vulnerabilities privately via the repository's GitHub
+  **Report a vulnerability** feature (Security tab), with version, install method,
+  and reproduction steps. The sensitive surfaces are the installer's download
+  verification and archive handling, the deletion boundaries in
+  `app/helper/bmdfs.py`, the native-messaging protocol in
+  `app/helper/native_host.py`, and the service worker's sender checks in
+  `app/extension/background.js`.
+
+## How it works
+
+`app/extension` (Manifest V3) sends requests through the service worker over
+Chrome Native Messaging to `NativeLauncher` (`app/bridge`), which starts
+`app/helper/native_host.py` with the installed Python. The helper keeps the queue
+in SQLite (`app/helper/store.py`), downloads with yt-dlp, converts with FFmpeg,
+and cleans up through the boundary-checked helpers in `app/helper/bmdfs.py`.
+`Setup.ps1` and `app/installer/installer_core.py` perform the transactional
+install; the single-file setup gains its payload from the container defined in
+`app/installer/payload_container.py`, which the C setup program in
+`app/installer/launcher/` reads with the same code.
+
+## Build and test
+
+Requirements: Python 3.12+, Zig 0.14.1, Node 20+ (JavaScript tests), FFmpeg/ffprobe
+(audio-pipeline tests), PowerShell 7 (`pwsh`, setup-script tests). Playwright's
+Chromium is needed only for the browser suite. Run the binary-icon restore once
+after cloning:
 
 ```
 python scripts/restore_binaries.py
-```
-
-(`app/installer/launcher/setup.ico` can also be produced from the PNG icons with `scripts/make_setup_icon.py`.)
-
-## Build
-
-```
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -t tests
+node --test tests/js/poller.test.js tests/js/background.test.js tests/js/popup.test.js \
+           tests/js/dashboard.test.js tests/js/content.test.js tests/js/shared.test.js
+python scripts/check_extension.py app/extension
 python scripts/build_release.py --out dist --require-pinned
 ```
 
-`BUILDING.md` lists the requirements (Python 3.12+, Zig 0.14.1, and optionally Node 20+, ffmpeg/ffprobe and PowerShell 7), the full test commands, and what the build checks before it builds anything. The same sources, Zig version and tool lock always give byte-identical installers.
+Suites that need a missing tool skip with their reason; they never count as a
+pass — set `BMD_TEST_BROWSER=1` to turn a missing browser into a failure. Payload
+files must stay LF-only and the PowerShell scripts ASCII-only; the release build
+refuses the tree otherwise. Two builds from the same sources, Zig version and
+tool lock produce byte-identical installers — build twice and compare
+`SHA256SUMS.txt` to verify.
 
-## The 2.5.0 release package
+Contributions: work on a branch, keep changes small, and never report a test
+result you did not run. Match the surrounding code's naming and comment style.
 
-This repository is the tested source; the release files are built from it with the command above (see `docs/RELEASE.md`) and are not stored here. A finished 2.5.0 package contains:
+## Releasing
 
-| File | What it is |
-| --- | --- |
-| `BraveMusicDownloader-Setup.exe` | The installer, one file of about 220 KB (Python, yt-dlp, Deno and FFmpeg are downloaded and verified during the installation) |
-| `BraveMusicDownloader-Setup-offline.exe` | The offline installer, about 200 MB, with the four tools on board |
-| `BraveMusicDownloader-extension-2.5.0.zip` | The extension folder alone, to load manually |
-| `Application.zip`, `Setup.ps1` | The payload and the setup script, to install without the exe |
-| `SHA256SUMS.txt`, `release.json` | The hash of every file, sizes, the Zig version; both say plainly that nothing is signed |
-| `release-wine-check.json`, `test-run.log`, `performance-final.json` | The verification logs of the release check |
-| `screenshots/` | Screenshots of the extension and the setup program |
+`python scripts/build_release.py --out dist --require-pinned` writes both setup
+files, the extension zip, `Application.zip` + `Setup.ps1`, `SHA256SUMS.txt` and
+`release.json` into `dist/`. Nothing is signed by the build; signing the finished
+installers with `signtool` afterwards is the documented last step, after which
+the sums must be regenerated. Publishing a release is a separate, explicit step:
+do not upload, tag, or publish without the maintainer's go-ahead.
 
-## More
+## Status and known limitations
 
-- Install and command line: `docs/INSTALLATION.md` and `app/README.md`
-- The release process: `docs/RELEASE.md`
-- What was tested and how: `docs/QA-REPORT-2.5.0.md`
-- What still needs a Windows PC: `WINDOWS_QA.md`
+This tree is version 2.6.1 (see `VERSION` and `CHANGELOG.md`).
+
+Install, repair, diagnostics, uninstall and live downloads were verified on a real
+Windows 10 PC with Brave. Still unverified (needs other machines/VMs): power-loss
+during install, a truly offline PC for the offline installer, a PC without Brave,
+Windows 7/32-bit (refused with exit code 8), and SmartScreen behaviour of the
+unsigned installer. YouTube extraction depends on yt-dlp; when YouTube changes,
+install a newer setup to refresh the pinned tools.
+
+## License
+
+No license file is included in this repository yet, so default copyright applies
+and no reuse rights are granted until the maintainer adds one. The bundled
+third-party tools (Python, yt-dlp, Deno, FFmpeg) keep their own licenses.
 
 Download only content you own or have permission to save.

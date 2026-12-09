@@ -78,3 +78,19 @@ test('the dashboard actually uses the poller and loads it first', () => {
   assert.ok(!/setInterval\(refresh/.test(js));
   assert.ok(html.indexOf('poller.js') > -1 && html.indexOf('poller.js') < html.indexOf('dashboard.js'));
 });
+
+test('a page that passes no clock of its own polls on the browser interval (and can stop)', async () => {
+  const listeners = [];
+  const doc = { hidden: false, addEventListener: (type, fn) => type === 'visibilitychange' && listeners.push(fn) };
+  let calls = 0;
+  const poller = createPoller(async () => { calls++; }, 5, doc);   // no `timers`: window.setInterval is used
+  try {
+    assert.equal(poller.running, true);
+    await new Promise((r) => setTimeout(r, 60));
+    assert.ok(calls >= 2, 'the task ran on the default interval: ' + calls);
+  } finally { poller.stop(); }
+  assert.equal(poller.running, false);
+  const settled = calls;
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(calls, settled, 'nothing runs after stop()');
+});

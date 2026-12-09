@@ -1,8 +1,8 @@
 'use strict';
-// Behavioural tests for app/extension/dashboard.js. The script (and its dependency poller.js)
-// are loaded into a vm with a minimal DOM (tests/js/dom-shim.js) and a faked chrome.runtime,
-// so we exercise the real paging/merge logic, filters, diagnostics rendering, ambiguous-action
-// handling and the connection status indicator.
+// Behavioural tests for app/extension/dashboard.js. The page's three scripts (common.js, poller.js,
+// dashboard.js, in the order dashboard.html loads them) run in a vm with a minimal DOM
+// (tests/js/dom-shim.js) and a faked chrome.runtime, so we exercise the real paging/merge logic,
+// filters, diagnostics rendering, ambiguous-action handling and the connection status indicator.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -10,8 +10,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { buildDocument } = require('./dom-shim');
 
-const DASHBOARD_SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'extension', 'dashboard.js'), 'utf8');
-const POLLER_SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'extension', 'poller.js'), 'utf8');
+const EXTENSION = path.join(__dirname, '..', '..', 'app', 'extension');
+const PAGE_SOURCES = ['common.js', 'poller.js', 'dashboard.js'].map((name) => fs.readFileSync(path.join(EXTENSION, name), 'utf8'));
 
 const DASHBOARD_IDS = [
   'connection', 'signal', 'queueStatus', 'heading', 'statActive', 'statDone', 'statError',
@@ -38,6 +38,7 @@ function harness(opts = {}) {
   }) };
   const sent = [];
   const storage = { ...opts.storage };
+  const storageListeners = [];
   const chrome = {
     runtime: {
       id: 'ext-id',
@@ -51,29 +52,31 @@ function harness(opts = {}) {
       },
     },
     tabs: { query: async () => tabs },
-    storage: { local: { get: async (keys) => {
-      const out = {};
-      for (const k of [].concat(keys)) if (k in storage) out[k] = storage[k];
-      return out;
-    }, set: async (obj) => { Object.assign(storage, obj); } } },
+    storage: {
+      local: { get: async (keys) => {
+        const out = {};
+        for (const k of [].concat(keys)) if (k in storage) out[k] = storage[k];
+        return out;
+      }, set: async (obj) => { Object.assign(storage, obj); } },
+      onChanged: { addListener: (fn) => storageListeners.push(fn) },
+    },
   };
-  const { document, byId } = buildDocument(DASHBOARD_IDS, { nav: NAV, filters: FILTERS });
+  const { document, byId } = buildDocument(DASHBOARD_IDS, { nav: opts.nav ?? NAV, filters: FILTERS });
   // The format <select> defaults to 'wav' in the HTML; the shim's makeElement starts at ''.
   byId.format.value = 'wav';
   // The advanced-settings pane carries the `hidden` attribute in the HTML; the shim starts at false.
   byId.advancedSettings.hidden = true;
   byId.advancedToggle.setAttribute('aria-expanded', 'false');
-  // poller.js attaches to module.exports when module is defined; keep it undefined so createPoller
-  // becomes a global on the vm context, exactly as it is in the browser page.
+  // common.js and poller.js end with `typeof module` guards; module is undefined in the page, so
+  // their functions become globals on the vm context, exactly as they are in the browser page.
   const context = vm.createContext({
     chrome, document, URL,
     setTimeout: (fn) => Promise.resolve().then(fn), clearTimeout: () => {},
     setInterval: () => 0, clearInterval: () => {},
     Date, console, queueMicrotask, Promise, Math,
   });
-  vm.runInContext(POLLER_SRC, context);   // defines global createPoller
-  vm.runInContext(DASHBOARD_SRC, context);
-  return { chrome, document, byId, sent, storage,
+  for (const source of PAGE_SOURCES) vm.runInContext(source, context);
+  return { chrome, document, byId, sent, storage, storageListeners,
     setRpc: (fn) => { runtime.rpc = fn; },
     flush: () => new Promise((r) => setImmediate(r)) };
 }
@@ -105,7 +108,7 @@ test('a failed jobs RPC flips the connection indicator to Disconnected', async (
   await h.flush(); await h.flush(); await h.flush();
   assert.match(h.byId.connection.textContent, /Disconnected/);
   assert.equal(h.byId.signal.classList.contains('online'), false);
-  assert.match(h.byId.queueStatus.textContent, /Helper unavailable/);
+  assert.equal(h.byId.queueStatus.textContent, 'Native helper disconnected', 'the reason is shown once, not behind a second "unavailable"');
   // The Overview is the landing page: its "Recent activity" box says why it is empty.
   assert.equal(h.byId.recent.children.length, 1);
   assert.match(h.byId.recent.children[0].textContent, /Nothing to show while the helper is disconnected/);
@@ -167,24 +170,45 @@ test('filter buttons reset paging and re-query with the state param', async () =
     'all filter sends no state filter on the page fetch');
 });
 
-test('a quick single download enqueues and remembers the added ids', async () => {
+test('a quick single download enqueues the canonical URL and reports the three counts', async () => {
   const h = harness({ rpc: (m) => m === 'enqueue'
-    ? { ok: true, data: { added: ['id1'], duplicate: [], existing: [] } }
+    ? { ok: true, data: { added: ['id1'], duplicate: ['v2'], existing: ['v3'] } }
     : m === 'jobs' ? { ok: true, data: { jobs: [], counts: {}, next_cursor: null } }
     : { ok: true, data: {} } });
   await h.flush(); await h.flush(); await h.flush();
-  h.byId.singleUrl.value = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+  h.byId.singleUrl.value = 'https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=PLx&t=3';
   await h.byId.singleAdd.click();
   await h.flush(); await h.flush();
   const enqueueCall = h.sent.find((m) => m.method === 'enqueue');
   assert.ok(enqueueCall, 'an enqueue RPC was sent');
   assert.equal(enqueueCall.params.url, 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
-  assert.match(h.byId.singleStatus.textContent, /1 queued/);
-  assert.ok(h.sent.some((m) => m.type === 'BMD_TRACK_ENQUEUED' && m.ids.includes('id1')),
-    'a BMD_TRACK_ENQUEUED notice was posted for the new job');
+  assert.equal(enqueueCall.params.format, 'wav');
+  assert.match(h.byId.singleStatus.textContent, /1 queued · 1 already queued · 1 already downloaded/);
+  // Recording the new job for completion notices is the service worker's job, not the page's.
+  assert.equal(h.sent.some((m) => m.type !== 'BMD_RPC'), false, 'the page sent BMD_RPC messages only');
 });
 
-test('an ambiguous cancel surfaces the special message and triggers a refresh', async () => {
+test('a quick single download rejects a link the helper would refuse, before any request', async () => {
+  const h = harness();
+  await h.flush(); await h.flush(); await h.flush();
+  const sentBefore = h.sent.length;
+  for (const url of [
+    'http://www.youtube.com/watch?v=dQw4w9WgXcQ',                 // not https
+    'https://www.youtube.com:8443/watch?v=dQw4w9WgXcQ',          // a port other than 443
+    'https://user:pw@www.youtube.com/watch?v=dQw4w9WgXcQ',       // user name or password
+    'https://www.youtube.com.evil.example/watch?v=dQw4w9WgXcQ',  // a look-alike host
+    'https://www.youtube.com/watch?v=short',                      // malformed video id
+    'https://www.youtube.com/watch?v=dQw4w9WgXcQx',                // video id too long
+  ]) {
+    h.byId.singleUrl.value = url;
+    await h.byId.singleAdd.click();
+    await h.flush();
+    assert.match(h.byId.singleStatus.textContent, /Paste a supported YouTube video URL\./, url);
+  }
+  assert.equal(h.sent.length, sentBefore, 'no request left the page for a refused link');
+});
+
+test('an ambiguous cancel surfaces the helper\'s message and triggers a refresh', async () => {
   let calls = 0;
   const h = harness({ rpc: (m) => {
     if (m === 'jobs') {
@@ -199,8 +223,39 @@ test('an ambiguous cancel surfaces the special message and triggers a refresh', 
   const cancelBtn = h.byId.downloadList.children[0].children.find((c) => c.className === 'actions').children[0];
   await cancelBtn.click();
   await h.flush(); await h.flush();
-  assert.match(h.byId.queueStatus.textContent, /The queue below shows what actually happened/);
+  assert.equal(h.byId.queueStatus.textContent, 'The helper disconnected before confirming this action.');
   assert.ok(calls >= 2, 'an ambiguous error triggered a follow-up refresh');
+});
+
+test('a plain cancel failure shows the message without an extra refresh', async () => {
+  let jobsCalls = 0;
+  const h = harness({ rpc: (m) => {
+    if (m === 'jobs') { jobsCalls += 1; return { ok: true, data: { jobs: [{ id: '1', state: 'running', title: 'X', percent: 5 }], counts: { running: 1 }, next_cursor: null } }; }
+    if (m === 'cancel') return { ok: false, error: 'The job is not waiting.' };
+    return { ok: true, data: {} };
+  } });
+  await h.flush(); await h.flush(); await h.flush();
+  const cancelBtn = h.byId.downloadList.children[0].children.find((c) => c.className === 'actions').children[0];
+  const before = jobsCalls;
+  await cancelBtn.click();
+  await h.flush(); await h.flush();
+  assert.equal(h.byId.queueStatus.textContent, 'The job is not waiting.');
+  assert.equal(jobsCalls, before);
+});
+
+test('a refresh that changes only a job\'s progress keeps its card in place', async () => {
+  let percent = 10;
+  const h = harness({ rpc: (m) => m === 'jobs' ? { ok: true, data: { jobs: [
+    { id: 'a', state: 'running', title: 'A', percent }], counts: { running: 1 }, next_cursor: null } } : { ok: true, data: {} } });
+  await h.flush(); await h.flush(); await h.flush();
+  const card = h.byId.downloadList.children[0];
+  const progress = card.children.find((c) => c.tagName === 'PROGRESS');
+  assert.equal(progress.value, 10);
+  percent = 80;
+  await h.byId.refresh.click();
+  await h.flush(); await h.flush();
+  assert.equal(h.byId.downloadList.children[0], card, 'the same card element is kept');
+  assert.equal(progress.value, 80, 'its progress bar moved');
 });
 
 test('diagnostics page renders the tool cards and the library/cache lines', async () => {
@@ -400,4 +455,121 @@ test('quickDownload and preview reject empty URLs without sending a native RPC',
   assert.equal(h.sent.length, sentBefore, 'empty inputs do not hit native messaging');
   assert.match(h.byId.singleStatus.textContent, /YouTube video URL/);
   assert.match(h.byId.importStatus.textContent, /YouTube playlist URL/);
+});
+
+test('the playlist preview validates the link and sends the canonical playlist URL', async () => {
+  const h = harness({ rpc: (m) => m === 'preview'
+    ? { ok: true, data: { title: 'Mix', count: 1, truncated: false, items: [{ id: 'v1', title: 'One', artist: 'A' }] } }
+    : m === 'jobs' ? { ok: true, data: { jobs: [], counts: {}, next_cursor: null } } : { ok: true, data: {} } });
+  await h.flush(); await h.flush(); await h.flush();
+  h.byId.playlistUrl.value = 'https://youtu.be/dQw4w9WgXcQ?list=PLtest12345678';
+  await h.byId.preview.click();
+  await h.flush();
+  assert.equal(h.sent.some((m) => m.method === 'preview'), false, 'a video link is no playlist link');
+  assert.match(h.byId.importStatus.textContent, /Paste a supported YouTube playlist URL\./);
+  h.byId.playlistUrl.value = 'https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=PLtest12345678';
+  await h.byId.preview.click();
+  await h.flush(); await h.flush();
+  assert.equal(h.sent.find((m) => m.method === 'preview').params.url, 'https://www.youtube.com/playlist?list=PLtest12345678');
+  assert.equal(h.byId.playlistPreview.hidden, false);
+  assert.equal(h.byId.previewItems.children.length, 1);
+});
+
+test('an enqueue answer without the three lists is reported as nothing added, not as an error', async () => {
+  const h = harness({ rpc: (m) => m === 'enqueue' ? { ok: true, data: {} }
+    : m === 'jobs' ? { ok: true, data: { jobs: [], counts: {}, next_cursor: null } } : { ok: true, data: {} } });
+  await h.flush(); await h.flush(); await h.flush();
+  h.byId.singleUrl.value = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+  await h.byId.singleAdd.click();
+  await h.flush(); await h.flush();
+  assert.equal(h.byId.singleStatus.textContent, '0 queued · 0 already queued · 0 already downloaded');
+  assert.equal(h.byId.singleAdd.disabled, false);
+});
+
+test('a jobs answer without a list shows the empty hint and zeroes, not "undefined"', async () => {
+  const h = harness({ rpc: (m) => m === 'jobs' ? { ok: true, data: { counts: 'x' } } : { ok: true, data: {} } });
+  await h.flush(); await h.flush(); await h.flush();
+  assert.equal(h.byId.statActive.textContent, '0');
+  assert.equal(h.byId.connection.textContent, 'Connected');
+  assert.equal(h.byId.downloadList.children.length, 1);
+  assert.match(h.byId.downloadList.children[0].textContent, /No matching jobs/);
+});
+
+test('the active YouTube tab prefills the quick-download and playlist fields', async () => {
+  const video = harness({ tabs: [{ url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=9' }] });
+  await video.flush(); await video.flush();
+  assert.equal(video.byId.singleUrl.value, 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=9');
+  assert.equal(video.byId.playlistUrl.value, '');
+  const playlist = harness({ tabs: [{ url: 'https://www.youtube.com/playlist?list=PLtest12345678' }] });
+  await playlist.flush(); await playlist.flush();
+  assert.equal(playlist.byId.singleUrl.value, '', 'a playlist page is no video');
+  assert.equal(playlist.byId.playlistUrl.value, 'https://www.youtube.com/playlist?list=PLtest12345678');
+  // The `list=` parameter of a watch page is a playlist too; it prefills both fields.
+  const both = harness({ tabs: [{ url: 'https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=PLtest12345678' }] });
+  await both.flush(); await both.flush();
+  assert.ok(both.byId.singleUrl.value && both.byId.playlistUrl.value);
+  const other = harness({ tabs: [{ url: 'https://example.com/watch?v=dQw4w9WgXcQ' }] });
+  await other.flush(); await other.flush();
+  assert.equal(other.byId.singleUrl.value + other.byId.playlistUrl.value, '', 'another site prefills nothing');
+});
+
+test('navigation marks the open page with aria-current and leaves the others unmarked', async () => {
+  const h = harness();
+  await h.flush(); await h.flush(); await h.flush();
+  const current = () => Object.fromEntries(NAV.map((name) => [name, h.document.nav(name).getAttribute('aria-current')]));
+  // The dashboard opens on the Overview, where the HTML marks the first button itself.
+  for (const name of NAV) h.document.nav(name).setAttribute('aria-current', name === 'overview' ? 'page' : 'false');
+  assert.deepEqual(current(), { overview: 'page', downloads: 'false', import: 'false', settings: 'false', diagnostics: 'false' });
+  await h.document.nav('settings').click();
+  await h.flush();
+  assert.deepEqual(current(), { overview: 'false', downloads: 'false', import: 'false', settings: 'page', diagnostics: 'false' });
+  assert.equal(h.byId.heading.textContent, 'Audio settings');
+  assert.equal(h.byId['page-settings'].hidden, false);
+  assert.equal(h.byId['page-overview'].hidden, true);
+});
+
+test('a navigation button for an unknown page changes nothing', async () => {
+  const h = harness({ nav: [...NAV, 'nope'] });
+  await h.flush(); await h.flush(); await h.flush();
+  await h.document.nav('downloads').click();
+  await h.flush();
+  assert.equal(h.byId.heading.textContent, 'Download queue');
+  const marks = () => [...NAV, 'nope'].map((name) => h.document.nav(name).getAttribute('aria-current'));
+  const before = marks();
+  await h.document.nav('nope').click();
+  await h.flush();
+  assert.equal(h.byId.heading.textContent, 'Download queue', 'the heading did not change');
+  assert.equal(h.byId['page-downloads'].hidden, false, 'the open page did not change');
+  assert.deepEqual(marks(), before, 'no page was marked or unmarked');
+  assert.equal(marks().pop(), 'false', 'the unknown button is not the current page');
+});
+
+test('the active filter is the only one pressed for assistive technology', async () => {
+  const h = harness({ rpc: () => ({ ok: true, data: { jobs: [], counts: {}, next_cursor: null } }) });
+  await h.flush(); await h.flush(); await h.flush();
+  const pressed = () => FILTERS.map((name) => h.document.filter(name).getAttribute('aria-pressed'));
+  await h.document.filter('error').click();
+  await h.flush(); await h.flush();
+  assert.deepEqual(pressed(), ['false', 'false', 'false', 'false', 'true', 'false']);
+  assert.equal(h.document.filter('error').classList.contains('active'), true);
+});
+
+test('a setting changed in the popup is reflected on the dashboard and its audio profile', async () => {
+  const h = harness();
+  await h.flush(); await h.flush(); await h.flush();
+  assert.equal(h.storageListeners.length, 1, 'the dashboard registered one chrome.storage.onChanged listener');
+  h.storageListeners[0]({ format: { newValue: 'mp3' }, normalize: { newValue: false } }, 'local');
+  assert.equal(h.byId.format.value, 'mp3');
+  assert.equal(h.byId.normalize.checked, false);
+  assert.equal(h.byId.profileFormat.textContent, 'MP3 · 320 kbps', 'the profile follows the new format');
+});
+
+test('a setting that cannot be saved says so instead of failing silently', async () => {
+  const h = harness();
+  await h.flush(); await h.flush(); await h.flush();
+  h.chrome.storage.local.set = async () => { throw new Error('Quota exceeded'); };
+  h.byId.normalize.checked = false;
+  h.byId.normalize._listeners.change[0]();
+  await h.flush();
+  assert.match(h.byId.settingsStatus.textContent, /The setting was not saved: Quota exceeded/);
 });

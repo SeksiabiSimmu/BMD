@@ -5,7 +5,6 @@ deletion boundaries are enforced in exactly one place.
 """
 import json
 import os
-import shutil
 import tempfile
 from pathlib import Path
 
@@ -81,22 +80,28 @@ def safe_rmtree(path, boundary):
         _remove_link(p)
         return 1
     require_within(p, boundary)
-    removed = 0
-    for current, dirs, files in os.walk(p, topdown=False, followlinks=False):
-        for name in files:
-            target = os.path.join(current, name)
-            _make_writable(target)
-            os.unlink(target)
-            removed += 1
-        for name in dirs:
-            target = os.path.join(current, name)
+
+    def remove_tree(dirpath):
+        removed = 0
+        for name in os.listdir(dirpath):
+            target = os.path.join(dirpath, name)
             if is_link(target):
+                # A link is removed as a link and never followed; only its
+                # parent directory has to be inside the boundary.
                 _remove_link(target)
+                removed += 1
+            elif os.path.isdir(target):
+                # A real directory: remove its contents first (os.walk does
+                # not stop at junctions on Windows, so walk by hand).
+                removed += remove_tree(target)
             else:
-                os.rmdir(target)
-            removed += 1
-    os.rmdir(p)
-    return removed + 1
+                _make_writable(target)
+                os.unlink(target)
+                removed += 1
+        os.rmdir(dirpath)
+        return removed + 1
+
+    return remove_tree(p)
 
 
 def _make_writable(path):

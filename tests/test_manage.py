@@ -107,6 +107,54 @@ class ManageStatusTests(unittest.TestCase):
         self.assertEqual(report['overall'], 'ok', 'a newer install is left alone')
         self.assertIn('NEWER', state_of(report, 'update')['detail'])
 
+    def test_the_probe_asks_the_installed_helper_its_own_version(self):
+        # On a real PC an update was reported BROKEN ("the helper reports version 2.5.0,
+        # expected 2.6.1"): the round trip must expect the installed version - an older
+        # helper is an update waiting to happen, not broken native messaging.
+        layout, registry = build_install(self)
+        (layout.app / 'bridge' / 'BraveMusicNativeHost.exe').write_bytes(b'MZ')
+        manifest = bmdfs.read_json(layout.manifest)
+        manifest['version'] = '2.4.0'
+        bmdfs.write_json_atomic(layout.manifest, manifest)
+        seen = {}
+        roundtrip, run_version = ic.native_roundtrip, ic._run_version
+        ic.native_roundtrip = lambda command, env=None, timeout=20, expect_version=ic.VERSION: (
+            seen.__setitem__('expect', expect_version) or {'version': '2.4.0'})
+        ic._run_version = lambda path, args: (True, 'fake')
+        try:
+            report = ic.manage_status(layout, registry, probe=True)
+        finally:
+            ic.native_roundtrip, ic._run_version = roundtrip, run_version
+        self.assertEqual(seen['expect'], '2.4.0')
+        self.assertEqual(state_of(report, 'native-messaging')['state'], 'ok')
+        self.assertIn('version 2.4.0', state_of(report, 'native-messaging')['detail'])
+        self.assertEqual(report['overall'], 'update')
+
+    def test_a_helper_already_running_is_healthy_not_broken(self):
+        # Regression: with Brave's helper already running it holds the singleton
+        # lock, so the manager's own probe cannot start a second helper. That was
+        # reported as BROKEN native messaging (and Repair) for a healthy install.
+        layout, registry = build_install(self)
+        (layout.app / 'bridge' / 'BraveMusicNativeHost.exe').write_bytes(b'MZ')
+        seen = {}
+
+        def busy(command, env=None, timeout=20, expect_version=ic.VERSION):
+            seen['env'] = env
+            raise ic.InstallError(
+                "The helper did not answer (...). Its error output: "
+                "Native host fatal: RuntimeError('Another Brave Music Downloader helper is already running')")
+
+        roundtrip, run_version = ic.native_roundtrip, ic._run_version
+        ic.native_roundtrip, ic._run_version = busy, lambda path, args: (True, 'fake')
+        try:
+            report = ic.manage_status(layout, registry, probe=True)
+        finally:
+            ic.native_roundtrip, ic._run_version = roundtrip, run_version
+        self.assertEqual(seen['env']['BMD_ALLOW_DURING_INSTALL'], '1')
+        self.assertEqual(state_of(report, 'native-messaging')['state'], 'ok')
+        self.assertIn('already running', state_of(report, 'native-messaging')['detail'])
+        self.assertEqual(report['overall'], 'ok')
+
     def test_a_missing_tool_is_reported_and_repair_is_recommended(self):
         layout, registry = build_install(self)
         (layout.app / 'bridge' / 'BraveMusicNativeHost.exe').write_bytes(b'MZ')

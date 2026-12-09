@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Brave Music Downloader 2.6.0: installer / uninstaller engine (stdlib only).
+"""Brave Music Downloader 2.6.1: installer / uninstaller engine (stdlib only).
 
 The native launcher only unpacks the bootstrap files and starts PowerShell; Setup.ps1 only
 bootstraps a verified portable Python and then runs this file. All risky logic (downloads,
@@ -50,7 +50,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bmdfs  # noqa: E402
 import payload_container  # noqa: E402
 
-VERSION = '2.6.0'
+VERSION = '2.6.1'
 HOST_NAME = 'com.bravemusic.downloader'
 EXTENSION_NAME = 'Brave Music Downloader'
 # 2.3.0 and earlier shipped the extension as "Brave Music Downloader (WAV)". An upgrade
@@ -923,10 +923,32 @@ def _read_exact(stream, count):
     return b''.join(chunks)
 
 
+def _setup_probe_env():
+    """Environment for setup's own helper probes.
+
+    The helper declines to start while setup holds its install lock, so setup's
+    own round trips must say they are allowed (BMD_ALLOW_DURING_INSTALL). Without
+    this the manager/diagnose probes fail with a misleading error whenever they
+    run while setup is active.
+    """
+    return dict(os.environ, BMD_ALLOW_DURING_INSTALL='1')
+
+
+def _helper_already_running(exc):
+    """True when a probe failed because the browser-started helper holds the lock.
+
+    The singleton lock is released only when its holder exits, so contention is
+    proof that a helper process is alive and serving the extension - a healthy
+    state, not broken native messaging. A second helper cannot also start (one
+    host per queue), so the probe cannot get its own reply in that case.
+    """
+    return 'already running' in str(exc)
+
+
 def default_host_check(layout):
     log('Checking that the helper answers like it will for the browser…')
     # The helper refuses to start while setup holds its lock; this check is setup's own, so allow it.
-    data = native_roundtrip([str(layout.launcher)], env=dict(os.environ, BMD_ALLOW_DURING_INSTALL='1'))
+    data = native_roundtrip([str(layout.launcher)], env=_setup_probe_env())
     log(f"  ok  helper answered: version {data.get('version')}, saving to {data.get('output')}")
 
 
@@ -957,27 +979,33 @@ def hostcheck(layout, registry):
     check('host-paths.txt lists python and the host script', len(pair) == 2 and all(Path(p.strip()).is_file() for p in pair),
           ' | '.join(pair) if pair else 'missing')
     try:
-        data = native_roundtrip([str(layout.launcher)])
+        data = native_roundtrip([str(layout.launcher)], env=_setup_probe_env())
         check('helper answers over native messaging', True, f"version {data.get('version')}")
     except (InstallError, OSError) as exc:
-        check('helper answers over native messaging', False, str(exc))
+        if _helper_already_running(exc):
+            check('helper answers over native messaging', True,
+                  'a helper is already running (started by the browser)')
+        else:
+            check('helper answers over native messaging', False, str(exc))
     return {'ok': ok, 'lines': lines}
 
 
 def smoke_test(staging):
     python = staging / 'python' / 'python.exe'
-    checks = [[str(python), '-c', 'import sqlite3, ssl, json, hashlib; print(sqlite3.sqlite_version)'],
-              [str(python), '-c', 'import native_host, helper; print(helper.VERSION)'],
-              [str(staging / 'tools' / 'yt-dlp.exe'), '--version'],
-              [str(staging / 'tools' / 'deno.exe'), '--version'],
-              [str(staging / 'tools' / 'ffmpeg.exe'), '-version'],
-              [str(staging / 'tools' / 'ffprobe.exe'), '-version']]
-    for command in checks:
+    # A label per check: two `python.exe` lines used to print the SQLite and helper
+    # versions, which read like a Python version mismatch in the install log.
+    checks = [('python (sqlite)', [str(python), '-c', 'import sqlite3, ssl, json, hashlib; print(sqlite3.sqlite_version)']),
+              ('python helper import', [str(python), '-c', 'import native_host, helper; print(helper.VERSION)']),
+              ('yt-dlp', [str(staging / 'tools' / 'yt-dlp.exe'), '--version']),
+              ('deno', [str(staging / 'tools' / 'deno.exe'), '--version']),
+              ('ffmpeg', [str(staging / 'tools' / 'ffmpeg.exe'), '-version']),
+              ('ffprobe', [str(staging / 'tools' / 'ffprobe.exe'), '-version'])]
+    for label, command in checks:
         run = subprocess.run(command, capture_output=True, text=True, timeout=120, cwd=str(staging / 'helper'),
                              creationflags=NO_WINDOW)
         if run.returncode:
-            raise InstallError(f'Startup check failed for {Path(command[0]).name}: {(run.stderr or run.stdout)[-300:]}')
-        log('  ok  ' + Path(command[0]).name + '  ' + ((run.stdout or run.stderr).splitlines() or [''])[0][:80])
+            raise InstallError(f'Startup check failed for {label}: {(run.stderr or run.stdout)[-300:]}')
+        log('  ok  ' + label + '  ' + ((run.stdout or run.stderr).splitlines() or [''])[0][:80])
 
 
 def extension_contact(data_dir, now=None):
@@ -1348,7 +1376,6 @@ def _uninstall(layout, registry, remove_history, dry_run):
             log('No ownership record found; treating this as a pre-2.3 installation.')
     acts = Actions(dry_run)
     app = layout.app
-    expected_manifest = (manifest or {}).get('native_host', {}).get('manifest') or str(layout.native_manifest)
 
     # Programs and Features entry, only when it is ours (it names this installation's folder).
     entry = registry.get_values(ARP_KEY)
@@ -1365,6 +1392,7 @@ def _uninstall(layout, registry, remove_history, dry_run):
         if os.path.lexists(folder):
             acts.do('Start Menu shortcuts', lambda: bmdfs.safe_rmtree(folder, folder.parent))
 
+    expected_manifest = (manifest or {}).get('native_host', {}).get('manifest') or str(layout.native_manifest)
     for browser, key in BROWSER_KEYS.items():
         current = registry.get(key)
         if current is None:
@@ -1515,16 +1543,20 @@ def diagnose(layout, registry, extra=None):
           and f'chrome-extension://{expected_id}/' in host.get('allowed_origins', []), str(layout.native_manifest))
     check('native messaging launcher exists', layout.launcher.is_file(), str(layout.launcher))
     try:
-        data = native_roundtrip([str(layout.launcher)])
+        data = native_roundtrip([str(layout.launcher)], env=_setup_probe_env())
         check('helper answers over native messaging', True,
               f"version {data.get('version')}, saving to {data.get('output')}")
     except (InstallError, OSError) as exc:
-        check('helper answers over native messaging', False, str(exc))
+        if _helper_already_running(exc):
+            check('helper answers over native messaging', True,
+                  'a helper is already running (started by the browser)')
+        else:
+            check('helper answers over native messaging', False, str(exc))
     contact = extension_contact(layout.data_dir)
     check('extension has contacted the helper', contact['seen'],
           f"last contact {contact['age_seconds']} s ago (version {contact['version']})"
           if contact['seen'] else
-          f'never; the extension is not loaded in a running browser, or it was loaded less than a minute ago')
+          'never; the extension is not loaded in a running browser, or it was loaded less than a minute ago')
     try:
         usage = shutil.disk_usage(layout.root if layout.root.exists() else layout.root.parent)
         check('free disk space', usage.free > 200 * 1024 * 1024, f'{usage.free // (1024 * 1024)} MB free')
@@ -1658,7 +1690,6 @@ def manage_status(layout, registry, extra=None, probe=True):
             comp(name, name, 'ok', str(exe), entry.get('version', ''))
 
     # 6. Native Messaging: registration, manifest, launcher - and a live helper round trip.
-    expected_manifest = (manifest or {}).get('native_host', {}).get('manifest') or str(layout.native_manifest)
     nm_problems = []
     for browser_name, key in BROWSER_KEYS.items():
         value = registry.get(key)
@@ -1683,12 +1714,24 @@ def manage_status(layout, registry, extra=None, probe=True):
         nm_problems.append('host-paths.txt does not name two existing files')
     nm_installed = layout.app.is_dir() and recognized
     if probe and not nm_problems and nm_installed:
+        # The helper of the INSTALLED version is expected to answer. An older install is an
+        # update, not a broken native messaging: this setup carries the new version and the
+        # install brings the helper up (on a real PC an update was reported BROKEN here, and
+        # the manager then offered Repair for a healthy installation).
+        expect = installed_version if isinstance(installed_version, str) and installed_version != 'legacy' else VERSION
         try:
-            data = native_roundtrip([str(layout.launcher)])
+            data = native_roundtrip([str(layout.launcher)], env=_setup_probe_env(), expect_version=expect)
             comp('native-messaging', 'Native Messaging', 'ok',
                  f'the helper answered (version {data.get("version")})', data.get('version', ''))
         except (InstallError, OSError) as exc:
-            nm_problems.append(f'the helper did not answer: {str(exc)[:160]}')
+            if _helper_already_running(exc):
+                # A browser-started helper holds the singleton lock and is serving
+                # the extension; a second one cannot start to answer this probe.
+                # That is a healthy install, not broken native messaging.
+                comp('native-messaging', 'Native Messaging', 'ok',
+                     'a helper is already running (started by the browser)', expect)
+            else:
+                nm_problems.append(f'the helper did not answer: {str(exc)[:160]}')
     if nm_problems:
         comp('native-messaging', 'Native Messaging', 'broken' if nm_installed else 'missing',
              '; '.join(nm_problems[:4]))
@@ -1710,7 +1753,8 @@ def manage_status(layout, registry, extra=None, probe=True):
              'is the extension loaded in a running Brave?')
     else:
         comp('extension', 'Browser extension', 'warn',
-             'never contacted: load it via brave://extensions (Developer mode, Load unpacked)')
+             'never contacted: in brave://extensions, turn on Developer mode, click Load unpacked and choose '
+             + str(layout.app / 'extension'))
 
     # 8. Shortcuts and the Installed-apps entry (conveniences: warn, never break).
     if layout.start_menu is not None:

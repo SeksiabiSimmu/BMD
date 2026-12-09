@@ -1,4 +1,4 @@
-"""Brave Music Downloader 2.6.0: audio queue and processing engine (WAV / FLAC / MP3).
+"""Brave Music Downloader 2.6.1: audio queue and processing engine (WAV / FLAC / MP3).
 
 Runs inside the native-messaging host (stdlib only). There is no network server.
 Use only with content you are authorized to save.
@@ -22,7 +22,6 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
 import threading
 import time
 from collections import deque
@@ -31,12 +30,12 @@ from urllib.parse import parse_qs, urlsplit
 
 import bmdfs
 import paths
-from audio_core import (audio_filters, detect_bpm, encode_command, metadata_from_info,
-                         format_spec, SUPPORTED_FORMATS)
+from audio_core import (audio_filters, decode_mono, detect_bpm, detect_key, encode_command,
+                         metadata_from_info, format_spec, SUPPORTED_FORMATS, embed_wav_metadata)  # noqa: F401  (native_host reads core.SUPPORTED_FORMATS)
 from music_metadata import fetch_cover, match_track
-from store import FINAL_STATES, JOB_ID, Store
+from store import JOB_ID, Store
 
-VERSION = '2.6.0'
+VERSION = '2.6.1'
 OUTPUT = paths.OUTPUT
 JOB_CACHE = paths.JOB_CACHE
 MB_CACHE = paths.MB_CACHE
@@ -216,20 +215,19 @@ LIBRARY_BATCH = 1000
 
 
 def reconcile_library():
-    """Index WAVs already in the save folder and forget ones that were removed.
+    """Index audio files already in the save folder and forget ones that were removed.
 
     Writes are batched (one transaction per LIBRARY_BATCH files, unchanged rows are not rewritten) and
     only video ids are kept in memory. Also deletes this app's own stale `.processing-*` temp files (and
-    only those) left behind by a crash. Sidecars without a WAV are only counted.
+    only those) left behind by a crash.
     """
-    summary = {'indexed': 0, 'forgotten': 0, 'stale_temp_removed': 0, 'orphan_sidecars': 0}
+    summary = {'indexed': 0, 'forgotten': 0, 'stale_temp_removed': 0}
     if not OUTPUT.is_dir():
         return summary
     seen, batch = set(), []
     now = time.time()
     for current, dirs, files in os.walk(OUTPUT, followlinks=False):
         dirs[:] = [d for d in dirs if not bmdfs.is_link(os.path.join(current, d))]
-        file_set = set(files)
         for name in files:
             full = Path(current) / name
             if name.startswith('.processing-'):
@@ -252,10 +250,6 @@ def reconcile_library():
                     if len(batch) >= LIBRARY_BATCH:
                         summary['indexed'] += STORE.library_upsert_many(batch)
                         batch.clear()
-            elif name.endswith('.metadata.json'):
-                stem = name[:-len('.metadata.json')]
-                if not any((stem + ext) in file_set for ext in ('.wav', '.flac', '.mp3')):
-                    summary['orphan_sidecars'] += 1
     if batch:
         summary['indexed'] += STORE.library_upsert_many(batch)
     # An indexed id that the scan just saw points at a file that exists; only the others need a check.
@@ -572,13 +566,15 @@ def _encode_message(fmt, normalize):
     return f'Writing {label}{suffix}…'
 
 
-def _done_message(fmt, metadata, match, bpm):
+def _done_message(fmt, metadata, match, bpm, key=None):
     label = {'wav': 'WAV', 'flac': 'FLAC', 'mp3': 'MP3'}[fmt]
     parts = [f'{label} saved successfully.']
     if metadata:
         parts.append(' Metadata: ' + match['status'] + '.')
     if bpm:
         parts.append(f' BPM: {bpm}.')
+    if key:
+        parts.append(f' Key: {key}.')
     return ''.join(parts)
 
 
@@ -641,62 +637,67 @@ def run_download(job):
         measured = measure_loudness(ident, source)
     rate = source_sample_rate(ident, source)
     check_canceled(ident)
-    # Detect BPM and embed it in the tags (TBPM for FLAC/MP3, kept in the sidecar for WAV).
-    bpm = None
+    # Tempo and key are measured from one decoded stretch of the audio; MusicBrainz holds neither.
+    bpm, key = None, None
     if job['metadata']:
-        STORE.update(ident, stage='beatdetect', percent=82, message='Detecting tempo (BPM)…')
+        STORE.update(ident, stage='beatdetect', percent=82, message='Detecting tempo and key…')
         try:
-            bpm = detect_bpm(command, ident, source, ffmpeg=tool('ffmpeg'))
+            samples = decode_mono(command, ident, source, ffmpeg=tool('ffmpeg'))
+            if samples:
+                bpm = detect_bpm(samples)
+                key = detect_key(samples)
         except Canceled:
             raise
-        except Exception:  # BPM is best-effort; never let it stop a download
-            bpm = None
+        except Exception:               # tempo/key are best-effort; never let them stop a download
+            bpm, key = None, None
         if bpm:
             tags['bpm'] = bpm
+        if key:
+            tags['key'] = key
     STORE.update(ident, stage='encoding', percent=88,
                  message=_encode_message(fmt, job['normalize']))
     outdir.mkdir(parents=True, exist_ok=True)
     spec = format_spec(fmt)
     tempout = outdir / ('.processing-' + ident + '.' + spec['ext'])
-    tempjson = outdir / ('.processing-' + ident + '.metadata.json')
     tempcover = outdir / ('.processing-' + ident + '.cover.jpg')
     try:
-        # Fetch the cover BEFORE encoding so it can be embedded into FLAC/MP3; for WAV it
-        # stays a sidecar. The temp file is reused for both the embedded and sidecar paths.
+        # Fetch the cover BEFORE encoding so it can be embedded into every format; the temporary
+        # JPEG is deleted after the cover is inside the audio file. No sidecar is ever written.
         artwork_source = 'none'
         have_cover = False
         if job.get('artwork', True):
             STORE.update(ident, stage='artwork', percent=92, message='Preparing artwork…')
             release_id = match.get('release_id')
-            if release_id and fetch_cover(release_id, tempcover):
+            cover_bytes = fetch_cover(release_id, None) if release_id else None
+            if cover_bytes:
                 artwork_source = 'MusicBrainz Cover Art Archive'
                 have_cover = True
-            elif fallback_thumbnail(ident, work, tempcover):
-                artwork_source = 'YouTube thumbnail (fallback)'
-                have_cover = True
+            else:
+                # MusicBrainz had no (usable) front cover: fall back to the YouTube thumbnail.
+                if fallback_thumbnail(ident, work, tempcover):
+                    artwork_source = 'YouTube thumbnail (fallback)'
+                    have_cover = True
+                    cover_bytes = tempcover.read_bytes()
         check_canceled(ident)
-        cover_for_encode = tempcover if (have_cover and spec['embeds_art']) else None
-        # Leading silence was already trimmed into `trimmed.wav` above; pass trim_start=False
-        # so silenceremove is never applied a second time after loudness measurement.
+        # Every format gets the cover inside the file: FLAC/MP3 via the encoder, WAV through the
+        # ID3 chunk injected after encoding. Leading silence was already trimmed into `trimmed.wav`
+        # above; pass trim_start=False so silenceremove is never applied a second time.
         args = encode_command(source, tempout, tags if job['metadata'] else {}, fmt,
                               job['normalize'], rate, measured, False, ffmpeg=tool('ffmpeg'),
-                              cover=cover_for_encode)
+                              cover=tempcover if (have_cover and spec['embeds_art']) else None)
         rc, text = command(ident, args, 1200)
         if rc:
             raise RuntimeError(f'FFmpeg {fmt.upper()} conversion failed: ' + text[-700:])
         duration = None if trim else info.get('duration')
         validate_wav(ident, tempout, duration if isinstance(duration, (int, float)) else None)
         bmdfs.fsync_file(tempout)
-        check_canceled(ident)
-        # Where the cover sidecar goes (WAV always; FLAC/MP3 only as an extra if requested).
-        chosen_cover = None
-        if have_cover:
-            if spec['embeds_art']:
-                # The artwork is inside the file; keep a sidecar too only when organizing by album
-                # (so a folder has a visible cover.jpg) — otherwise nothing extra is written.
-                chosen_cover = (outdir / 'cover.jpg') if job.get('organize', True) and tags.get('album') else None
-            else:
-                chosen_cover = destination.with_suffix('.cover.jpg')
+        if spec['container'] == 'wav' and (job['metadata'] or have_cover):
+            try:
+                id3_tags = tags if job['metadata'] else {}
+                if not embed_wav_metadata(tempout, id3_tags, cover_bytes if have_cover else None):
+                    LOG.warning('Job %s: WAV ID3 metadata could not be embedded', ident)
+            except Exception as exc:  # never let metadata embedding kill a download
+                LOG.warning('Job %s: WAV ID3 metadata failed: %s', ident, exc)
         check_canceled(ident)
         with STORE.lock:
             check_canceled(ident)
@@ -712,35 +713,14 @@ def run_download(job):
                 return
             size = destination.stat().st_size
             STORE.library_put(video_id, destination, size)
-            notes = []
-            tags.update(musicbrainz_match=match, artwork_source=artwork_source,
-                        output_sample_rate=rate, output_format=fmt, bpm=bpm,
-                        cover_embedded=spec['embeds_art'] and have_cover)
-            if job['metadata']:
-                try:
-                    tempjson.write_text(json.dumps(tags, indent=2, ensure_ascii=False), encoding='utf-8')
-                    bmdfs.commit_new_file(tempjson, destination.with_suffix('.metadata.json'))
-                except OSError:
-                    notes.append('metadata file not saved')
-            if chosen_cover and tempcover.is_file():
-                try:
-                    bmdfs.commit_new_file(tempcover, chosen_cover)
-                except FileExistsError:
-                    pass  # the album already has a front cover; keep it
-                except OSError:
-                    notes.append('cover not saved')
-            if notes:
-                LOG.warning('Job %s post-commit notes: %s', ident, '; '.join(notes))
-            message = _done_message(fmt, job['metadata'], match, bpm)
-            if notes:
-                message += f' ({"; ".join(notes)}.)'
+            message = _done_message(fmt, job['metadata'], match, bpm, key)
             STORE.update(ident, state='done', stage='done', percent=100,
                          message=message,
                          filename=destination.name, folder=str(destination.parent), artist=tags['artist'],
                          album=tags.get('album') or 'Singles', metadata_match=match['status'],
                          artwork_source=artwork_source, size_bytes=size)
     finally:
-        for temp in (tempout, tempjson, tempcover):
+        for temp in (tempout, tempcover):
             temp.unlink(missing_ok=True)
 
 
@@ -858,9 +838,16 @@ def preview_playlist(url):
 
 
 # ---------------------------------------------------------- diagnostics ----
-def _tool_version(path):
+# FFmpeg and FFprobe use a single dash; the other tools use two. Passing the wrong form makes
+# them exit non-zero (FFmpeg even reports a bogus status), so the dashboard called healthy tools
+# broken. Keep the flag per tool instead of assuming every program speaks the same dialect.
+_VERSION_FLAGS = {'ffmpeg': '-version', 'ffprobe': '-version'}
+
+
+def _tool_version(path, name=''):
+    flag = _VERSION_FLAGS.get((name or Path(path).stem).lower(), '--version')
     try:
-        run = subprocess.run([path, '--version'], capture_output=True, text=True, timeout=8,
+        run = subprocess.run([path, flag], capture_output=True, text=True, timeout=8,
                              errors='replace', creationflags=_flags(), env=tool_env())
         line = (run.stdout or run.stderr).splitlines()
         return run.returncode == 0, (line[0] if line else '')[:140]
@@ -896,7 +883,7 @@ def diagnostics(deep=False):
             tools[name] = {'installed': False, 'version': '', 'path': '', 'source': 'missing', 'owned': False}
             issues.append(f'{name} is missing')
             continue
-        ok, version = _tool_version(path)
+        ok, version = _tool_version(path, name)
         entry = summary['components'].get(name, {})
         info = {'installed': ok, 'version': version, 'path': path,
                 'source': 'app' if bmdfs.is_within(path, TOOLS_DIR) else 'system',

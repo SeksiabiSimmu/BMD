@@ -1,4 +1,4 @@
-# Brave Music Downloader 2.6.0 - setup script.
+# Brave Music Downloader 2.6.1 - setup script.
 #
 # The setup program (BraveMusicDownloader-Setup.exe) unpacks this file, the application archive and,
 # in the offline build, a Python archive into a private temporary folder and starts Windows
@@ -39,11 +39,17 @@ param(
     [switch]$AllowUnverified
 )
 
-$script:Version = '2.6.0'
+$script:Version = '2.6.1'
 $script:ExtensionId = 'lliokngbogdlnnjffdfgdjabpmjpobab'
 $script:StartMenuFolder = 'Brave Music Downloader'
 $script:LogFile = ''          # set by Invoke-Main; the engine gets a copy through --log-file
 $script:Echo = $false         # Console mode: log lines are also printed
+$script:Critical = $false     # the engine said the installation is being swapped in
+$script:EngineRunning = $false  # a setup engine is alive right now (the swap refusal applies then)
+$script:CloseWhenSafe = $false  # closing was refused during the swap: close as soon as it is safe
+$script:Finished = $false     # the one-operation window: the work is done, the button closes
+$script:WindowClosed = $false
+$script:CancelRequested = $false
 
 # The engine reports a category; it decides the exit code.
 $script:ExitCodes = @{ 'ok' = 0; 'failed' = 1; 'cancelled' = 2; 'damaged' = 3; 'download' = 4; 'downgrade' = 5
@@ -116,6 +122,9 @@ function Join-Parts([string]$Base, [string[]]$Parts) {
 
 function Test-Sha256([string]$Path, [string]$Expected) {
     if (-not $Expected) { return $false }
+    # Not a file (missing, or a folder): false, without an error record. What Get-FileHash does
+    # with such a path differs between the PowerShell versions; the answer does not.
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $false }
     return ((Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash -ieq $Expected)
 }
 
@@ -322,9 +331,18 @@ function Get-PythonVerification {
 
 # A working Python for the engine, in `<work folder>\python`.
 #   Install and Repair need the archive as well (the engine installs it): the bundled one, else a
-#   verified download. Uninstall and Diagnose only need an interpreter: the installed copy (no
-#   download), else the bundled one, else a verified download.
+#   verified download. Uninstall, Diagnose and Manage only need an interpreter: the installed copy
+#   (no download), else the bundled one, else a verified download.
 # Returns @{ Exe; Zip; Source; Verified; Entry }.
+# The installation manager runs several operations in one work folder, so this is called again
+# and again. What an earlier operation provided is reused when it serves this one (the file
+# python.source says where the folder came from), and replaced cleanly otherwise. A folder is
+# never copied onto an existing one: PowerShell nests it (work\python\python) and refuses as
+# soon as that exists - which ended every re-check after an install on a real PC.
+# The offline installer's Python archive lies in this folder too: the setup program unpacks it
+# under its entry name, `python`, which is a file exactly where the interpreter folder would go.
+# It is never removed here (the engine installs from it, and every later operation of the run
+# checks it again); the interpreter then takes a folder of another name.
 # .NET's own unzip instead of Expand-Archive: it needs no module (Microsoft.PowerShell.Archive
 # refused to load on a PowerShell without culture data), and the same calls exist in 5.1 and 7.
 # Existing files are overwritten, as Expand-Archive -Force does.
@@ -344,6 +362,39 @@ function Expand-Zip([string]$Zip, [string]$Target) {
     } finally { $archive.Dispose() }
 }
 
+# Removes the Python folder of the work directory. True when it is gone. A file that is briefly
+# held (an antivirus looking at what was just unpacked) is waited for; a folder that stays is not
+# an error here - the caller uses another folder and the cleanup removes the rest later.
+function Remove-PythonFolder([string]$Folder) {
+    if (-not (Test-Path -LiteralPath $Folder)) { return $true }
+    for ($attempt = 1; $attempt -le 4; $attempt++) {
+        try {
+            $item = Get-Item -LiteralPath $Folder -Force
+            if ($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) {
+                [void][System.IO.Directory]::Delete($Folder)      # the link itself, never what it points to
+            } else {
+                Remove-Item -LiteralPath $Folder -Recurse -Force -ErrorAction Stop
+            }
+        } catch { }
+        if (-not (Test-Path -LiteralPath $Folder)) { return $true }
+        Start-Sleep -Milliseconds 300
+    }
+    return -not (Test-Path -LiteralPath $Folder)
+}
+
+# A path under `Work` for a folder named `Name` that nothing has yet: `Name`, else `Name-2`,
+# `Name-3`, ... (a file of that name counts as taken).
+function Get-FreeFolder([string]$Work, [string]$Name) {
+    $number = 1
+    do {
+        $suffix = ''
+        if ($number -gt 1) { $suffix = [string]('-' + $number) }
+        $path = Join-Path $Work ($Name + $suffix)
+        $number++
+    } while (Test-Path -LiteralPath $path)
+    return $path
+}
+
 function Initialize-Python {
     param([hashtable]$Setup, [string]$PythonZip, [bool]$AllowUnverified, [scriptblock]$Report, [scriptblock]$Pump,
           [scriptblock]$SignatureChecker = {
@@ -353,48 +404,86 @@ function Initialize-Python {
                       Subject = $(if ($signature.SignerCertificate) { $signature.SignerCertificate.Subject } else { '' }) }
           })
     $entry = Get-LockComponent (Read-JsonFile (Join-Path $Setup.EngineRoot 'tools.lock.json')) 'python'
-    $target = Join-Path $Setup.Work 'python'
     $installed = Join-Parts $Setup.App @('python', 'python.exe')
     $needsArchive = $Setup.Action -eq 'Install' -or $Setup.Action -eq 'Repair'
+    $useInstalled = -not $needsArchive -and (Test-Path -LiteralPath $installed -PathType Leaf)
     $source = ''
     $zip = ''
     $verified = 'sha256'
     $pinned = [string]$entry.sha256
 
-    if (-not $needsArchive -and (Test-Path -LiteralPath $installed -PathType Leaf)) {
-        Copy-Item -LiteralPath (Join-Path $Setup.App 'python') -Destination $target -Recurse
-        if (-not (Test-Path -LiteralPath (Join-Path $target 'python.exe') -PathType Leaf)) {
-            # app\python can be a junction to the interpreter's home (a repair over a legacy
-            # install): newer PowerShell copies the junction itself - as an empty folder - so
-            # copy the contents explicitly when python.exe did not come across.
-            Get-ChildItem -LiteralPath (Join-Path $Setup.App 'python') -Force | ForEach-Object {
-                Copy-Item -LiteralPath $_.FullName -Destination $target -Recurse -Force
-            }
-        }
-        $source = 'installed'
-        Write-Log 'Using the installed Python.'
-    } else {
+    # What an earlier operation of this setup run provided: `<source>|<folder>`. The Python from
+    # the archive serves every later operation (it is the one this release ships); the installed
+    # copy only the operations that need no archive. Decided before anything is fetched.
+    $stamp = Join-Path $Setup.Work 'python.source'
+    $provided = ''
+    $folder = 'python'
+    if (Test-Path -LiteralPath $stamp -PathType Leaf) {
+        $parts = ([System.IO.File]::ReadAllText($stamp)).Trim() -split '\|', 2
+        $provided = $parts[0]
+        if ($parts.Count -gt 1 -and $parts[1]) { $folder = $parts[1] }
+    }
+    $target = Join-Path $Setup.Work $folder
+    $reusable = [bool]$provided -and (-not $needsArchive -or $provided -ne 'installed')
+    if ($reusable -and -not (Test-Path -LiteralPath (Join-Path $target 'python.exe') -PathType Leaf)) { $reusable = $false }
+
+    # The archive is needed when the engine installs from it (Install, Repair - also with a
+    # reused folder) or when the folder has to be provided and the installed copy cannot.
+    $archiveSource = ''
+    if ($needsArchive -or (-not $reusable -and -not $useInstalled)) {
         if ($PythonZip) {
+            if (-not (Test-Path -LiteralPath $PythonZip -PathType Leaf)) {
+                throw (New-SetupError 'damaged' 'The Python archive the setup program unpacked is missing.')
+            }
             # The setup program checked this archive while unpacking it; with a pinned lock it must
             # also be the version this release was built from.
             if ($pinned -and -not (Test-Sha256 $PythonZip $pinned)) {
                 throw (New-SetupError 'damaged' 'The bundled Python is not the version pinned for this release.')
             }
             $zip = $PythonZip
-            $source = 'bundled'
-            Write-Log 'Using the Python bundled in this installer.'
+            $archiveSource = 'bundled'
         } else {
             $zip = Join-Path $Setup.Work 'python-download.zip'
             Get-VerifiedDownload -Url ([string]$entry.url) -Destination $zip -Sha256 $pinned -Report $Report -Pump $Pump
-            $source = 'download'
+            $archiveSource = 'download'
         }
-        Expand-Zip -Zip $zip -Target $target
+    }
+    if ($reusable) {
+        Write-Log "Using the Python this setup provided earlier ($provided)."
+        $source = $provided
+    } else {
+        if (Test-Path -LiteralPath $target -PathType Leaf) {
+            # The bundled archive, which the setup program unpacked under its entry name `python`
+            # (see above). It stays where it is; only the interpreter moves.
+            $target = Get-FreeFolder $Setup.Work 'python'
+            Write-Log "The bundled archive ($PythonZip) lies where the interpreter folder would go; the interpreter goes into $(Split-Path -Leaf $target)."
+        } elseif (-not (Remove-PythonFolder $target)) {
+            # Still there because a program holds one of its files: leave it to the cleanup.
+            $target = Get-FreeFolder $Setup.Work 'python'
+            Write-Log 'The previous Python folder is still in use; using another one.'
+        }
+        if ($useInstalled) {
+            # The contents, not the folder: app\python may be a junction to the interpreter's
+            # home (a repair over a legacy install), and contents always copy as files.
+            $source = 'installed'
+            New-Item -ItemType Directory -Force -Path $target | Out-Null
+            Get-ChildItem -LiteralPath (Join-Path $Setup.App 'python') -Force | ForEach-Object {
+                Copy-Item -LiteralPath $_.FullName -Destination $target -Recurse -Force
+            }
+            Write-Log 'Using the installed Python.'
+        } else {
+            $source = $archiveSource
+            Expand-Zip -Zip $zip -Target $target
+            if ($source -eq 'bundled') { Write-Log 'Using the Python bundled in this installer.' }
+            else { Write-Log 'Using the downloaded Python.' }
+        }
+        [System.IO.File]::WriteAllText($stamp, ($source + '|' + (Split-Path -Leaf $target)), (New-Object System.Text.UTF8Encoding $false))
     }
     $exe = Join-Path $target 'python.exe'
     if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) {
         throw (New-SetupError 'failed' 'The Python archive could not be unpacked (python.exe is missing).')
     }
-    if ($source -ne 'installed' -and -not $pinned) {
+    if ($zip -and -not $pinned) {
         $verified = Get-PythonVerification -PythonExe $exe -Entry $entry -AllowUnverified $AllowUnverified -SignatureChecker $SignatureChecker
     }
     return @{ Exe = $exe; Zip = $zip; Source = $source; Verified = $verified; Entry = $entry }
@@ -412,6 +501,12 @@ function Start-Engine {
     $info.CreateNoWindow = $true              # no console window, whatever mode setup runs in
     $info.RedirectStandardError = $true       # normally empty; when it is not, it is the
     $info.RedirectStandardOutput = $true      # fastest way to the real problem
+    # The engine writes UTF-8 and setup reads UTF-8. Without this the engine wrote its console
+    # code page, and every ellipsis it printed ended up as a wrong letter in the log.
+    # PYTHONIOENCODING makes Python write UTF-8 to a pipe (the progress file was always UTF-8).
+    $info.StandardOutputEncoding = [System.Text.Encoding]::UTF8
+    $info.StandardErrorEncoding = [System.Text.Encoding]::UTF8
+    $info.EnvironmentVariables['PYTHONIOENCODING'] = 'utf-8'
     $process = New-Object System.Diagnostics.Process
     $process.StartInfo = $info
     try {
@@ -419,18 +514,27 @@ function Start-Engine {
     } catch {
         throw (New-SetupError 'failed' "The setup engine could not be started ($($_.Exception.Message)).")
     }
+    # Both pipes are read from the first moment, each on a thread of its own. Read only after
+    # the exit (as before), an engine that says more than a pipe holds waits for a reader that
+    # never comes - and setup waits for the engine.
+    Add-Member -InputObject $process -NotePropertyName OutputText -NotePropertyValue ($process.StandardOutput.ReadToEndAsync())
+    Add-Member -InputObject $process -NotePropertyName ErrorText -NotePropertyValue ($process.StandardError.ReadToEndAsync())
     return $process
 }
 
 # Everything the engine printed on its own streams - for the log and for a failed run's
-# details. Called after the engine has exited, so reading cannot deadlock a writing child.
+# details. Called after the engine has exited. A read that has not ended five seconds later
+# belongs to a handle some child of the engine kept open; it is not waited for.
 function Get-EngineOutput($Process) {
     $lines = @()
-    try {
-        foreach ($text in @($Process.StandardOutput.ReadToEnd(), $Process.StandardError.ReadToEnd())) {
-            if ($text -and $text.Trim()) { $lines += @($text.Trim() -split "`r?`n" | Where-Object { $_ -ne '' }) }
-        }
-    } catch { }
+    foreach ($task in @($Process.OutputText, $Process.ErrorText)) {
+        if ($null -eq $task) { continue }
+        try {
+            if (-not $task.Wait(5000)) { continue }
+            $text = $task.Result
+        } catch { continue }
+        if ($text -and $text.Trim()) { $lines += @($text.Trim() -split "`r?`n" | Where-Object { $_ -ne '' }) }
+    }
     return $lines
 }
 
@@ -494,16 +598,27 @@ function Invoke-EngineRun {
     $process = Start-Engine -Python $Setup.Python.Exe -Arguments $full -Folder $Setup.Work
     $cursor = New-LineCursor $progress
     $showing = $true
-    while (-not $process.HasExited) {
-        if ($showing) {
-            # A failing display must not leave the engine running on its own: it is only switched off.
-            try { foreach ($event in (Read-ProgressEvents $cursor)) { & $Report $event } }
-            catch { $showing = $false; Write-Log "The progress display stopped: $($_.Exception.Message)" }
+    $script:EngineRunning = $true
+    try {
+        while (-not $process.HasExited) {
+            if ($showing) {
+                # A failing display must not leave the engine running on its own: it is only switched off.
+                try { foreach ($event in (Read-ProgressEvents $cursor)) { & $Report $event } }
+                catch { $showing = $false; Write-Log "The progress display stopped: $($_.Exception.Message)" }
+            }
+            if ($script:CancelRequested -and -not (Test-Path -LiteralPath $cancel)) {
+                New-Item -ItemType File -Path $cancel -Force | Out-Null     # the engine stops at its next safe point
+            }
+            try { & $Pump } catch { Start-Sleep -Milliseconds 250 }
         }
-        if ($script:CancelRequested -and -not (Test-Path -LiteralPath $cancel)) {
-            New-Item -ItemType File -Path $cancel -Force | Out-Null     # the engine stops at its next safe point
-        }
-        try { & $Pump } catch { Start-Sleep -Milliseconds 250 }
+    } finally {
+        # With the engine gone nothing is being swapped in, whatever phase it was in last: the
+        # window may close again (the manager used to keep the refusal from the install's last
+        # phase, and could then never be closed). The encoding var does not leak into anything
+        # else this script starts afterwards.
+        $script:EngineRunning = $false
+        $script:Critical = $false
+        Remove-Item Env:PYTHONIOENCODING -ErrorAction SilentlyContinue
     }
     $process.WaitForExit()
     # What was written since the last poll, or everything if the engine ended before the first one.
@@ -532,7 +647,18 @@ function Invoke-EngineRun {
 
 # ---- what is shown at the end -----------------------------------------------------------
 
-function Get-ExtensionSteps([string]$ExtensionFolder, [bool]$OnClipboard) {
+function Get-ExtensionSteps([string]$ExtensionFolder, [bool]$OnClipboard, [switch]$Brief) {
+    if ($Brief) {
+        # The installation manager shows them under its status table: few lines, the path on its own.
+        $where = ''
+        if ($OnClipboard) { $where = ' (it just opened in Explorer; its path is on your clipboard)' }
+        return @('Finish in Brave:',
+                 '  1. Open brave://extensions and turn on Developer mode (upper right).',
+                 "  2. Click Load unpacked and select the extension folder${where}:",
+                 "     $ExtensionFolder",
+                 '     If the extension is already loaded, click its reload arrow instead.',
+                 '  3. Open the extension, choose Full dashboard > Diagnostics, and press Run checks.')
+    }
     $lines = @('Finish in Brave:', '  1. Open brave://extensions.', '  2. Turn on Developer mode (upper right).')
     if ($OnClipboard) { $lines += '  3. Click Load unpacked and select this folder (it just opened in Explorer; its path is also on your clipboard):' }
     else { $lines += '  3. Click Load unpacked and select this folder (it just opened in Explorer):' }
@@ -691,7 +817,7 @@ function Invoke-SetupWork {
             if ($null -eq $Setup.ManageReport) {
                 $engineTail = ''
                 if ($run.EngineOutput) { $engineTail = ' Engine said: ' + (@($run.EngineOutput) -join ' | ') }
-                throw (New-SetupError 'failed' ('The status report was not written (engine exit 0). Debug: ' + $script:ManageDebug + $engineTail))
+                throw (New-SetupError 'failed' ("The status report was not written (engine exit 0) to $reportPath." + $engineTail))
             }
             $Setup.Outcome = @{ Kind = 'Managed'; Code = 0; Lines = @() }
             return 0
@@ -862,21 +988,26 @@ $script:WindowXaml = @'
       <TextBlock x:Name="Status" TextWrapping="Wrap" FontSize="15" Text="Preparing setup..." />
       <TextBlock x:Name="Detail" TextWrapping="Wrap" Style="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0" Text="" />
     </StackPanel>
-    <StackPanel x:Name="ManagerPanel" Grid.Row="2" Visibility="Collapsed">
-      <TextBlock x:Name="ManagerHeadline" FontSize="14" FontWeight="SemiBold" Text="Checking the installation..." TextWrapping="Wrap" />
-      <ScrollViewer MaxHeight="180" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
-        <StackPanel x:Name="ManagerRows" />
-      </ScrollViewer>
-      <TextBlock x:Name="ManagerHint" Style="{StaticResource Muted}" FontSize="11" Margin="0,8,0,0" Text="" TextWrapping="Wrap" />
-    </StackPanel>
+    <ScrollViewer x:Name="ManagerPanel" Grid.Row="2" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="0,0,0,4">
+        <TextBlock x:Name="ManagerHeadline" FontSize="14" FontWeight="SemiBold" Text="Checking the installation..." TextWrapping="Wrap" />
+        <TextBlock x:Name="ManagerNote" FontSize="12" Margin="0,6,0,0" Text="" TextWrapping="Wrap" Visibility="Collapsed" />
+        <ScrollViewer MaxHeight="180" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
+          <StackPanel x:Name="ManagerRows" />
+        </ScrollViewer>
+        <TextBlock x:Name="ManagerHint" Style="{StaticResource Muted}" FontSize="11" Margin="0,8,0,0" Text="" TextWrapping="Wrap" />
+      </StackPanel>
+    </ScrollViewer>
     <TextBox x:Name="Details" Grid.Row="2" Visibility="Collapsed" IsReadOnly="True" TextWrapping="Wrap"
              BorderThickness="0" FontFamily="Segoe UI" FontSize="13" VerticalScrollBarVisibility="Auto"
              Foreground="#FF202124" Background="Transparent" />
     <ProgressBar x:Name="Bar" Grid.Row="3" Height="20" Margin="0,14,0,0" Minimum="0" Maximum="100" IsIndeterminate="True" />
     <StackPanel x:Name="ManagerActions" Grid.Row="4" Orientation="Horizontal" Visibility="Collapsed">
       <Button x:Name="ManagerInstall" Content="Install" MinWidth="110" Height="30" FontWeight="SemiBold" />
-      <Button x:Name="ManagerRepair" Content="Repair" MinWidth="110" Height="30" Margin="8,0,0,0" />
-      <Button x:Name="ManagerUninstall" Content="Uninstall" MinWidth="110" Height="30" Margin="8,0,0,0" />
+      <Button x:Name="ManagerRecheck" Content="Re-check" MinWidth="92" Height="30" Margin="8,0,0,0" />
+      <Button x:Name="ManagerRepair" Content="Repair" MinWidth="92" Height="30" Margin="8,0,0,0" />
+      <Button x:Name="ManagerUninstall" Content="Uninstall" MinWidth="100" Height="30" Margin="8,0,0,0" />
+      <Button x:Name="ManagerOpenBrave" Content="Open Brave" MinWidth="100" Height="30" Margin="8,0,0,0" Visibility="Collapsed" />
     </StackPanel>
     <StackPanel x:Name="OperationButtons" Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
       <Button x:Name="Secondary" Content="Copy folder" Visibility="Collapsed" />
@@ -914,11 +1045,18 @@ function Show-ProgressEvent($Event, $Controls) {
     }
 }
 
-# The user tries to close the window. While the installation is being swapped in that is refused
-# (the button is disabled for the same phase); at any other time it is a cancel.
-function Set-WindowCloseRequest($EventArgs) {
-    if ($script:Critical -and -not $script:Finished) { $EventArgs.Cancel = $true }
-    else { $script:CancelRequested = $true }
+# The user tries to close the window. While the installation is being swapped in that is
+# refused (the button is disabled for the same phase) - but only while the engine that does it
+# is actually running. The wish is remembered: the window closes by itself as soon as the
+# engine has stopped. At any other time closing is a cancel.
+# (It used to be refused on the phase flag alone. The manager never cleared that flag, so after
+# an install or a repair its window could not be closed at all.)
+function Set-WindowCloseRequest($EventArgs, $Controls) {
+    if ($script:Critical -and $script:EngineRunning) {
+        $EventArgs.Cancel = $true
+        $script:CloseWhenSafe = $true
+        if ($Controls) { $Controls.Status.Text = 'Finishing - the window closes by itself as soon as the installation can be left.' }
+    } else { $script:CancelRequested = $true }
 }
 
 # The one button: Cancel while setup runs; Close, opening Brave first, when it is done.
@@ -962,41 +1100,80 @@ function Set-ResultControls($Setup, $Controls) {
 
 # ---- the installation manager ------------------------------------------------------------
 
-# Checking state: the table is cleared, the actions are unavailable, and the previous
-# operation's result ($Note) stays visible above the hint until the new status arrives.
-function Show-ManagerChecking($Controls, [string]$Note) {
+# Names of the running programs (lower case), for the question whether Brave is open.
+function Get-RunningPrograms {
+    return @(Get-Process -ErrorAction SilentlyContinue | ForEach-Object { ([string]$_.ProcessName).ToLowerInvariant() } |
+             Where-Object { $_ })
+}
+
+function Test-BraveRunning($Running = (Get-RunningPrograms)) {
+    return (@($Running) -contains 'brave')
+}
+
+# Asked before an install or a repair while Brave is open: Brave may keep the files of this
+# program open, and after an update the extension has to be reloaded in Brave anyway. Found on
+# a real PC: the first attempt waited a minute, then failed with "Files are in use".
+function Confirm-BraveClosed {
+    $text = "Brave is open. Brave may keep the files of this program open, so they cannot be replaced - and after an update the extension has to be reloaded in Brave anyway.`n`nClose Brave completely (also check the system tray), then click Yes. No goes back without changing anything."
+    return ([System.Windows.MessageBox]::Show($text, 'Brave is still open', 'YesNo', 'Warning') -eq 'Yes')
+}
+
+# The manager shows its table (not the progress panel): the three table states start here.
+function Show-ManagerPanel($Controls) {
     $Controls.ManagerPanel.Visibility = 'Visible'
     $Controls.ManagerActions.Visibility = 'Visible'
     $Controls.OperationButtons.Visibility = 'Collapsed'
     $Controls.ProgressPanel.Visibility = 'Collapsed'
     $Controls.Bar.Visibility = 'Collapsed'
+}
+
+# Headline and note. With the outcome of an operation ($Lines, its headline first) that is what
+# happened, colored by how it ended, and the rest - the reason of a failure, the steps in Brave
+# after an install - is the note between the headline and the table. Without it the report's own
+# headline stands there.
+function Set-ManagerHeadline($Controls, $Lines, [string]$Kind, [string]$Headline, [string]$Color, $Brush) {
+    $summary = @($Lines | Where-Object { $_ })
+    if ($summary.Count) {
+        $Headline = [string]$summary[0]
+        $Color = switch ($Kind) { 'Installed' { '#FF1E8E3E' } 'Removed' { '#FF1E8E3E' } default { '#FFD93025' } }
+    }
+    $Controls.ManagerHeadline.Text = $Headline
+    $Controls.ManagerHeadline.Foreground = $Brush.ConvertFromString($Color)
+    $rest = @($summary | Select-Object -Skip 1)
+    $Controls.ManagerNote.Text = ($rest -join "`n")
+    if ($rest.Count) { $Controls.ManagerNote.Visibility = 'Visible' }
+    else { $Controls.ManagerNote.Visibility = 'Collapsed' }
+}
+
+# Checking state: the table is cleared, the actions are unavailable, and the previous
+# operation's summary ($Lines) stays visible until the new status arrives.
+function Show-ManagerChecking($Controls, [string]$Note, $Lines) {
+    Show-ManagerPanel $Controls
     $Controls.ManagerRows.Children.Clear()
     $Controls.ManagerHeadline.ClearValue([System.Windows.Controls.TextBlock]::ForegroundProperty)
     $Controls.ManagerHeadline.Text = 'Checking the installation...'
-    $Controls.ManagerHint.Text = [string]$Note
-    foreach ($name in 'ManagerInstall', 'ManagerRepair', 'ManagerUninstall') {
-        $Controls.$name.IsEnabled = $false
-    }
+    $Controls.ManagerNote.Visibility = 'Collapsed'
+    $Controls.ManagerNote.Text = ''
+    $text = (@($Lines | Where-Object { $_ }) -join "`n").Trim()
+    if ($Note) { if ($text) { $text += "`n" }; $text += $Note }
+    $Controls.ManagerHint.Text = $text
+    foreach ($name in 'ManagerInstall', 'ManagerRepair', 'ManagerUninstall', 'ManagerRecheck') { $Controls.$name.IsEnabled = $false }
 }
 
 # The status table: one colored line per component, headline colored by overall state,
 # buttons enabled for what the state allows. Install always stays available: it completes,
 # updates, or re-checks without touching healthy components. Color strings carry the '#':
 # WPF's BrushConverter rejects bare hex ("Token is not valid") under Windows PowerShell 5.1.
-function Show-ManageStatus($Controls, $Report, [string]$Note) {
-    $Controls.ManagerPanel.Visibility = 'Visible'
-    $Controls.ManagerActions.Visibility = 'Visible'
-    $Controls.OperationButtons.Visibility = 'Collapsed'
-    $Controls.ProgressPanel.Visibility = 'Collapsed'
-    $Controls.Bar.Visibility = 'Collapsed'
+# `BraveOpen` adds the advice to close Brave first to the hint.
+function Show-ManageStatus($Controls, $Report, [string]$Note, $Lines, [string]$Kind = '', [bool]$BraveOpen = $false) {
+    Show-ManagerPanel $Controls
     $Controls.ManagerRows.Children.Clear()
     $colors = @{ ok = '#FF1E8E3E'; warn = '#FFB06000'; missing = '#FFD93025'; broken = '#FFD93025'; na = '#FF5F6368' }
     $marks = @{ ok = '[+]'; warn = '[!]'; missing = '[x]'; broken = '[x]'; na = '[ ]' }
     $brush = New-Object System.Windows.Media.BrushConverter
     $overall = [string]$Report.overall
     $headlineColor = switch ($overall) { 'ok' { '#FF1E8E3E' } 'update' { '#FFB06000' } 'repair' { '#FFD93025' } default { '#FF202124' } }
-    $Controls.ManagerHeadline.Text = [string]$Report.headline
-    $Controls.ManagerHeadline.Foreground = $brush.ConvertFromString($headlineColor)
+    Set-ManagerHeadline $Controls $Lines $Kind ([string]$Report.headline) $headlineColor $brush
     foreach ($component in @($Report.components)) {
         $state = [string]$component.state
         $row = New-Object System.Windows.Controls.TextBlock
@@ -1006,13 +1183,17 @@ function Show-ManageStatus($Controls, $Report, [string]$Note) {
         $row.Margin = '0,2,0,2'
         $row.FontSize = 12
         if ($colors.ContainsKey($state)) { $row.Foreground = $brush.ConvertFromString($colors[$state]) }
-        $Controls.ManagerRows.Children.Add($row)
+        [void]$Controls.ManagerRows.Children.Add($row)      # Add answers with the row number: not a result
     }
     $Controls.ManagerInstall.IsEnabled = $true
     $Controls.ManagerInstall.Content = switch ($overall) { 'update' { 'Install update' } default { 'Install' } }
     $Controls.ManagerRepair.IsEnabled = ($overall -ne 'not-installed')
     $Controls.ManagerUninstall.IsEnabled = ($overall -ne 'not-installed')
+    $Controls.ManagerRecheck.IsEnabled = $true
+    if ($Kind -eq 'Installed') { $Controls.ManagerOpenBrave.Visibility = 'Visible' }
+    else { $Controls.ManagerOpenBrave.Visibility = 'Collapsed' }
     $hint = [string]$Note
+    if ($BraveOpen -and $overall -ne 'not-installed') { $hint += ' Brave is open: close it completely before you install or repair.' }
     $hint += switch ($overall) {
         'not-installed' { ' Install installs everything this product needs.' }
         'ok' { ' Nothing needs doing. Repair re-checks and fixes; Uninstall removes the program (your music and history are kept).' }
@@ -1020,6 +1201,26 @@ function Show-ManageStatus($Controls, $Report, [string]$Note) {
         default { ' Repair fixes the marked components; your music, settings and history are kept.' }
     }
     $Controls.ManagerHint.Text = $hint
+}
+
+# The engine could not assess the installation. The assessment is read-only, so nothing was
+# changed by it; the reason (from the outcome) and the log are shown, not just an advice to
+# run a console.
+function Show-ManagerUnavailable($Controls, $Outcome) {
+    Show-ManagerPanel $Controls
+    $Controls.ManagerRows.Children.Clear()
+    $brush = New-Object System.Windows.Media.BrushConverter
+    $reason = @()
+    if ($Outcome) { $reason = @($Outcome.Lines | Select-Object -Skip 1 | Where-Object { $_ }) }
+    Set-ManagerHeadline $Controls (@('The status check did not complete. The installation was not changed by this check.') + $reason) `
+        'Failed' '' '' $brush
+    $Controls.ManagerInstall.IsEnabled = $true
+    $Controls.ManagerInstall.Content = 'Install'
+    $Controls.ManagerRepair.IsEnabled = $false
+    $Controls.ManagerUninstall.IsEnabled = $false
+    $Controls.ManagerRecheck.IsEnabled = $true
+    $Controls.ManagerOpenBrave.Visibility = 'Collapsed'
+    $Controls.ManagerHint.Text = 'Re-check tries again. To install without this window, run Setup.exe with /CONSOLE; it shows the details as text.'
 }
 
 # Operation state: the manager gives way to the progress panel (with its Cancel button).
@@ -1045,59 +1246,80 @@ function Confirm-Uninstall([string]$Version) {
 }
 
 # The manager loop: assess, show the component table, run the chosen operation, assess again.
-# Read-only until the user picks an action; the window stays open for repeated operations, and
-# the previous operation's summary stays visible above the fresh status.
+# Read-only until the user picks an action; the window stays open for repeated operations.
+# What an operation ended with - "Updated 2.5.0 -> 2.6.1." and the steps in Brave, or the reason
+# it failed - is the headline and the note above the fresh status, until the next re-check.
+# (The note used to be dropped when the status arrived: after a successful install nothing said
+# what to do in Brave, after a failed one nothing said why.)
 function Invoke-ManagerLoop([hashtable]$Setup, $Window, $Controls, [scriptblock]$Report, [scriptblock]$Pump) {
     $lastCode = 0
-    $note = ''
+    $summary = @()                  # the lines of the last operation's outcome, headline first
+    $kind = ''                      # its kind: Installed, Removed, Failed, Nothing
     while (-not $script:WindowClosed) {
-        Show-ManagerChecking -Controls $Controls -Note $note
+        Show-ManagerChecking -Controls $Controls -Note '' -Lines $summary
         $Setup.Action = 'Manage'
         $Setup.Outcome = $null
         $Setup.ManageReport = $null
+        $braveOpen = Test-BraveRunning
         [void](Invoke-SetupWork -Setup $Setup -Report { param($event) } -Pump $Pump)
-        $note = ''
+        if ($script:CloseWhenSafe) { break }
         if ($null -eq $Setup.ManageReport) {
-            $Controls.ManagerHeadline.Text = 'The status check did not complete.'
-            $Controls.ManagerRows.Children.Clear()
-            $Controls.ManagerHint.Text = 'Run Setup.exe again; if it keeps failing, run it with /CONSOLE for details.'
-            $Controls.ManagerInstall.IsEnabled = $true
-            $Controls.ManagerRepair.IsEnabled = $false
-            $Controls.ManagerUninstall.IsEnabled = $false
+            Show-ManagerUnavailable -Controls $Controls -Outcome $Setup.Outcome
         } else {
-            Show-ManageStatus -Controls $Controls -Report $Setup.ManageReport -Note ''
+            Show-ManageStatus -Controls $Controls -Report $Setup.ManageReport -Note '' -Lines $summary -Kind $kind -BraveOpen $braveOpen
+            if ($kind -eq 'Installed' -and -not $Setup.Browser) { $Controls.ManagerOpenBrave.Content = 'Open folder' }
         }
-        while (-not $script:WindowClosed -and -not $script:ManagerAction) { & $Pump }
+        $summary = @()
+        $kind = ''
+        $script:ManagerAction = ''
+        while (-not $script:WindowClosed -and -not $script:ManagerAction) {
+            & $Pump
+            if ($script:ManagerAction -eq 'OpenBrave') {
+                # The two windows of the last step again; no new assessment for that.
+                $script:ManagerAction = ''
+                Open-InstallHelp -Browser $Setup.Browser -Folder $Setup.ExtensionFolder
+            }
+        }
         if ($script:WindowClosed) { break }
         $action = $script:ManagerAction
         $script:ManagerAction = ''
+        if ($action -eq 'Recheck') { continue }
+        $installed = [string]$Setup.ManageReport.overall -ne 'not-installed'
         if ($action -eq 'Uninstall' -and -not (Confirm-Uninstall [string]$Setup.ManageReport.installed_version)) { continue }
+        if ($action -ne 'Uninstall' -and $installed -and (Test-BraveRunning) -and -not (Confirm-BraveClosed)) { continue }
         Show-ManagerOperation -Controls $Controls -Action $action
         $Setup.Action = $action
         $Setup.Outcome = $null
         $lastCode = Invoke-SetupWork -Setup $Setup -Report $Report -Pump $Pump
-        if ($Setup.Outcome -and @($Setup.Outcome.Lines).Count) {
-            $note = [string]$Setup.Outcome.Lines[0]
-            if ($Setup.Outcome.Kind -eq 'Removed') { $note += ' ' + [string]$Setup.Outcome.Lines[-1] }
+        if ($script:CloseWhenSafe) { break }
+        if ($Setup.Outcome) {
+            $kind = [string]$Setup.Outcome.Kind
+            $summary = @($Setup.Outcome.Lines | Where-Object { $_ })
+            if ($kind -eq 'Installed' -and $action -eq 'Install') {
+                # The one step left to the user, with the two windows that go with it (as after
+                # an installation without the manager): Brave's extension page and the folder.
+                Open-InstallHelp -Browser $Setup.Browser -Folder $Setup.ExtensionFolder
+            }
         }
+    }
+    if ($script:CloseWhenSafe) {
+        # Asked for during the last critical phase: now, with the engine gone, it is safe.
+        $script:CloseWhenSafe = $false
+        $Window.Close()
     }
     return $lastCode
 }
 
-# The window is driven by one loop: each round processes the window's messages (so it repaints and
-# reacts to clicks) and then does a bit of waiting for the engine. It cannot run anywhere but on
-# Windows; WINDOWS_QA.md lists what to look at. What the handlers decide is in the functions above.
-# Manage mode replaces the single operation with the manager loop: assess, offer Install, Repair
-# and Uninstall, run the chosen one, assess again - for as long as the window is open.
-function Invoke-Gui {
-    param([hashtable]$Setup)
-    $script:Critical = $false          # the installation is being swapped in: no cancel, no close
-    $script:Finished = $false
-    $script:WindowClosed = $false
-    $script:CancelRequested = $false
-    $script:BrowserToOpen = ''
-    $script:FolderToCopy = ''
-    $script:ManagerAction = ''
+# One round of waiting for the engine: the window's messages are processed (it repaints and
+# reacts to clicks), then a short pause.
+function Invoke-WindowPump($Window) {
+    $Window.Dispatcher.Invoke([Action] { }, [System.Windows.Threading.DispatcherPriority]::ApplicationIdle)
+    Start-Sleep -Milliseconds 20
+}
+
+# The window and its handlers. It cannot run anywhere but on Windows. What the handlers
+# decide is in the functions above.
+function New-SetupWindow([hashtable]$Setup) {
     try {
         Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
         [xml]$xaml = $script:WindowXaml
@@ -1105,12 +1327,13 @@ function Invoke-Gui {
     } catch {
         Write-Log "The setup window could not be created: $($_.Exception.Message)"
         Show-ErrorMessage 'Brave Music Downloader Setup' ("The setup window could not be shown ($($_.Exception.Message)).`n`nRun setup again with /CONSOLE, or install silently with /S.")
-        return 1
+        return $null
     }
     $controls = @{}
     foreach ($name in 'Subheading', 'ProgressPanel', 'Status', 'Detail', 'Details', 'Bar', 'Secondary', 'Primary',
-                       'ManagerPanel', 'ManagerHeadline', 'ManagerRows', 'ManagerHint', 'ManagerActions',
-                       'ManagerInstall', 'ManagerRepair', 'ManagerUninstall', 'OperationButtons') {
+                       'ManagerPanel', 'ManagerHeadline', 'ManagerNote', 'ManagerRows', 'ManagerHint', 'ManagerActions',
+                       'ManagerInstall', 'ManagerRepair', 'ManagerUninstall', 'ManagerRecheck', 'ManagerOpenBrave',
+                       'OperationButtons') {
         $controls[$name] = $window.FindName($name)
     }
     $controls.Subheading.Text = "Setup $script:Version"
@@ -1124,29 +1347,65 @@ function Invoke-Gui {
             $stream.Close()
         } catch { }                   # the icon is decoration
     }
+    if ($Setup.Action -eq 'Manage') {
+        # The manager shows the component table and, after an operation, what it ended with (for
+        # an install: the steps in Brave): taller than the one-operation window and never taller
+        # than the screen - the panel scrolls where even that is not enough.
+        $window.Height = [Math]::Min(600, [System.Windows.SystemParameters]::WorkArea.Height - 40)
+    }
 
     # An event handler's arguments are in $args ($_ is not set there). The handlers only hand over
     # to the functions above, which need no window and are tested in tests/ps.
-    $window.Add_Closing({ Set-WindowCloseRequest $args[1] })
+    $window.Add_Closing({ Set-WindowCloseRequest $args[1] $controls })
     $window.Add_Closed({ $script:WindowClosed = $true })
     $controls.Primary.Add_Click({ Invoke-PrimaryClick -Window $window -Controls $controls })
     $controls.Secondary.Add_Click({ Copy-FolderToClipboard -Folder $script:FolderToCopy -Button $controls.Secondary })
     $controls.ManagerInstall.Add_Click({ $script:ManagerAction = 'Install' })
     $controls.ManagerRepair.Add_Click({ $script:ManagerAction = 'Repair' })
     $controls.ManagerUninstall.Add_Click({ $script:ManagerAction = 'Uninstall' })
+    $controls.ManagerRecheck.Add_Click({ $script:ManagerAction = 'Recheck' })
+    $controls.ManagerOpenBrave.Add_Click({ $script:ManagerAction = 'OpenBrave' })
+    return @{ Window = $window; Controls = $controls }
+}
 
-    $pump = {
-        $window.Dispatcher.Invoke([Action] { }, [System.Windows.Threading.DispatcherPriority]::ApplicationIdle)
-        Start-Sleep -Milliseconds 20
-    }
+# The window is driven by one loop: each round pumps the window and then does a bit of waiting
+# for the engine. Manage mode replaces the single operation with the manager loop: assess, offer
+# Install, Repair and Uninstall, run the chosen one, assess again - for as long as the window
+# is open.
+function Invoke-Gui {
+    param([hashtable]$Setup)
+    $script:Critical = $false          # the installation is being swapped in: no cancel, no close
+    $script:Finished = $false
+    $script:WindowClosed = $false
+    $script:CancelRequested = $false
+    $script:EngineRunning = $false
+    $script:CloseWhenSafe = $false
+    $script:BrowserToOpen = ''
+    $script:FolderToCopy = ''
+    $script:ManagerAction = ''
+    $view = New-SetupWindow -Setup $Setup
+    if ($null -eq $view) { return 1 }
+    $window = $view.Window
+    $controls = $view.Controls
+    $pump = { Invoke-WindowPump $window }
     $report = { param($event) Show-ProgressEvent -Event $event -Controls $controls }
 
     $window.Show()
     & $pump
     if ($Setup.Action -eq 'Manage') {
-        return (Invoke-ManagerLoop -Setup $Setup -Window $window -Controls $controls -Report $report -Pump $pump)
+        # The loop's last output is its exit code; nothing a display puts out may be taken for
+        # it. (The released manager returned the table's row numbers in front of it, and a
+        # failed last operation then ended with exit code 0.)
+        $last = @((Invoke-ManagerLoop -Setup $Setup -Window $window -Controls $controls -Report $report -Pump $pump))
+        return [int]$last[-1]
     }
     $code = Invoke-SetupWork -Setup $Setup -Report $report -Pump $pump
+    if ($script:CloseWhenSafe) {
+        # Closing was asked for during the last critical phase and refused; nothing runs now.
+        $script:CloseWhenSafe = $false
+        $window.Close()
+        return $code
+    }
     $script:Finished = $true
     Set-ResultControls -Setup $Setup -Controls $controls
     while (-not $script:WindowClosed) { & $pump }

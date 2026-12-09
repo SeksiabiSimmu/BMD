@@ -8,7 +8,6 @@ import stat
 import subprocess
 import sys
 import textwrap
-import threading
 import time
 import unittest
 import urllib.error
@@ -17,7 +16,7 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-from support import ROOT, tmpdir
+from support import ROOT, make_link, tmpdir
 from installer_support import (EXT_ID, Server, fake_components, make_payload, sha, tree_snapshot, zip_bytes)
 
 import bmdfs
@@ -40,8 +39,9 @@ class FsSafetyTests(unittest.TestCase):
         inner = self.box / 'a' / 'b'
         inner.mkdir(parents=True)
         (inner / 'f.txt').write_text('x')
-        os.symlink(self.outside, self.box / 'a' / 'escape')
-        os.symlink(self.outside / 'precious.txt', self.box / 'a' / 'filelink')
+        make_link(self.outside, self.box / 'a' / 'escape')
+        if os.name != 'nt':       # a file link needs Developer Mode, which is unavailable here
+            os.symlink(self.outside / 'precious.txt', self.box / 'a' / 'filelink')
         bmdfs.safe_rmtree(self.box / 'a', self.box)
         self.assertFalse((self.box / 'a').exists())
         self.assertEqual((self.outside / 'precious.txt').read_text(), 'keep')
@@ -55,7 +55,7 @@ class FsSafetyTests(unittest.TestCase):
             bmdfs.safe_rmtree(self.box / '..' / 'outside', self.box)
         with self.assertRaises(bmdfs.BoundaryError):
             bmdfs.safe_unlink(self.outside / 'precious.txt', self.box)
-        os.symlink(self.outside, self.box / 'jump')
+        make_link(self.outside, self.box / 'jump')
         with self.assertRaises(bmdfs.BoundaryError):
             bmdfs.safe_unlink(self.box / 'jump' / 'precious.txt', self.box)
         self.assertTrue((self.outside / 'precious.txt').exists())
@@ -67,8 +67,8 @@ class FsSafetyTests(unittest.TestCase):
         weird = self.box / stem / 'sub . folder'
         weird.mkdir(parents=True)
         (weird / 'f ü.txt').write_text('x')
-        os.symlink(self.box / stem, weird / 'loop')          # a link back up the tree
-        os.symlink(self.outside, weird / 'to outside')
+        make_link(self.box / stem, weird / 'loop')          # a link back up the tree
+        make_link(self.outside, weird / 'to outside')
         bmdfs.safe_rmtree(self.box / stem, self.box)
         self.assertFalse((self.box / stem).exists())
         self.assertEqual((self.outside / 'precious.txt').read_text(), 'keep')
@@ -84,7 +84,7 @@ class FsSafetyTests(unittest.TestCase):
         self.assertTrue((self.tmp / 'box sibling').exists())
 
     def test_top_level_symlink_is_unlinked_not_followed(self):
-        os.symlink(self.outside, self.box / 'link')
+        make_link(self.outside, self.box / 'link')
         bmdfs.safe_rmtree(self.box / 'link', self.box)
         self.assertFalse(os.path.lexists(self.box / 'link'))
         self.assertTrue((self.outside / 'precious.txt').exists())
@@ -393,14 +393,14 @@ class HostRoundTripTests(unittest.TestCase):
     def test_the_real_native_host_answers_a_health_request(self):
         host = ROOT / 'app' / 'helper' / 'native_host.py'
         data = ic.native_roundtrip([sys.executable, str(host)], env=self.env)
-        self.assertEqual(data['version'], '2.6.0')
+        self.assertEqual(data['version'], '2.6.1')
         self.assertTrue((self.tmp / 'data' / 'queue.sqlite3').exists())
 
     def test_a_launcher_that_only_forwards_input_when_stdin_closes_is_detected(self):
         # Reproduces the real bug: requests sat in a 4 KB buffer until the browser closed stdin.
         command = script(self.tmp, 'buffered.py', REPLY_PRELUDE + """
 sys.stdin.buffer.read()            # waits for EOF before doing anything
-reply({'id': 1, 'ok': True, 'data': {'version': '2.6.0'}})
+reply({'id': 1, 'ok': True, 'data': {'version': '2.6.1'}})
 """)
         with self.assertRaisesRegex(ic.InstallError, 'stayed open'):
             ic.native_roundtrip(command, env=self.env, timeout=1)
@@ -566,7 +566,7 @@ class BusyFolderTests(InstallBase):
 
         def fake(command, env=None, **kw):
             seen['env'] = env
-            return {'version': '2.6.0', 'output': 'x'}
+            return {'version': '2.6.1', 'output': 'x'}
 
         with mock.patch.object(ic, 'native_roundtrip', fake):
             ic.default_host_check(self.layout)
@@ -587,7 +587,7 @@ class HelperStaysOutOfSetupsWayTests(unittest.TestCase):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def runs(self, env=None):
-        return ic.native_roundtrip(self.host, env=env or self.env, timeout=30)['version'] == '2.6.0'
+        return ic.native_roundtrip(self.host, env=env or self.env, timeout=30)['version'] == '2.6.1'
 
     def test_pid_alive_never_signals_and_handles_nonsense(self):
         self.assertTrue(ic.bmdfs.pid_alive(os.getpid()))
@@ -628,7 +628,7 @@ class InstallTests(InstallBase):
         self.assertEqual(self.leftovers(), [])
         self.assertFalse(self.layout.downloads.exists())
         saved = json.loads(self.layout.manifest.read_text())
-        self.assertEqual(saved['version'], '2.6.0')
+        self.assertEqual(saved['version'], '2.6.1')
         owned = {c['name']: c for c in saved['components']}
         self.assertTrue(all(c['owned'] for c in owned.values()))
         self.assertEqual({k: v['verified_by'] for k, v in owned.items()},
@@ -713,6 +713,33 @@ class InstallTests(InstallBase):
         self.assertEqual(re_downloaded, {'/yt-dlp.exe', '/deno.zip'})
         self.assertNotIn('/ffmpeg.zip', self.server.hits)
 
+    def test_the_bundled_python_archive_installs_from_the_setup_work_folder(self):
+        """The offline installer. Its setup program unpacks the Python archive into the work folder
+        under the entry's name - a file called `python`, without an extension, in
+        %TEMP%\\BMD-Setup-<pid>-<tick> - and Setup.ps1 hands that path to the engine as --python-zip
+        after checking it against the pinned hash. The engine installs from exactly that file:
+        nothing is fetched for Python, and the file is only read, never removed (Setup.ps1 starts
+        the engine again for every later operation of the same setup run)."""
+        work = self.tmp / 'BMD-Setup-4242-987654'
+        work.mkdir()
+        archive = work / 'python'
+        archive.write_bytes(self.server.routes['/py.zip'])
+        original = archive.read_bytes()
+        first = self.install(python_zip=str(archive), python_verified='sha256')
+        self.assertNotIn('/py.zip', self.server.hits, 'Python came from the installer, not from the network')
+        self.assertEqual((self.layout.app / 'python' / 'python.exe').read_bytes(), b'PY')
+        python = next(c for c in first['components'] if c['name'] == 'python')
+        self.assertEqual((python['sha256'], python['verified_by'], python['source']),
+                         (sha(original), 'sha256', 'setup'))
+        self.assertEqual(archive.read_bytes(), original, 'the archive stays where the setup program put it')
+        # A later operation of the same run (the manager's re-check, a repair) hands it on again:
+        # the Python that was installed from it is unchanged and is reused.
+        self.server.hits.clear()
+        second = self.install(python_zip=str(archive), python_verified='sha256')
+        self.assertIn('python', second['update']['reused'])
+        self.assertNotIn('/py.zip', self.server.hits)
+        self.assertEqual(archive.read_bytes(), original)
+
     def test_any_failure_before_commit_restores_the_previous_install_exactly(self):
         for stage in ('staged', 'before_swap', 'between_renames', 'after_swap', 'after_registry', 'before_commit'):
             with self.subTest(stage=stage):
@@ -779,7 +806,7 @@ class InstallTests(InstallBase):
                 self.install()
         self.layout.lockfile.unlink(missing_ok=True)
         self.assertEqual(ic.recover_interrupted(self.layout, self.registry), 'finished')
-        self.assertEqual(json.loads(self.layout.manifest.read_text())['version'], '2.6.0')
+        self.assertEqual(json.loads(self.layout.manifest.read_text())['version'], '2.6.1')
         self.assertEqual(self.leftovers(), [])
 
     def test_bad_download_checksum_aborts_without_touching_the_old_app(self):
@@ -923,7 +950,7 @@ class UninstallTests(InstallBase):
                                                 'C:/Windows/notepad.exe']})
         manifest['owned_entries'] += ['../../victim', '..', 'Music']
         ic.bmdfs.write_json_atomic(self.layout.manifest, manifest)
-        os.symlink(victim, self.layout.app / 'extension' / 'jump')
+        make_link(victim, self.layout.app / 'extension' / 'jump')
         ic.uninstall(self.layout, self.registry)
         self.assertEqual((victim / 'important.txt').read_text(), 'precious')
         self.assertEqual((self.layout.root.parent / 'sibling.txt').read_text(), 'precious')

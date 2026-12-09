@@ -48,15 +48,23 @@ function makeElement(tag) {
   };
   el.setAttribute = (name, value) => { el[name] = value; };
   el.getAttribute = (name) => el[name];
-  el.append = (...nodes) => {
-    for (const node of nodes) {
-      if (node && typeof node === 'object') {
-        node.parentNode = el;
-        el.children.push(node);
-      }
+  el.removeAttribute = (name) => { delete el[name]; };
+  Object.defineProperty(el, 'parentElement', { get: () => el.parentNode });
+  const detach = (node) => {
+    if (node.parentNode) {
+      const at = node.parentNode.children.indexOf(node);
+      if (at !== -1) node.parentNode.children.splice(at, 1);
+      node.parentNode = null;
     }
   };
-  el.appendChild = (node) => { node.parentNode = el; el.children.push(node); return node; };
+  const insert = (node, at) => { detach(node); node.parentNode = el; el.children.splice(at, 0, node); };
+  el.append = (...nodes) => {
+    for (const node of nodes) {
+      if (node && typeof node === 'object') { detach(node); node.parentNode = el; el.children.push(node); }
+    }
+  };
+  el.appendChild = (node) => { detach(node); node.parentNode = el; el.children.push(node); return node; };
+  el.insertBefore = (node, ref) => { insert(node, ref ? el.children.indexOf(ref) : el.children.length); return node; };
   el.removeChild = (node) => {
     const i = el.children.indexOf(node);
     if (i !== -1) { el.children.splice(i, 1); node.parentNode = null; }
@@ -79,19 +87,24 @@ function makeElement(tag) {
     return el._click ? el._click(ev) : undefined;
   };
   el.querySelectorAll = (sel) => {
-    // Used for '.tab' / '.nav' / '.filter' class sweeps; return all children that match.
-    const cls = sel.startsWith('.') ? sel.slice(1) : null;
+    // Used for '.tab' / '.nav' / '.filter' class sweeps, 'input[type=checkbox]' and 'progress';
+    // returns all descendants that match the class or the tag name.
     const out = [];
     const walk = (node) => {
       for (const child of node.children || []) {
-        if (cls ? child.classList.contains(cls) : true) out.push(child);
+        if (matches(child, sel)) out.push(child);
         walk(child);
       }
     };
     walk(el);
     return out;
   };
+  el.querySelector = (sel) => el.querySelectorAll(sel)[0] || null;
   return el;
+}
+function matches(el, sel) {
+  if (sel.startsWith('.')) return el.classList.contains(sel.slice(1));
+  return el.tagName === sel.split('[')[0].toUpperCase();
 }
 
 // Build a document whose registry holds every id the UI scripts reference. Tab/nav/filter
