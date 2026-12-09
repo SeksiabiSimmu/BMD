@@ -6,11 +6,11 @@ key and cover artwork embedded in the audio file itself. A Chromium (Brave) exte
 queues downloads; a small helper that runs on your own PC does the downloading and
 conversion. There is no server and no account.
 
-## Download — current published version 2.6.1
+## Download — current version 2.7.0
 
-**[⬇ BraveMusicDownloader-Setup.exe](https://github.com/SeksiabiSimmu/BMD/releases/download/v2.6.1/BraveMusicDownloader-Setup.exe)** (272 KB) — the current official release ([v2.6.1 release page](https://github.com/SeksiabiSimmu/BMD/releases/tag/v2.6.1)). Double-click it and follow Install below.
+**[⬇ BraveMusicDownloader-Setup.exe](https://github.com/SeksiabiSimmu/BMD/releases/download/v2.7.0/BraveMusicDownloader-Setup.exe)** (289 KB) — the current official release ([v2.7.0 release page](https://github.com/SeksiabiSimmu/BMD/releases/tag/v2.7.0)). Double-click it and follow Install below.
 
-Also on the [same release page](https://github.com/SeksiabiSimmu/BMD/releases/tag/v2.6.1): `BraveMusicDownloader-Setup-offline.exe` for PCs without internet, and `BraveMusicDownloader-extension-2.6.1.zip` (the extension alone, for a PC that already has the helper). Older releases remain in the repository history for reference; **2.6.1 above is the current version to download.**
+Also on the [same release page](https://github.com/SeksiabiSimmu/BMD/releases/tag/v2.7.0): `BraveMusicDownloader-Setup-offline.exe` for PCs without internet, and `BraveMusicDownloader-extension-2.7.0.zip` (the extension alone, for a PC that already has the helper). Older releases remain in the repository history for reference; **2.7.0 above is the current version to download.**
 
 ## Requirements
 
@@ -19,9 +19,9 @@ Also on the [same release page](https://github.com/SeksiabiSimmu/BMD/releases/ta
 
 ## Install
 
-1. Download [`BraveMusicDownloader-Setup.exe`](https://github.com/SeksiabiSimmu/BMD/releases/download/v2.6.1/BraveMusicDownloader-Setup.exe) (272 KB).
+1. Download [`BraveMusicDownloader-Setup.exe`](https://github.com/SeksiabiSimmu/BMD/releases/download/v2.7.0/BraveMusicDownloader-Setup.exe) (289 KB).
    On a PC without internet, download `BraveMusicDownloader-Setup-offline.exe`
-   from the same [v2.6.1 release](https://github.com/SeksiabiSimmu/BMD/releases/tag/v2.6.1)
+   from the same [v2.7.0 release](https://github.com/SeksiabiSimmu/BMD/releases/tag/v2.7.0)
    instead — Python, yt-dlp, Deno and FFmpeg are included in it.
 2. Double-click it. The installation manager checks every component (Brave, program
    files, Python, yt-dlp, Deno, FFmpeg, native messaging, the extension link) and
@@ -139,8 +139,7 @@ do not upload, tag, or publish without the maintainer's go-ahead.
 
 ## Status and known limitations
 
-This tree is version 2.7.0 (see `VERSION` and `CHANGELOG.md`); the current
-published download above remains 2.6.1 until 2.7.0 is released.
+This tree is version 2.7.0 (see `VERSION` and `CHANGELOG.md`).
 
 For 2.6.1, install, repair, diagnostics, uninstall and live downloads were verified
 on a real Windows 10 PC with Brave; 2.7.0 additionally passed the full local and
