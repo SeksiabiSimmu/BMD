@@ -54,7 +54,7 @@ PAYLOAD = [('app/extension', 'extension'), ('app/helper', 'helper'), ('app/insta
 NOT_INSTALLED = ('app/installer/launcher/',)
 # Stage 5/6 research modules (BPM_KEY_AUDIT.md): measured, kept in the tree with their
 # experiments as evidence, but production never imports them, so they are not installed.
-RESEARCH_ONLY = ('app/helper/beat_tracker.py', 'app/helper/timbre.py')
+RESEARCH_ONLY = ('app/helper/beat_tracker.py', 'app/helper/timbre.py', 'app/helper/key_experiment.py')
 # Windows PowerShell 5.1 reads a script without byte-order mark as ANSI text: these must be ASCII.
 SCRIPTS = ('Setup.ps1', 'app/Uninstall.ps1')
 FORBIDDEN_SUFFIXES = {'.exe', '.dll', '.pyd', '.pyc', '.so', '.msi', '.obj', '.o', '.lib', '.res', '.pdb'}
@@ -70,7 +70,7 @@ ONLINE = 'BraveMusicDownloader-Setup.exe'
 OFFLINE = 'BraveMusicDownloader-Setup-offline.exe'
 EXTENSION_ZIP = 'BraveMusicDownloader-extension-{version}.zip'
 EXTENSION_PREFIX = 'extension/'                  # where the extension sits inside Application.zip
-BUNDLED = ('python', 'yt-dlp', 'deno', 'ffmpeg')    # by lock name; the launcher unpacks python before PowerShell starts
+BUNDLED = ('python', 'yt-dlp', 'deno', 'ffmpeg', 'numpy')    # by lock name; the launcher unpacks python before PowerShell starts
 # Files of earlier release layouts that must not be handed out with this one.
 STALE_OUTPUTS = ('Build-Exe.cmd', 'Install-Dev.cmd', 'SetupStub.cs', 'installer_launcher.generated.c')
 # Every file a release is handed out under. A new build deletes the ones it does not itself

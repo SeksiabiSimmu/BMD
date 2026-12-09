@@ -639,7 +639,8 @@ def patch_pth(python_dir):
     if not pth:
         raise InstallError('Embedded Python path configuration is missing.')
     lines = pth[0].read_text(encoding='utf-8').splitlines()
-    for extra in ('..\\helper', '..\\installer'):
+    # Lib\site-packages hosts the pinned NumPy wheel (key detection); harmless when absent.
+    for extra in ('..\\helper', '..\\installer', 'Lib\\site-packages'):
         if extra not in lines:
             lines.append(extra)
     pth[0].write_text('\n'.join(lines) + '\n', encoding='utf-8')

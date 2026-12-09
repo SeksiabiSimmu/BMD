@@ -14,6 +14,17 @@
       "sha256": "4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3"
     },
     {
+      "name": "numpy",
+      "version": "2.5.5",
+      "url": "https://files.pythonhosted.org/packages/d1/71/b1ce51834c21020d189332979d38ba7350eb6cd7ca8c8ec424a663b0ca6f/numpy-2.5.5-cp312-cp312-win_amd64.whl",
+      "kind": "zip",
+      "extract_to": "python/Lib/site-packages",
+      "provides": [
+        "python/Lib/site-packages/numpy/__init__.py"
+      ],
+      "sha256": "919eb420662b0b4ba34889df503f3d5329775b0c1d5f7e5f5af4fba8315b1e30"
+    },
+    {
       "name": "yt-dlp",
       "version": "2026.11.23",
       "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.11.23/yt-dlp.exe",
@@ -59,7 +70,8 @@
       "python": "Sigstore bundle; signer thomas@python.org through https://accounts.google.com, Rekor log index 194017046, as listed at https://www.python.org/downloads/metadata/sigstore",
       "yt-dlp": "publisher checksum SHA2-256SUMS",
       "deno": "publisher checksum deno-x86_64-pc-windows-msvc.zip.sha256sum",
-      "ffmpeg": "publisher checksum https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip.sha256"
+      "ffmpeg": "publisher checksum https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip.sha256",
+      "numpy": "PyPI JSON digest for files.pythonhosted.org wheel (scripts/refresh_tool_lock.py)"
     }
   }
 }

@@ -9,6 +9,7 @@ against something the publisher published separately from the download itself:
   deno      the .sha256sum file of the same release
   ffmpeg    the .sha256 file on gyan.dev, else the one in the GitHub release
   python    the Sigstore bundle next to the archive (scripts/sigstore_verify.py)
+  numpy     the digest in PyPI's JSON metadata for the pinned wheel
 
 Entries marked 'latest' are resolved to the release GitHub's latest-release link points to; the tag
 is read from that link's redirect, because the GitHub API allows only 60 anonymous requests per
@@ -106,6 +107,14 @@ def newest(entry, opener, redirect):
         base = f'https://github.com/{repo}/releases/download/{tag}/'
         sources = ['SHA2-256SUMS'] if name == 'yt-dlp' else [asset + '.sha256sum', asset + '.sha256']
         version = tag.lstrip('v') if name == 'deno' else tag
+    elif name == 'numpy':
+        meta = json.loads(get('https://pypi.org/pypi/numpy/json', opener))
+        wheel = next((u for u in meta['urls']
+                      if 'cp312' in u['filename'] and 'win_amd64' in u['filename']), None)
+        if wheel is None:
+            raise LockError('numpy: the latest release has no cp312 win_amd64 wheel')
+        return meta['info']['version'], wheel['url'], wheel['digests']['sha256'], \
+            'PyPI JSON digest (files.pythonhosted.org)'
     elif name == 'ffmpeg':
         version = get(FFMPEG_VERSION_URL, opener).decode('utf-8').strip()
         if not re.fullmatch(r'\d+(\.\d+)+', version):

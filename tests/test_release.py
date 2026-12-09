@@ -330,7 +330,7 @@ class OfflineInstallerBuildTests(unittest.TestCase):
             container = pc.read(out / br.OFFLINE)
             self.assertEqual([(entry['name'], entry['bootstrap']) for entry in container['entries']],
                              [('Setup.ps1', True), ('Application.zip', True), ('python', True),
-                              ('yt-dlp', False), ('deno', False), ('ffmpeg', False)])
+                              ('yt-dlp', False), ('deno', False), ('ffmpeg', False), ('numpy', False)])
             for entry, name in zip(container['entries'][2:], br.BUNDLED):
                 self.assertEqual(pc.entry_data(out / br.OFFLINE, entry), blob[name], name)
             online = release['installers'][br.ONLINE]
@@ -355,7 +355,9 @@ class PinnedLockTests(unittest.TestCase):
             self.assertRegex(entry['sha256'], r'^[0-9a-f]{64}$', entry['name'])
             self.assertNotIn('checksum', entry)
             self.assertTrue(evidence[entry['name']], entry['name'])
-            if entry['name'] != 'python':
+            if entry['name'] == 'numpy':
+                self.assertIn('PyPI', evidence[entry['name']])
+            elif entry['name'] != 'python':
                 self.assertIn('publisher checksum', evidence[entry['name']])
         self.assertIn('Sigstore', evidence['python'])
         self.assertIn(sv.signer(lock['components'][0]['version'])[0], evidence['python'])
@@ -692,19 +694,26 @@ class LockRefreshTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tmpdir()
         self.blob = {'yt-dlp.exe': b'YT' * 5000, 'deno-x86_64-pc-windows-msvc.zip': b'DENO' * 5000,
-                     'ffmpeg-9.0-essentials_build.zip': b'FF' * 5000, 'python.zip': b'PY' * 5000}
-        yt, deno, ff, py = (self.blob[name] for name in ('yt-dlp.exe', 'deno-x86_64-pc-windows-msvc.zip',
-                                                        'ffmpeg-9.0-essentials_build.zip', 'python.zip'))
+                     'ffmpeg-9.0-essentials_build.zip': b'FF' * 5000, 'python.zip': b'PY' * 5000,
+                     'numpy-2.5.5-cp312-cp312-win_amd64.whl': b'NP' * 5000}
+        yt, deno, ff, py, npy = (self.blob[name] for name in ('yt-dlp.exe', 'deno-x86_64-pc-windows-msvc.zip',
+                                                        'ffmpeg-9.0-essentials_build.zip', 'python.zip',
+                                                        'numpy-2.5.5-cp312-cp312-win_amd64.whl'))
         self.urls = {
             'yt-dlp': 'https://github.com/yt-dlp/yt-dlp/releases/download/2099.01.01/yt-dlp.exe',
             'deno': 'https://github.com/denoland/deno/releases/download/v9.9.9/deno-x86_64-pc-windows-msvc.zip',
             'ffmpeg': 'https://github.com/GyanD/codexffmpeg/releases/download/9.0/ffmpeg-9.0-essentials_build.zip',
-            'python': 'https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip'}
+            'python': 'https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip',
+            'numpy': 'https://files.pythonhosted.org/xx/numpy-2.5.5-cp312-cp312-win_amd64.whl'}
+        pypi = json.dumps({'info': {'version': '2.5.5'}, 'urls': [
+            {'filename': 'numpy-2.5.5-cp312-cp312-win_amd64.whl', 'url': self.urls['numpy'],
+             'digests': {'sha256': sha(npy)}}]}).encode()
         self.sums = {'yt-dlp': f'{sha(yt)}  yt-dlp.exe', 'deno': f'{sha(deno)}  deno-x86_64-pc-windows-msvc.zip',
                      'ffmpeg': f'{sha(ff)}  ffmpeg-9.0-essentials_build.zip'}
         bundle = b'{"verificationMaterial": {"tlogEntries": [{"logIndex": 7}]}}'
         self.http = FakeHttp(
             {self.urls['python']: py, self.urls['python'] + '.sigstore': bundle,
+             'https://pypi.org/pypi/numpy/json': pypi, self.urls['numpy']: npy,
              'https://www.gyan.dev/ffmpeg/builds/release-version': b'9.0\n',
              'https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip.sha256': self.sums['ffmpeg'].encode(),
              'https://github.com/yt-dlp/yt-dlp/releases/download/2099.01.01/SHA2-256SUMS': (self.sums['yt-dlp'] + '\n'
@@ -736,12 +745,15 @@ class LockRefreshTests(unittest.TestCase):
                          ('9.9.9', sha(self.blob['deno-x86_64-pc-windows-msvc.zip']), self.urls['deno']))
         self.assertEqual((by['ffmpeg']['version'], by['ffmpeg']['url']), ('9.0', self.urls['ffmpeg']))
         self.assertEqual(by['python']['sha256'], sha(self.blob['python.zip']))
+        self.assertEqual((by['numpy']['version'], by['numpy']['sha256'], by['numpy']['url']),
+                         ('2.5.5', sha(self.blob['numpy-2.5.5-cp312-cp312-win_amd64.whl']), self.urls['numpy']))
         self.assertTrue(all('checksum' not in component and 'authenticode' not in component
                             for component in by.values()))
         evidence = refreshed['pinned']['evidence']
         self.assertEqual(evidence['yt-dlp'], 'publisher checksum SHA2-256SUMS')
         self.assertIn('gyan.dev', evidence['ffmpeg'])
         self.assertIn('Sigstore', evidence['python'])
+        self.assertIn('PyPI', evidence['numpy'])
         verify.assert_called_once()
 
     def test_refuses_to_pin_a_download_without_a_publisher_checksum(self):

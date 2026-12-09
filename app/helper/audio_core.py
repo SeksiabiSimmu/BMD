@@ -9,14 +9,19 @@ All three formats carry the tags and the cover art *inside* the file:
   * WAV: FFmpeg writes the text tags into the RIFF `LIST/INFO` chunk; we then inject
     an `id3 ` chunk (ID3v2.3) carrying the same text tags, BPM, key and the cover art.
 
-Tempo and key are measured from the audio itself (no external database holds them):
-one decode of the first 30 s feeds the BPM autocorrelation and the Goertzel-chroma
-key estimate. Both are written into the file as `TBPM` / `TKEY`-style tags.
+Tempo and key are measured from the audio itself (no external database holds them).
+Key estimation (detect_key_segments) prefers a spectral-peak HPCP chroma scored
+against EDMA profiles when NumPy is available, and falls back to the original
+bass-weighted Goertzel chroma + Krumhansl-Kessler profiles otherwise — same gates,
+same output format. Both paths write `TBPM` / `TKEY`-style tags.
 """
+import logging
 import math
 import os
 import struct
 from pathlib import Path
+
+LOG = logging.getLogger(__name__)
 
 LOUDEST_TARGET = -16
 TRUE_PEAK = -1.5
@@ -783,6 +788,12 @@ def detect_bpm(samples, min_bpm=BPM_RANGE[0], max_bpm=BPM_RANGE[1]):
 # natural-minor song does not have) and lost more minor keys to their relative major.
 _MAJOR = (6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88)
 _MINOR = (6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17)
+# EDMA profiles (Essentia project, key.cpp profileTypesWithOther[2]): derived from
+# electronic-dance-music corpora; validated on GiantSteps+ in the Stage 2 experiments
+# (43.0% exact / 57.6% precision / 74.7% coverage on the untouched holdout vs the
+# KK/Goertzel detector's 21.8% / 48.1% / 45.4%). Used only with the HPCP chroma.
+_EDMA_MAJOR = (1.00, 0.29, 0.50, 0.40, 0.60, 0.56, 0.32, 0.80, 0.31, 0.45, 0.42, 0.39)
+_EDMA_MINOR = (1.00, 0.31, 0.44, 0.58, 0.33, 0.49, 0.29, 0.78, 0.43, 0.29, 0.53, 0.32)
 _PITCHES = ('C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B')
 _KEY_WINDOW = 4            # seconds of audio per chroma frame; chord changes inside one frame still fit
 _MAX_KEY_WINDOWS = 8
@@ -866,13 +877,125 @@ def detect_key(samples):
     return _key_from_blocks(blocks)
 
 
+_NUMPY = None            # None=untried, False=unavailable (logged once), module=ready
+_NUMPY_FAILURE_LOGGED = False
+
+
+def _numpy_or_none():
+    """Lazy NumPy (only the HPCP path needs it). Import failure is cached so a broken
+    dependency degrades to the Goertzel/KK detector once, not on every track."""
+    global _NUMPY, _NUMPY_FAILURE_LOGGED
+    if _NUMPY is None:
+        try:
+            import numpy
+            _NUMPY = numpy
+        except Exception as exc:
+            _NUMPY = False
+            if not _NUMPY_FAILURE_LOGGED:
+                _NUMPY_FAILURE_LOGGED = True
+                LOG.warning('NumPy unavailable (%s); key detection uses the Goertzel/KK fallback', exc)
+    return _NUMPY or None
+
+
+def _hpcp_chroma(segments, np):
+    """Peak-based HPCP chroma (one pooled 12-bin vector) from the first decoded stretch.
+
+    Simplified Essentia-style HPCP: per STFT frame the strongest spectral peaks vote
+    for their pitch class (fractional split, harmonics 2-4 at 1/h decay), frames are
+    L1-normalized and mean-pooled. No tuning correction: the Stage 2 ablation showed
+    tuning estimation is neutral on in-tune material and regressed when composed with
+    the Goertzel path, so the validated configuration is HPCP + EDMA as measured.
+    """
+    samples = next((s for _, s in segments if s), None)
+    if not samples:
+        return None
+    x = np.asarray(samples[:DECODE_RATE * 60], dtype=np.float64)
+    frame, hop = 4096, 2048
+    window = np.hanning(frame)
+    chroma = np.zeros(12)
+    frames = 0
+    for start in range(0, max(0, len(x) - frame), hop):
+        spec = np.abs(np.fft.rfft(x[start:start + frame] * window))
+        if len(spec) < 3 or spec.max() <= 0:
+            continue
+        peaks = [i for i in range(1, len(spec) - 1)
+                 if spec[i] > spec[i - 1] and spec[i] >= spec[i + 1]]
+        peaks = [i for i in peaks if 20.0 <= i * DECODE_RATE / frame <= 3500.0]
+        peaks.sort(key=lambda i: spec[i], reverse=True)
+        acc = np.zeros(12)
+        for i in peaks[:60]:
+            base_freq = i * DECODE_RATE / frame
+            for h in range(1, 5):
+                freq = base_freq * h
+                if freq >= DECODE_RATE / 2:
+                    break
+                midi = 69 + 12 * math.log2(freq / 440.0)
+                nearest = round(midi)
+                frac = abs(midi - nearest)
+                weight = float(spec[i]) / h * (1.0 - frac)
+                acc[int(nearest) % 12] += weight
+                acc[int(nearest - 1) % 12] += weight * frac * 0.5
+                acc[int(nearest + 1) % 12] += weight * frac * 0.5
+        total = acc.sum()
+        if total > 0:
+            chroma += acc / total
+            frames += 1
+    if not frames:
+        return None
+    chroma /= frames
+    total = chroma.sum() or 1.0
+    return [float(v / total) for v in chroma]
+
+
+def _score_key(chromas, weights, major_profile, minor_profile):
+    """Two-stage tonic→mode scoring with the production gates. None when unclear."""
+    weight_total = sum(weights)
+    scores = {}
+    for tonic in range(12):
+        for mode, profile in (('', major_profile), ('m', minor_profile)):
+            total = 0.0
+            for weight, chroma in zip(weights, chromas):
+                total += weight * _correlate(chroma[tonic:] + chroma[:tonic], profile)
+            scores[(tonic, mode)] = total / weight_total
+    # Stage one: the tonic. Both modes of a tonic compete together, so a song that is clearly
+    # in A (but debatably major or minor) is not outvoted by an unrelated C major.
+    tonic_score = {tonic: max(scores[(tonic, '')], scores[(tonic, 'm')]) for tonic in range(12)}
+    ranked = sorted(tonic_score, key=tonic_score.get, reverse=True)
+    tonic, second = ranked[:2]
+    if tonic_score[tonic] - tonic_score[second] < KEY_TONIC_MARGIN:
+        return None
+    # Stage two: the mode of that tonic.
+    major_score, minor_score = scores[(tonic, '')], scores[(tonic, 'm')]
+    if abs(major_score - minor_score) < KEY_MODE_MARGIN:
+        return None
+    mode = '' if major_score > minor_score else 'm'
+    if scores[(tonic, mode)] < KEY_MIN_FIT:
+        return None
+    return _PITCHES[tonic] + mode
+
+
 def detect_key_segments(segments):
     """Name the key from distributed [(offset_seconds, samples)] stretches of one track.
 
-    Blocks are gathered from every stretch, silent ones skipped, and at most
-    _MAX_KEY_WINDOWS of them spread across the whole set are scored - so a track whose
-    harmony only settles minutes in is still heard. Same gates as detect_key.
+    Primary path (Stage 3): peak-HPCP chroma + EDMA profiles when NumPy is available —
+    measured on the GiantSteps+ holdout at 43.0% exact / 57.6% precision / 74.7%
+    coverage vs 21.8% / 48.1% / 45.4% for the KK/Goertzel detector below, at about
+    half the latency. Any NumPy/extract failure falls back to the original pooled
+    Goertzel + Krumhansl-Kessler detector with identical gates and output format;
+    a refusal from the HPCP path is a verdict, not a fallback trigger.
     """
+    np = _numpy_or_none()
+    if np is not None:
+        try:
+            chroma = _hpcp_chroma(segments, np)
+        except Exception as exc:
+            global _NUMPY_FAILURE_LOGGED
+            if not _NUMPY_FAILURE_LOGGED:
+                _NUMPY_FAILURE_LOGGED = True
+                LOG.warning('HPCP key detection failed (%s); using Goertzel/KK fallback', exc)
+            chroma = None
+        if chroma:
+            return _score_key([chroma], [1.0], _EDMA_MAJOR, _EDMA_MINOR)
     size = DECODE_RATE * _KEY_WINDOW
     blocks = []
     for _, samples in segments:
@@ -899,29 +1022,7 @@ def _key_from_blocks(blocks):
     weights = [1.0] * len(blocks)
     if len(blocks) > 2:
         weights[0] = weights[-1] = 1.5
-    weight_total = sum(weights)
-    scores = {}
-    for tonic in range(12):
-        for mode, profile in (('', _MAJOR), ('m', _MINOR)):
-            total = 0.0
-            for weight, chroma in zip(weights, chromas):
-                total += weight * _correlate(chroma[tonic:] + chroma[:tonic], profile)
-            scores[(tonic, mode)] = total / weight_total
-    # Stage one: the tonic. Both modes of a tonic compete together, so a song that is clearly
-    # in A (but debatably major or minor) is not outvoted by an unrelated C major.
-    tonic_score = {tonic: max(scores[(tonic, '')], scores[(tonic, 'm')]) for tonic in range(12)}
-    ranked = sorted(tonic_score, key=tonic_score.get, reverse=True)
-    tonic, second = ranked[:2]
-    if tonic_score[tonic] - tonic_score[second] < KEY_TONIC_MARGIN:
-        return None
-    # Stage two: the mode of that tonic.
-    major_score, minor_score = scores[(tonic, '')], scores[(tonic, 'm')]
-    if abs(major_score - minor_score) < KEY_MODE_MARGIN:
-        return None
-    mode = '' if major_score > minor_score else 'm'
-    if scores[(tonic, mode)] < KEY_MIN_FIT:
-        return None
-    return _PITCHES[tonic] + mode
+    return _score_key(chromas, weights, _MAJOR, _MINOR)
 
 
 # -------------------------------------------------------- WAV ID3 chunk ----
