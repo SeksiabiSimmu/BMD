@@ -1,3 +1,6 @@
+/* Light-DOM button (youtube.com watch/Shorts actions row). The YouTube Music button is styled
+   inside its shadow root in content.js, where this file cannot reach it — and must not, since a
+   button in the player bar's right-controls flow is what crushed the volume slider. */
 #brave-music-download-wav {
   font: 700 12px/1.15 Arial, sans-serif !important;
   color: #f0f6ff !important;

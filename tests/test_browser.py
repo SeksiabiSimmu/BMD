@@ -64,10 +64,28 @@ BEYOND_EDGE = """() => {
 }"""
 
 
+# YouTube Music watch page: the player bar with its right-controls cluster (volume slider first).
+# The regression this pins: the page button used to be appended INTO this cluster, widening it and
+# crushing the 100px volume slider; it must now float in a shadow host above the bar instead.
+MUSIC_WATCH = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Some track - YouTube Music</title></head>
+<body style="background:#0f0f0f;color:#eee;font:14px Roboto,Arial,sans-serif"><h1 id="title">Some track</h1>
+<ytmusic-player-bar style="position:fixed;left:0;right:0;bottom:0;height:72px;display:flex;align-items:center;background:#212121">
+<div class="middle-controls" style="flex:1"></div>
+<div class="right-controls" style="display:flex;align-items:center;flex:0 0 auto">
+<div id="volume-slider" role="slider" aria-label="Volume" aria-valuenow="100" tabindex="0" style="width:100px;height:32px"></div>
+<div style="width:120px;height:36px"></div>
+</div></ytmusic-player-bar>
+</body></html>"""
+MUSIC_HOST = 'brave-music-download-wav-host'
+
+
 def serve(route):
     """Answer every request for the YouTube hosts from here."""
     url = route.request.url
-    body = WATCH if ('/watch?' in url or '/shorts/' in url) else OTHER
+    if 'music.youtube.com' in url and '/watch?v=' in url:
+        body = MUSIC_WATCH
+    else:
+        body = WATCH if ('/watch?' in url or '/shorts/' in url) else OTHER
     route.fulfill(status=200, content_type='text/html; charset=utf-8', body=body)
 
 
@@ -412,6 +430,58 @@ class ExtensionInChromium(unittest.TestCase):
         page.goto('https://www.youtube.com/shorts/dQw4w9WgXcQ')
         page.wait_for_selector('#' + BUTTON, timeout=8000)
         self.assertEqual(page.locator('#' + BUTTON).count(), 1, 'a Shorts page gets the button')
+
+    def test_the_music_button_floats_above_the_player_bar_and_leaves_the_volume_slider_alone(self):
+        # Regression (real YouTube Music, measured live): the button appended into
+        # .right-controls crushed #volume-slider from 100px to 32px and forced its value to 0,
+        # with .middle-controls covering its centre. The button must live in a shadow host fixed
+        # above the bar, take no pointer events itself, and leave the slider's box untouched.
+        page = self.youtube()
+        page.goto('https://music.youtube.com/watch?v=dQw4w9WgXcQ')
+        page.wait_for_selector('#' + MUSIC_HOST, timeout=15000)
+        page.wait_for_timeout(600)
+        state = page.evaluate("""([hostId, btnId]) => {
+            const hostEl = document.getElementById(hostId);
+            const btn = hostEl?.shadowRoot?.getElementById(btnId);
+            const vol = document.getElementById('volume-slider');
+            const bar = document.querySelector('ytmusic-player-bar');
+            const cs = (e) => e ? getComputedStyle(e) : null;
+            return {
+                hostParentIsBody: hostEl?.parentElement === document.body,
+                hostInPlayerBar: !!(hostEl && bar?.contains(hostEl)),
+                hostPosition: cs(hostEl)?.position,
+                hostPointerEvents: cs(hostEl)?.pointerEvents,
+                btnPointerEvents: cs(btn)?.pointerEvents,
+                btnText: btn?.textContent,
+                volWidth: vol?.getBoundingClientRect().width,
+                volValue: vol?.getAttribute('aria-valuenow'),
+            };
+        }""", [MUSIC_HOST, BUTTON])
+        self.assertTrue(state['hostParentIsBody'], 'the Music host hangs off the body')
+        self.assertFalse(state['hostInPlayerBar'], 'the host is outside the player bar cluster')
+        self.assertEqual(state['hostPosition'], 'fixed')
+        self.assertEqual(state['hostPointerEvents'], 'none', 'the host itself never intercepts page clicks')
+        # Inside the shadow root the page stylesheet cannot reach; the button itself must be clickable.
+        self.assertEqual(state['btnText'], '↓ Save')
+        self.assertEqual(state['btnPointerEvents'], 'auto', 'only the button captures clicks')
+        self.assertEqual(state['volWidth'], 100, 'the volume slider kept its width')
+        self.assertEqual(state['volValue'], '100', 'the volume slider kept its value')
+        # The button's box must not overlap the slider's box — overlap was the live failure.
+        boxes = page.evaluate("""([hostId, btnId]) => {
+            const b = document.getElementById(hostId)?.shadowRoot?.getElementById(btnId)?.getBoundingClientRect();
+            const v = document.getElementById('volume-slider')?.getBoundingClientRect();
+            return {btn: {x: b.x, y: b.y, right: b.right, bottom: b.bottom}, vol: {x: v.x, y: v.y, right: v.right, bottom: v.bottom}};
+        }""", [MUSIC_HOST, BUTTON])
+        overlap = not (boxes['btn']['right'] <= boxes['vol']['x'] or boxes['vol']['right'] <= boxes['btn']['x'] or
+                       boxes['btn']['bottom'] <= boxes['vol']['y'] or boxes['vol']['bottom'] <= boxes['btn']['y'])
+        self.assertFalse(overlap, f"the button box overlaps the volume slider: {boxes}")
+        # A real click through the shadow host reaches the handler — only where clicking cannot
+        # enqueue a real job (no helper on this machine; the www click test skips the same way).
+        if self.helper == 'absent':
+            page.locator('#' + BUTTON).click(timeout=10000)
+            page.wait_for_function(
+                "() => document.getElementById('%s')?.shadowRoot?.getElementById('%s')?.textContent !== '↓ Save'" % (MUSIC_HOST, BUTTON),
+                timeout=10000, polling=100)
 
     def test_a_click_without_a_helper_is_reported_as_not_queued(self):
         # Regression (first real-browser run): the button said "The helper disconnected before

@@ -87,6 +87,25 @@ function makeElement(tag) {
     const ev = { preventDefault() {}, stopPropagation() {}, ...event, target: el };
     return el._click ? el._click(ev) : undefined;
   };
+  // Minimal open shadow root: its children are NOT light-DOM children of the host (so a document
+  // getElementById sweep must not find them, matching real shadow encapsulation), and the root
+  // answers its own getElementById the way the content script's Music placement needs.
+  el.attachShadow = () => {
+    if (el.shadowRoot) return el.shadowRoot;
+    const root = makeElement('shadow-root');
+    root.host = el;
+    const find = (node, id) => {
+      for (const child of node.children || []) {
+        if (child.id === id) return child;
+        const deeper = find(child, id);
+        if (deeper) return deeper;
+      }
+      return null;
+    };
+    root.getElementById = (id) => find(root, id);
+    el.shadowRoot = root;
+    return root;
+  };
   el.querySelectorAll = (sel) => {
     // Used for '.tab' / '.nav' / '.filter' class sweeps, 'input[type=checkbox]' and 'progress';
     // returns all descendants that match the class or the tag name.

@@ -56,13 +56,17 @@ function harness(opts = {}) {
     addEventListener: (type, fn) => { (window._listeners[type] = window._listeners[type] || []).push(fn); },
     _listeners: {},
   };
+  const body = makeElement('body');
   const document = {
     documentElement: documentEl,
+    body,
     // getElementById must find the injected button so refresh() can detect an existing button and
-    // remove it when the page becomes invalid. The button lives in the host target.
+    // remove it when the page becomes invalid. The (watch/shorts) button lives in the host target;
+    // the Music shadow host lives on the body, and its shadow button is deliberately invisible
+    // here, exactly as in a real document.
     getElementById: (id) => {
-      const found = findById(host, id);
-      return found || null;
+      if (body.id === id) return body;
+      return findById(host, id) || findById(body, id) || null;
     },
     createElement: makeElement,
     querySelector: (sel) => target(),
@@ -94,10 +98,17 @@ function harness(opts = {}) {
     Date, console, queueMicrotask, Promise,
   });
   vm.runInContext(SOURCE, context);
+  // The Music button lives in a shadow root on the body; find it through the host's shadowRoot
+  // the way the script itself does. The watch/shorts button is the host target's light child.
+  const shadowButton = () => {
+    const hostEl = findById(body, 'brave-music-download-wav-host');
+    return hostEl?.shadowRoot?.getElementById('brave-music-download-wav') || null;
+  };
   return {
-    chrome, document, sent, observer, host, longTimers,
-    // Find the injected button wherever it currently lives (host target).
-    button: () => host.children.find((c) => c.id === 'brave-music-download-wav') || null,
+    chrome, document, sent, observer, host, longTimers, body, shadowButton,
+    musicHost: () => findById(body, 'brave-music-download-wav-host'),
+    // Find the injected button wherever it currently lives (host target or Music shadow).
+    button: () => host.children.find((c) => c.id === 'brave-music-download-wav') || shadowButton() || null,
     fireObserver: () => observer && observer.fire(),
     fireInterval: () => intervalFn && intervalFn(),
     fireWindowEvent: (type) => (window._listeners[type] || []).forEach((fn) => fn()),
@@ -380,6 +391,112 @@ test('a new page resets the button at once, and a replaced host container gets a
   assert.equal(oldHost.children.length, 0, 'the old button was removed from the old container');
   assert.equal(fresh.children.length, 1);
   assert.equal(fresh.children[0].getAttribute('aria-label'), 'Add this track to your Brave Music download queue');
+});
+
+test('on YouTube Music the button floats in a shadow host above the player bar, never inside it', async () => {
+  // Regression (volume interference): the Music button used to be appended into
+  // ytmusic-player-bar's .right-controls flex cluster, widening it by ~92px and crushing the
+  // 100px volume slider to 32px (value forced to 0, centre covered by .middle-controls) on the
+  // real site. The fix mounts it on the body in a shadow root, fixed above the bar, taking no
+  // pointer events itself.
+  const h = harness({ href: 'https://music.youtube.com/watch?v=dQw4w9WgXcQ' });
+  await h.flush();
+  assert.equal(h.host.children.length, 0, 'nothing was appended into the player-bar cluster');
+  const hostEl = h.musicHost();
+  assert.ok(hostEl, 'the shadow host exists on the body');
+  assert.equal(hostEl.parentNode, h.body, 'the host is a body child, outside the player bar');
+  assert.match(hostEl.style.cssText, /position:fixed/, 'the host is fixed-positioned, not in flow');
+  assert.match(hostEl.style.cssText, /bottom:88px/, 'the host sits above the 72px player bar');
+  assert.match(hostEl.style.cssText, /pointer-events:none/, 'the host never intercepts page clicks');
+  const btn = h.button();
+  assert.ok(btn, 'the button exists inside the shadow root');
+  assert.equal(btn.parentNode, hostEl.shadowRoot, 'the button parent is the shadow root');
+  assert.equal(btn.textContent, '↓ Save');
+});
+
+test('on YouTube Music a click sends exactly one enqueue and a second click while busy sends none', async () => {
+  let answer;
+  const h = harness({ href: 'https://music.youtube.com/watch?v=dQw4w9WgXcQ', onMessage: () => new Promise((resolve) => { answer = resolve; }) });
+  await h.flush();
+  const btn = h.button();
+  assert.ok(btn);
+  const first = btn.click();
+  await btn.click();
+  await h.flush();
+  assert.equal(h.sent.length, 1, 'exactly one BMD_ENQUEUE_CURRENT while in flight');
+  assert.equal(h.sent[0].type, 'BMD_ENQUEUE_CURRENT');
+  answer({ added: true, message: 'Queued for WAV download.' });
+  await first;
+  await h.flush();
+  assert.match(btn.textContent, /Queued/);
+});
+
+test('repeated Music SPA navigation keeps one host and one button, and leaving /watch removes them', async () => {
+  const h = harness({ href: 'https://music.youtube.com/watch?v=dQw4w9WgXcQ' });
+  await h.flush();
+  for (const v of ['abc12345678', 'def12345678', 'ghi12345678']) {
+    h.setHref(`https://music.youtube.com/watch?v=${v}`);
+    h.fireWindowEvent('yt-navigate-finish');
+    await h.flush();
+  }
+  assert.equal(h.body.children.filter((c) => c.id === 'brave-music-download-wav-host').length, 1, 'exactly one shadow host');
+  assert.ok(h.button(), 'exactly one (live) button still resolves');
+  assert.equal(h.host.children.length, 0, 'the player-bar cluster stayed empty throughout');
+  h.setHref('https://music.youtube.com/feed/trending');
+  h.fireWindowEvent('yt-navigate-finish');
+  await h.flush();
+  assert.equal(h.musicHost(), null, 'the shadow host is removed off /watch');
+  assert.equal(h.button(), null);
+});
+
+test('a Music shadow host removed by the page is recreated by the recovery check, exactly once', async () => {
+  const h = harness({ href: 'https://music.youtube.com/watch?v=dQw4w9WgXcQ' });
+  await h.flush();
+  assert.ok(h.musicHost());
+  h.musicHost().remove();
+  assert.equal(h.musicHost(), null);
+  h.fireObserver();
+  await h.flush();
+  assert.ok(h.musicHost(), 'the observer path recreated the host');
+  assert.ok(h.button(), 'and its button');
+  h.musicHost().remove();
+  h.fireInterval();
+  await h.flush();
+  assert.equal(h.body.children.filter((c) => c.id === 'brave-music-download-wav-host').length, 1, 'the interval path recreated exactly one host');
+  assert.ok(h.button());
+});
+
+test('a stray light-DOM button in the player bar is removed on Music refresh, not kept', async () => {
+  const h = harness({ href: 'https://music.youtube.com/watch?v=dQw4w9WgXcQ' });
+  await h.flush();
+  const stray = makeElement('button');
+  stray.id = 'brave-music-download-wav';
+  stray.textContent = '↓ Save';
+  h.host.appendChild(stray);
+  h.setHref('https://music.youtube.com/watch?v=zzz12345678');
+  h.fireWindowEvent('yt-navigate-finish');
+  await h.flush();
+  assert.equal(h.host.children.length, 0, 'the stray light button was evicted from the player bar');
+  assert.ok(h.shadowButton(), 'the shadow button is the one that remains');
+});
+
+test('a background that never answers ends as an error face, not a stuck Queuing…', async () => {
+  // Regression: the reset timer is armed only after the reply settles, so a background that dies
+  // mid-request left the button in "Queuing…" forever. The send now races a timeout.
+  const h = harness({ onMessage: () => new Promise(() => {}) });
+  await h.flush();
+  const btn = h.button();
+  const pending = btn.click();
+  await h.flush();
+  assert.equal(btn.textContent, 'Queuing…');
+  assert.equal(h.sent.length, 1);
+  assert.ok(h.longTimers.length >= 1, 'the send-timeout timer was armed');
+  h.longTimers.shift().fn();
+  await pending;
+  await h.flush();
+  assert.match(btn.textContent, /! Error — reload tab/);
+  assert.match(btn.title, /did not answer/);
+  assert.equal(h.sent.length, 1, 'still exactly one request was sent');
 });
 
 test('ordinary page changes, with the address and the button unchanged, do no work', async () => {

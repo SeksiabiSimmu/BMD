@@ -665,15 +665,23 @@ class SourceContractTests(unittest.TestCase):
         # the reuse-copy deletion moving onto bmdfs.safe_rmtree, and the
         # clarified heartbeat/cancel documentation (34 files / 543820 raw
         # bytes; extension zip 70896 bytes).
+        # Re-frozen 2026-12-12 for the YouTube Music button fix (content.js):
+        # the page button no longer sits inside the player bar's right-controls
+        # flex cluster (that placement crushed the volume slider to 32px and
+        # zeroed it); on Music it now floats in a shadow-DOM host fixed above
+        # the bar, and the enqueue send races a 120s timeout (longer than the
+        # background's constructible worst case) so a dead background cannot
+        # leave the button stuck on "Queuing…". Watch/Shorts unchanged.
+        # (34 files / 548806 raw bytes; extension zip 72954 bytes).
         tmp = tmpdir()
         try:
             src = copy_source(tmp / 'src')
             entries = br.collect(src)
             self.assertEqual(len(entries), 34)
-            self.assertLessEqual(sum(path.stat().st_size for _name, path in entries), 543820)
+            self.assertLessEqual(sum(path.stat().st_size for _name, path in entries), 548806)
             extension = br.extension_archive(entries)
             self.assertEqual(len(extension), 19)
-            self.assertLessEqual(len(br.zip_bytes_of(extension)), 70896)
+            self.assertLessEqual(len(br.zip_bytes_of(extension)), 72954)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
