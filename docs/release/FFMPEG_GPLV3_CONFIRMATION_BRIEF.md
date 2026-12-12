@@ -88,6 +88,17 @@ are the alternatives. Which characterization fits "BMD conveys / does not
 convey" when its installer merely downloads the publisher's verbatim,
 hash-pinned archive is a legal determination, not an engineering one.
 
+## Phase 5.2A status (2026-12-13)
+
+The owner indicated via the Phase 5.2 questionnaire that confirmation exists
+("details via Other"), but no reviewer identity, date, scope, or conclusion
+text reached the project record. **No confirmation is present in any project
+document as of this writing**, so RC-05 remains **LEGAL REVIEW REQUIRED**.
+To close it, record here: reviewer identity/authority, review date, exact
+distribution model + source-offer arrangement reviewed, conclusion, and any
+conditions — verbatim or by reference to the confirmation document. Until
+then this brief's §10 list stands unchanged, and no compliance is claimed.
+
 ## 10. What remains uncertain / what must be confirmed
 
 1. Conveyance characterization of the download-at-install model, and the

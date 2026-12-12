@@ -1,8 +1,9 @@
 # Code-Signing Owner Decision — RC-06
 
-Status: **DECISION REQUIRED**. This package presents the options and the
-mechanics as they exist today; it records no decision and authorizes no
-signing. No certificate was bought, generated, accessed, or used.
+Status: **DECIDED 2026-12-13 — Option B (unsigned, explicitly accepted)** via
+the Phase 5.2 owner questionnaire (see "Record of owner answers" below).
+This header was corrected in Phase 5.2A (review W-4). No certificate was
+bought, generated, accessed, or used, and nothing was signed.
 
 ## Current state (verified)
 
@@ -78,3 +79,17 @@ Requirements:
 RC-06 status on this decision: **VERIFIED CLOSED** via Option B (subject to
 independent verification in the Phase 5.2 review; see the register's status
 log). The artifacts remain unsigned; disclosures stay as documented.
+
+### Record of owner answers (verbatim, Phase 5.2 questionnaire, 2026-12-13)
+
+> **Q (RC-06):** "Which code-signing path do you choose for the 2.7.2
+> release?"
+> **Selected answer:** "Option B — Unsigned, explicitly accepted" —
+> *"You accept unsigned distribution with SmartScreen friction; existing
+> disclosures stay accurate."*
+
+Provenance note (review W-3): Option B's requirement 2 (distribution policy
+permits unsigned) was not separately affirmed in the recorded answer text;
+this record captures exactly what was selected and presented, no more.
+Requirement 3 (accurate user-facing disclosure) is satisfied by the
+existing texts as reviewed in Phase 5.2A.

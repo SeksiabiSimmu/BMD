@@ -1,7 +1,8 @@
 # MR-2 — Owner Acknowledgement Package (RC-04)
 
-Status: **OWNER ACKNOWLEDGEMENT REQUIRED** — nothing in this document is an
-acknowledgement; the decision field at the end is for the owner to complete.
+Status: **ACKNOWLEDGED 2026-12-13** (owner questionnaire, Phase 5.2 — see
+"Record of owner answers" below and the decision field). This header was
+corrected in Phase 5.2A (review W-4) after the acknowledgement was recorded.
 
 ## Original finding
 
@@ -88,5 +89,20 @@ for the 2.7.2 release record."
 - [ ] I do not accept this disposition (state required action: ____________)
 
 RC-04 status on this acknowledgement: **VERIFIED CLOSED** (subject to
-independent verification in the Phase 5.2 review; see
+independent verification in the Phase 5.2A review; see
 `RELEASE_CONDITION_REGISTER.md` status log).
+
+### Record of owner answers (verbatim, Phase 5.2 questionnaire, 2026-12-13)
+
+> **Q (RC-04):** "Do you acknowledge the documented MR-2 (P4-24) disposition
+> — one test job written to and removed from your queue database, contact
+> marker and two empty Music folders removed, reconcile stamp rewritten by
+> design, pre-existing jobs verified intact, no music/settings/history
+> content lost?"
+> **Selected answer:** "I acknowledge as documented" — *"Recorded in
+> MR-2_OWNER_ACKNOWLEDGEMENT.md with today's date; RC-04 can close pending
+> independent verification."*
+
+Provenance note (review W-3): this is the complete evidence in the tree for
+the acknowledgement — the questionnaire presentation and the selection
+above, recorded by the agent. No separate signed statement exists.

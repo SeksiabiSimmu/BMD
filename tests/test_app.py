@@ -2003,7 +2003,18 @@ class DiagnosticsTests(Base):
         self.assertFalse(report['tools']['ffmpeg']['owned'])
         if not shutil.which('deno'):
             self.assertEqual(report['tools']['deno']['source'], 'missing')
-            self.assertIn('deno is missing', report['issues'])
+            # The diagnostic contract is the descriptive degraded-tier message; pin the
+            # whole issue (prefix + optional-solver explanation, same string) instead of
+            # an exact list element (Phase 5.2A: assertIn on a list is exact-match and
+            # failed on CI runners, where deno is absent, while passing locally wherever
+            # deno was on PATH). One conjunction, so both halves must hold on the SAME
+            # issue (review S-1).
+            self.assertTrue(any(issue.startswith('deno is missing')
+                                and 'optional: YouTube challenge solver' in issue
+                                for issue in report['issues']), report['issues'])
+            # requirements_ok is False here because the fake yt-dlp cannot answer
+            # --version (deterministic in this harness), NOT because of deno: deno is
+            # excluded from requirements_ok by design (degraded tier, helper.py).
             self.assertFalse(report['requirements_ok'])
         self.assertEqual(report['database']['synchronous'], 2)
 

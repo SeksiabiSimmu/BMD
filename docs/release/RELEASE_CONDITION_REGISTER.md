@@ -12,9 +12,9 @@ not closure.
 | RC-01 | Clean-VM real-installer validation (GUI + silent, shortcuts, ARP, registry) | **BLOCKED** | No | **Yes** | Provide/approve disposable Windows |
 | RC-02 | GitHub CI green on pushed candidate commit (incl. full tier) | **EXTERNAL ACTION REQUIRED** | No | **Yes** | Commit + push, watch CI |
 | RC-03 | MR-1 harness containment (Start Menu sentinel) | **VERIFIED CLOSED** | No | No | None (re-verify if harness changes) |
-| RC-04 | MR-2 accidental-run disposition acknowledged | **OWNER ACKNOWLEDGEMENT REQUIRED** | No | **Yes** (policy) | Acknowledge disposition in P4-24 |
-| RC-05 | FFmpeg GPLv3 source-offer legal confirmation | **LEGAL REVIEW REQUIRED** | No | **Yes** | Maintainer/legal decision |
-| RC-06 | Code-signing decision recorded (signed vs accepted-unsigned) | **DECISION REQUIRED** | No | **Yes** | Record decision; procure cert if signing |
+| RC-04 | MR-2 accidental-run disposition acknowledged | **VERIFIED CLOSED** (2026-12-13, questionnaire-recorded) | No | No | None — acknowledgement recorded (provenance in MR-2 doc) |
+| RC-05 | FFmpeg GPLv3 source-offer legal confirmation | **LEGAL REVIEW REQUIRED** | No | **Yes** | Maintainer/legal decision with particulars |
+| RC-06 | Code-signing decision recorded (signed vs accepted-unsigned) | **VERIFIED CLOSED** — Option B (2026-12-13, questionnaire-recorded) | No | No | None — unsigned explicitly accepted (provenance in signing doc) |
 | RC-07 | Dispatch head-of-line cancellation latency | **ACCEPTED RISK** | No | No (acknowledge at publication) | Acknowledge residual; schedule Phase 6 fix |
 
 ## RC-01 — Clean-VM real-installer validation
@@ -180,3 +180,11 @@ No other status changes in Phase 5.1. RC-03 was re-verified in Phase 5.1
 (sentinel subset re-run: 168 tests OK, real Start Menu byte-identical)
 because the Phase 5 review widened its scope; no harness code changed after
 that re-verification.
+
+| Date | ID | Previous → New | Evidence | Reason | By |
+|---|---|---|---|---|---|
+| 2026-12-13 | RC-04 | OWNER ACKNOWLEDGEMENT REQUIRED → VERIFIED CLOSED | Owner acknowledgement recorded in `MR-2_OWNER_ACKNOWLEDGEMENT.md` (Phase 5.2 questionnaire: "I acknowledge as documented", repository owner, 2026-12-13) | Owner explicitly acknowledged the documented P4-24 disposition | Owner (recorded) |
+| 2026-12-13 | RC-06 | DECISION REQUIRED → VERIFIED CLOSED (Option B) | Owner decision recorded in `CODE_SIGNING_OWNER_DECISION.md` (Option B unsigned accepted, 2026-12-13) | Explicit owner acceptance of unsigned distribution; artifacts remain unsigned with existing disclosures | Owner (recorded) |
+| 2026-12-13 | RC-02 | EXTERNAL ACTION REQUIRED → EXTERNAL ACTION REQUIRED (evidence updated) | CI run 49034448536 on `f0ee945`: fast/security/CodeQL pass, standard fails on the deno assertion (test contract bug, fixed locally in Phase 5.2A, awaiting commit authorization) | Status unchanged; fix verified locally, push not yet authorized for the fix commit | Agent |
+| 2026-12-13 | RC-05 | LEGAL REVIEW REQUIRED → LEGAL REVIEW REQUIRED (evidence updated) | Owner indicated confirmation exists but reviewer identity/date/scope/conclusion not present in any project document (brief §Phase 5.2A status) | Cannot record closure without the confirmation particulars | Agent |
+| 2026-12-13 | RC-01 | BLOCKED → BLOCKED (evidence updated) | No disposable-environment access details present in tree or supplied materials; no VM/.wsb reference found | Still needs owner-provided environment | Agent |

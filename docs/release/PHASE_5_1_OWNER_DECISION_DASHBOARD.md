@@ -1,11 +1,14 @@
 # BMD 2.7.2 — Owner Decision Dashboard (Phase 5.1)
 
 One-page control document. Detail lives in `RELEASE_CONDITION_REGISTER.md`
-and the briefs it references. **Nothing below is pre-answered.**
+and the briefs it references. **Updated 2026-12-13 (Phase 5.2):** the §B
+questions below carry the owner's recorded answers where given; unanswered
+items remain genuinely open.
 
 ## A. Current candidate status
 
-- Version **2.7.2** (working tree on `main` @ `c985435…`; uncommitted by design).
+- Version **2.7.2** (committed `f0ee945` on `main`; Phase 5.2A fix awaiting
+  commit authorization — see register RC-02 log).
 - Candidate (outside the repo, preserved): `C:\Users\Simon\AppData\Local\Temp\bmd-p5-candidate\`
   — `run1`/`run2` byte-identical, manifest `RELEASE-CANDIDATE-MANIFEST.json`.
   - Setup.exe 352,550 B · `2cef82549edb20bb3b0844073f381d60938ee3e528219e0b77bc5f3912ad38ea`
@@ -18,15 +21,21 @@ and the briefs it references. **Nothing below is pre-answered.**
 
 1. **MR-2 (RC-04):** Do you acknowledge the documented P4-24 disposition?
    (`MR-2_OWNER_ACKNOWLEDGEMENT.md` — facts, removals, residual uncertainty,
-   recommended wording, decision box.) → currently **OWNER ACKNOWLEDGEMENT REQUIRED**.
+   recommended wording, decision box.) → **Recorded 2026-12-13: acknowledged
+   as documented** (owner questionnaire); RC-04 VERIFIED CLOSED in the
+   register, pending Phase 5.2A independent review.
 2. **FFmpeg (RC-05):** Has the source-offer arrangement been reviewed and
    confirmed by the appropriate legal/maintainer authority?
    (`FFMPEG_GPLV3_CONFIRMATION_BRIEF.md` — primary-source evidence, open
-   questions listed.) → currently **LEGAL REVIEW REQUIRED**.
+   questions listed.) → Owner indicated confirmation exists (2026-12-13
+   questionnaire) but reviewer identity/date/scope/conclusion particulars
+   are **not in evidence**; RC-05 remains **LEGAL REVIEW REQUIRED** until
+   they are recorded (brief §Phase 5.2A status).
 3. **Signing (RC-06):** Choose signed distribution (Option A) or explicitly
    accepted unsigned distribution (Option B).
-   (`CODE_SIGNING_OWNER_DECISION.md` — decision field ready.) → currently
-   **DECISION REQUIRED**.
+   (`CODE_SIGNING_OWNER_DECISION.md` — decision field ready.) → **Decided
+   2026-12-13: Option B (unsigned, explicitly accepted)**; RC-06 VERIFIED
+   CLOSED in the register, pending Phase 5.2A independent review.
 4. **Clean Windows (RC-01):** Is an approved disposable Windows environment
    available? (`CLEAN-WINDOWS-EXECUTION-PACKAGE.md` is ready to execute
    verbatim.) → currently **BLOCKED**.
@@ -48,18 +57,20 @@ itself. No agent action in Phase 5.1 performed any of these.
 ## D. Phase 6 prerequisites (publication gate)
 
 All of: RC-01 executed with evidence · RC-02 green on the exact pushed
-commit (incl. full tier) · RC-04 acknowledged · RC-05 confirmed ·
-RC-06 decided (and executed if Option A) · RC-07 risk acknowledged
-(publication-gating acknowledgement; the fix itself is a named Phase 6
-item, not a publication prerequisite) · clean-tree rebuild with
-regenerated checksums/manifest (never the stale in-repo `dist/`, never the
-dirty-tree diagnostic candidate in Temp).
+commit (incl. full tier) — the Phase 5.2A test fix is verified locally and
+awaits commit/push authorization · RC-05 confirmed with recorded
+particulars · RC-07 risk acknowledged (publication-gating acknowledgement;
+the fix itself is a named Phase 6 item, not a publication prerequisite) ·
+clean-tree rebuild with regenerated checksums/manifest (never the stale
+in-repo `dist/`, never the dirty-tree diagnostic candidate in Temp).
+(RC-04 and RC-06 closed 2026-12-13 — see register log.)
 
 ## E. Current recommendation
 
 **CONDITIONS STILL OPEN — PHASE 6 NOT READY**
 
-RC-03 is verified closed and everything locally closable is evidenced, but
-RC-01, RC-02, RC-04, RC-05 and RC-06 each block publication and none can be
-closed by engineering alone. Phase 6 (publication execution) should begin
-only when the owner records the §B decisions and supplies the §C actions.
+RC-03 is verified closed, RC-04 and RC-06 were closed by owner decision on
+2026-12-13 (see register log), and everything locally closable is evidenced,
+but RC-01, RC-02 and RC-05 each block publication and none can be closed by
+engineering alone. Phase 6 (publication execution) should begin only when
+the remaining §B items are resolved and the §C actions supplied.
