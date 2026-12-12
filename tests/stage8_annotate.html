@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BMD Stage 8/9 annotation (blind)</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 52rem; }
+  label { display: block; margin: .6rem 0 .15rem; font-weight: 600; }
+  input, select, textarea { width: 100%; padding: .35rem; box-sizing: border-box; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  fieldset { margin-top: 1.2rem; }
+  audio { width: 100%; margin: .6rem 0; }
+  #status { color: #146; }
+  button { margin-right: .4rem; padding: .4rem .8rem; }
+</style>
+</head>
+<body>
+<h1>BMD Stage 8/9 annotation — blind session</h1>
+<p>No reference labels or detector predictions are loaded by this tool. Judge only what you hear.
+An honest “cannot determine” beats a guess.</p>
+<label><input type="checkbox" id="calibration_mode"> Calibration mode (synthetic known-answer tracks; answers reveal after you save)</label>
+<div id="calibration_reveal" hidden></div>
+
+<label>Your annotator ID (pseudonym)
+  <input id="annotator" required placeholder="e.g. annotator-A"></label>
+<button id="start">Start / resume session</button>
+<span id="session_info"></span>
+<br><br>
+
+<label>Sampling manifest (stage8-sampling-manifest.json)
+  <input type="file" id="manifest" accept="application/json"></label>
+<label>Audio: serve this page from the corpus directory, or pick the audio files directly
+  <input type="file" id="audiofiles" accept="audio/*" multiple></label>
+
+<label>Track <select id="track"></select></label>
+<audio id="player" controls></audio>
+<p>
+  <button id="prev">← Previous</button><button id="next">Next →</button>
+  <span id="progress"></span>
+</p>
+
+<fieldset>
+  <legend>BPM</legend>
+  <div class="row">
+    <div><label>Primary BPM</label><input id="bpm_primary" type="number" step="0.1" min="30" max="400"></div>
+    <div><label>Alternative BPM</label><input id="bpm_alt" type="number" step="0.1" min="30" max="400"></div>
+  </div>
+  <label>Store-convention BPM (optional — judged separately, see guidelines §12)
+    <input id="bpm_store" type="number" step="0.1" min="30" max="400"
+           placeholder="leave blank if you cannot judge this separately"></label>
+  <label>Alternative relation
+    <select id="bpm_alt_rel"><option value="">—</option><option>half-time</option><option>double-time</option><option>other</option></select></label>
+  <label>Tempo stability
+    <select id="bpm_stability"><option>stable</option><option>changing</option><option>no_pulse</option><option>unknown</option></select></label>
+  <label><input type="checkbox" id="bpm_tempo_changes"> Tempo changes during the track</label>
+  <label>BPM confidence (1–5)
+    <select id="bpm_conf"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label>
+  <label><input type="checkbox" id="bpm_ambig"> Genuinely ambiguous tempo</label>
+</fieldset>
+
+<fieldset>
+  <legend>Key</legend>
+  <div class="row">
+    <div><label>Tonic
+      <select id="key_tonic">
+        <option value="">— cannot determine</option><option>C</option><option>C#</option><option>D</option><option>D#</option>
+        <option>E</option><option>F</option><option>F#</option><option>G</option><option>G#</option>
+        <option>A</option><option>A#</option><option>B</option>
+      </select></label></div>
+    <div><label>Mode
+      <select id="key_mode">
+        <option>major</option><option>minor</option><option>dorian</option><option>phrygian</option>
+        <option>lydian</option><option>mixolydian</option><option>aeolian</option><option>locrian</option>
+        <option>ambiguous</option><option>atonal</option><option>cannot_determine</option><option>unknown</option>
+      </select></label></div>
+  </div>
+  <label>Alternative plausible key (free text, optional)</label>
+  <input id="key_alt" type="text">
+  <label><input type="checkbox" id="key_ambig"> Genuinely ambiguous tonal centre</label>
+  <label><input type="checkbox" id="key_modulating"> Key changes during the track</label>
+  <label>Tonal stability
+    <select id="key_stability"><option>stable</option><option>modulating</option><option>ambiguous</option><option>unknown</option></select></label>
+  <label>Key confidence (1–5)
+    <select id="key_conf"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label>
+</fieldset>
+
+<label>Prior knowledge (required, honesty is part of the data)</label>
+<label><input type="checkbox" id="knew_track"> I recognised this track before hearing it in this session</label>
+<label><input type="checkbox" id="insufficient"> Insufficient audio (status unusable)</label>
+<label>Ambiguity flags (comma-separated)</label>
+<input id="flags" type="text">
+<label>Notes</label>
+<textarea id="notes" rows="3"></textarea>
+
+<p>
+  <button id="save">Save annotation</button>
+  <button id="export_json">Export my JSON</button>
+  <button id="export_csv">Export my CSV</button>
+  <label style="display:inline">Import existing export
+    <input type="file" id="import" accept="application/json" style="width:auto"></label>
+  <span id="status"></span>
+</p>
+
+<fieldset id="adjudication_panel">
+  <legend>Adjudication (adjudicator only — originals are preserved and shown here)</legend>
+  <label>Adjudicator ID <input id="adjudicator"></label>
+  <button id="adj_load">Load originals for selected track</button>
+  <pre id="adj_originals"></pre>
+  <label>Final BPM (primary)</label><input id="adj_bpm" type="number" step="0.1" min="30" max="400">
+  <label>Final tonic + mode (e.g. A minor, C major, D dorian, cannot-determine)</label>
+  <input id="adj_key" type="text">
+  <label><input type="checkbox" id="adj_consensus"> Consensus reached</label>
+  <label><input type="checkbox" id="adj_unresolved"> Unresolved (no defensible final label)</label>
+  <label>Adjudication confidence (1–5)
+    <select id="adj_conf"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+  <label>Reasoning</label><textarea id="adj_reason" rows="2"></textarea>
+  <p><button id="adj_save">Save adjudication</button>
+     <button id="adj_export">Export adjudications JSON</button>
+     <span id="adj_status"></span></p>
+</fieldset>
+
+<script>
+const GUIDELINE_VERSION = 'bmd-annotation-guidelines-v2';  // keep in sync with STAGE8_ANNOTATION_GUIDELINES.md header
+let entries = [], calibration = [], byFile = {}, annotations = {}, pool = {}, sessionId = '', annotator = '';
+const $ = id => document.getElementById(id);
+const key = () => 'bmd-stage8:' + annotator;
+
+$('start').addEventListener('click', () => {
+  annotator = $('annotator').value.trim();
+  if (!annotator) { alert('Enter your annotator ID first.'); return; }
+  try { annotations = JSON.parse(localStorage.getItem(key()) || '{}'); } catch (e) { annotations = {}; }
+  sessionId = annotator + '-' + new Date().toISOString().slice(0, 10);
+  $('session_info').textContent = 'session ' + sessionId + ' · ' + Object.keys(annotations).length + ' saved';
+  updateProgress();
+});
+
+function populateTracks() {
+  const list = $('calibration_mode').checked ? calibration : entries;
+  $('track').innerHTML = list.map((e, i) =>
+    `<option value="${i}">${e.track_id} — ${e.genre || e.cell || ''} (${e.original_partition || 'calibration'})</option>`).join('');
+  show(0);
+}
+$('calibration_mode').addEventListener('change', populateTracks);
+
+$('manifest').addEventListener('change', async ev => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const doc = JSON.parse(await file.text());
+  entries = doc.entries || [];
+  calibration = doc.calibration || [];
+  populateTracks();
+});
+$('audiofiles').addEventListener('change', ev => {
+  byFile = {};
+  for (const f of ev.target.files) byFile[f.name] = URL.createObjectURL(f);
+  show(+$('track').value || 0);
+});
+$('track').addEventListener('change', () => show(+$('track').value));
+$('prev').addEventListener('click', () => step(-1));
+$('next').addEventListener('click', () => step(1));
+function step(d) {
+  const n = currentList().length;
+  const i = Math.min(n - 1, Math.max(0, (+$('track').value || 0) + d));
+  $('track').value = i; show(i);
+}
+function currentList() { return $('calibration_mode').checked ? calibration : entries; }
+function fillForm(a) {
+  const b = a.bpm || {}, k = a.key || {};
+  $('bpm_primary').value = b.primary_bpm ?? '';
+  $('bpm_alt').value = b.alternative_bpm ?? '';
+  $('bpm_store').value = b.store_convention_bpm ?? '';
+  $('bpm_alt_rel').value = b.alternative_relation || '';
+  $('bpm_stability').value = b.stability || 'stable';
+  $('bpm_tempo_changes').checked = !!b.tempo_changes;
+  $('bpm_conf').value = String(b.confidence ?? 4);
+  $('bpm_ambig').checked = !!b.ambiguity_flag;
+  $('key_tonic').value = k.tonic || '';
+  $('key_mode').value = k.mode || 'major';
+  $('key_alt').value = k.alternative || '';
+  $('key_ambig').checked = !!k.genuinely_ambiguous;
+  $('key_modulating').checked = !!k.modulating;
+  $('key_stability').value = k.stability || 'stable';
+  $('key_conf').value = String(k.confidence ?? 4);
+  $('notes').value = k.notes || '';
+  $('insufficient').checked = a.status === 'unusable_audio';
+  $('knew_track').checked = !!(a.prior_knowledge || {}).knew_track;
+  $('flags').value = (a.flags || []).join(', ');
+}
+function show(i) {
+  const e = currentList()[i];
+  if (!e) return;
+  const fname = e.file || (e.track_id + '.mp3');
+  $('player').src = byFile[fname] || byFile[e.file] || fname;
+  $('calibration_reveal').hidden = true;
+  const prior = annotations[e.track_id];
+  if (prior) fillForm(prior);  // revisit shows your saved values instead of blank defaults
+  $('status').textContent = prior ? 'already annotated in this session (saving overwrites your own record only)' : '';
+  updateProgress();
+}
+function updateProgress() {
+  $('progress').textContent = entries.length
+    ? Object.keys(annotations).length + ' / ' + entries.length + ' annotated by you' : '';
+}
+function num(id) { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : null; }
+
+$('save').addEventListener('click', () => {
+  const e = currentList()[+$('track').value];
+  if (!e || !annotator) { alert('Start a session and pick a track first.'); return; }
+  if (annotations[e.track_id] && !confirm('Overwrite your existing annotation for ' + e.track_id + '?')) return;
+  annotations[e.track_id] = {
+    schema_version: 'stage8-annotation-v1', guideline_version: GUIDELINE_VERSION, track_id: e.track_id,
+    audio_sha256: e.audio_sha256 || '', annotator_id: annotator, session_id: sessionId,
+    annotated_at: new Date().toISOString(), original_partition: e.original_partition,
+    prior_knowledge: { knew_track: $('knew_track').checked, saw_reference_labels: false, saw_detector_predictions: false },
+    listening_completed: !$('insufficient').checked,
+    status: $('insufficient').checked ? 'unusable_audio' : 'completed',
+    bpm: { primary_bpm: num('bpm_primary'), alternative_bpm: num('bpm_alt'),
+           store_convention_bpm: num('bpm_store'),
+           alternative_relation: $('bpm_alt_rel').value || null,
+           stability: $('bpm_stability').value, tempo_changes: $('bpm_tempo_changes').checked,
+           confidence: +$('bpm_conf').value, ambiguity_flag: $('bpm_ambig').checked, notes: '' },
+    key: { tonic: $('key_tonic').value || null, mode: $('key_mode').value,
+           alternative: $('key_alt').value || null, genuinely_ambiguous: $('key_ambig').checked,
+           modulating: $('key_modulating').checked, stability: $('key_stability').value,
+           confidence: +$('key_conf').value, notes: $('notes').value },
+    flags: $('flags').value.split(',').map(s => s.trim()).filter(Boolean),
+  };
+  localStorage.setItem(key(), JSON.stringify(annotations));
+  $('status').textContent = 'saved ' + e.track_id;
+  if ($('calibration_mode').checked && e.known_answers) {
+    const reveal = $('calibration_reveal');
+    reveal.hidden = false;
+    reveal.textContent = 'Known answers (revealed after submit): ' + JSON.stringify(e.known_answers);
+  }
+  updateProgress();
+});
+
+$('import').addEventListener('change', async ev => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  let records;
+  try { records = JSON.parse(await file.text()); } catch (e) { alert('Import failed: not valid JSON.'); return; }
+  if (!Array.isArray(records) || records.some(r => !r.track_id || r.schema_version !== 'stage8-annotation-v1')) {
+    alert('Import failed: records must carry track_id and schema_version stage8-annotation-v1.');
+    return;
+  }
+  let added = 0, pooled = 0, skipped = 0;
+  for (const r of records) {
+    if (annotator && r.annotator_id && r.annotator_id !== annotator) {
+      // Other annotators' records never enter your own store; they form the read-only
+      // adjudication pool (originals preserved, duplicates detected there too).
+      const list = pool[r.track_id] || (pool[r.track_id] = []);
+      if (list.some(x => x.annotator_id === r.annotator_id)) { skipped++; continue; }
+      list.push(r); pooled++;
+    } else {
+      if (annotations[r.track_id]) { skipped++; continue; }   // never overwrite silently
+      annotations[r.track_id] = r; added++;
+    }
+  }
+  localStorage.setItem(key(), JSON.stringify(annotations));
+  $('status').textContent = 'imported ' + added + ' own new, ' + pooled + ' pooled for adjudication (duplicates skipped: ' + skipped + ')';
+  updateProgress();
+});
+
+function download(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; a.click();
+}
+$('export_json').addEventListener('click', () =>
+  download('stage8-annotations-' + annotator + '.json', JSON.stringify(Object.values(annotations), null, 1), 'application/json'));
+$('adj_load').addEventListener('click', () => {
+  const e = currentList()[+$('track').value];
+  if (!e) return;
+  const originals = pool[e.track_id] || [];
+  $('adj_originals').textContent = originals.length
+    ? JSON.stringify(originals, null, 1) : '(no pooled originals for this track — import annotator exports first)';
+});
+$('adj_save').addEventListener('click', () => {
+  const e = currentList()[+$('track').value];
+  const adj = $('adjudicator').value.trim();
+  if (!e || !adj) { alert('Pick a track and give your adjudicator ID first.'); return; }
+  const keyAdj = 'bmd-stage8-adjudications:' + adj;
+  let store = {};
+  try { store = JSON.parse(localStorage.getItem(keyAdj) || '{}'); } catch (err) { store = {}; }
+  if (store[e.track_id] && !confirm('Overwrite your adjudication for ' + e.track_id + '? Originals stay untouched either way.')) return;
+  const bpm = parseFloat($('adj_bpm').value);
+  store[e.track_id] = {
+    track_id: e.track_id, adjudicator_id: adj, adjudicated_at: new Date().toISOString(),
+    guideline_version: GUIDELINE_VERSION,
+    original_annotation_ids: (pool[e.track_id] || []).map(r => r.annotator_id),
+    final_bpm: Number.isFinite(bpm) ? bpm : null, final_key: $('adj_key').value || null,
+    consensus: $('adj_consensus').checked && !$('adj_unresolved').checked,
+    unresolved: $('adj_unresolved').checked, confidence: +$('adj_conf').value,
+    reasoning: $('adj_reason').value,
+  };
+  localStorage.setItem(keyAdj, JSON.stringify(store));
+  $('adj_status').textContent = 'adjudication saved for ' + e.track_id;
+});
+$('adj_export').addEventListener('click', () => {
+  const adj = $('adjudicator').value.trim();
+  if (!adj) { alert('Give your adjudicator ID first.'); return; }
+  const store = JSON.parse(localStorage.getItem('bmd-stage8-adjudications:' + adj) || '{}');
+  download('stage8-adjudications-' + adj + '.json', JSON.stringify(Object.values(store), null, 1), 'application/json');
+});
+
+$('export_csv').addEventListener('click', () => {
+  const rows = [['track_id','annotator_id','session_id','bpm_primary','bpm_alt','bpm_store','bpm_conf','tonic','mode','key_conf','status']];
+  for (const a of Object.values(annotations))
+    rows.push([a.track_id, a.annotator_id, a.session_id, a.bpm.primary_bpm ?? '', a.bpm.alternative_bpm ?? '',
+               a.bpm.store_convention_bpm ?? '', a.bpm.confidence, a.key.tonic ?? '', a.key.mode, a.key.confidence, a.status]);
+  download('stage8-annotations-' + annotator + '.csv',
+           rows.map(r => r.map(v => '"' + String(v).replaceAll('"', '""') + '"').join(',')).join('\n'), 'text/csv');
+});
+</script>
+</body>
+</html>

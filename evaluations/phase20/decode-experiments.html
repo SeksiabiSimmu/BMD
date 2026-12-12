@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BMD Phase 20 decode divergence experiments (experimental)</title>
+<script src="../../tests/js/audio_core_portable.js"></script>
+<script src="../../tests/js/audio_preprocess.js"></script>
+</head>
+<body>
+<h1>Decode divergence experiments — EXPERIMENTAL, not production</h1>
+<p>Exp A: Chromium decode vs ffmpeg stereo@48k. Exp B: downmix variants from
+identical decoded channels. Exp C: resampler variants from identical mono@48k.
+Downstream = JS window BPM on first 30 s. Results: <code>window.__expResults</code>.</p>
+<pre id="status">starting…</pre>
+<pre id="done"></pre>
+<script>
+(function () {
+  const core = window.AudioCorePortable;
+  const pre = window.AudioPreprocess;
+  const doneEl = document.getElementById('done');
+  const status = document.getElementById('status');
+  function stats(s) {
+    let sum2 = 0, peak = 0;
+    for (let i = 0; i < s.length; i++) { sum2 += s[i] * s[i]; const a = Math.abs(s[i]); if (a > peak) peak = a; }
+    return { n: s.length, rms: Math.sqrt(sum2 / Math.max(1, s.length)), peak };
+  }
+  async function sha(s) {
+    const bytes = new Uint8Array(s.buffer, s.byteOffset, s.byteLength);
+    const d = await crypto.subtle.digest('SHA-256', bytes);
+    return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  function window30Bpm(samples8k) {
+    const r = core.detectWindow(samples8k.slice(0, 240000));
+    return r && !r.gated ? Math.round(r.bpm) : null;
+  }
+  async function offlineRender(channels, inRate) {
+    const nCh = channels.length;
+    const len = Math.ceil(channels[0].length * 8000 / inRate);
+    const offline = new OfflineAudioContext(nCh, len, 8000);
+    const buffer = offline.createBuffer(nCh, channels[0].length, inRate);
+    channels.forEach((ch, i) => buffer.copyToChannel(ch, i));
+    const src = offline.createBufferSource();
+    src.buffer = buffer;
+    src.connect(offline.destination);
+    src.start();
+    const rendered = await offline.startRendering();
+    return rendered.getChannelData(0);
+  }
+  async function main() {
+    const exp = await (await fetch('/bmd-phase20-tmp/exports.json')).json();
+    const ref = await (await fetch('../phase19/browser_ref.json')).json();
+    const refById = Object.fromEntries(ref.tracks.map((t) => [t.track_id, t]));
+    const decodeCtx = new OfflineAudioContext(1, 1, 48000);
+    const rows = [];
+    for (const t of exp.tracks) {
+      const tid = t.track_id;
+      try {
+        const buf = await (await fetch('/annotation_campaign/audio/' + tid + '.mp3')).arrayBuffer();
+        const decoded = await decodeCtx.decodeAudioData(buf.slice(0));
+        const chs = [];
+        for (let c = 0; c < decoded.numberOfChannels; c++) {
+          chs.push(decoded.getChannelData(c).slice(0, 48000 * 32));
+        }
+        const expA = {
+          browser: [],
+          python: t.ffmpeg_stereo48,
+        };
+        for (const ch of chs) {
+          expA.browser.push({ ...stats(ch), sha256_f32: await sha(ch) });
+        }
+        // Experiment B: downmix variants from identical browser-decoded channels.
+        const variantsB = {};
+        for (const mode of ['mean', 'sum', 'left']) {
+          const mono = pre.downmix(chs, mode);
+          const viaOffline = await offlineRender([mono], 48000);
+          const viaSinc = pre.resampleWindowedSinc(mono, 48000, 8000);
+          variantsB[mode] = {
+            offline: { ...stats(viaOffline), bpm30: window30Bpm(viaOffline) },
+            sinc: { ...stats(viaSinc), bpm30: window30Bpm(viaSinc) },
+          };
+        }
+        // Experiment C: identical Python mono@48k input, alternative resamplers.
+        const mono48buf = await (await fetch('/bmd-phase20-tmp/raw48/' + tid + '_mono48.f32')).arrayBuffer();
+        const mono48 = new Float32Array(mono48buf);
+        const viaOfflineC = await offlineRender([mono48], 48000);
+        const viaSincC = pre.resampleWindowedSinc(mono48, 48000, 8000);
+        const viaLinearC = pre.resampleLinear(mono48, 48000, 8000);
+        const variantsC = {
+          offline: { ...stats(viaOfflineC), bpm30: window30Bpm(viaOfflineC) },
+          sinc: { ...stats(viaSincC), bpm30: window30Bpm(viaSincC) },
+          linear: { ...stats(viaLinearC), bpm30: window30Bpm(viaLinearC) },
+        };
+        rows.push({
+          track_id: tid, genre: t.genre,
+          expA, variantsB, variantsC,
+          python_first30_window_bpm: refById[tid] ? refById[tid].python_first30_window_bpm : null,
+          python_production_bpm: refById[tid] ? refById[tid].python_production_bpm : null,
+          python_mono8k_n: refById[tid] ? refById[tid].python_first_segment.n : null,
+        });
+        status.textContent = 'done ' + rows.length + '/' + exp.tracks.length;
+      } catch (e) {
+        rows.push({ track_id: tid, error: String(e && e.message || e) });
+      }
+    }
+    window.__expResults = rows;
+    doneEl.textContent = 'EXP_DONE ' + rows.length;
+    const pre2 = document.createElement('pre');
+    pre2.id = 'result-json';
+    pre2.textContent = JSON.stringify(rows);
+    document.body.appendChild(pre2);
+  }
+  main().catch((e) => { doneEl.textContent = 'EXP_FAILED ' + e; });
+})();
+</script>
+</body>
+</html>

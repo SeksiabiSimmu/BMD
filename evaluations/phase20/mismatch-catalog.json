@@ -1,0 +1,29 @@
+{
+ "generated_by": "scripts/phase20_bench_analysis.py",
+ "mismatches": [
+  {
+   "track_id": "5622199",
+   "genre": "Drum & Bass",
+   "kind": "bpm",
+   "classification": "Algorithm implementation mismatch",
+   "js_bpm": 108,
+   "python_bpm": 109,
+   "js_e1": true,
+   "python_e1": true
+  },
+  {
+   "track_id": "298847",
+   "genre": "House",
+   "kind": "bpm",
+   "classification": "Arbitration mismatch",
+   "js_bpm": 128,
+   "python_bpm": 256,
+   "js_e1": false,
+   "python_e1": false
+  }
+ ],
+ "by_classification": {
+  "Algorithm implementation mismatch": 1,
+  "Arbitration mismatch": 1
+ }
+}

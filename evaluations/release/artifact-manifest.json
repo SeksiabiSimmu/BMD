@@ -1,0 +1,49 @@
+{
+  "product": "Brave Music Downloader",
+  "candidate": "2.7.1 RC (Phase 24; version transition from published 2.7.0 complete)",
+  "source_head": "9416491011813db336d66622e8e155b00b4cca99 (no commits made in Phase 23 or 24)",
+  "source_branch": "main",
+  "working_tree_state": "dirty: Phase 20-24 uncommitted work + evaluations/release/ evidence and dist-rc artifacts. No commits/pushes/tags made.",
+  "build": {
+    "command": "ZIG=<zig-0.14.1>/zig.exe python scripts/build_release.py --out evaluations/release/dist-rc --require-pinned",
+    "zig_version": "0.14.1",
+    "zig_zip_sha256_verified_against": "https://ziglang.org/download/index.json",
+    "zig_zip_sha256": "554f5378228923ffd558eac35e21af020c73789d87afeabf4bfd16f2e6feed2c",
+    "release_gate": "pinned",
+    "reproducibility": "Second 2.7.1 build byte-identical SHA256SUMS.txt (verified, then scratch folder removed).",
+    "signed": false
+  },
+  "artifacts": {
+    "BraveMusicDownloader-Setup.exe": {"bytes": 316905, "sha256": "2967562eb212bb1f65b9cbde06667b902693866f77030937bfaab903b10b1db3", "kind": "online installer"},
+    "BraveMusicDownloader-Setup-offline.exe": {"bytes": 210043901, "sha256": "922496f8a759ba21adf1f8931c80800b061e4d029534cdcf0819914f605a359b", "kind": "offline installer (5 pinned tools on board)"},
+    "BraveMusicDownloader-extension-2.7.1.zip": {"bytes": 64282, "sha256": "325a47f8f304c67790b1895c1b603a8c779525b17e4494ac9db55f46af990de5", "kind": "extension only, 19 files, manifest.json at root"},
+    "Application.zip": {"bytes": 177409, "sha256": "ba06a454c10fddb56b59a4968b85735bf6578a45d0b5d3ac2603f4cae7c4e385", "kind": "payload archive (34 files)"},
+    "Setup.ps1": {"bytes": 84392, "sha256": "bf74236b481e7b0f2b65ee0dc28ab183f964dda1085d995e340577308222149f", "kind": "installer script (also packed in both exes)"}
+  },
+  "size_vs_phase23_270_rc": {
+    "Setup.exe_bytes": [316901, 316905],
+    "offline_bytes": [210043885, 210043901],
+    "extension_zip_bytes": [64281, 64282],
+    "note": "Differences are version-string bytes only; payload identical in structure."
+  },
+  "payload_inventory": {
+    "payload_files": 34,
+    "extension_files": 19,
+    "research_modules_excluded": ["app/helper/beat_tracker.py", "app/helper/timbre.py", "app/helper/key_experiment.py", "app/helper/bpm_experiment.py"],
+    "tests_and_evaluations_excluded": true,
+    "extension_id": "lliokngbogdlnnjffdfgdjabpmjpobab"
+  },
+  "tools": {
+    "python": "3.12.10 pinned",
+    "numpy": "2.5.5 pinned",
+    "yt-dlp": "2026.11.23 pinned",
+    "deno": "2.9.8 pinned",
+    "ffmpeg": "9.1 pinned (GPLv3; LICENSE + README installed to tools/licenses/)"
+  },
+  "verification": {
+    "selftest": "Setup.exe //SELFTEST passed on 2.7.1 build",
+    "reproducibility": "rebuild SHA256SUMS identical",
+    "brave_isolated": "SW registers, popup loads, preview unchecked (RC zip, isolated profile)",
+    "sha256sums_txt": "present in dist-rc, matches hashes above"
+  }
+}

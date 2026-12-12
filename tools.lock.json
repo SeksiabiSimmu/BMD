@@ -54,11 +54,15 @@
       "kind": "zip",
       "pick": {
         "ffmpeg.exe": "tools/ffmpeg.exe",
-        "ffprobe.exe": "tools/ffprobe.exe"
+        "ffprobe.exe": "tools/ffprobe.exe",
+        "LICENSE": "tools/licenses/FFmpeg-LICENSE.txt",
+        "README.txt": "tools/licenses/FFmpeg-README.txt"
       },
       "provides": [
         "tools/ffmpeg.exe",
-        "tools/ffprobe.exe"
+        "tools/ffprobe.exe",
+        "tools/licenses/FFmpeg-LICENSE.txt",
+        "tools/licenses/FFmpeg-README.txt"
       ],
       "sha256": "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd"
     }

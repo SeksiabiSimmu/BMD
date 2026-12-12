@@ -1,0 +1,167 @@
+track_id,genre,gt_keys,predicted,category,tonic_margin,mode_gap,winner_fit,gate,probable_cause,recoverable,source
+1004923,Tech House,C minor;C major,,refused,0.019422962549831557,0.2221596796585869,0.6819187379041104,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+1017921,Progressive House,E major ionian | B major;B major | B minor,B,fifth,0.2862125734087525,0.09076201517223004,0.9264271589747402,answered,dominant-related tonic wins (fifth relation),unknown,holdout284-G
+1041574,Techno,Ab major,,refused,0.047797666144477835,0.2078469871023443,0.3862965303492327,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+1043194,House,E minor | A other;E major | E minor,E,parallel,0.35610304716930474,0.09833587336950589,0.8854583300341591,answered,"parallel major/minor confusion (shared tonic, mode evidence inverted)",unknown,holdout284-G
+1052744,Drum & Bass,G minor harmonic,G,parallel,0.2883100255505233,0.05058164385852515,0.5614228985570107,answered,"parallel major/minor confusion (shared tonic, mode evidence inverted)",unknown,holdout284-G
+1056896,Progressive House,A minor,A,parallel,0.224784545034463,0.030128721327727703,0.5541741546101028,answered,"parallel major/minor confusion (shared tonic, mode evidence inverted)",unknown,holdout284-G
+1178656,Tech House,G minor aeolian,,refused,0.2590999197675704,0.008087645544927469,0.9050835669795287,mode_gap,major/minor of the winning tonic undecided,refused-correct-winner,holdout284-G
+1234668,Drum & Bass,G minor phrygian,G#m,semitone,0.4078506210469214,0.03750622087437605,0.6776689150158918,answered,adjacent-semitone tonic (tuning/detune or chromatic neighbour),unknown,holdout284-G
+1234669,Drum & Bass,G minor phrygian,G#,semitone,0.06620179029287665,0.03167093825810463,0.6361099194979387,answered,adjacent-semitone tonic (tuning/detune or chromatic neighbour),unknown,holdout284-G
+1234670,Drum & Bass,F minor,F,parallel,0.35083336313772073,0.07977068149495992,0.8870107967932402,answered,"parallel major/minor confusion (shared tonic, mode evidence inverted)",unknown,holdout284-G
+1234749,Trance,Bb major | F major,F,fifth,0.3190488303471323,0.24193595016783653,0.9626125745892584,answered,dominant-related tonic wins (fifth relation),unknown,holdout284-G
+1234752,Trance,B minor aeolian,,refused,0.011214893378002522,0.35851524088553177,0.7722295517362762,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+1257593,Tech House,B minor phrygian | Gb minor,A,other,0.10186467375614683,0.20318695216657917,0.4831814850257347,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+1353830,Techno,D minor,A,other,0.27410383353035206,0.01754539463587279,0.8610345804561261,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+1389887,Techno,F major,,refused,0.013984054766338405,0.23692418818682984,0.419320103672207,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+1442809,Electronica / Downtempo,E major,,refused,0.029140645245209318,0.279471372361554,0.7696280086173748,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+1468437,House,B minor,,refused,0.013330495128565767,0.06414991736138254,0.6447544224838728,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+1574723,Tech House,D minor | G minor,Gm,other,0.16771275265780383,0.021422103831304495,0.7022094760805576,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+1626779,Tech House,C minor,,refused,0.21085523556632252,0.01386638628624065,0.4480684175489304,mode_gap,major/minor of the winning tonic undecided,refused-correct-winner,holdout284-G
+1650934,Tech House,Ab major mixolydian | F minor,G#,parallel,0.1902037100927646,0.2990608366703388,0.8403803686278747,answered,"parallel major/minor confusion (shared tonic, mode evidence inverted)",unknown,holdout284-G
+1669939,Electronica / Downtempo,E major,Bm,other,0.08797674785861054,0.026823493827428768,0.7525186881104563,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+1678455,,Gb minor,B,other,0.3868926803156951,0.08450603699585912,0.8375926559471604,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+1682815,Tech House,C minor aeolian,,refused,0.15618748593794485,0.008880079725326007,0.5383645231553824,mode_gap,major/minor of the winning tonic undecided,refused-correct-winner,holdout284-G
+1690921,Tech House,D minor phygian,,refused,0.030792459981001552,0.051697433028637385,0.6946201494697704,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+1706844,Electronica / Downtempo,Eb major mixolydian | Eb minor phrygian,D#,parallel,0.42600972634387185,0.23924056966117513,0.9238157835120271,answered,"parallel major/minor confusion (shared tonic, mode evidence inverted)",unknown,holdout284-G
+1771576,House,C minor,Gm,fifth,0.25690449159896234,0.11349114845967745,0.8189297744126268,answered,dominant-related tonic wins (fifth relation),unknown,holdout284-G
+1781139,Deep House,C minor aeolian,Gm,fifth,0.20638271330193936,0.016513632791418043,0.8948617221555079,answered,dominant-related tonic wins (fifth relation),unknown,holdout284-G
+1785226,Tech House,Gb other,F#m,modal_gt,0.2573660374117222,0.0542912439248987,0.6792235653548362,answered,modal ground truth forced into major/minor hypothesis space,unknown,holdout284-G
+1808022,Tech House,Bb other,,refused,0.03314629583392015,0.18997394950035457,0.6383131058701239,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+1822087,Tech House,Bb minor dorian,Gm,other,0.06952247525392441,0.16309114706424122,0.6735280916714942,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+1822502,Tech House,D minor,Gm,other,0.32045239255318725,0.015676193904489155,0.8086293634183537,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+1850984,Deep House,A minor phrygian,D,other,0.3327570323907607,0.024709101947678724,0.7661290157007907,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+1904501,Deep House,A minor,Dm,other,0.0761769244071806,0.051449845459555776,0.8373385910370513,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+191347,House,Eb minor dorian,,refused,0.023320713172446772,0.04124798594242596,0.785444551771345,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+1922470,Deep House,Eb minor dorian,Gm,other,0.06571502719866568,0.030977124602170558,0.5016595813515727,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+1927655,Deep House,G minor aeolian | G major mixolydian ,,refused,0.022893375132003013,0.01338071175066713,0.46686432088329183,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+1948785,Tech House,E minor | F other,,refused,0.04552196122379837,0.29939631421841617,0.5480405427360995,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+1949099,Dubstep,E minor,D#m,semitone,0.16617548818267958,0.07716592531725841,0.6245506501011564,answered,adjacent-semitone tonic (tuning/detune or chromatic neighbour),unknown,holdout284-G
+1960032,,C minor,Gm,fifth,0.3525729867984974,0.10661914726900212,0.6739632856998378,answered,dominant-related tonic wins (fifth relation),unknown,holdout284-G
+1978917,Tech House,D minor dorian,G,other,0.09499424258175398,0.15391894062408001,0.5840138838070843,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+1986370,Tech House,Eb other monotonic,D#,modal_gt,0.32081337909749297,0.05370134319420705,0.8135930262483299,answered,modal ground truth forced into major/minor hypothesis space,unknown,holdout284-G
+1990297,Tech House,A minor;C major,,refused,0.028952917479991847,0.12304101301910864,0.4496178377502317,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+2006103,Deep House,Db minor | Ab other;C# minor,G#m,fifth,0.2406791260091643,0.040668647599319985,0.8676685592405632,answered,dominant-related tonic wins (fifth relation),unknown,holdout284-G
+2029598,Progressive House,E minor aeolian,,refused,0.008191768000840538,0.1931353898379925,0.7246238622266985,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+2031094,Tech House,A minor,E,other,0.1287671688724895,0.16888810163181206,0.6600360907880551,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+2047796,Drum & Bass,D minor aeolian,C,other,0.1690529685723937,0.24121383949329867,0.8573043494206174,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+2048940,Electro House,G minor,,refused,0.08637625754106693,0.004739083545078238,0.7479916634189052,mode_gap,major/minor of the winning tonic undecided,refused-correct-winner,holdout284-G
+2052966,Deep House,Bb other,,refused,0.05371636522753642,0.02045062798484587,0.40086207741416713,min_fit,weak overall profile fit (sparse/noisy/modal harmony),refused-correct-winner,holdout284-G
+2053495,Deep House,B minor dorian,F#m,fifth,0.0961093320035129,0.16249115521552238,0.741100877566615,answered,dominant-related tonic wins (fifth relation),unknown,holdout284-G
+2081732,Minimal / Deep Tech,F major | F minor phrygian,F,parallel,0.23178026878925384,0.02250760647485639,0.750710867026492,answered,"parallel major/minor confusion (shared tonic, mode evidence inverted)",unknown,holdout284-G
+2436729,Electro House,C minor phrygian | C major,,refused,0.02881236172138646,0.06949671679415792,0.773972524563587,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+2447748,Techno,Ab other,Am,modal_gt,0.2743849254139821,0.04345362370290007,0.5218229787319253,answered,modal ground truth forced into major/minor hypothesis space,unknown,holdout284-G
+2666332,House,A major | A minor phrygian,E,other,0.16148908334679413,0.1469382907768627,0.8779380192790232,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+2673157,Deep House,Bb minor,,refused,0.0036469797935260173,0.09804396688861461,0.6413991828561244,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+2725289,Drum & Bass,E minor phrygian | E major,E,parallel,0.3909152534752359,0.017628380591794723,0.8675087791190185,answered,"parallel major/minor confusion (shared tonic, mode evidence inverted)",unknown,holdout284-G
+2760321,House,C major mixolydian | C minor,,refused,0.035238135238079726,0.31326122698864745,0.5811058182450546,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+3003894,Techno,C other monotonic,C,modal_gt,0.11598998494376445,0.07317801632354737,0.8292910453492256,answered,modal ground truth forced into major/minor hypothesis space,unknown,holdout284-G
+3014118,Electronica / Downtempo,E minor,Bm,fifth,0.1703515337769831,0.15037320343666266,0.6402199149033915,answered,dominant-related tonic wins (fifth relation),unknown,holdout284-G
+3015217,Electro House,F minor phryrgian,Cm,fifth,0.12780225447596688,0.030564659850280007,0.613628428942046,answered,dominant-related tonic wins (fifth relation),unknown,holdout284-G
+305771,Tech House,C minor,G,other,0.1571517541684767,0.1752156645877624,0.6995147795607161,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+3076768,Tech House,A minor,,refused,0.001858319744965975,0.11554696789430785,0.7251081063941078,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+3129757,Trance,Db minor dorian | Db major,,refused,0.00030131688025247794,0.09441924195185203,0.8076030737436948,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+3150078,Deep House,D major | Gb minor aeolian,D,parallel,0.08024339355780186,0.2405092926230588,0.630964620474554,answered,"parallel major/minor confusion (shared tonic, mode evidence inverted)",unknown,holdout284-G
+3228297,House,B minor aeolian,A,other,0.11066238254572536,0.2860404100730041,0.7678091455214457,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+3228698,Tech House,E other,E,modal_gt,0.3387490356259417,0.06951913648361796,0.9059150103679428,answered,modal ground truth forced into major/minor hypothesis space,unknown,holdout284-G
+3232851,Techno,A other,,refused,0.07714617255268058,0.07776700614230492,0.3794304815013528,min_fit,weak overall profile fit (sparse/noisy/modal harmony),refused-correct-winner,holdout284-G
+3246151,Progressive House,Bb minor,,refused,0.042322060645270665,0.10047154395565372,0.7081186756415473,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+3260121,,Ab minor,G#,parallel,0.1593046200726106,0.12315082905358021,0.8522200497624929,answered,"parallel major/minor confusion (shared tonic, mode evidence inverted)",unknown,holdout284-G
+3274260,House,D minor aeolian,,refused,0.0016627730757559078,0.23374639287374227,0.7127444048060261,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+3275147,Progressive House,F minor dorian,,refused,0.027776083242993632,0.044401368723889334,0.7763213767277652,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+3288636,Progressive House,A minor,A,parallel,0.21003410356887187,0.01708023656415969,0.7553762950802414,answered,"parallel major/minor confusion (shared tonic, mode evidence inverted)",unknown,holdout284-G
+3302451,Progressive House,B minor dorian,,refused,0.0004423283870484962,0.37711651543339403,0.6747948091001377,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+3317417,Progressive House,G minor aeolian,,refused,0.03126341823348311,0.19591710820026853,0.7427914764163953,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+3338963,Psy-Trance,G minor,Dm,fifth,0.17357510357714556,0.14726039485471465,0.8899657930935065,answered,dominant-related tonic wins (fifth relation),unknown,holdout284-G
+3345479,House,D minor,,refused,0.16048854145769637,0.14825692072940289,0.4226711489890684,min_fit,weak overall profile fit (sparse/noisy/modal harmony),refused-correct-winner,holdout284-G
+3349486,Electronica / Downtempo,F minor,F,parallel,0.5374987074800778,0.051539237380109904,0.8307732719865472,answered,"parallel major/minor confusion (shared tonic, mode evidence inverted)",unknown,holdout284-G
+3349967,House,Eb^ minor,D#,other,0.1839982833297515,0.22577512618992263,0.630005286646497,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+3361909,,Eb major | C minor,,refused,0.03403840710596889,0.06307534130379161,0.5323636019188217,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+3390952,Trance,C minor aeolian,,refused,0.060377685620191635,0.04000919447353207,0.4459805169893959,min_fit,weak overall profile fit (sparse/noisy/modal harmony),refused-correct-winner,holdout284-G
+3402886,Dubstep,Gb major phrygian-major,,refused,0.20551509042740107,0.008469939749277011,0.6281102348496069,mode_gap,major/minor of the winning tonic undecided,refused-correct-winner,holdout284-G
+3415063,Electro House,G minor aeolian,,refused,0.011249697310460105,0.22259442630005533,0.774866462204857,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+341832,Progressive House,G major ionian | E minor aeolian,,refused,0.03968377014744151,0.28085491248183725,0.8690794528811454,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+3428673,Deep House,C minor aeolian,C,parallel,0.16302943666594882,0.05400540921726371,0.8744266520712145,answered,"parallel major/minor confusion (shared tonic, mode evidence inverted)",unknown,holdout284-G
+3443052,House,Bb minor phrygian;Eb minor;Bb minor phrygian,,refused,0.04669793637015751,0.19508540513961503,0.7003908201309128,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+3450181,Techno,C minor aeolian,Gm,fifth,0.06452846275340973,0.16001048264053908,0.8444553304771218,answered,dominant-related tonic wins (fifth relation),unknown,holdout284-G
+3516363,Tech House,F other,F,modal_gt,0.09365856142989304,0.14312495307005524,0.6910734946425525,answered,modal ground truth forced into major/minor hypothesis space,unknown,holdout284-G
+3518768,,Eb major,Cm,relative,0.17597901919724435,0.34848094020768056,0.835351159306657,answered,"relative major/minor (shared pitch classes, tonic emphasis missed)",unknown,holdout284-G
+3519499,Electro House,Ab minor aeolian,D#m,fifth,0.1807512264084321,0.14859264294974184,0.8788240801047442,answered,dominant-related tonic wins (fifth relation),unknown,holdout284-G
+3545728,Trance,F minor aeolian,,refused,0.022982125439162338,0.27766738908548577,0.7744686098576951,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+3561744,,G minor,,refused,0.1731698126759229,0.010707393053745407,0.49924576457650854,mode_gap,major/minor of the winning tonic undecided,refused-correct-winner,holdout284-G
+3568438,,Ab major,Cm,other,0.09097643971485914,0.2519896603170985,0.6589836959332283,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+3568459,Drum & Bass,B minor,B,parallel,0.41339694358103113,0.035571761015083525,0.7608206454035741,answered,"parallel major/minor confusion (shared tonic, mode evidence inverted)",unknown,holdout284-G
+3596904,Electro House,Ab minor dorian,,refused,0.026045664344044095,0.034268610320882464,0.7625970804369092,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+3602282,,E minor,,refused,0.10711630320649657,0.002906325954420863,0.6467090046569757,mode_gap,major/minor of the winning tonic undecided,refused-correct-winner,holdout284-G
+3628628,Tech House,E minor melodic,B,other,0.14370237166945354,0.02228068759558277,0.6816721253799186,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+3668409,Trance,E minor aeolian,Bm,fifth,0.25526513305101983,0.308610781449003,0.900925299480736,answered,dominant-related tonic wins (fifth relation),unknown,holdout284-G
+3681890,,C major,G,fifth,0.1580242845123665,0.3110876688060257,0.807157210054678,answered,dominant-related tonic wins (fifth relation),unknown,holdout284-G
+3725440,Dubstep,F minor | C minor,Cm,fifth,0.0863396699138308,0.12129264391972228,0.8902419075671818,answered,dominant-related tonic wins (fifth relation),unknown,holdout284-G
+3773561,Deep House,D minor aeolian,,refused,0.03533002322041978,0.004307569086268392,0.8100108063449427,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+3789116,Deep House,B minor aeolian,B,parallel,0.28931501602303134,0.20886793779799384,0.9413066652921462,answered,"parallel major/minor confusion (shared tonic, mode evidence inverted)",unknown,holdout284-G
+3822226,Deep House,Ab minor aeolian,,refused,0.033813643243311486,0.09818848893979626,0.851917453391756,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+3826491,Techno,D minor | D major,D,parallel,0.28194032170084465,0.08762820122615922,0.6021021736649418,answered,"parallel major/minor confusion (shared tonic, mode evidence inverted)",unknown,holdout284-G
+3841927,Indie Dance / Nu Disco,C minor aeolian,,refused,0.020507435767496363,0.07941494725940201,0.6751458960018042,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+3858324,Deep House,B minor aeolian,,refused,0.21741528103624452,0.007669212242708667,0.802794032178904,mode_gap,major/minor of the winning tonic undecided,refused-correct-winner,holdout284-G
+3938837,Deep House,E minor aeolian,,refused,0.010930561571314334,0.3794114266910903,0.7838503046619127,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+3992511,Deep House,F minor | Eb minor,D#,other,0.3092926066759384,0.27854136645152017,0.850692898232272,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+400259,Drum & Bass,G minor | G major,G,parallel,0.4542457412964997,0.038177200207536344,0.8602229646229727,answered,"parallel major/minor confusion (shared tonic, mode evidence inverted)",unknown,holdout284-G
+4014747,Techno,C minor,,refused,0.01463096963191779,0.11315321590071581,0.7215485709956617,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+4048367,Trance,B minor aeolian | D major ,D,relative,0.09919436215935618,0.35466546046280445,0.8148387722580445,answered,"relative major/minor (shared pitch classes, tonic emphasis missed)",unknown,holdout284-G
+4066435,Deep House,Bb minor | Eb minor,,refused,0.03700644667251396,0.16655865344944698,0.5914822598376996,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+4098993,House,G minor aeolian | Bb major,,refused,0.002287837473903487,0.24355465313786773,0.7182917993052514,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+4107957,DJ Tools,Db minor,,refused,0.0498118981187024,0.10670434575982934,0.3711509625852067,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+4125044,House,F minor aeolian,,refused,0.013881978663094596,0.09896851658106531,0.7189647138124614,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+4173942,Progressive House,C major ionian,Em,other,0.19204520351515042,0.3194596890588246,0.847191039480631,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+4207145,Drum & Bass,Eb minor aeolian,,refused,0.0374634984223009,0.3498283930173424,0.747122304723481,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+4231980,Deep House,Eb minor dorian | Eb major mixolydian,Gm,other,0.23540406161544153,0.24099412692275396,0.6961763383066859,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+4297635,Progressive House,E minor,,refused,0.3317756808137319,0.009254627948298566,0.9315586316282459,mode_gap,major/minor of the winning tonic undecided,refused-correct-winner,holdout284-G
+4364668,Electro House,Eb minor,D#,parallel,0.38963139423430093,0.04305647845460969,0.8125649359606657,answered,"parallel major/minor confusion (shared tonic, mode evidence inverted)",unknown,holdout284-G
+4366506,Electronica / Downtempo,Eb minor,Gm,other,0.19252787807437133,0.2351383871217348,0.656939867538738,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+4399289,Drum & Bass,C major | A minor,Em,other,0.22074919678042082,0.3497539122925273,0.8332476049620691,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+4424988,Progressive House,Ab minor,,refused,0.04478392403079512,0.15009951128055088,0.8111319406625699,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+4440292,Trance,Ab minor aeolian,D#m,fifth,0.10006631505822727,0.2191526215145153,0.8410490649793382,answered,dominant-related tonic wins (fifth relation),unknown,holdout284-G
+4450726,Trance,E minor,,refused,0.007502098262989199,0.014328549892985487,0.7899734160983669,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+4452003,Electronica / Downtempo,D_ major | B_ minor aeonian,,refused,0.04288357861033615,0.15254785289557848,0.4677253572429966,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+4476610,Progressive House,Eb minor,D#,parallel,0.2901641308575731,0.022196143714401817,0.63796064670848,answered,"parallel major/minor confusion (shared tonic, mode evidence inverted)",unknown,holdout284-G
+4657878,Hard Dance,Gb minor,,refused,0.04018291213173375,0.1311036697685215,0.8618546508150446,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+4666231,,F minor,F,parallel,0.26342384819889875,0.01629476589088763,0.5718024683977033,answered,"parallel major/minor confusion (shared tonic, mode evidence inverted)",unknown,holdout284-G
+4666417,Trance,E major | F# minor,E,parallel,0.0546536376079968,0.40356760277047,0.7973645823208332,answered,"parallel major/minor confusion (shared tonic, mode evidence inverted)",unknown,holdout284-G
+472626,House,D minor aeolian,Am,fifth,0.13252798338332306,0.1691168731685243,0.8675624322866221,answered,dominant-related tonic wins (fifth relation),unknown,holdout284-G
+4779657,Progressive House,Bb major | D minor,C,other,0.17206196954135122,0.14695107609681024,0.8162574450278626,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+4802314,Hardcore / Hard Techno,E minor,B,other,0.3718329785851764,0.08899368112246897,0.6591525785243606,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+4868146,Trance,F minor aeolian,G#,relative,0.3367938645801162,0.28574071338557905,0.8646976293680276,answered,"relative major/minor (shared pitch classes, tonic emphasis missed)",unknown,holdout284-G
+4926785,,G minor,Dm,fifth,0.08564943777700662,0.1149161888837874,0.8000733544067099,answered,dominant-related tonic wins (fifth relation),unknown,holdout284-G
+4927548,Trance,F minor aeolian,,refused,0.04280712536961351,0.0268613537778446,0.7678477611160093,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+4934251,House,C major | C minor,,refused,0.0003345416727859041,0.08458013212361959,0.7814785949654415,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+4941208,,F minor,D#,other,0.09178395106933057,0.3469207469864803,0.8269081793486202,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+4950604,Electro House,F minor,F,parallel,0.2928279397677288,0.021483710702017156,0.9002068985760185,answered,"parallel major/minor confusion (shared tonic, mode evidence inverted)",unknown,holdout284-G
+4955940,Tech House,Ab minor mixolydian | Ab major dorian,,refused,0.026159127206833,0.14498958665719952,0.7441440041140873,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+4981541,Techno,Bb minor,Fm,fifth,0.399440705775174,0.05815850692676716,0.9182198541515093,answered,dominant-related tonic wins (fifth relation),unknown,holdout284-G
+4992190,,Db minor | Db major,C#,parallel,0.27469925318801636,0.12162817231148015,0.8117403847545912,answered,"parallel major/minor confusion (shared tonic, mode evidence inverted)",unknown,holdout284-G
+4997222,Trance,Db minor harmonic,,refused,0.038817582846456644,0.2070288598387906,0.7370831022359654,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+5035524,Hip-Hop / R&B,E minor,,refused,0.5242456836208802,0.0007382392564250218,0.8698659130547647,mode_gap,major/minor of the winning tonic undecided,refused-correct-winner,holdout284-G
+5036476,Electronica / Downtempo,D major ionian,F#m,other,0.13407178911844164,0.36595922604365383,0.8315206273923763,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+5078640,Drum & Bass,X,,refused,0.024632162810245606,0.16287169570032262,0.5676061057509036,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+5081990,Electronica / Downtempo,Gb minor | B minor,G#m,other,0.296256389755459,0.15767317332094832,0.6777742060342457,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+5120298,Progressive House,F minor aeolian,,refused,0.03772366301474783,0.35791538592513983,0.710784856364027,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+5159593,Progressive House,A minor aeolian,,refused,0.3837858745556335,0.013156684175577804,0.9232568080771436,mode_gap,major/minor of the winning tonic undecided,refused-correct-winner,holdout284-G
+5302340,,C minor,,refused,0.32551709503444703,0.01258950408284032,0.9024449667339353,mode_gap,major/minor of the winning tonic undecided,refused-correct-winner,holdout284-G
+5308082,Trance,Db minor aeolian | E major,E,relative,0.1010437882961499,0.3191729985370967,0.8705750248268807,answered,"relative major/minor (shared pitch classes, tonic emphasis missed)",unknown,holdout284-G
+571009,Progressive House,F minor phryrgian,Cm,fifth,0.11318475501686565,0.1897424461308378,0.8750220391289396,answered,dominant-related tonic wins (fifth relation),unknown,holdout284-G
+631240,Minimal / Deep Tech,G minor phrygian,,refused,0.016066920575640964,0.09402975292239807,0.4332763589102438,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+634032,Electro House,E minor harmonic,,refused,0.12169067093418512,0.05929113555322435,0.39584701515891546,min_fit,weak overall profile fit (sparse/noisy/modal harmony),refused-correct-winner,holdout284-G
+671546,Trance,A minor aeolian,,refused,0.1334179069910384,0.001820834863362264,0.792584537026499,mode_gap,major/minor of the winning tonic undecided,refused-correct-winner,holdout284-G
+682724,Breaks,G major | G minor,,refused,0.29801711264927566,0.005743795792045647,0.821129407630497,mode_gap,major/minor of the winning tonic undecided,refused-correct-winner,holdout284-G
+74982,Trance,C minor aeolian,G#m,other,0.12080668073034784,0.031529763922128584,0.6147692139865651,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+774875,,Gb minor,Bm,other,0.07923571305519217,0.13207031250414536,0.783917791041525,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+781373,Trance,E major | E minor,,refused,0.004756558075859729,0.10434896748409306,0.8152523957650949,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+883724,Tech House,F minor aeolian,,refused,0.04077526269908682,0.15161844508813338,0.8231053395174155,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+923397,Deep House,Bb minor dorian,D#,other,0.15875289823357164,0.2161356701691194,0.913537458283603,answered,unclassified pitch-class error (see gt/pred),unknown,holdout284-G
+945256,Trance,Eb minor harmonic,,refused,0.03761154875413886,0.2610238190755542,0.6968886785333864,tonic_margin,tonic evidence split across candidates (relative/fifth rivals),refused-correct-winner,holdout284-G
+973819,Trance,F minor aeolian,Cm,fifth,0.30673998156669713,0.08769320088323895,0.909390394389942,answered,dominant-related tonic wins (fifth relation),unknown,holdout284-G
+981591,Minimal / Deep Tech,B_ other,G#m,modal_gt,0.3406087812326065,0.16160962126321676,0.74316676404723,answered,modal ground truth forced into major/minor hypothesis space,unknown,holdout284-G
+synthetic:four_floor,synthetic,40,80,double-time,,,,,octave-up reading wins tempogram arbitration (offbeat content reads as beat),unknown,synthetic-audit
+synthetic:hiphop,synthetic,72,144,double-time,,,,,octave-up reading wins tempogram arbitration (offbeat content reads as beat),unknown,synthetic-audit
+synthetic:hiphop_hats,synthetic,72,144,double-time,,,,,octave-up reading wins tempogram arbitration (offbeat content reads as beat),unknown,synthetic-audit
+synthetic:sparse_half,synthetic,140,70,half-time,,,,,sparse signal: half-rate bin wins (weak accent evidence),unknown,synthetic-audit

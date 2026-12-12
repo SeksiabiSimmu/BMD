@@ -1,0 +1,21 @@
+# BMD gitleaks config (Stage 3, S3-03/S1 follow-up).
+# Extends the default rules built into the gitleaks binary and adds ONE narrow
+# allowlist for a verified false positive. Syntax per the gitleaks 8.30.1
+# README "Configuration" section bundled in the release zip:
+#   [extend] useDefault = true   -- without this, NO default rules apply
+#   [[allowlists]] (v8.25+) with targetRules scopes an allowlist to named rules
+
+title = "BMD gitleaks config"
+
+[extend]
+useDefault = true
+
+# app/extension/manifest.json line 59 holds the MV3 extension-identity "key":
+# an RSA *public* key that is public by design (it is shipped to every user and
+# the extension ID is derived from it; see check_identity in
+# scripts/build_release.py). The generic-api-key rule flags its base64 body.
+# Scoped by targetRules + path so this suppresses nothing else, anywhere.
+[[allowlists]]
+description = "MV3 manifest identity public key (public by design)"
+targetRules = ["generic-api-key"]
+paths = ['''app/extension/manifest\.json''']

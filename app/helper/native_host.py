@@ -1,4 +1,4 @@
-"""Brave Music Downloader 2.7.0: native-messaging stdio host.
+"""Brave Music Downloader 2.7.1: native-messaging stdio host.
 
 Launched by the Windows native launcher. Stdout carries ONLY little-endian
 length-prefixed JSON messages; everything else goes to stderr.
@@ -279,7 +279,7 @@ def run(input_stream, output_stream, contact=False):
             answer = {'id': identifier, 'ok': True, 'data': dispatch(method, packet.get('params', {}))}
         except (ValueError, KeyError, TypeError) as error:
             answer = {'id': identifier if isinstance(identifier, int) else None, 'ok': False,
-                      'error': str(error)[:400]}
+                      'error': core._strip_url_queries(str(error))[:400]}
         except Exception:
             core.LOG.exception('Native request failed: %s', packet.get('method') if isinstance(packet, dict) else '?')
             answer = {'id': identifier if isinstance(identifier, int) else None, 'ok': False,

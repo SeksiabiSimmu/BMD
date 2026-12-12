@@ -592,7 +592,7 @@ test('watchJobs skips redundant storage writes and badge updates when state is u
     behave: (port, m) => {
       const data = m.method === 'jobs'
         ? { jobs: [{ id: 'a'.repeat(32), state: 'running', title: 'Track' }], counts: { running: 1 }, next_cursor: null }
-        : { ok: true, version: '2.7.0' };
+        : { ok: true, version: '2.7.1' };
       queueMicrotask(() => port.deliver({ id: m.id, ok: true, data }));
     } });
   h.chrome.storage.local.set = async () => { setCalls += 1; };

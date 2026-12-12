@@ -1,0 +1,15 @@
+{
+ "corpus_modal_flavour_tracks": 11,
+ "target": 40,
+ "human_labelled_modal_tracks": 0,
+ "families_present": {
+  "phrygian": 2,
+  "phrygian-major": 1,
+  "mixolydian-b6": 1,
+  "mixolydian": 5,
+  "dorian": 1,
+  "lydian": 1
+ },
+ "status": "modal_target_not_met_by_source",
+ "note": "Beatport labels are major/minor with 11 modal-flavour exceptions. Modal ground truth remains Tier-S synthetic only until human annotation of real modal repertoire."
+}

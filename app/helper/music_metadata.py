@@ -23,7 +23,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 MUSICBRAINZ = 'https://musicbrainz.org/ws/2/recording/'
 CAA = 'https://coverartarchive.org'
-USER_AGENT = 'BraveMusicDownloader/2.7.0 ({}; https://github.com/SeksiabiSimmu/BMD)'
+USER_AGENT = 'BraveMusicDownloader/2.7.1 ({}; https://github.com/SeksiabiSimmu/BMD)'
 UUID = re.compile(r'^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$')
 # YouTube names its automatic artist channels "Rick Astley - Topic" and label channels "... - VEVO".
 _CHANNEL_SUFFIX = re.compile(r'\s*[-\u2013\u2014]\s*(topic|vevo|official(?:\s+(?:artist|channel|music|audio|video))?)\s*$', re.I)

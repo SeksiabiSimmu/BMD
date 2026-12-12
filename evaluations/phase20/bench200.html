@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BMD Phase 20 browser 200-track benchmark (experimental)</title>
+<script src="../../tests/js/audio_core_portable.js"></script>
+<script src="../../tests/js/audio_preprocess.js"></script>
+<script src="../../tests/js/ffmpeg_resample_kernel.js"></script>
+</head>
+<body>
+<h1>Browser 200-track decode+analysis benchmark — EXPERIMENTAL</h1>
+<p>Per track: fetch MP3 → decodeAudioData@48k → mean downmix + windowed-sinc
+resample to 8000 Hz (deterministic candidate) → full JS BPM pipeline +
+HPCP Policy A key. Results: <code>window.__benchResults</code>.</p>
+<pre id="status">starting…</pre>
+<pre id="done"></pre>
+<script>
+(function () {
+  const core = window.AudioCorePortable;
+  const pre = window.AudioPreprocess;
+  const doneEl = document.getElementById('done');
+  const status = document.getElementById('status');
+  async function main() {
+    const sampling = await (await fetch('/BMD-main-final/evaluations/stage8-sampling-manifest.json')).json();
+    const decodeCtx = new OfflineAudioContext(1, 1, 48000);
+    const rows = [];
+    for (const entry of sampling.entries) {
+      const tid = entry.track_id;
+      const t0 = performance.now();
+      try {
+        const buf = await (await fetch('/annotation_campaign/audio/' + tid + '.mp3')).arrayBuffer();
+        const tFetch = performance.now();
+        const decoded = await decodeCtx.decodeAudioData(buf.slice(0));
+        const tDecode = performance.now();
+        const channels = [];
+        for (let c = 0; c < decoded.numberOfChannels; c++) channels.push(decoded.getChannelData(c));
+        const mono8 = pre.preprocess(channels, decoded.sampleRate,
+          { downmix: 'mean', resampler: decoded.sampleRate === 48000 ? 'swrmatch' : 'sinc' });
+        const tPre = performance.now();
+        const detail = core.bpmFromSegments([[0.0, mono8]]);
+        const tBpm = performance.now();
+        const key = core.detectKeySegments([[0.0, mono8]], 'A');
+        const tKey = performance.now();
+        rows.push({
+          track_id: tid, genre: entry.genre,
+          js_bpm: detail.rescued ? null : detail.bpm,
+          js_confidence: detail.confidence,
+          js_e1_applied: detail.e1_applied,
+          js_key: key,
+          source_rate: decoded.sampleRate, source_channels: decoded.numberOfChannels,
+          source_duration_s: decoded.duration,
+          mono8_n: mono8.length,
+          fetch_ms: Math.round((tFetch - t0) * 10) / 10,
+          decode_ms: Math.round((tDecode - tFetch) * 10) / 10,
+          preprocess_ms: Math.round((tPre - tDecode) * 10) / 10,
+          bpm_ms: Math.round((tBpm - tPre) * 10) / 10,
+          key_ms: Math.round((tKey - tBpm) * 10) / 10,
+        });
+      } catch (e) {
+        rows.push({ track_id: tid, genre: entry.genre, error: String(e && e.message || e) });
+      }
+      status.textContent = 'done ' + rows.length + '/' + sampling.entries.length;
+    }
+    window.__benchResults = rows;
+    doneEl.textContent = 'BENCH_DONE ' + rows.length;
+  }
+  main().catch((e) => { doneEl.textContent = 'BENCH_FAILED ' + e; });
+})();
+</script>
+</body>
+</html>

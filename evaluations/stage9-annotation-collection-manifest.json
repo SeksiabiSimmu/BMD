@@ -1,0 +1,21 @@
+{
+ "schema": "stage9-annotation-collection-manifest-v1",
+ "sampling_manifest": "evaluations/stage8-sampling-manifest.json",
+ "tracks_selected": 200,
+ "partitions": {
+  "dev": 104,
+  "validation": 96
+ },
+ "confirmation_tracks_included": 0,
+ "batches": {
+  "batch-1": 100,
+  "batch-2": 100
+ },
+ "annotator_slots_per_track": [
+  "A",
+  "B"
+ ],
+ "calibration_tracks": 12,
+ "human_annotations_collected": 0,
+ "status": "awaiting_human_annotators"
+}

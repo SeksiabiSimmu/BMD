@@ -1,0 +1,96 @@
+{
+ "generated_by": "scripts/make_phase14_golden.py (extended cases, Phase 19 WP5)",
+ "note": "JS parity on these cases is pinned by tests/js/audio_core_portable.test.js (JS == python_got / python_production_key for every case). Generation truth vs detector divergence is recorded, never rewritten.",
+ "n_new_cases": 12,
+ "rows": [
+  {
+   "id": "bpm-ext-drift-118-122",
+   "kind": "bpm",
+   "generation_expected": 120,
+   "python_got": 120,
+   "python_matches_generation": true
+  },
+  {
+   "id": "bpm-ext-change-120-140",
+   "kind": "bpm",
+   "generation_expected": "120_to_140",
+   "python_got": 140,
+   "python_matches_generation": false
+  },
+  {
+   "id": "bpm-ext-competing-120-60",
+   "kind": "bpm",
+   "generation_expected": "120_and_60",
+   "python_got": 120,
+   "python_matches_generation": false
+  },
+  {
+   "id": "bpm-ext-swing-hiphop-90",
+   "kind": "bpm",
+   "generation_expected": 90,
+   "python_got": 270,
+   "python_matches_generation": false
+  },
+  {
+   "id": "bpm-ext-silence-intro-128",
+   "kind": "bpm",
+   "generation_expected": 128,
+   "python_got": 128,
+   "python_matches_generation": true
+  },
+  {
+   "id": "bpm-ext-transient-heavy-128",
+   "kind": "bpm",
+   "generation_expected": 128,
+   "python_got": 128,
+   "python_matches_generation": true
+  },
+  {
+   "id": "bpm-ext-very-short-0.5s",
+   "kind": "bpm",
+   "generation_expected": 120,
+   "python_got": null,
+   "python_matches_generation": false
+  },
+  {
+   "id": "key-ext-dorian-D",
+   "kind": "key",
+   "generation_expected": "D dorian",
+   "python_fallback": "Dm",
+   "python_production": null,
+   "fallback_matches_generation": false
+  },
+  {
+   "id": "key-ext-ambiguous-C-Am",
+   "kind": "key",
+   "generation_expected": "ambiguous",
+   "python_fallback": "Am",
+   "python_production": null,
+   "fallback_matches_generation": false
+  },
+  {
+   "id": "key-ext-weak-C",
+   "kind": "key",
+   "generation_expected": "C",
+   "python_fallback": "C",
+   "python_production": null,
+   "fallback_matches_generation": true
+  },
+  {
+   "id": "key-ext-lowfreq-C",
+   "kind": "key",
+   "generation_expected": "C",
+   "python_fallback": "C",
+   "python_production": null,
+   "fallback_matches_generation": true
+  },
+  {
+   "id": "key-ext-modulation-C-G",
+   "kind": "key",
+   "generation_expected": "C-or-G",
+   "python_fallback": null,
+   "python_production": "G",
+   "fallback_matches_generation": false
+  }
+ ]
+}

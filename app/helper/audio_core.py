@@ -19,7 +19,9 @@ import logging
 import math
 import os
 import struct
+from array import array
 from pathlib import Path
+from typing import Optional, Sequence, TypedDict
 
 LOG = logging.getLogger(__name__)
 
@@ -147,6 +149,9 @@ def _metadata_args(tags, fmt):
         # Musical key: TKEY frame in ID3v2 (MP3), INITIALKEY is the VORBIS convention (FLAC).
         args += ["-metadata", f"{'INITIALKEY' if fmt == 'flac' else 'TKEY'}={tags['key']}",
                  "-metadata", f"key={tags['key']}"]
+        camelot = camelot_key(tags["key"])
+        if camelot:
+            args += ["-metadata", f"camelot={camelot}"]
     return args
 
 
@@ -201,7 +206,8 @@ DECODE_SECONDS = 120
 
 
 def decode_mono(job_command, job_id, source, ffmpeg='ffmpeg', max_seconds=DECODE_SECONDS):
-    """Decode up to `max_seconds` of mono float PCM. Returns a float tuple, or None."""
+    """Decode up to `max_seconds` of mono float PCM. Returns float32 samples
+    (array('f'): values identical to the unpacked tuple, ~8x less memory), or None."""
     args = [ffmpeg, "-hide_banner", "-nostdin", "-i", str(source), "-map", "0:a:0",
             "-vn", "-ac", "1", "-ar", str(DECODE_RATE), "-t", str(max_seconds),
             "-f", "f32le", "pipe:1"]
@@ -209,7 +215,7 @@ def decode_mono(job_command, job_id, source, ffmpeg='ffmpeg', max_seconds=DECODE
     if rc or len(output) < DECODE_RATE * 4:
         return None
     n = len(output) // 4
-    return struct.unpack_from(f'<{n}f', output) if n > 0 else None
+    return array('f', struct.unpack_from(f'<{n}f', output)) if n > 0 else None
 
 
 # Tracks longer than this are sampled at distributed windows instead of only their opening
@@ -234,7 +240,8 @@ def probe_duration(job_command, job_id, source, ffprobe='ffprobe'):
 
 
 def decode_window(job_command, job_id, source, start_seconds, seconds=30, ffmpeg='ffmpeg'):
-    """Decode one seeked stretch of mono float PCM. Returns a float tuple, or None."""
+    """Decode one seeked stretch of mono float PCM. Returns float32 samples
+    (array('f'), as decode_mono), or None."""
     args = [ffmpeg, "-hide_banner", "-nostdin", "-ss", f"{start_seconds:.3f}", "-i", str(source),
             "-map", "0:a:0", "-vn", "-ac", "1", "-ar", str(DECODE_RATE), "-t", str(seconds),
             "-f", "f32le", "pipe:1"]
@@ -245,7 +252,7 @@ def decode_window(job_command, job_id, source, start_seconds, seconds=30, ffmpeg
     if rc or len(output) < DECODE_RATE * 4:
         return None
     n = len(output) // 4
-    return struct.unpack_from(f'<{n}f', output) if n > 0 else None
+    return array('f', struct.unpack_from(f'<{n}f', output)) if n > 0 else None
 
 
 def decode_segments(job_command, job_id, source, ffmpeg='ffmpeg', ffprobe='ffprobe'):
@@ -261,7 +268,7 @@ def decode_segments(job_command, job_id, source, ffmpeg='ffmpeg', ffprobe='ffpro
             samples = decode_mono(job_command, job_id, source, ffmpeg=ffmpeg)
         except OSError:
             return []
-        return [(0.0, samples)] if samples else []
+        return [(0.0, samples)] if samples is not None and len(samples) else []
     window = float(_BPM_WINDOW_SECONDS)
     count = 4 if duration > 240 else 3
     last_start = max(0.0, duration - window)
@@ -270,7 +277,7 @@ def decode_segments(job_command, job_id, source, ffmpeg='ffmpeg', ffprobe='ffpro
     for start in starts:
         samples = decode_window(job_command, job_id, source, start, _BPM_WINDOW_SECONDS,
                                 ffmpeg=ffmpeg)
-        if samples:
+        if samples is not None and len(samples):
             segments.append((start, samples))
     return segments
 
@@ -340,6 +347,47 @@ def _tempo_prior(bpm):
     """Mild musical prior (~110 BPM tapping centre, 0.8-octave spread), used only to arbitrate
     between octave rivals that already agree on the other cues."""
     return math.exp(-0.5 * (math.log2(bpm / 110.0) / 0.8) ** 2)
+
+
+# Stage-6 E1 rule, integrated Stage 8 after four disjoint store-BPM validations
+# (tuning 22 gained / 0 lost; dev 18/0; validation-230 27/0 CI [18,37];
+# confirmation-241 24/0 CI [15,33]; see BPM_KEY_AUDIT.md Stage 8 addendum and
+# tests/stage8_e1_recompute.py). The 1.4 threshold sits in the derivation gap
+# (max primary-correct sibling ratio 1.3094, the 175/88 DnB sentinel, < 1.4).
+E1_PRIOR_RATIO_MIN = 1.4
+
+
+def _apply_e1_swap(detail):
+    """E1 aggregate-level half-time rerank on a finished detail dict (in place).
+
+    Swaps bpm/alt_bpm iff ambiguity is 'half-time', both BPMs are present and
+    positive, and _tempo_prior(alt) / _tempo_prior(primary) >= E1_PRIOR_RATIO_MIN.
+    Everything else (ambiguity, candidates, contested, rescued, confidence) is
+    preserved exactly as the frozen experiment (app/helper/bpm_experiment.py,
+    retained as the reference implementation) defines it. Idempotent via the
+    e1_applied marker. Never raises on a well-formed production detail.
+    """
+    if not isinstance(detail, dict) or detail.get('e1_applied') is True:
+        return detail
+    primary, alt = detail.get('bpm'), detail.get('alt_bpm')
+    applied = False
+    if (detail.get('ambiguity') == 'half-time'
+            and isinstance(primary, (int, float)) and not isinstance(primary, bool)
+            and isinstance(alt, (int, float)) and not isinstance(alt, bool)
+            and primary > 0 and alt > 0):
+        try:
+            prior_primary, prior_alt = _tempo_prior(primary), _tempo_prior(alt)
+        except (ValueError, OverflowError):
+            prior_primary = prior_alt = 0.0
+        if prior_primary > 0 and prior_alt > 0 \
+                and prior_alt / prior_primary >= E1_PRIOR_RATIO_MIN:
+            detail['bpm'], detail['alt_bpm'] = alt, primary
+            detail['e1_original_bpm'] = primary
+            applied = True
+    detail['e1_applied'] = applied
+    if not applied:
+        detail['e1_original_bpm'] = None
+    return detail
 
 
 def _offbeat_ratio(env, slow_bpm, frame_rate):
@@ -436,13 +484,25 @@ def _accent_modulation(env, bpm, frame_rate):
     return modulation(0.25), modulation(0.5), accent(4), accent(2)
 
 
+def _all_finite(samples):
+    """True when every sample is finite. Corrupt f32le streams can carry NaN/Inf bit
+    patterns; detectors must refuse such audio (a None reading / no key), never guess
+    from it — an Inf sample otherwise propagates into envelope weights and crashes
+    aggregation with a ZeroDivisionError (Phase 12 probe evidence)."""
+    return all(map(math.isfinite, samples))
+
+
 def _detect_window(samples, min_bpm, max_bpm):
     """One tempogram reading over a single stretch of audio. Returns a dict or None.
 
     A reading whose peak fails the strength gate is still returned, flagged `gated`: soft
     music has a real peak with weak evidence, and several such windows agreeing is itself
     evidence (see the rescue path in _aggregate_windows). Silence/DC still return None.
+    Non-finite samples (corrupt stream) also return None: the window is unreadable,
+    other windows in the same track still count.
     """
+    if not _all_finite(samples):
+        return None
     rms = _rms_envelope(samples)
     if len(rms) < 17:
         return None
@@ -726,7 +786,7 @@ def _window_readings(segments, min_bpm, max_bpm):
     readings = []
     size = _BPM_WINDOW_SECONDS * DECODE_RATE
     for offset, samples in segments:
-        if not samples:
+        if samples is None or len(samples) == 0:
             continue
         if len(samples) <= _BPM_LONG_SECONDS * DECODE_RATE:
             readings.append((offset, _detect_window(samples, min_bpm, max_bpm)))
@@ -742,7 +802,7 @@ def _window_readings(segments, min_bpm, max_bpm):
 
 def bpm_from_segments(segments, min_bpm=BPM_RANGE[0], max_bpm=BPM_RANGE[1]):
     """Detailed tempo from distributed [(offset_seconds, samples)] stretches of one track."""
-    return _aggregate_windows(_window_readings(segments, min_bpm, max_bpm))
+    return _apply_e1_swap(_aggregate_windows(_window_readings(segments, min_bpm, max_bpm)))
 
 
 def detect_bpm_detailed(samples, min_bpm=BPM_RANGE[0], max_bpm=BPM_RANGE[1]):
@@ -761,9 +821,9 @@ def detect_bpm_detailed(samples, min_bpm=BPM_RANGE[0], max_bpm=BPM_RANGE[1]):
     of silently deciding the single number. The supported range is BPM_RANGE (50-300);
     values are reported as found - a genuine 214 BPM stays 214.
     """
-    if not samples:
+    if samples is None or len(samples) == 0:
         return _empty_detail()
-    return _aggregate_windows(_window_readings([(0.0, samples)], min_bpm, max_bpm))
+    return _apply_e1_swap(_aggregate_windows(_window_readings([(0.0, samples)], min_bpm, max_bpm)))
 
 
 def detect_bpm(samples, min_bpm=BPM_RANGE[0], max_bpm=BPM_RANGE[1]):
@@ -795,6 +855,32 @@ _MINOR = (6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17
 _EDMA_MAJOR = (1.00, 0.29, 0.50, 0.40, 0.60, 0.56, 0.32, 0.80, 0.31, 0.45, 0.42, 0.39)
 _EDMA_MINOR = (1.00, 0.31, 0.44, 0.58, 0.33, 0.49, 0.29, 0.78, 0.43, 0.29, 0.53, 0.32)
 _PITCHES = ('C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B')
+# Camelot wheel by pitch class (index into _PITCHES). The wheel is a fixed public
+# convention (adjacent codes are harmonically compatible), not a fitted model:
+# major codes step up a fifth per position, minor codes sit on the relative major.
+_CAMELOT_MAJOR = {0: '8B', 7: '9B', 2: '10B', 9: '11B', 4: '12B', 11: '1B',
+                  6: '2B', 1: '3B', 8: '4B', 3: '5B', 10: '6B', 5: '7B'}
+_CAMELOT_MINOR = {9: '8A', 4: '9A', 11: '10A', 6: '11A', 1: '12A', 8: '1A',
+                  3: '2A', 10: '3A', 5: '4A', 0: '5A', 7: '6A', 2: '7A'}
+
+
+def camelot_key(key):
+    """Camelot wheel code for a detector key string ('Am', 'C#', 'F#m'), or None.
+
+    Additive convenience for DJ tooling: the shipped TKEY/INITIALKEY value keeps
+    its existing format; the `camelot` metadata field carries this code alongside.
+    Anything that is not exactly a _PITCHES tonic with an optional 'm' suffix —
+    the only two shapes the detectors emit — converts to None, never a guess.
+    """
+    if not key or not isinstance(key, str):
+        return None
+    text = key.strip()
+    minor = text.endswith('m')
+    tonic = text[:-1] if minor else text
+    if tonic not in _PITCHES:
+        return None
+    table = _CAMELOT_MINOR if minor else _CAMELOT_MAJOR
+    return table[_PITCHES.index(tonic)]
 _KEY_WINDOW = 4            # seconds of audio per chroma frame; chord changes inside one frame still fit
 _MAX_KEY_WINDOWS = 8
 # The bass carries the chord root, so lower octaves weigh most. Without this the root of a
@@ -906,8 +992,8 @@ def _hpcp_chroma(segments, np):
     tuning estimation is neutral on in-tune material and regressed when composed with
     the Goertzel path, so the validated configuration is HPCP + EDMA as measured.
     """
-    samples = next((s for _, s in segments if s), None)
-    if not samples:
+    samples = next((s for _, s in segments if s is not None and len(s)), None)
+    if samples is None or len(samples) == 0:
         return None
     x = np.asarray(samples[:DECODE_RATE * 60], dtype=np.float64)
     frame, hop = 4096, 2048
@@ -984,6 +1070,12 @@ def detect_key_segments(segments):
     Goertzel + Krumhansl-Kessler detector with identical gates and output format;
     a refusal from the HPCP path is a verdict, not a fallback trigger.
     """
+    # Corrupt-stream stretches (non-finite samples) are dropped, never scored:
+    # a finite stretch elsewhere in the track can still carry the key.
+    segments = [(offset, s) for offset, s in segments
+                if s is not None and len(s) and _all_finite(s)]
+    if not segments:
+        return None
     np = _numpy_or_none()
     if np is not None:
         try:
@@ -1008,6 +1100,55 @@ def detect_key_segments(segments):
                         for i in range(_MAX_KEY_WINDOWS)})
         blocks = [blocks[i] for i in picks]
     return _key_from_blocks(blocks)
+
+
+# ------------------------------------------------- shared Audio Core facade ----
+# Phase 14 WP2/WP3: the typed contract other runtimes (and helper.py) consume.
+# The detectors above stay the implementation; this layer only names the
+# contracts so a future JS core can be parity-tested against exactly them.
+
+# One decoded stretch: (offset_seconds, mono float samples). Ownership: the
+# CALLER owns the buffer; detectors never mutate or retain it (all reads,
+# slices copy). Samples may be list/tuple/array('f')/ndarray of finite floats;
+# non-finite stretches are refused per-window (BPM) or dropped (key).
+Segment = tuple[float, Sequence[float]]
+
+
+class TempoDetail(TypedDict, total=False):
+    """Structured tempo result (see detect_bpm_detailed for semantics)."""
+    bpm: Optional[int]
+    confidence: float
+    alt_bpm: Optional[int]
+    contested: bool
+    rescued: bool
+    sections: list
+    section_times: list
+    candidates: list
+    ambiguity: str
+    confidence_detail: dict
+    confidence_label: str
+    coverage: float
+
+
+class AnalysisResult(TypedDict):
+    """One track's analysis: tempo detail + key + Camelot code (or None each)."""
+    tempo: TempoDetail
+    key: Optional[str]
+    camelot: Optional[str]
+
+
+def analyse_segments(segments: Sequence[Segment]) -> AnalysisResult:
+    """Run the full production analysis over decoded segments (WP3 pipeline:
+    ingestion already happened in decode_*; this is feature extraction +
+    BPM + key + confidence, with metadata left to _metadata_args/wav_id3_tag).
+
+    Error contract: detectors refuse unreadable audio by returning None fields,
+    never by raising on audio content; caller-side errors (bad types, broken
+    job runner) still propagate. Deterministic: same segments, same result.
+    """
+    detail = bpm_from_segments(segments)
+    key = detect_key_segments(segments)
+    return {'tempo': detail, 'key': key, 'camelot': camelot_key(key)}
 
 
 def _key_from_blocks(blocks):
@@ -1089,6 +1230,10 @@ def wav_id3_tag(tags, cover_bytes=None):
     key = tags.get('key')
     if key:
         _text('TKEY', key)
+        camelot = camelot_key(key)
+        if camelot:
+            # TXXX mirror of the ffmpeg `-metadata camelot=` field, same as COMM above.
+            frames.extend(_id3_frame('TXXX', b'\x00camelot\x00' + camelot.encode('ascii')))
     if cover_bytes:
         # APIC: encoding 0 (ISO-8859-1), MIME, picture type 3 = front cover.
         apic = b'\x00' + b'image/jpeg\x00' + b'\x03' + b'\x00' + cover_bytes

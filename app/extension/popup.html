@@ -69,6 +69,16 @@
     </div>
   </section>
 
+  <section class="settings" id="browserPreviewSection">
+    <div class="settings-title">BROWSER PREVIEW <span>experimental · off by default</span></div>
+    <label class="toggle"><span><strong>Browser tempo/key preview</strong><small>On-device estimate only · the Python helper stays authoritative for file tags</small></span><input id="browserPreview" type="checkbox"></label>
+    <div id="browserPreviewControls" hidden>
+      <input type="file" id="browserPreviewFile" accept="audio/*">
+      <button id="browserPreviewRun" class="secondary" disabled>Analyse preview</button>
+      <div id="browserPreviewResult" class="hint" role="status">Preview results are labelled and never written to files.</div>
+    </div>
+  </section>
+
   <section class="connection-panel">
     <div class="settings-title">NATIVE CONNECTION</div>
     <div id="hostStatus" class="hint" role="status">Checking native helper…</div>

@@ -1,0 +1,3953 @@
+{
+ "generated_by": "scripts/phase17_hpcp_experiment.py",
+ "policy_c_constants": {
+  "tonic_margin_min": 0.1,
+  "mode_margin_min": 0.03,
+  "fit_min": 0.55
+ },
+ "summary": {
+  "n_tracks": 200,
+  "n_scored": 200,
+  "n_decode_failed": 0,
+  "coverage": {
+   "A_production": 143,
+   "B_unconditional_fallback": 170,
+   "C_gated_fallback": 158
+  },
+  "production_refusal_reasons": {
+   "answered": 143,
+   "mode_margin": 15,
+   "tonic_margin": 35,
+   "min_fit": 7
+  },
+  "fallback_only_tracks": 27,
+  "both_answer_agree": 0,
+  "both_answer_disagree": 0,
+  "e1_swaps": [
+   "997069",
+   "297608",
+   "1342043",
+   "4855328",
+   "5831818",
+   "299452",
+   "1740984",
+   "6227783"
+  ],
+  "e1_swaps_dnb": [],
+  "note": "Coverage/agreement only — NO accuracy claim (0 human labels). Policy C constants pre-registered in this file, not fitted."
+ },
+ "rows": [
+  {
+   "track_id": "103857",
+   "genre": "Breaks",
+   "prod_key": "E",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.4667,
+    "mode_margin": 0.0332,
+    "fit": 0.7659
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "E",
+   "policy_c_key": "E",
+   "bpm": null,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "997069",
+   "genre": "Breaks",
+   "prod_key": "F",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.0709,
+    "mode_margin": 0.0331,
+    "fit": 0.6738
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "F",
+   "policy_c_key": "F",
+   "bpm": 130,
+   "e1_applied": true,
+   "e1_original_bpm": 260
+  },
+  {
+   "track_id": "6235742",
+   "genre": "Breaks",
+   "prod_key": null,
+   "prod_reason": "mode_margin",
+   "prod_margins": {
+    "tonic_margin": 0.3298,
+    "mode_margin": 0.0082
+   },
+   "fb_key": "Cm",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.3703,
+    "mode_margin": 0.225,
+    "fit": 0.7197
+   },
+   "policy_b_key": "Cm",
+   "policy_c_key": "Cm",
+   "bpm": 280,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "4299047",
+   "genre": "Deep House",
+   "prod_key": "Gm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.0831,
+    "mode_margin": 0.2121,
+    "fit": 0.7033
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Gm",
+   "policy_c_key": "Gm",
+   "bpm": 125,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "868240",
+   "genre": "Deep House",
+   "prod_key": "A",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.0661,
+    "mode_margin": 0.3465,
+    "fit": 0.7629
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "A",
+   "policy_c_key": "A",
+   "bpm": 115,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "2047805",
+   "genre": "Drum & Bass",
+   "prod_key": "B",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.0856,
+    "mode_margin": 0.1893,
+    "fit": 0.8375
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "B",
+   "policy_c_key": "B",
+   "bpm": 89,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "3139360",
+   "genre": "Drum & Bass",
+   "prod_key": "Cm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.3702,
+    "mode_margin": 0.1472,
+    "fit": 0.7602
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Cm",
+   "policy_c_key": "Cm",
+   "bpm": 172,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "5622199",
+   "genre": "Drum & Bass",
+   "prod_key": null,
+   "prod_reason": "mode_margin",
+   "prod_margins": {
+    "tonic_margin": 0.2555,
+    "mode_margin": 0.0073
+   },
+   "fb_key": null,
+   "fb_reason": "tonic_margin",
+   "fb_margins": {
+    "tonic_margin": 0.0111
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 130,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "4510650",
+   "genre": "Dubstep",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0044
+   },
+   "fb_key": "G#",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.3106,
+    "mode_margin": 0.2536,
+    "fit": 0.7522
+   },
+   "policy_b_key": "G#",
+   "policy_c_key": "G#",
+   "bpm": 146,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "4805277",
+   "genre": "Dubstep",
+   "prod_key": "B",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.104,
+    "mode_margin": 0.0968,
+    "fit": 0.6365
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "B",
+   "policy_c_key": "B",
+   "bpm": 140,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "5330075",
+   "genre": "Dubstep",
+   "prod_key": "Fm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.3301,
+    "mode_margin": 0.0355,
+    "fit": 0.6131
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Fm",
+   "policy_c_key": "Fm",
+   "bpm": 140,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "691843",
+   "genre": "Electro House",
+   "prod_key": "C#m",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.4386,
+    "mode_margin": 0.0473,
+    "fit": 0.7753
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "C#m",
+   "policy_c_key": "C#m",
+   "bpm": 128,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "700076",
+   "genre": "Electro House",
+   "prod_key": "A#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2276,
+    "mode_margin": 0.0186,
+    "fit": 0.5172
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "A#",
+   "policy_c_key": "A#",
+   "bpm": 128,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "297129",
+   "genre": "Electronica / Downtempo",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0185
+   },
+   "fb_key": null,
+   "fb_reason": "tonic_margin",
+   "fb_margins": {
+    "tonic_margin": 0.0434
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 184,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "299298",
+   "genre": "Electronica / Downtempo",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0285
+   },
+   "fb_key": null,
+   "fb_reason": "tonic_margin",
+   "fb_margins": {
+    "tonic_margin": 0.0114
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 272,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "3948315",
+   "genre": "Electronica / Downtempo",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0145
+   },
+   "fb_key": "C#",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.0717,
+    "mode_margin": 0.2205,
+    "fit": 0.4791
+   },
+   "policy_b_key": "C#",
+   "policy_c_key": null,
+   "bpm": 264,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "297608",
+   "genre": "Funky / Groove / Jackin' House",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0169
+   },
+   "fb_key": "F#m",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.1389,
+    "mode_margin": 0.3077,
+    "fit": 0.4809
+   },
+   "policy_b_key": "F#m",
+   "policy_c_key": null,
+   "bpm": 128,
+   "e1_applied": true,
+   "e1_original_bpm": 258
+  },
+  {
+   "track_id": "299453",
+   "genre": "Funky / Groove / Jackin' House",
+   "prod_key": null,
+   "prod_reason": "mode_margin",
+   "prod_margins": {
+    "tonic_margin": 0.4755,
+    "mode_margin": 0.007
+   },
+   "fb_key": "C#",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.1081,
+    "mode_margin": 0.1699,
+    "fit": 0.5932
+   },
+   "policy_b_key": "C#",
+   "policy_c_key": "C#",
+   "bpm": 129,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "410637",
+   "genre": "Hard Dance",
+   "prod_key": "G#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.3075,
+    "mode_margin": 0.0555,
+    "fit": 0.7047
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "G#",
+   "policy_c_key": "G#",
+   "bpm": 144,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "4887623",
+   "genre": "Hard Dance",
+   "prod_key": "F#m",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.0581,
+    "mode_margin": 0.2386,
+    "fit": 0.6988
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "F#m",
+   "policy_c_key": "F#m",
+   "bpm": 140,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "5060362",
+   "genre": "Hard Dance",
+   "prod_key": "G",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1745,
+    "mode_margin": 0.0817,
+    "fit": 0.5819
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "G",
+   "policy_c_key": "G",
+   "bpm": 150,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "4164104",
+   "genre": "Hip-Hop / R&B",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0167
+   },
+   "fb_key": "Fm",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.1205,
+    "mode_margin": 0.1068,
+    "fit": 0.4657
+   },
+   "policy_b_key": "Fm",
+   "policy_c_key": null,
+   "bpm": 99,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "4906181",
+   "genre": "Hip-Hop / R&B",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0367
+   },
+   "fb_key": "Gm",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.0725,
+    "mode_margin": 0.1203,
+    "fit": 0.5091
+   },
+   "policy_b_key": "Gm",
+   "policy_c_key": null,
+   "bpm": 180,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "489613",
+   "genre": "Hip-Hop / R&B",
+   "prod_key": null,
+   "prod_reason": "min_fit",
+   "prod_margins": {
+    "tonic_margin": 0.1568,
+    "mode_margin": 0.0371,
+    "fit": 0.4097
+   },
+   "fb_key": "C",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.2562,
+    "mode_margin": 0.0883,
+    "fit": 0.5294
+   },
+   "policy_b_key": "C",
+   "policy_c_key": null,
+   "bpm": 106,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "30278",
+   "genre": "House",
+   "prod_key": "Bm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2066,
+    "mode_margin": 0.2048,
+    "fit": 0.8972
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Bm",
+   "policy_c_key": "Bm",
+   "bpm": 79,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "190288",
+   "genre": "House",
+   "prod_key": "C#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.0771,
+    "mode_margin": 0.3959,
+    "fit": 0.7886
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "C#",
+   "policy_c_key": "C#",
+   "bpm": 125,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "3857465",
+   "genre": "Minimal / Deep Tech",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0082
+   },
+   "fb_key": null,
+   "fb_reason": "tonic_margin",
+   "fb_margins": {
+    "tonic_margin": 0.0155
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 128,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "1896153",
+   "genre": "Minimal / Deep Tech",
+   "prod_key": "Cm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2212,
+    "mode_margin": 0.2509,
+    "fit": 0.7674
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Cm",
+   "policy_c_key": "Cm",
+   "bpm": 256,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "297280",
+   "genre": "Minimal / Deep Tech",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0483
+   },
+   "fb_key": "F",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.2408,
+    "mode_margin": 0.0291,
+    "fit": 0.5664
+   },
+   "policy_b_key": "F",
+   "policy_c_key": null,
+   "bpm": 125,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "299832",
+   "genre": "Progressive House",
+   "prod_key": "C#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.4269,
+    "mode_margin": 0.1203,
+    "fit": 0.9152
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "C#",
+   "policy_c_key": "C#",
+   "bpm": 120,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "4793409",
+   "genre": "Progressive House",
+   "prod_key": "F#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.4316,
+    "mode_margin": 0.0332,
+    "fit": 0.826
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "F#",
+   "policy_c_key": "F#",
+   "bpm": 64,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "1857841",
+   "genre": "Psy-Trance",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0265
+   },
+   "fb_key": null,
+   "fb_reason": "tonic_margin",
+   "fb_margins": {
+    "tonic_margin": 0.0139
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 145,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "471711",
+   "genre": "Psy-Trance",
+   "prod_key": "Gm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2029,
+    "mode_margin": 0.2358,
+    "fit": 0.8411
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Gm",
+   "policy_c_key": "Gm",
+   "bpm": 145,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "3023456",
+   "genre": "Psy-Trance",
+   "prod_key": "G",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.0738,
+    "mode_margin": 0.0961,
+    "fit": 0.7965
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "G",
+   "policy_c_key": "G",
+   "bpm": 185,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "3303218",
+   "genre": "Tech House",
+   "prod_key": "C#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1424,
+    "mode_margin": 0.1004,
+    "fit": 0.7788
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "C#",
+   "policy_c_key": "C#",
+   "bpm": 123,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "909102",
+   "genre": "Tech House",
+   "prod_key": "G#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1204,
+    "mode_margin": 0.1141,
+    "fit": 0.7977
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "G#",
+   "policy_c_key": "G#",
+   "bpm": 120,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "1435514",
+   "genre": "Tech House",
+   "prod_key": "D#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.0975,
+    "mode_margin": 0.1188,
+    "fit": 0.7557
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "D#",
+   "policy_c_key": "D#",
+   "bpm": 248,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "299063",
+   "genre": "Techno",
+   "prod_key": "G#m",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1965,
+    "mode_margin": 0.04,
+    "fit": 0.6345
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "G#m",
+   "policy_c_key": "G#m",
+   "bpm": 128,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "299968",
+   "genre": "Techno",
+   "prod_key": "Bm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.0726,
+    "mode_margin": 0.1131,
+    "fit": 0.6194
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Bm",
+   "policy_c_key": "Bm",
+   "bpm": 80,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "297541",
+   "genre": "Techno",
+   "prod_key": "D",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2037,
+    "mode_margin": 0.1863,
+    "fit": 0.6531
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "D",
+   "policy_c_key": "D",
+   "bpm": 124,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "37779",
+   "genre": "Trance",
+   "prod_key": "A#m",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.3039,
+    "mode_margin": 0.0187,
+    "fit": 0.902
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "A#m",
+   "policy_c_key": "A#m",
+   "bpm": 138,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "297161",
+   "genre": "Trance",
+   "prod_key": "G",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.064,
+    "mode_margin": 0.0454,
+    "fit": 0.8327
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "G",
+   "policy_c_key": "G",
+   "bpm": 130,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "2664585",
+   "genre": "Breaks",
+   "prod_key": "G",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.3906,
+    "mode_margin": 0.0236,
+    "fit": 0.8274
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "G",
+   "policy_c_key": "G",
+   "bpm": 97,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "4907717",
+   "genre": "Breaks",
+   "prod_key": "Bm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.3971,
+    "mode_margin": 0.0244,
+    "fit": 0.8925
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Bm",
+   "policy_c_key": "Bm",
+   "bpm": 60,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "108844",
+   "genre": "Breaks",
+   "prod_key": "F",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1398,
+    "mode_margin": 0.196,
+    "fit": 0.5476
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "F",
+   "policy_c_key": "F",
+   "bpm": 270,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "3783446",
+   "genre": "Deep House",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0133
+   },
+   "fb_key": null,
+   "fb_reason": "tonic_margin",
+   "fb_margins": {
+    "tonic_margin": 0.0265
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 130,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "1681314",
+   "genre": "Deep House",
+   "prod_key": null,
+   "prod_reason": "mode_margin",
+   "prod_margins": {
+    "tonic_margin": 0.1885,
+    "mode_margin": 0.0068
+   },
+   "fb_key": "Fm",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.1569,
+    "mode_margin": 0.1157,
+    "fit": 0.6465
+   },
+   "policy_b_key": "Fm",
+   "policy_c_key": "Fm",
+   "bpm": 124,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "1868905",
+   "genre": "Drum & Bass",
+   "prod_key": "Cm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1577,
+    "mode_margin": 0.1932,
+    "fit": 0.8805
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Cm",
+   "policy_c_key": "Cm",
+   "bpm": 65,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "4944953",
+   "genre": "Drum & Bass",
+   "prod_key": "G",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.4547,
+    "mode_margin": 0.0691,
+    "fit": 0.8403
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "G",
+   "policy_c_key": "G",
+   "bpm": 175,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "3968158",
+   "genre": "Drum & Bass",
+   "prod_key": "A",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.3959,
+    "mode_margin": 0.0447,
+    "fit": 0.8483
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "A",
+   "policy_c_key": "A",
+   "bpm": 280,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "1446566",
+   "genre": "Dubstep",
+   "prod_key": "Fm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.3976,
+    "mode_margin": 0.0215,
+    "fit": 0.6799
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Fm",
+   "policy_c_key": "Fm",
+   "bpm": 140,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "3766235",
+   "genre": "Dubstep",
+   "prod_key": "D#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1549,
+    "mode_margin": 0.3932,
+    "fit": 0.7669
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "D#",
+   "policy_c_key": "D#",
+   "bpm": 140,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "5124113",
+   "genre": "Dubstep",
+   "prod_key": "F",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1123,
+    "mode_margin": 0.2047,
+    "fit": 0.5334
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "F",
+   "policy_c_key": "F",
+   "bpm": 165,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "1795965",
+   "genre": "Electro House",
+   "prod_key": null,
+   "prod_reason": "mode_margin",
+   "prod_margins": {
+    "tonic_margin": 0.4664,
+    "mode_margin": 0.0112
+   },
+   "fb_key": "Cm",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.3839,
+    "mode_margin": 0.1442,
+    "fit": 0.6963
+   },
+   "policy_b_key": "Cm",
+   "policy_c_key": "Cm",
+   "bpm": 256,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "255895",
+   "genre": "Electro House",
+   "prod_key": "D#m",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.3285,
+    "mode_margin": 0.0564,
+    "fit": 0.9151
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "D#m",
+   "policy_c_key": "D#m",
+   "bpm": 130,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "189045",
+   "genre": "Electronica / Downtempo",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0444
+   },
+   "fb_key": null,
+   "fb_reason": "min_fit",
+   "fb_margins": {
+    "tonic_margin": 0.0946,
+    "mode_margin": 0.1168,
+    "fit": 0.3651
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 128,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "299492",
+   "genre": "Electronica / Downtempo",
+   "prod_key": "A",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1843,
+    "mode_margin": 0.3618,
+    "fit": 0.8541
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "A",
+   "policy_c_key": "A",
+   "bpm": 150,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "3558946",
+   "genre": "Electronica / Downtempo",
+   "prod_key": "Em",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.0602,
+    "mode_margin": 0.1061,
+    "fit": 0.5304
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Em",
+   "policy_c_key": "Em",
+   "bpm": 52,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "5287841",
+   "genre": "Funky / Groove / Jackin' House",
+   "prod_key": "A#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.212,
+    "mode_margin": 0.0729,
+    "fit": 0.7258
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "A#",
+   "policy_c_key": "A#",
+   "bpm": 248,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "316031",
+   "genre": "Funky / Groove / Jackin' House",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0097
+   },
+   "fb_key": "C#",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.1045,
+    "mode_margin": 0.1281,
+    "fit": 0.6821
+   },
+   "policy_b_key": "C#",
+   "policy_c_key": "C#",
+   "bpm": 139,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "1342043",
+   "genre": "Hard Dance",
+   "prod_key": "E",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.0593,
+    "mode_margin": 0.1024,
+    "fit": 0.7289
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "E",
+   "policy_c_key": "E",
+   "bpm": 150,
+   "e1_applied": true,
+   "e1_original_bpm": 300
+  },
+  {
+   "track_id": "1716212",
+   "genre": "Hard Dance",
+   "prod_key": "Bm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.3046,
+    "mode_margin": 0.0559,
+    "fit": 0.9086
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Bm",
+   "policy_c_key": "Bm",
+   "bpm": 134,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "180779",
+   "genre": "Hard Dance",
+   "prod_key": "A#m",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.4267,
+    "mode_margin": 0.0164,
+    "fit": 0.7704
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "A#m",
+   "policy_c_key": "A#m",
+   "bpm": 134,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "4590691",
+   "genre": "Hip-Hop / R&B",
+   "prod_key": "C#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2229,
+    "mode_margin": 0.1054,
+    "fit": 0.7473
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "C#",
+   "policy_c_key": "C#",
+   "bpm": 268,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "4855328",
+   "genre": "Hip-Hop / R&B",
+   "prod_key": null,
+   "prod_reason": "min_fit",
+   "prod_margins": {
+    "tonic_margin": 0.0628,
+    "mode_margin": 0.0347,
+    "fit": 0.2604
+   },
+   "fb_key": null,
+   "fb_reason": "min_fit",
+   "fb_margins": {
+    "tonic_margin": 0.0726,
+    "mode_margin": 0.1893,
+    "fit": 0.2302
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 138,
+   "e1_applied": true,
+   "e1_original_bpm": 276
+  },
+  {
+   "track_id": "654335",
+   "genre": "Hip-Hop / R&B",
+   "prod_key": null,
+   "prod_reason": "mode_margin",
+   "prod_margins": {
+    "tonic_margin": 0.327,
+    "mode_margin": 0.0103
+   },
+   "fb_key": null,
+   "fb_reason": "min_fit",
+   "fb_margins": {
+    "tonic_margin": 0.1205,
+    "mode_margin": 0.3684,
+    "fit": 0.4451
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 66,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "299870",
+   "genre": "House",
+   "prod_key": "D",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1747,
+    "mode_margin": 0.3394,
+    "fit": 0.636
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "D",
+   "policy_c_key": "D",
+   "bpm": 256,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "299761",
+   "genre": "House",
+   "prod_key": "Gm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.0651,
+    "mode_margin": 0.213,
+    "fit": 0.8017
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Gm",
+   "policy_c_key": "Gm",
+   "bpm": 124,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "299995",
+   "genre": "Minimal / Deep Tech",
+   "prod_key": "A",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.0685,
+    "mode_margin": 0.1442,
+    "fit": 0.6463
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "A",
+   "policy_c_key": "A",
+   "bpm": 126,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "3581368",
+   "genre": "Minimal / Deep Tech",
+   "prod_key": null,
+   "prod_reason": "min_fit",
+   "prod_margins": {
+    "tonic_margin": 0.0683,
+    "mode_margin": 0.0614,
+    "fit": 0.3714
+   },
+   "fb_key": null,
+   "fb_reason": "tonic_margin",
+   "fb_margins": {
+    "tonic_margin": 0.0324
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 122,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "923844",
+   "genre": "Minimal / Deep Tech",
+   "prod_key": null,
+   "prod_reason": "mode_margin",
+   "prod_margins": {
+    "tonic_margin": 0.3108,
+    "mode_margin": 0.0139
+   },
+   "fb_key": null,
+   "fb_reason": "min_fit",
+   "fb_margins": {
+    "tonic_margin": 0.0658,
+    "mode_margin": 0.258,
+    "fit": 0.3557
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 127,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "5359592",
+   "genre": "Progressive House",
+   "prod_key": "A#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2947,
+    "mode_margin": 0.229,
+    "fit": 0.8936
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "A#",
+   "policy_c_key": "A#",
+   "bpm": 128,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "74680",
+   "genre": "Progressive House",
+   "prod_key": "Am",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.0607,
+    "mode_margin": 0.0372,
+    "fit": 0.6976
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Am",
+   "policy_c_key": "Am",
+   "bpm": 130,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "1474885",
+   "genre": "Psy-Trance",
+   "prod_key": "D",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1428,
+    "mode_margin": 0.0209,
+    "fit": 0.7889
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "D",
+   "policy_c_key": "D",
+   "bpm": 284,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "4089252",
+   "genre": "Psy-Trance",
+   "prod_key": null,
+   "prod_reason": "min_fit",
+   "prod_margins": {
+    "tonic_margin": 0.066,
+    "mode_margin": 0.3106,
+    "fit": 0.4323
+   },
+   "fb_key": "Cm",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.2554,
+    "mode_margin": 0.0641,
+    "fit": 0.5414
+   },
+   "policy_b_key": "Cm",
+   "policy_c_key": null,
+   "bpm": 140,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "1541713",
+   "genre": "Psy-Trance",
+   "prod_key": "D#m",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.082,
+    "mode_margin": 0.2415,
+    "fit": 0.6112
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "D#m",
+   "policy_c_key": "D#m",
+   "bpm": 148,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "49721",
+   "genre": "Tech House",
+   "prod_key": "C",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1722,
+    "mode_margin": 0.1842,
+    "fit": 0.6297
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "C",
+   "policy_c_key": "C",
+   "bpm": 130,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "297501",
+   "genre": "Tech House",
+   "prod_key": "Fm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1879,
+    "mode_margin": 0.0757,
+    "fit": 0.8887
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Fm",
+   "policy_c_key": "Fm",
+   "bpm": 123,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "1461499",
+   "genre": "Tech House",
+   "prod_key": null,
+   "prod_reason": "min_fit",
+   "prod_margins": {
+    "tonic_margin": 0.1787,
+    "mode_margin": 0.0443,
+    "fit": 0.4106
+   },
+   "fb_key": null,
+   "fb_reason": "min_fit",
+   "fb_margins": {
+    "tonic_margin": 0.1452,
+    "mode_margin": 0.0922,
+    "fit": 0.3172
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 126,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "6379893",
+   "genre": "Techno",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0051
+   },
+   "fb_key": null,
+   "fb_reason": "min_fit",
+   "fb_margins": {
+    "tonic_margin": 0.0847,
+    "mode_margin": 0.2131,
+    "fit": 0.4344
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 128,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "1460099",
+   "genre": "Techno",
+   "prod_key": "D#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2674,
+    "mode_margin": 0.1943,
+    "fit": 0.8525
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "D#",
+   "policy_c_key": "D#",
+   "bpm": 140,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "5841117",
+   "genre": "Techno",
+   "prod_key": "F",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1879,
+    "mode_margin": 0.1031,
+    "fit": 0.5142
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "F",
+   "policy_c_key": "F",
+   "bpm": 126,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "616415",
+   "genre": "Trance",
+   "prod_key": "A#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2737,
+    "mode_margin": 0.3255,
+    "fit": 0.9034
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "A#",
+   "policy_c_key": "A#",
+   "bpm": 128,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "5554987",
+   "genre": "Trance",
+   "prod_key": "G#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1569,
+    "mode_margin": 0.3863,
+    "fit": 0.8413
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "G#",
+   "policy_c_key": "G#",
+   "bpm": 138,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "6105589",
+   "genre": "Breaks",
+   "prod_key": "C#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.0856,
+    "mode_margin": 0.3332,
+    "fit": 0.6828
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "C#",
+   "policy_c_key": "C#",
+   "bpm": 195,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "299887",
+   "genre": "Breaks",
+   "prod_key": "Fm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.4279,
+    "mode_margin": 0.0363,
+    "fit": 0.7949
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Fm",
+   "policy_c_key": "Fm",
+   "bpm": 97,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "5653983",
+   "genre": "Deep House",
+   "prod_key": "D",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.3883,
+    "mode_margin": 0.0175,
+    "fit": 0.7847
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "D",
+   "policy_c_key": "D",
+   "bpm": 244,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "734930",
+   "genre": "Deep House",
+   "prod_key": "Am",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1264,
+    "mode_margin": 0.3543,
+    "fit": 0.8402
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Am",
+   "policy_c_key": "Am",
+   "bpm": 119,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "2090586",
+   "genre": "Drum & Bass",
+   "prod_key": null,
+   "prod_reason": "mode_margin",
+   "prod_margins": {
+    "tonic_margin": 0.2839,
+    "mode_margin": 0.0061
+   },
+   "fb_key": "Bm",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.1791,
+    "mode_margin": 0.1593,
+    "fit": 0.4829
+   },
+   "policy_b_key": "Bm",
+   "policy_c_key": null,
+   "bpm": 178,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "940966",
+   "genre": "Drum & Bass",
+   "prod_key": "C#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.3199,
+    "mode_margin": 0.136,
+    "fit": 0.8668
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "C#",
+   "policy_c_key": "C#",
+   "bpm": 87,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "4411864",
+   "genre": "Dubstep",
+   "prod_key": null,
+   "prod_reason": "mode_margin",
+   "prod_margins": {
+    "tonic_margin": 0.4673,
+    "mode_margin": 0.0067
+   },
+   "fb_key": null,
+   "fb_reason": "mode_margin",
+   "fb_margins": {
+    "tonic_margin": 0.1548,
+    "mode_margin": 0.0143
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 140,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "4741346",
+   "genre": "Dubstep",
+   "prod_key": "C#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1383,
+    "mode_margin": 0.1417,
+    "fit": 0.7028
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "C#",
+   "policy_c_key": "C#",
+   "bpm": 70,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "299073",
+   "genre": "Electro House",
+   "prod_key": "Em",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.4083,
+    "mode_margin": 0.124,
+    "fit": 0.7248
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Em",
+   "policy_c_key": "Em",
+   "bpm": 63,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "3801208",
+   "genre": "Electro House",
+   "prod_key": "D#m",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2832,
+    "mode_margin": 0.2942,
+    "fit": 0.9206
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "D#m",
+   "policy_c_key": "D#m",
+   "bpm": 255,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "4222236",
+   "genre": "Electronica / Downtempo",
+   "prod_key": "F",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.0632,
+    "mode_margin": 0.3142,
+    "fit": 0.7915
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "F",
+   "policy_c_key": "F",
+   "bpm": 148,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "297188",
+   "genre": "Electronica / Downtempo",
+   "prod_key": "E",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1057,
+    "mode_margin": 0.1678,
+    "fit": 0.8779
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "E",
+   "policy_c_key": "E",
+   "bpm": null,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "3727019",
+   "genre": "Electronica / Downtempo",
+   "prod_key": "G",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1726,
+    "mode_margin": 0.1465,
+    "fit": 0.7445
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "G",
+   "policy_c_key": "G",
+   "bpm": 261,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "299454",
+   "genre": "Funky / Groove / Jackin' House",
+   "prod_key": "C",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.4521,
+    "mode_margin": 0.0792,
+    "fit": 0.9159
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "C",
+   "policy_c_key": "C",
+   "bpm": 65,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "1622037",
+   "genre": "Hard Dance",
+   "prod_key": "Am",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1465,
+    "mode_margin": 0.0557,
+    "fit": 0.5646
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Am",
+   "policy_c_key": "Am",
+   "bpm": 147,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "298015",
+   "genre": "Hard Dance",
+   "prod_key": "A",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2323,
+    "mode_margin": 0.0353,
+    "fit": 0.65
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "A",
+   "policy_c_key": "A",
+   "bpm": 280,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "3520807",
+   "genre": "Hip-Hop / R&B",
+   "prod_key": "Gm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.0747,
+    "mode_margin": 0.0512,
+    "fit": 0.6434
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Gm",
+   "policy_c_key": "Gm",
+   "bpm": 94,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "1362355",
+   "genre": "Hip-Hop / R&B",
+   "prod_key": "F#m",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2131,
+    "mode_margin": 0.0712,
+    "fit": 0.8329
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "F#m",
+   "policy_c_key": "F#m",
+   "bpm": 178,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "5123514",
+   "genre": "House",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0106
+   },
+   "fb_key": "G#",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.1991,
+    "mode_margin": 0.1957,
+    "fit": 0.4962
+   },
+   "policy_b_key": "G#",
+   "policy_c_key": null,
+   "bpm": 120,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "297319",
+   "genre": "House",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0094
+   },
+   "fb_key": null,
+   "fb_reason": "min_fit",
+   "fb_margins": {
+    "tonic_margin": 0.2036,
+    "mode_margin": 0.1023,
+    "fit": 0.3967
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 124,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "299862",
+   "genre": "Minimal / Deep Tech",
+   "prod_key": "C",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2228,
+    "mode_margin": 0.1251,
+    "fit": 0.4831
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "C",
+   "policy_c_key": "C",
+   "bpm": 126,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "33583",
+   "genre": "Minimal / Deep Tech",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0451
+   },
+   "fb_key": "F#m",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.3027,
+    "mode_margin": 0.0545,
+    "fit": 0.6546
+   },
+   "policy_b_key": "F#m",
+   "policy_c_key": "F#m",
+   "bpm": 124,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "299890",
+   "genre": "Minimal / Deep Tech",
+   "prod_key": null,
+   "prod_reason": "mode_margin",
+   "prod_margins": {
+    "tonic_margin": 0.4203,
+    "mode_margin": 0.0108
+   },
+   "fb_key": null,
+   "fb_reason": "min_fit",
+   "fb_margins": {
+    "tonic_margin": 0.2156,
+    "mode_margin": 0.0638,
+    "fit": 0.3611
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 128,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "299834",
+   "genre": "Progressive House",
+   "prod_key": "C#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1424,
+    "mode_margin": 0.1582,
+    "fit": 0.894
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "C#",
+   "policy_c_key": "C#",
+   "bpm": 254,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "335862",
+   "genre": "Progressive House",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.043
+   },
+   "fb_key": null,
+   "fb_reason": "min_fit",
+   "fb_margins": {
+    "tonic_margin": 0.1771,
+    "mode_margin": 0.081,
+    "fit": 0.3287
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 129,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "4376323",
+   "genre": "Psy-Trance",
+   "prod_key": "Fm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1935,
+    "mode_margin": 0.0247,
+    "fit": 0.7909
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Fm",
+   "policy_c_key": "Fm",
+   "bpm": 145,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "3098555",
+   "genre": "Psy-Trance",
+   "prod_key": "Gm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.3095,
+    "mode_margin": 0.1196,
+    "fit": 0.8529
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Gm",
+   "policy_c_key": "Gm",
+   "bpm": 145,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "297071",
+   "genre": "Tech House",
+   "prod_key": "G#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1444,
+    "mode_margin": 0.1163,
+    "fit": 0.7316
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "G#",
+   "policy_c_key": "G#",
+   "bpm": 128,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "4767556",
+   "genre": "Tech House",
+   "prod_key": null,
+   "prod_reason": "min_fit",
+   "prod_margins": {
+    "tonic_margin": 0.0809,
+    "mode_margin": 0.039,
+    "fit": 0.4084
+   },
+   "fb_key": null,
+   "fb_reason": "tonic_margin",
+   "fb_margins": {
+    "tonic_margin": 0.0319
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 126,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "297658",
+   "genre": "Techno",
+   "prod_key": null,
+   "prod_reason": "mode_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0997,
+    "mode_margin": 0.001
+   },
+   "fb_key": "F#",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.0714,
+    "mode_margin": 0.0394,
+    "fit": 0.4689
+   },
+   "policy_b_key": "F#",
+   "policy_c_key": null,
+   "bpm": 126,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "5495991",
+   "genre": "Techno",
+   "prod_key": "A#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.0708,
+    "mode_margin": 0.2327,
+    "fit": 0.5972
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "A#",
+   "policy_c_key": "A#",
+   "bpm": 128,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "298984",
+   "genre": "Trance",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0035
+   },
+   "fb_key": "Cm",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.1831,
+    "mode_margin": 0.08,
+    "fit": 0.6652
+   },
+   "policy_b_key": "Cm",
+   "policy_c_key": "Cm",
+   "bpm": 140,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "297604",
+   "genre": "Trance",
+   "prod_key": "Am",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2785,
+    "mode_margin": 0.0259,
+    "fit": 0.7796
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Am",
+   "policy_c_key": "Am",
+   "bpm": 272,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "144851",
+   "genre": "Breaks",
+   "prod_key": "B",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.4717,
+    "mode_margin": 0.0888,
+    "fit": 0.8232
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "B",
+   "policy_c_key": "B",
+   "bpm": 268,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "5903646",
+   "genre": "Breaks",
+   "prod_key": "Am",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.4214,
+    "mode_margin": 0.3021,
+    "fit": 0.8108
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Am",
+   "policy_c_key": "Am",
+   "bpm": 68,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "5831818",
+   "genre": "Deep House",
+   "prod_key": "Fm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2024,
+    "mode_margin": 0.0853,
+    "fit": 0.8773
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Fm",
+   "policy_c_key": "Fm",
+   "bpm": 116,
+   "e1_applied": true,
+   "e1_original_bpm": 232
+  },
+  {
+   "track_id": "3905287",
+   "genre": "Deep House",
+   "prod_key": "Cm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2027,
+    "mode_margin": 0.0908,
+    "fit": 0.857
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Cm",
+   "policy_c_key": "Cm",
+   "bpm": 125,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "203541",
+   "genre": "Drum & Bass",
+   "prod_key": "C#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1768,
+    "mode_margin": 0.1396,
+    "fit": 0.5724
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "C#",
+   "policy_c_key": "C#",
+   "bpm": 86,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "3527620",
+   "genre": "Drum & Bass",
+   "prod_key": "Gm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.3914,
+    "mode_margin": 0.247,
+    "fit": 0.9513
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Gm",
+   "policy_c_key": "Gm",
+   "bpm": null,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "987207",
+   "genre": "Dubstep",
+   "prod_key": "Fm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.13,
+    "mode_margin": 0.1853,
+    "fit": 0.6881
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Fm",
+   "policy_c_key": "Fm",
+   "bpm": 136,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "687544",
+   "genre": "Dubstep",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0348
+   },
+   "fb_key": "Cm",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.3735,
+    "mode_margin": 0.0781,
+    "fit": 0.6391
+   },
+   "policy_b_key": "Cm",
+   "policy_c_key": "Cm",
+   "bpm": 202,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "4943671",
+   "genre": "Electro House",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0238
+   },
+   "fb_key": null,
+   "fb_reason": "tonic_margin",
+   "fb_margins": {
+    "tonic_margin": 0.0453
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 64,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "5955816",
+   "genre": "Electro House",
+   "prod_key": "F",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.39,
+    "mode_margin": 0.0408,
+    "fit": 0.8756
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "F",
+   "policy_c_key": "F",
+   "bpm": 130,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "4664095",
+   "genre": "Electronica / Downtempo",
+   "prod_key": "F#m",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2018,
+    "mode_margin": 0.0316,
+    "fit": 0.6218
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "F#m",
+   "policy_c_key": "F#m",
+   "bpm": null,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "297409",
+   "genre": "Electronica / Downtempo",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0377
+   },
+   "fb_key": "Cm",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.0514,
+    "mode_margin": 0.0713,
+    "fit": 0.4947
+   },
+   "policy_b_key": "Cm",
+   "policy_c_key": null,
+   "bpm": null,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "299452",
+   "genre": "Funky / Groove / Jackin' House",
+   "prod_key": "F",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.3139,
+    "mode_margin": 0.1186,
+    "fit": 0.9019
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "F",
+   "policy_c_key": "F",
+   "bpm": 129,
+   "e1_applied": true,
+   "e1_original_bpm": 258
+  },
+  {
+   "track_id": "1783835",
+   "genre": "Hard Dance",
+   "prod_key": "G#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.0626,
+    "mode_margin": 0.2235,
+    "fit": 0.8423
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "G#",
+   "policy_c_key": "G#",
+   "bpm": 142,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "1093726",
+   "genre": "Hard Dance",
+   "prod_key": "C#m",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.5001,
+    "mode_margin": 0.0607,
+    "fit": 0.7862
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "C#m",
+   "policy_c_key": "C#m",
+   "bpm": 140,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "1338256",
+   "genre": "Hip-Hop / R&B",
+   "prod_key": "D",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2065,
+    "mode_margin": 0.2831,
+    "fit": 0.8417
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "D",
+   "policy_c_key": "D",
+   "bpm": 190,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "638337",
+   "genre": "Hip-Hop / R&B",
+   "prod_key": "Dm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.4432,
+    "mode_margin": 0.0656,
+    "fit": 0.8364
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Dm",
+   "policy_c_key": "Dm",
+   "bpm": 184,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "4134179",
+   "genre": "House",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.016
+   },
+   "fb_key": null,
+   "fb_reason": "tonic_margin",
+   "fb_margins": {
+    "tonic_margin": 0.0022
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 126,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "298847",
+   "genre": "House",
+   "prod_key": "F",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.218,
+    "mode_margin": 0.2032,
+    "fit": 0.8257
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "F",
+   "policy_c_key": "F",
+   "bpm": 128,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "3360682",
+   "genre": "Minimal / Deep Tech",
+   "prod_key": "Gm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.4811,
+    "mode_margin": 0.0552,
+    "fit": 0.8906
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Gm",
+   "policy_c_key": "Gm",
+   "bpm": 128,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "5234073",
+   "genre": "Minimal / Deep Tech",
+   "prod_key": "F#m",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.439,
+    "mode_margin": 0.163,
+    "fit": 0.8861
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "F#m",
+   "policy_c_key": "F#m",
+   "bpm": 124,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "4372159",
+   "genre": "Minimal / Deep Tech",
+   "prod_key": "G",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1454,
+    "mode_margin": 0.0999,
+    "fit": 0.8239
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "G",
+   "policy_c_key": "G",
+   "bpm": 128,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "1115626",
+   "genre": "Progressive House",
+   "prod_key": "Bm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2932,
+    "mode_margin": 0.1647,
+    "fit": 0.6977
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Bm",
+   "policy_c_key": "Bm",
+   "bpm": 250,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "755905",
+   "genre": "Progressive House",
+   "prod_key": "Bm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2543,
+    "mode_margin": 0.0465,
+    "fit": 0.7289
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Bm",
+   "policy_c_key": "Bm",
+   "bpm": 127,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "297271",
+   "genre": "Psy-Trance",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0229
+   },
+   "fb_key": null,
+   "fb_reason": "tonic_margin",
+   "fb_margins": {
+    "tonic_margin": 0.0307
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 142,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "6320574",
+   "genre": "Psy-Trance",
+   "prod_key": "F",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2366,
+    "mode_margin": 0.0241,
+    "fit": 0.6932
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "F",
+   "policy_c_key": "F",
+   "bpm": 145,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "6087559",
+   "genre": "Tech House",
+   "prod_key": "A#m",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2332,
+    "mode_margin": 0.0546,
+    "fit": 0.5151
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "A#m",
+   "policy_c_key": "A#m",
+   "bpm": 123,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "299810",
+   "genre": "Tech House",
+   "prod_key": "Gm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2143,
+    "mode_margin": 0.1315,
+    "fit": 0.7797
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Gm",
+   "policy_c_key": "Gm",
+   "bpm": 129,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "331595",
+   "genre": "Techno",
+   "prod_key": "Gm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.0996,
+    "mode_margin": 0.055,
+    "fit": 0.4789
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Gm",
+   "policy_c_key": "Gm",
+   "bpm": 120,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "51936",
+   "genre": "Techno",
+   "prod_key": null,
+   "prod_reason": "mode_margin",
+   "prod_margins": {
+    "tonic_margin": 0.1905,
+    "mode_margin": 0.0022
+   },
+   "fb_key": "Gm",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.255,
+    "mode_margin": 0.3263,
+    "fit": 0.7321
+   },
+   "policy_b_key": "Gm",
+   "policy_c_key": "Gm",
+   "bpm": 125,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "4878879",
+   "genre": "Trance",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0013
+   },
+   "fb_key": null,
+   "fb_reason": "tonic_margin",
+   "fb_margins": {
+    "tonic_margin": 0.0023
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 128,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "14344",
+   "genre": "Trance",
+   "prod_key": "Dm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1035,
+    "mode_margin": 0.0418,
+    "fit": 0.8439
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Dm",
+   "policy_c_key": "Dm",
+   "bpm": 135,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "328299",
+   "genre": "Breaks",
+   "prod_key": "A",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2905,
+    "mode_margin": 0.0434,
+    "fit": 0.8916
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "A",
+   "policy_c_key": "A",
+   "bpm": 67,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "298430",
+   "genre": "Breaks",
+   "prod_key": "Fm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.3563,
+    "mode_margin": 0.035,
+    "fit": 0.8434
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Fm",
+   "policy_c_key": "Fm",
+   "bpm": 222,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "482720",
+   "genre": "Deep House",
+   "prod_key": "A",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.0939,
+    "mode_margin": 0.2916,
+    "fit": 0.5527
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "A",
+   "policy_c_key": "A",
+   "bpm": 124,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "3994605",
+   "genre": "Deep House",
+   "prod_key": "G#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2812,
+    "mode_margin": 0.0757,
+    "fit": 0.5722
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "G#",
+   "policy_c_key": "G#",
+   "bpm": 120,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "4631771",
+   "genre": "Drum & Bass",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0467
+   },
+   "fb_key": null,
+   "fb_reason": "tonic_margin",
+   "fb_margins": {
+    "tonic_margin": 0.0487
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 160,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "299497",
+   "genre": "Drum & Bass",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0361
+   },
+   "fb_key": null,
+   "fb_reason": "min_fit",
+   "fb_margins": {
+    "tonic_margin": 0.1603,
+    "mode_margin": 0.0904,
+    "fit": 0.3714
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 88,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "3272193",
+   "genre": "Dubstep",
+   "prod_key": "Gm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.4317,
+    "mode_margin": 0.0255,
+    "fit": 0.8794
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Gm",
+   "policy_c_key": "Gm",
+   "bpm": null,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "2022073",
+   "genre": "Dubstep",
+   "prod_key": "G#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.115,
+    "mode_margin": 0.1172,
+    "fit": 0.7396
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "G#",
+   "policy_c_key": "G#",
+   "bpm": 140,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "793946",
+   "genre": "Electro House",
+   "prod_key": "D#m",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.3192,
+    "mode_margin": 0.0263,
+    "fit": 0.7873
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "D#m",
+   "policy_c_key": "D#m",
+   "bpm": 127,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "5996975",
+   "genre": "Electro House",
+   "prod_key": "G",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.3497,
+    "mode_margin": 0.0995,
+    "fit": 0.7769
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "G",
+   "policy_c_key": "G",
+   "bpm": 256,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "299450",
+   "genre": "Electronica / Downtempo",
+   "prod_key": "A#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.0535,
+    "mode_margin": 0.3312,
+    "fit": 0.8385
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "A#",
+   "policy_c_key": "A#",
+   "bpm": 98,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "297696",
+   "genre": "Electronica / Downtempo",
+   "prod_key": null,
+   "prod_reason": "mode_margin",
+   "prod_margins": {
+    "tonic_margin": 0.4226,
+    "mode_margin": 0.0029
+   },
+   "fb_key": "A",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.2114,
+    "mode_margin": 0.4017,
+    "fit": 0.7408
+   },
+   "policy_b_key": "A",
+   "policy_c_key": "A",
+   "bpm": 130,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "2028917",
+   "genre": "Hard Dance",
+   "prod_key": "C",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.4869,
+    "mode_margin": 0.0408,
+    "fit": 0.8475
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "C",
+   "policy_c_key": "C",
+   "bpm": 115,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "297993",
+   "genre": "Hard Dance",
+   "prod_key": null,
+   "prod_reason": "min_fit",
+   "prod_margins": {
+    "tonic_margin": 0.0518,
+    "mode_margin": 0.032,
+    "fit": 0.3262
+   },
+   "fb_key": "D",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.0851,
+    "mode_margin": 0.2356,
+    "fit": 0.5139
+   },
+   "policy_b_key": "D",
+   "policy_c_key": null,
+   "bpm": 142,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "501476",
+   "genre": "Hip-Hop / R&B",
+   "prod_key": "D",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.3297,
+    "mode_margin": 0.2559,
+    "fit": 0.8937
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "D",
+   "policy_c_key": "D",
+   "bpm": 85,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "3445831",
+   "genre": "Hip-Hop / R&B",
+   "prod_key": "G#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1901,
+    "mode_margin": 0.1346,
+    "fit": 0.862
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "G#",
+   "policy_c_key": "G#",
+   "bpm": 120,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "6147973",
+   "genre": "House",
+   "prod_key": "A#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2591,
+    "mode_margin": 0.1521,
+    "fit": 0.7732
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "A#",
+   "policy_c_key": "A#",
+   "bpm": 128,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "273553",
+   "genre": "House",
+   "prod_key": "Fm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1549,
+    "mode_margin": 0.067,
+    "fit": 0.8314
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Fm",
+   "policy_c_key": "Fm",
+   "bpm": 131,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "3207588",
+   "genre": "Minimal / Deep Tech",
+   "prod_key": "C#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.0841,
+    "mode_margin": 0.1153,
+    "fit": 0.6021
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "C#",
+   "policy_c_key": "C#",
+   "bpm": 122,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "5876668",
+   "genre": "Minimal / Deep Tech",
+   "prod_key": "Cm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.4274,
+    "mode_margin": 0.0824,
+    "fit": 0.9277
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Cm",
+   "policy_c_key": "Cm",
+   "bpm": 128,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "4770235",
+   "genre": "Minimal / Deep Tech",
+   "prod_key": "E",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1154,
+    "mode_margin": 0.0358,
+    "fit": 0.6722
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "E",
+   "policy_c_key": "E",
+   "bpm": 128,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "1072514",
+   "genre": "Progressive House",
+   "prod_key": "D",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1889,
+    "mode_margin": 0.0493,
+    "fit": 0.8364
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "D",
+   "policy_c_key": "D",
+   "bpm": 65,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "297378",
+   "genre": "Progressive House",
+   "prod_key": "D",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1323,
+    "mode_margin": 0.1035,
+    "fit": 0.5272
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "D",
+   "policy_c_key": "D",
+   "bpm": 128,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "1758691",
+   "genre": "Psy-Trance",
+   "prod_key": "A",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2233,
+    "mode_margin": 0.0813,
+    "fit": 0.6445
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "A",
+   "policy_c_key": "A",
+   "bpm": 142,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "3027735",
+   "genre": "Psy-Trance",
+   "prod_key": "Cm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.4328,
+    "mode_margin": 0.2384,
+    "fit": 0.9389
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Cm",
+   "policy_c_key": "Cm",
+   "bpm": 276,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "3655850",
+   "genre": "Tech House",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0212
+   },
+   "fb_key": null,
+   "fb_reason": "min_fit",
+   "fb_margins": {
+    "tonic_margin": 0.1644,
+    "mode_margin": 0.0577,
+    "fit": 0.3697
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 130,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "299754",
+   "genre": "Tech House",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0062
+   },
+   "fb_key": null,
+   "fb_reason": "tonic_margin",
+   "fb_margins": {
+    "tonic_margin": 0.0321
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 126,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "299970",
+   "genre": "Techno",
+   "prod_key": null,
+   "prod_reason": "mode_margin",
+   "prod_margins": {
+    "tonic_margin": 0.06,
+    "mode_margin": 0.003
+   },
+   "fb_key": "C#m",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.3753,
+    "mode_margin": 0.1397,
+    "fit": 0.7225
+   },
+   "policy_b_key": "C#m",
+   "policy_c_key": "C#m",
+   "bpm": 300,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "297535",
+   "genre": "Techno",
+   "prod_key": "D#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1096,
+    "mode_margin": 0.0566,
+    "fit": 0.6645
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "D#",
+   "policy_c_key": "D#",
+   "bpm": 248,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "298914",
+   "genre": "Trance",
+   "prod_key": "F#m",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.3607,
+    "mode_margin": 0.2204,
+    "fit": 0.9072
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "F#m",
+   "policy_c_key": "F#m",
+   "bpm": 142,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "1051007",
+   "genre": "Trance",
+   "prod_key": "G#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2303,
+    "mode_margin": 0.0444,
+    "fit": 0.9034
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "G#",
+   "policy_c_key": "G#",
+   "bpm": 128,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "1958231",
+   "genre": "Breaks",
+   "prod_key": "C#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.0972,
+    "mode_margin": 0.1942,
+    "fit": 0.4581
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "C#",
+   "policy_c_key": "C#",
+   "bpm": 125,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "5886473",
+   "genre": "Deep House",
+   "prod_key": "E",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.3267,
+    "mode_margin": 0.0258,
+    "fit": 0.5265
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "E",
+   "policy_c_key": "E",
+   "bpm": 120,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "1740984",
+   "genre": "Deep House",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0139
+   },
+   "fb_key": "Cm",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.2703,
+    "mode_margin": 0.3967,
+    "fit": 0.7064
+   },
+   "policy_b_key": "Cm",
+   "policy_c_key": "Cm",
+   "bpm": 123,
+   "e1_applied": true,
+   "e1_original_bpm": 246
+  },
+  {
+   "track_id": "4149415",
+   "genre": "Drum & Bass",
+   "prod_key": "G#m",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1929,
+    "mode_margin": 0.237,
+    "fit": 0.6932
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "G#m",
+   "policy_c_key": "G#m",
+   "bpm": null,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "3937649",
+   "genre": "Drum & Bass",
+   "prod_key": "A#m",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2895,
+    "mode_margin": 0.2471,
+    "fit": 0.9259
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "A#m",
+   "policy_c_key": "A#m",
+   "bpm": 174,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "1320423",
+   "genre": "Dubstep",
+   "prod_key": "Am",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2006,
+    "mode_margin": 0.0629,
+    "fit": 0.8627
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Am",
+   "policy_c_key": "Am",
+   "bpm": 105,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "299807",
+   "genre": "Electro House",
+   "prod_key": "D#",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.3005,
+    "mode_margin": 0.0855,
+    "fit": 0.8728
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "D#",
+   "policy_c_key": "D#",
+   "bpm": 130,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "297721",
+   "genre": "Electro House",
+   "prod_key": "Dm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1502,
+    "mode_margin": 0.0209,
+    "fit": 0.5736
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Dm",
+   "policy_c_key": "Dm",
+   "bpm": 126,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "1974069",
+   "genre": "Electronica / Downtempo",
+   "prod_key": "G#m",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1455,
+    "mode_margin": 0.2709,
+    "fit": 0.7693
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "G#m",
+   "policy_c_key": "G#m",
+   "bpm": 128,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "298007",
+   "genre": "Electronica / Downtempo",
+   "prod_key": "Em",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2143,
+    "mode_margin": 0.0568,
+    "fit": 0.721
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Em",
+   "policy_c_key": "Em",
+   "bpm": 240,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "836000",
+   "genre": "Hard Dance",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0446
+   },
+   "fb_key": null,
+   "fb_reason": "min_fit",
+   "fb_margins": {
+    "tonic_margin": 0.0703,
+    "mode_margin": 0.164,
+    "fit": 0.2984
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 142,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "298129",
+   "genre": "Hard Dance",
+   "prod_key": null,
+   "prod_reason": "mode_margin",
+   "prod_margins": {
+    "tonic_margin": 0.1071,
+    "mode_margin": 0.0021
+   },
+   "fb_key": "Dm",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.322,
+    "mode_margin": 0.2175,
+    "fit": 0.5972
+   },
+   "policy_b_key": "Dm",
+   "policy_c_key": "Dm",
+   "bpm": 142,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "218890",
+   "genre": "Hip-Hop / R&B",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0423
+   },
+   "fb_key": null,
+   "fb_reason": "min_fit",
+   "fb_margins": {
+    "tonic_margin": 0.0522,
+    "mode_margin": 0.3334,
+    "fit": 0.345
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 98,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "401815",
+   "genre": "Hip-Hop / R&B",
+   "prod_key": "C#m",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.1652,
+    "mode_margin": 0.0552,
+    "fit": 0.6253
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "C#m",
+   "policy_c_key": "C#m",
+   "bpm": 122,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "1456345",
+   "genre": "House",
+   "prod_key": "Gm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.2743,
+    "mode_margin": 0.1327,
+    "fit": 0.5965
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Gm",
+   "policy_c_key": "Gm",
+   "bpm": 129,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "446875",
+   "genre": "House",
+   "prod_key": "Dm",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.3868,
+    "mode_margin": 0.1356,
+    "fit": 0.8041
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "Dm",
+   "policy_c_key": "Dm",
+   "bpm": 190,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "3408131",
+   "genre": "Minimal / Deep Tech",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0198
+   },
+   "fb_key": null,
+   "fb_reason": "min_fit",
+   "fb_margins": {
+    "tonic_margin": 0.1358,
+    "mode_margin": 0.0299,
+    "fit": 0.4038
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 65,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "6161061",
+   "genre": "Minimal / Deep Tech",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0222
+   },
+   "fb_key": "Cm",
+   "fb_reason": "answered",
+   "fb_margins": {
+    "tonic_margin": 0.3516,
+    "mode_margin": 0.3568,
+    "fit": 0.7188
+   },
+   "policy_b_key": "Cm",
+   "policy_c_key": "Cm",
+   "bpm": 123,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  },
+  {
+   "track_id": "6227783",
+   "genre": "Progressive House",
+   "prod_key": null,
+   "prod_reason": "tonic_margin",
+   "prod_margins": {
+    "tonic_margin": 0.0018
+   },
+   "fb_key": null,
+   "fb_reason": "tonic_margin",
+   "fb_margins": {
+    "tonic_margin": 0.0416
+   },
+   "policy_b_key": null,
+   "policy_c_key": null,
+   "bpm": 130,
+   "e1_applied": true,
+   "e1_original_bpm": 260
+  },
+  {
+   "track_id": "754389",
+   "genre": "Progressive House",
+   "prod_key": "D",
+   "prod_reason": "answered",
+   "prod_margins": {
+    "tonic_margin": 0.0658,
+    "mode_margin": 0.0914,
+    "fit": 0.7056
+   },
+   "fb_key": null,
+   "fb_reason": "not_computed",
+   "fb_margins": {},
+   "policy_b_key": "D",
+   "policy_c_key": "D",
+   "bpm": 128,
+   "e1_applied": false,
+   "e1_original_bpm": null
+  }
+ ]
+}

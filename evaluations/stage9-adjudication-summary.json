@@ -1,0 +1,12 @@
+{
+ "adjudicated_tracks": 0,
+ "resolved_tracks": 0,
+ "unresolved_tracks": 0,
+ "consensus_reached": 0,
+ "valid_adjudications": 0,
+ "invalid_adjudications": 0,
+ "invalid_problems_sample": [],
+ "originals_preserved_tracks": 0,
+ "status": "pending_human_annotations",
+ "note": "Original independent annotations are preserved unchanged; adjudications only add a final label + reasoning on top."
+}

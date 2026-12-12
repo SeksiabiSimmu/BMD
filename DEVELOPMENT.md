@@ -22,7 +22,9 @@ python scripts/restore_binaries.py
 ```
 PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -t tests
 node --test tests/js/poller.test.js tests/js/background.test.js tests/js/popup.test.js \
-           tests/js/dashboard.test.js tests/js/content.test.js tests/js/shared.test.js
+           tests/js/dashboard.test.js tests/js/content.test.js tests/js/shared.test.js \
+           tests/js/audio_core_portable.test.js tests/js/audio_core_worker.test.js \
+           tests/js/audio_preprocess.test.js
 python scripts/check_extension.py app/extension
 pwsh -File tests/ps/Test-Setup.ps1
 ```

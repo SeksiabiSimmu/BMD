@@ -46,7 +46,7 @@ jobs:
 
       - name: Playwright Chromium (BMD_TEST_BROWSER=1 turns a missing browser into a failure)
         run: |
-          python -m pip install playwright
+          python -m pip install playwright==1.66.0
           python -m playwright install chromium
 
       - name: Python suites
@@ -54,7 +54,7 @@ jobs:
         shell: pwsh
 
       - name: JavaScript suites
-        run: node --test tests/js/poller.test.js tests/js/background.test.js tests/js/popup.test.js tests/js/dashboard.test.js tests/js/content.test.js tests/js/shared.test.js
+        run: node --test "tests/js/*.test.js"
 
       - name: Extension static gate
         run: python scripts/check_extension.py app/extension

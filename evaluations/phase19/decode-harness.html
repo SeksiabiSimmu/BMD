@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BMD Phase 19 browser decode harness (experimental)</title>
+<script src="../../tests/js/audio_core_portable.js"></script>
+</head>
+<body>
+<h1>Browser decode parity harness — EXPERIMENTAL, not production</h1>
+<p>Decodes each reference MP3 with Web Audio (native-rate decode, then an
+OfflineAudioContext render to mono 8000 Hz per the preprocessing contract),
+records stats + downstream JS window BPM, and compares with the Python
+ffmpeg reference in <code>browser_ref.json</code>. Results land in
+<code>window.__decodeResults</code> and the JSON block below.</p>
+<pre id="status">starting…</pre>
+<pre id="done"></pre>
+<script>
+(function () {
+  const done = document.getElementById('done');
+  const status = document.getElementById('status');
+  function stats(samples) {
+    let sum2 = 0, peak = 0;
+    for (let i = 0; i < samples.length; i++) {
+      const v = samples[i];
+      sum2 += v * v;
+      const a = Math.abs(v);
+      if (a > peak) peak = a;
+    }
+    return { n: samples.length, rms: Math.sqrt(sum2 / Math.max(1, samples.length)), peak };
+  }
+  async function sha256F32(samples) {
+    const bytes = new Uint8Array(samples.buffer, samples.byteOffset, samples.byteLength);
+    const digest = await crypto.subtle.digest('SHA-256', bytes).catch(() => null);
+    return digest ? [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('') : null;
+  }
+  async function main() {
+    const ref = await (await fetch('browser_ref.json')).json();
+    const rows = [];
+    const decodeCtx = new OfflineAudioContext(1, 1, 48000);
+    for (const t of ref.tracks) {
+      const t0 = performance.now();
+      try {
+        const resp = await fetch('/annotation_campaign/audio/' + t.source_file);
+        const fetchMs = performance.now() - t0;
+        const buf = await resp.arrayBuffer();
+        const tDecode = performance.now();
+        const decoded = await decodeCtx.decodeAudioData(buf.slice(0));
+        const decodeMs = performance.now() - tDecode;
+        const tRender = performance.now();
+        const outLen = Math.ceil(decoded.duration * 8000);
+        const offline = new OfflineAudioContext(1, outLen, 8000);
+        const src = offline.createBufferSource();
+        src.buffer = decoded;
+        src.connect(offline.destination);
+        src.start();
+        const rendered = await offline.startRendering();
+        const renderMs = performance.now() - tRender;
+        const samples = rendered.getChannelData(0);
+        const st = stats(samples);
+        const firstN = t.python_first_segment.n;
+        const first = samples.slice(0, Math.min(firstN, samples.length));
+        const fstats = stats(first);
+        const reading = window.AudioCorePortable.detectWindow(samples.slice(0, 240000));
+        const firstSha = await sha256F32(first);
+        rows.push({
+          track_id: t.track_id, genre: t.genre,
+          source_bytes: buf.byteLength,
+          browser_decoded: {
+            sample_rate: decoded.sampleRate, channels: decoded.numberOfChannels,
+            duration_s: decoded.duration, frames: decoded.length,
+          },
+          fetch_ms: Math.round(fetchMs * 10) / 10,
+          decode_ms: Math.round(decodeMs * 10) / 10,
+          render_ms: Math.round(renderMs * 10) / 10,
+          browser_mono8k: { n: st.n, rms: st.rms, peak: st.peak },
+          browser_first_segment: { ...fstats, sha256_f32: firstSha },
+          python_first_segment: t.python_first_segment,
+          js_window30_bpm: reading && !reading.gated ? Math.round(reading.bpm) : null,
+          python_window_bpm: t.python_window_bpm,
+          python_production_bpm: t.python_production_bpm,
+        });
+        status.textContent = 'done ' + rows.length + '/' + ref.tracks.length;
+      } catch (e) {
+        rows.push({ track_id: t.track_id, genre: t.genre, error: String(e && e.message || e) });
+        status.textContent = 'error on ' + t.track_id + ': ' + e;
+      }
+    }
+    window.__decodeResults = rows;
+    done.textContent = 'DECODE_DONE ' + rows.length;
+    const pre = document.createElement('pre');
+    pre.id = 'result-json';
+    pre.textContent = JSON.stringify(rows);
+    document.body.appendChild(pre);
+  }
+  main().catch((e) => { done.textContent = 'DECODE_FAILED ' + e; });
+})();
+</script>
+</body>
+</html>

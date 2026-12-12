@@ -1,0 +1,14 @@
+{
+ "records_total": 0,
+ "valid_records": 0,
+ "invalid_records": 0,
+ "invalid_problems_sample": [],
+ "completed_records": 0,
+ "unique_tracks_annotated": 0,
+ "tracks_with_two_or_more_annotators": 0,
+ "duplicate_submissions_detected": [],
+ "status": "insufficient_paired_annotations",
+ "min_paired_required": 10,
+ "agreement": null,
+ "note": "Fewer than 10 tracks have two independent completed annotations; agreement statistics would be misleading and are not reported."
+}

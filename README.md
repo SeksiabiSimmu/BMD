@@ -139,7 +139,7 @@ do not upload, tag, or publish without the maintainer's go-ahead.
 
 ## Status and known limitations
 
-This tree is version 2.7.0 (see `VERSION` and `CHANGELOG.md`).
+This tree is version 2.7.1 (see `VERSION` and `CHANGELOG.md`). The current published release to download is 2.7.0 until 2.7.1 is published.
 
 For 2.6.1, install, repair, diagnostics, uninstall and live downloads were verified
 on a real Windows 10 PC with Brave; 2.7.0 additionally passed the full local and

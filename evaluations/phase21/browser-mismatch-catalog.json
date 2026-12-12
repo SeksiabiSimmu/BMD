@@ -1,0 +1,61 @@
+{
+ "generated_by": "scripts/phase21_crossbrowser.py",
+ "mismatches": [
+  {
+   "engine": "chromium",
+   "track_id": "6235742",
+   "classification": "Arbitration mismatch",
+   "js_window30_bpm": 280,
+   "python_first30_window_bpm": 140
+  },
+  {
+   "engine": "chromium",
+   "track_id": "4805277",
+   "classification": "Refusal-semantics mismatch",
+   "js_window30_bpm": null,
+   "python_first30_window_bpm": 140
+  },
+  {
+   "engine": "chromium",
+   "track_id": "5330075",
+   "classification": "Refusal-semantics mismatch",
+   "js_window30_bpm": 70,
+   "python_first30_window_bpm": null
+  },
+  {
+   "engine": "chromium",
+   "track_id": "691843",
+   "classification": "Arbitration mismatch",
+   "js_window30_bpm": 256,
+   "python_first30_window_bpm": 128
+  },
+  {
+   "engine": "chromium",
+   "track_id": "410637",
+   "classification": "Refusal-semantics mismatch",
+   "js_window30_bpm": null,
+   "python_first30_window_bpm": 72
+  },
+  {
+   "engine": "chromium",
+   "track_id": "30278",
+   "classification": "Arbitration mismatch",
+   "js_window30_bpm": 63,
+   "python_first30_window_bpm": 79
+  },
+  {
+   "engine": "firefox",
+   "track_id": "5330075",
+   "classification": "Refusal-semantics mismatch",
+   "js_window30_bpm": 70,
+   "python_first30_window_bpm": null
+  },
+  {
+   "engine": "firefox",
+   "track_id": "4906181",
+   "classification": "Arbitration mismatch",
+   "js_window30_bpm": 90,
+   "python_first30_window_bpm": 180
+  }
+ ]
+}

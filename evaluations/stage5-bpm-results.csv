@@ -1,0 +1,317 @@
+track_id,genre,gt_bpm_beatport,primary,alternative,contested,rescued,ambiguity,confidence,confidence_label,primary_exact,primary_or_alt_exact
+10089,Breaks,150,300,,False,False,none,0.6661,moderate,False,False
+101069,Electro House,128,128,257,True,False,swing-related,0.6896,low,True,True
+1026478,Techno,125,125,250,True,False,double-time,0.8827,low,True,True
+1033148,Tech House,125,125,250,True,False,double-time,0.6779,low,True,True
+1034795,House,125,125,250,True,False,double-time,0.9345,moderate,True,True
+1037507,Electronica / Downtempo,168,,,False,False,insufficient-evidence,0.0,insufficient,False,False
+1074548,Hardcore / Hard Techno,175,175,,False,False,none,0.8844,high,True,True
+1075123,,,87,174,True,False,double-time,0.8585,moderate,False,False
+1092676,Progressive House,128,128,256,True,False,swing-related,0.7935,low,True,True
+1105632,Tech House,126,63,126,True,False,double-time,0.4454,low,False,True
+1140027,Tech House,126,126,252,True,False,swing-related,0.8932,low,True,True
+1149778,Tech House,125,125,250,True,False,swing-related,0.5674,low,True,True
+1161234,Tech House,125,125,250,True,False,double-time,0.7276,low,True,True
+1161249,House,124,124,248,True,False,double-time,0.903,low,True,True
+1193612,Techno,120,120,240,True,False,double-time,0.9272,low,True,True
+1194720,Tech House,128,128,256,True,False,swing-related,0.8368,low,True,True
+1198688,Tech House,127,127,254,True,False,double-time,0.7137,low,True,True
+1206025,Tech House,126,126,252,True,False,double-time,0.9262,moderate,True,True
+1209745,Tech House,122,122,244,True,False,double-time,0.7134,low,True,True
+1224698,,,252,,False,False,none,0.8568,high,False,False
+1234748,Trance,140,140,280,True,False,double-time,0.5519,low,True,True
+1234750,Trance,93,280,140,True,False,section-disagreement,0.4504,low,False,False
+1234751,Trance,123,61,123,False,False,double-time,0.5601,moderate,False,True
+1298595,Trance,135,270,136,True,False,section-disagreement,0.5944,moderate,False,False
+1316308,Tech House,126,126,252,True,False,double-time,0.5294,low,True,True
+1356281,Progressive House,128,160,256,True,False,section-disagreement,0.5363,low,False,False
+140603,Minimal / Deep Tech,125,125,250,True,False,double-time,0.6799,low,True,True
+1406309,Deep House,120,120,240,True,False,double-time,0.917,low,True,True
+1415239,Trance,130,130,260,True,False,double-time,0.7671,moderate,True,True
+1474122,,,57,114,True,False,double-time,0.3753,low,False,False
+1486770,Techno,127,127,254,True,False,swing-related,0.7719,low,True,True
+1568217,DJ Tools,128,256,,False,False,none,0.8661,high,False,False
+1575015,Tech House,125,125,250,True,False,swing-related,0.7126,low,True,True
+1611446,Trance,136,136,272,True,False,swing-related,0.5315,low,True,True
+1614715,House,122,122,244,True,False,double-time,0.9271,low,True,True
+1652412,Tech House,124,124,248,True,False,double-time,0.7866,low,True,True
+1673811,,,258,129,True,False,section-disagreement,0.4941,low,False,False
+1681074,Tech House,124,124,248,True,False,double-time,0.5837,low,True,True
+1681077,Tech House,124,124,248,True,False,double-time,0.7107,low,True,True
+1681085,Tech House,124,124,248,True,False,double-time,0.716,low,True,True
+1725800,Trance,139,139,278,True,False,swing-related,0.7926,low,True,True
+1757071,House,120,240,120,False,False,half-time,0.9057,high,False,True
+1763782,Progressive House,130,130,260,True,False,double-time,0.9018,low,True,True
+1771577,Tech House,128,128,256,True,False,double-time,0.5992,low,True,True
+1776378,Tech House,120,120,240,True,False,double-time,0.4521,low,True,True
+1787061,Dubstep,140,140,70,True,False,section-disagreement,0.4265,low,True,True
+1792026,Tech House,122,122,244,True,False,double-time,0.9362,low,True,True
+1792506,Tech House,124,124,248,True,False,section-disagreement,0.4023,low,True,True
+1795653,Electronica / Downtempo,124,248,124,True,False,half-time,0.9259,moderate,False,True
+1809174,House,125,125,250,True,False,swing-related,0.6334,low,True,True
+1814469,Tech House,125,125,223,True,False,subdivision,0.9119,moderate,True,True
+1856889,Tech House,126,126,252,True,False,section-disagreement,0.2841,insufficient,True,True
+1864037,Electronica / Downtempo,128,154,,False,False,none,0.8536,high,False,False
+1880732,House,123,123,246,True,False,double-time,0.942,low,True,True
+190477,Breaks,138,138,276,True,False,swing-related,0.4718,low,True,True
+1944125,Deep House,117,117,234,True,False,swing-related,0.4473,low,True,True
+1950170,Deep House,118,118,236,True,False,double-time,0.9063,low,True,True
+1964905,Techno,130,130,260,True,False,swing-related,0.8998,low,True,True
+1970992,Deep House,124,124,248,True,False,swing-related,0.5903,low,True,True
+1981501,,,120,240,True,False,double-time,0.6455,low,False,False
+1982269,Tech House,125,125,250,True,False,section-disagreement,0.3628,low,True,True
+1983975,,,125,250,True,False,double-time,0.9324,moderate,False,False
+1991458,Indie Dance / Nu Disco,116,233,116,False,False,half-time,0.6667,moderate,False,True
+2014445,Tech House,122,122,244,True,False,double-time,0.9458,moderate,True,True
+2018991,Progressive House,122,122,244,True,False,section-disagreement,0.5264,low,True,True
+2024026,Dance,100,100,247,True,False,section-disagreement,0.3371,low,True,True
+2026524,,,138,276,True,False,double-time,0.9161,moderate,False,False
+2031096,Tech House,120,120,240,True,False,swing-related,0.7206,low,True,True
+2049680,Deep House,120,120,240,True,False,double-time,0.9075,low,True,True
+2054968,Tech House,125,125,250,True,False,double-time,0.4861,low,True,True
+205597,House,128,128,256,True,False,swing-related,0.925,moderate,True,True
+2059625,Tech House,124,124,248,True,False,section-disagreement,0.2225,insufficient,True,True
+208158,Trance,138,138,276,True,False,swing-related,0.8364,low,True,True
+209206,Trance,136,136,272,True,False,double-time,0.8921,moderate,True,True
+2434664,Progressive House,128,256,128,False,False,half-time,0.8321,high,False,True
+2435861,Tech House,127,127,254,True,False,double-time,0.6025,low,True,True
+2436276,Electro House,128,256,128,True,False,half-time,0.8919,moderate,False,True
+2438899,Breaks,131,262,98,True,False,section-disagreement,0.4708,low,False,False
+2448121,Electro House,128,128,256,True,False,double-time,0.9325,low,True,True
+2666528,Tech House,124,124,248,True,False,section-disagreement,0.3731,low,True,True
+2667501,Deep House,117,117,234,True,False,double-time,0.9212,moderate,True,True
+2673252,Tech House,128,128,256,True,False,swing-related,0.8177,low,True,True
+2673254,Tech House,128,128,256,True,False,double-time,0.9229,moderate,True,True
+2676506,DJ Tools,102,252,110,True,False,section-disagreement,0.3132,low,False,False
+2680040,Progressive House,128,128,256,True,False,swing-related,0.7874,low,True,True
+2725284,Drum & Bass,88,88,175,True,False,swing-related,0.7816,low,True,True
+2725286,Drum & Bass,88,175,88,False,False,half-time,0.9004,high,False,True
+2725290,Drum & Bass,175,87,,False,False,none,0.8712,high,False,False
+272788,Progressive House,123,123,246,True,False,double-time,0.4932,low,True,True
+2741219,Tech House,128,128,256,True,False,swing-related,0.7386,low,True,True
+3005030,Dubstep,140,140,280,True,False,swing-related,0.6323,low,True,True
+3024384,,,272,,False,False,none,0.9196,high,False,False
+3033991,Deep House,123,123,246,True,False,swing-related,0.8972,low,True,True
+3069201,,,122,244,True,False,double-time,0.6442,low,False,False
+3095708,Glitch Hop,102,50,102,True,False,subdivision,0.5098,low,False,True
+3114501,Drum & Bass,162,162,,False,False,none,0.8184,high,True,True
+3116329,Drum & Bass,170,127,255,True,False,double-time,0.792,moderate,False,False
+3133794,Electro House,128,128,256,True,False,section-disagreement,0.2087,insufficient,True,True
+3137686,Progressive House,128,128,256,True,False,swing-related,0.5899,low,True,True
+3165770,House,126,126,252,True,False,double-time,0.9158,low,True,True
+3172588,Indie Dance / Nu Disco,125,125,250,False,False,double-time,0.9274,high,True,True
+3178147,Deep House,124,124,248,True,False,double-time,0.9414,low,True,True
+3178155,Progressive House,128,128,256,True,False,swing-related,0.8706,low,True,True
+3186615,Tech House,121,121,242,True,False,swing-related,0.6132,low,True,True
+3211603,Trance,140,280,140,True,False,section-disagreement,0.4491,low,False,True
+3211733,Deep House,117,234,117,True,False,section-disagreement,0.5001,low,False,True
+3229038,Big Room,130,179,130,True,False,section-disagreement,0.431,low,False,True
+3250632,Trance,132,132,264,True,False,double-time,0.9247,moderate,True,True
+3257231,Trance,130,130,260,True,False,section-disagreement,0.4943,low,True,True
+3262951,Progressive House,128,256,128,True,False,half-time,0.9046,moderate,False,True
+3270413,House,128,128,192,True,False,section-disagreement,0.3738,low,True,True
+3298344,Dubstep,69,70,139,True,False,section-disagreement,0.2774,insufficient,False,False
+3313070,,,125,250,True,False,swing-related,0.8521,low,False,False
+3317232,Progressive House,128,128,256,True,False,swing-related,0.7726,low,True,True
+3319290,Progressive House,127,127,254,True,False,section-disagreement,0.4345,low,True,True
+3334441,Trance,128,128,256,True,False,swing-related,0.8405,low,True,True
+3334471,Trance,132,132,264,True,False,swing-related,0.6064,low,True,True
+3339291,Techno,128,128,256,True,False,double-time,0.9541,low,True,True
+3344291,Tech House,126,126,252,True,False,double-time,0.4143,low,True,True
+3354212,Progressive House,128,128,256,True,False,section-disagreement,0.5258,low,True,True
+3356535,Big Room,128,256,,False,False,none,0.6164,moderate,False,False
+3363196,Electro House,130,130,260,True,False,swing-related,0.8535,low,True,True
+3364661,Trance,137,274,137,False,False,half-time,0.9073,high,False,True
+3367551,Progressive House,128,128,256,True,False,section-disagreement,0.479,low,True,True
+3367553,Progressive House,128,256,128,True,False,section-disagreement,0.5428,low,False,True
+3367555,Trance,138,138,276,True,False,swing-related,0.5144,low,True,True
+3368117,Glitch Hop,104,104,208,True,False,swing-related,0.6253,low,True,True
+3372108,Trance,130,130,260,True,False,section-disagreement,0.3805,low,True,True
+3377323,Tech House,123,246,123,True,False,section-disagreement,0.4177,low,False,True
+3379400,Electro House,128,256,128,True,False,section-disagreement,0.453,low,False,True
+3389317,Electro House,128,128,256,True,False,swing-related,0.7059,low,True,True
+3397932,Drum & Bass,86,214,107,False,False,half-time,0.8724,high,False,False
+3400782,Drum & Bass,175,219,109,True,False,section-disagreement,0.6087,moderate,False,False
+3402888,Progressive House,129,258,81,True,False,section-disagreement,0.5086,low,False,False
+3409548,Electronica / Downtempo,99,148,296,True,False,swing-related,0.6337,low,False,False
+3426285,Deep House,118,118,236,True,False,double-time,0.7621,low,True,True
+3432247,Progressive House,128,128,256,True,False,swing-related,0.7238,low,True,True
+3467773,Progressive House,128,256,128,True,False,half-time,0.9134,moderate,False,True
+3478184,,,124,248,True,False,double-time,0.8844,low,False,False
+3480108,Hard Dance,150,150,299,True,False,double-time,0.8866,moderate,True,True
+3517044,Progressive House,126,252,126,True,False,section-disagreement,0.4612,low,False,True
+3518921,Deep House,121,121,242,True,False,double-time,0.7662,low,True,True
+3523229,,,85,170,True,False,double-time,0.2248,insufficient,False,False
+3524408,Deep House,120,120,240,True,False,swing-related,0.8648,low,True,True
+3526370,Electro House,128,128,256,True,False,swing-related,0.7551,low,True,True
+3533740,Deep House,123,123,246,True,False,section-disagreement,0.4064,low,True,True
+3535112,,,128,256,True,False,section-disagreement,0.5711,moderate,False,False
+3542099,Dubstep,140,280,220,True,False,section-disagreement,0.4172,low,False,False
+3568465,,,212,106,True,False,section-disagreement,0.4353,low,False,False
+3571314,Deep House,121,242,121,False,False,half-time,0.6808,moderate,False,True
+3572701,,,128,256,True,False,double-time,0.9224,low,False,False
+3572702,,,128,256,True,False,swing-related,0.6415,low,False,False
+3574815,Dubstep,93,280,140,True,False,section-disagreement,0.3034,low,False,False
+3589347,,,128,256,True,False,swing-related,0.6677,low,False,False
+3590070,Drum & Bass,88,88,175,True,False,double-time,0.5262,low,True,True
+3602280,,,125,250,True,False,double-time,0.9398,moderate,False,False
+3625299,Dubstep,140,280,140,False,False,half-time,0.8536,high,False,True
+3625787,Deep House,115,115,230,True,False,swing-related,0.3093,low,True,True
+3629467,,,252,126,True,False,section-disagreement,0.5586,moderate,False,False
+3629920,Drum & Bass,88,87,175,True,False,section-disagreement,0.4383,low,False,False
+3633852,Electronica / Downtempo,110,220,110,True,False,half-time,0.7628,moderate,False,True
+3638836,Deep House,120,120,240,True,False,swing-related,0.7042,low,True,True
+3641166,Deep House,123,246,61,True,False,section-disagreement,0.5431,low,False,False
+3642384,Tech House,124,124,248,True,False,double-time,0.8283,low,True,True
+3661550,Minimal / Deep Tech,128,128,256,True,False,double-time,0.8913,moderate,True,True
+3667215,Big Room,128,128,256,True,False,swing-related,0.7302,low,True,True
+3687442,Indie Dance / Nu Disco,121,121,242,True,False,double-time,0.7313,low,True,True
+3696226,Deep House,124,248,124,True,False,section-disagreement,0.503,low,False,True
+3701975,Electronica / Downtempo,120,60,120,True,False,double-time,0.2588,insufficient,False,True
+3703893,Progressive House,0,125,250,True,False,section-disagreement,0.4746,low,False,False
+3706570,Deep House,120,240,60,True,False,section-disagreement,0.4826,low,False,False
+3713557,,,121,242,True,False,section-disagreement,0.3503,low,False,False
+3740062,Dubstep,138,,,False,False,insufficient-evidence,0.0,insufficient,False,False
+3753635,Hardcore / Hard Techno,113,170,,False,False,none,0.8912,high,False,False
+3757006,House,124,124,248,True,False,swing-related,0.8045,low,True,True
+3759800,Electro House,128,128,256,True,False,section-disagreement,0.5259,low,True,True
+376240,Trance,140,140,280,True,False,swing-related,0.8203,low,True,True
+3767408,Deep House,124,124,248,True,False,swing-related,0.5024,low,True,True
+3776015,Techno,135,101,203,True,False,section-disagreement,0.2603,insufficient,False,False
+3789117,Deep House,120,120,240,True,False,swing-related,0.9125,low,True,True
+3792959,Deep House,120,60,120,True,False,swing-related,0.389,low,False,True
+3794008,Psy-Trance,132,132,264,True,False,double-time,0.9028,low,True,True
+3829561,Deep House,121,121,242,True,False,swing-related,0.734,low,True,True
+3833050,Tech House,120,120,240,True,False,swing-related,0.8656,low,True,True
+3873733,Deep House,125,125,250,True,False,double-time,0.4827,low,True,True
+3892740,,,128,256,True,False,swing-related,0.8671,low,False,False
+3914630,,,129,86,True,False,section-disagreement,0.5348,low,False,False
+3930672,Deep House,117,117,234,True,False,section-disagreement,0.4366,low,True,True
+3939148,Drum & Bass,87,87,174,True,False,section-disagreement,0.2403,insufficient,True,True
+3949799,Progressive House,130,130,260,True,False,swing-related,0.7781,low,True,True
+3954078,,,128,256,True,False,section-disagreement,0.4385,low,False,False
+3958396,Electronica / Downtempo,132,132,264,True,False,double-time,0.459,low,True,True
+3958397,Electronica / Downtempo,130,130,65,True,False,section-disagreement,0.3283,low,True,True
+3958398,House,130,130,260,True,False,swing-related,0.7082,low,True,True
+3958861,Trance,132,132,264,True,False,swing-related,0.8426,low,True,True
+3963180,Deep House,120,120,240,True,False,double-time,0.8354,low,True,True
+3967462,Deep House,122,122,244,True,False,double-time,0.917,low,True,True
+3969868,Electronica / Downtempo,96,192,,False,False,none,0.9193,high,False,False
+3971416,Deep House,120,120,240,True,False,swing-related,0.5668,low,True,True
+3980001,Electronica / Downtempo,166,55,83,True,False,section-disagreement,0.4471,low,False,False
+398124,Progressive House,128,128,256,True,False,double-time,0.9076,low,True,True
+3995054,Electronica / Downtempo,109,218,109,False,False,half-time,0.7346,moderate,False,True
+3997722,Deep House,122,244,122,False,False,half-time,0.7554,moderate,False,True
+4002242,Progressive House,128,128,256,True,False,swing-related,0.6501,low,True,True
+4014749,Techno,120,120,240,True,False,double-time,0.9165,low,True,True
+4045225,Tech House,125,125,250,True,False,section-disagreement,0.2795,insufficient,True,True
+4060751,Progressive House,128,128,256,True,False,section-disagreement,0.479,low,True,True
+4062807,Deep House,123,123,246,True,False,double-time,0.6579,low,True,True
+4066359,Electro House,128,128,256,True,False,swing-related,0.7307,low,True,True
+4086909,Electro House,128,128,256,True,False,swing-related,0.3434,low,True,True
+4091478,Electro House,135,135,67,True,False,section-disagreement,0.3884,low,True,True
+4093908,Deep House,124,124,248,True,False,double-time,0.6873,low,True,True
+4104235,Electro House,128,128,256,True,False,swing-related,0.5839,low,True,True
+4153238,House,124,124,248,True,False,double-time,0.6763,low,True,True
+4166222,Deep House,0,61,122,True,False,section-disagreement,0.2837,insufficient,False,False
+4167325,Electro House,128,128,256,True,False,double-time,0.8292,low,True,True
+4188100,Electro House,128,128,256,True,False,swing-related,0.6853,low,True,True
+4191993,Big Room,128,128,256,True,False,double-time,0.9222,moderate,True,True
+4200490,Electro House,128,128,256,True,False,double-time,0.7626,low,True,True
+4202763,Reggae / Dancehall / Dub,170,85,170,True,False,section-disagreement,0.433,low,False,True
+423054,Progressive House,128,128,256,True,False,section-disagreement,0.4999,low,True,True
+4254573,Progressive House,125,125,250,True,False,swing-related,0.7696,low,True,True
+4275052,,,126,252,True,False,section-disagreement,0.3872,low,False,False
+4277742,Electro House,128,128,256,True,False,section-disagreement,0.5021,low,True,True
+4284574,House,127,127,254,True,False,swing-related,0.8895,low,True,True
+4325645,House,126,126,252,True,False,swing-related,0.7636,low,True,True
+4325646,Deep House,128,128,256,True,False,double-time,0.6994,low,True,True
+4327665,,,124,248,True,False,swing-related,0.7145,low,False,False
+4328155,Techno,128,128,256,True,False,swing-related,0.9268,low,True,True
+435443,Progressive House,130,130,260,True,False,section-disagreement,0.4623,low,True,True
+4360488,Drum & Bass,87,87,174,True,False,swing-related,0.7227,low,True,True
+4361260,Breaks,130,65,130,True,False,double-time,0.3827,low,False,True
+4371042,Psy-Trance,137,137,274,True,False,double-time,0.9081,low,True,True
+4452122,Trance,132,132,264,True,False,section-disagreement,0.5017,low,True,True
+4453556,Breaks,136,136,272,True,False,double-time,0.5107,low,True,True
+4498388,Funk / Soul / Disco,110,220,110,True,False,section-disagreement,0.4502,low,False,True
+4505122,Electro House,128,128,256,True,False,double-time,0.6874,moderate,True,True
+4540971,Trance,130,130,260,True,False,swing-related,0.8627,low,True,True
+4566667,Trance,0,130,260,True,False,swing-related,0.8659,low,False,False
+4615188,Hip-Hop / R&B,103,206,,False,False,none,0.8831,high,False,False
+4723905,Trance,0,280,140,False,False,half-time,0.7635,moderate,False,False
+4755348,Dance,128,128,256,True,False,swing-related,0.79,low,True,True
+4758620,Hard Dance,150,150,300,True,False,swing-related,0.8159,low,True,True
+4815758,Electro House,123,246,123,True,False,half-time,0.5786,moderate,False,True
+4817706,Trance,136,136,68,True,False,section-disagreement,0.4287,low,True,True
+4824580,Deep House,117,117,234,True,False,double-time,0.8248,low,True,True
+4827420,Progressive House,124,124,248,True,False,double-time,0.7018,low,True,True
+4834156,Deep House,116,116,232,True,False,double-time,0.9017,low,True,True
+4840289,Minimal / Deep Tech,128,256,128,True,False,section-disagreement,0.5388,low,False,True
+4842349,Electro House,128,128,256,True,False,double-time,0.623,low,True,True
+4846004,Deep House,121,242,,False,False,none,0.9259,high,False,False
+4846007,Progressive House,120,240,60,True,False,section-disagreement,0.4701,low,False,False
+4863806,Funk / Soul / Disco,128,256,128,True,False,half-time,0.7331,moderate,False,True
+4873286,Big Room,128,128,256,True,False,swing-related,0.5802,low,True,True
+4898445,Trance,140,140,179,True,False,subdivision,0.6776,low,True,True
+4898455,Trance,138,276,138,True,False,section-disagreement,0.4605,low,False,True
+4900482,Dubstep,138,276,138,True,False,half-time,0.8676,moderate,False,True
+4917941,Electronica / Downtempo,128,256,128,True,False,section-disagreement,0.6163,moderate,False,True
+4920936,Tech House,124,124,248,True,False,double-time,0.5149,low,True,True
+4927724,Electronica / Downtempo,123,123,246,True,False,double-time,0.8127,moderate,True,True
+4927725,Trance,140,140,280,True,False,double-time,0.8162,low,True,True
+4934196,Minimal / Deep Tech,122,244,122,False,False,half-time,0.9512,high,False,True
+4935536,Trance,130,130,260,True,False,section-disagreement,0.538,low,True,True
+4950614,Hip-Hop / R&B,108,216,108,True,False,section-disagreement,0.4912,low,False,True
+4953926,Electro House,128,128,256,True,False,swing-related,0.6756,low,True,True
+4956417,Dubstep,140,280,140,False,False,half-time,0.8451,high,False,True
+4960012,Minimal / Deep Tech,125,125,250,True,False,swing-related,0.5171,low,True,True
+4965571,,,125,250,True,False,double-time,0.9056,moderate,False,False
+4969568,,,256,128,True,False,section-disagreement,0.6521,moderate,False,False
+4981539,Techno,125,125,250,True,False,section-disagreement,0.4027,low,True,True
+4983645,Funky / Groove / Jackin' House,128,256,128,True,False,half-time,0.9268,moderate,False,True
+4983728,Indie Dance / Nu Disco,120,120,240,True,False,swing-related,0.7166,low,True,True
+4995597,Glitch Hop,110,220,55,True,False,section-disagreement,0.5052,low,False,False
+4996031,Drum & Bass,175,87,175,True,False,double-time,0.2951,insufficient,False,True
+5005412,Future House,125,125,250,True,False,swing-related,0.5717,low,True,True
+5009084,Future House,122,122,244,True,False,double-time,0.477,low,True,True
+5013063,Electro House,128,128,256,True,False,swing-related,0.6094,low,True,True
+5013910,,,130,260,True,False,double-time,0.8453,low,False,False
+5026646,Psy-Trance,138,138,276,True,False,swing-related,0.7148,low,True,True
+5039016,Electro House,128,128,256,True,False,swing-related,0.5222,low,True,True
+5048263,Glitch Hop,110,220,275,True,False,section-disagreement,0.3998,low,False,False
+5070608,Electro House,128,128,256,True,False,swing-related,0.7709,low,True,True
+5073839,Drum & Bass,116,87,174,True,False,section-disagreement,0.2992,insufficient,False,False
+5103693,Drum & Bass,113,85,170,True,False,double-time,0.2909,insufficient,False,False
+5263098,,,70,140,True,False,section-disagreement,0.3305,low,False,False
+5276059,Progressive House,125,125,250,True,False,section-disagreement,0.4884,low,True,True
+5304804,,,128,256,True,False,swing-related,0.8205,low,False,False
+5362946,Big Room,128,256,128,True,False,half-time,0.926,moderate,False,True
+5417860,Techno,126,126,252,False,False,double-time,0.92,high,True,True
+5431709,Drum & Bass,117,262,131,True,False,section-disagreement,0.4202,low,False,False
+5450838,Electro House,128,128,256,True,False,swing-related,0.8165,low,True,True
+582991,Electro House,125,125,250,True,False,swing-related,0.9144,low,True,True
+611797,Techno,135,68,270,True,False,section-disagreement,0.1992,insufficient,False,False
+61415,Trance,138,276,138,True,False,half-time,0.9128,moderate,False,True
+631883,House,132,132,264,True,False,section-disagreement,0.5953,moderate,True,True
+667508,Tech House,125,125,250,True,False,double-time,0.5273,low,True,True
+678406,Progressive House,130,130,260,True,False,double-time,0.6643,low,True,True
+774871,,,276,173,True,False,section-disagreement,0.6079,moderate,False,False
+774874,,,280,140,True,False,section-disagreement,0.5259,low,False,False
+781995,Progressive House,128,128,256,True,False,swing-related,0.7663,low,True,True
+796860,Techno,126,126,252,False,False,double-time,0.7942,moderate,True,True
+814290,Indie Dance / Nu Disco,127,63,127,True,False,double-time,0.2777,insufficient,False,True
+822664,Techno,126,126,252,True,False,double-time,0.911,moderate,True,True
+835903,Progressive House,127,127,254,True,False,swing-related,0.7447,low,True,True
+846900,Indie Dance / Nu Disco,124,248,124,True,False,section-disagreement,0.6198,moderate,False,True
+847422,House,126,63,126,True,False,double-time,0.2533,insufficient,False,True
+853834,Tech House,124,124,248,True,False,swing-related,0.8076,low,True,True
+873455,House,120,240,120,True,False,section-disagreement,0.4691,low,False,True
+890568,Progressive House,128,128,256,True,False,swing-related,0.8585,low,True,True
+896478,,,127,254,True,False,section-disagreement,0.2792,insufficient,False,False
+903963,Techno,125,125,250,True,False,swing-related,0.6995,low,True,True
+907837,Drum & Bass,86,86,172,True,False,section-disagreement,0.2194,insufficient,True,True
+975137,Minimal / Deep Tech,124,124,248,True,False,double-time,0.45,low,True,True
+975138,Techno,124,248,124,True,False,half-time,0.6868,moderate,False,True
+992081,Techno,125,125,250,True,False,double-time,0.9444,low,True,True
+997308,House,120,120,240,True,False,swing-related,0.7711,low,True,True

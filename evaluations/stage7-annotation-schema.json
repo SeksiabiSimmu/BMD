@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bmd-stage7-annotation-schema",
+  "title": "BMD Stage 7 annotation record",
+  "description": "One human annotation of one corpus track. Annotators must not see detector predictions. Commercial/store labels are never shown to annotators; they are prior references for analysis only. The annotator records their own judgement.",
+  "type": "object",
+  "required": ["track_id", "audio_sha256", "annotator", "annotated_at", "bpm", "key"],
+  "properties": {
+    "track_id": {"type": "string"},
+    "audio_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "annotator": {"type": "string"},
+    "annotated_at": {"type": "string", "format": "date-time"},
+    "bpm": {
+      "type": "object",
+      "required": ["primary_bpm", "confidence"],
+      "properties": {
+        "primary_bpm": {"type": ["number", "null"]},
+        "alternative_bpm": {"type": ["number", "null"]},
+        "half_time_bpm": {"type": ["number", "null"]},
+        "double_time_bpm": {"type": ["number", "null"]},
+        "stability": {"enum": ["stable", "changing", "no_pulse", "unknown"]},
+        "confidence": {"type": "integer", "minimum": 1, "maximum": 5},
+        "notes": {"type": "string"}
+      }
+    },
+    "key": {
+      "type": "object",
+      "required": ["tonic", "mode", "confidence"],
+      "properties": {
+        "tonic": {"enum": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B", null]},
+        "mode": {"enum": ["major", "minor", "dorian", "phrygian", "lydian", "mixolydian", "aeolian", "locrian", "ambiguous", "atonal", "unknown"]},
+        "alternatives": {"type": "array", "items": {"type": "string"}},
+        "stability": {"enum": ["stable", "modulating", "ambiguous", "unknown"]},
+        "confidence": {"type": "integer", "minimum": 1, "maximum": 5},
+        "notes": {"type": "string"}
+      }
+    },
+    "flags": {"type": "array", "items": {"type": "string"},
+              "description": "Free-form ambiguity flags, e.g. relative-key-ambiguous, two-tonic-loop, sparse-harmony"},
+    "prior_labels_seen": {"type": "boolean", "description": "Whether existing commercial labels were displayed before submitting"}
+  },
+  "corpus_manifest_entry": {
+    "type": "object",
+    "required": ["track_id", "file", "sha256", "genre", "key_labels", "bpm_labels", "partition"],
+    "properties": {
+      "track_id": {"type": "string", "description": "Source Beatport id (string)"},
+      "file": {"type": "string"},
+      "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+      "duration_s": {"type": "number"},
+      "genre": {"type": "string"},
+      "artist": {"type": "string"},
+      "title": {"type": "string"},
+      "key_labels": {"type": "object",
+                     "description": "All source labels preserved verbatim; disagreement is data, not noise to erase.",
+                     "properties": {"keys_txt": {"type": ["string", "null"]}, "store_meta": {"type": ["string", "null"]},
+                                    "human": {"type": ["string", "null"]}}},
+      "bpm_labels": {"type": "object",
+                     "properties": {"store_meta": {"type": ["number", "null"]},
+                                    "human_primary": {"type": ["number", "null"]},
+                                    "human_alternative": {"type": ["number", "null"]}}},
+      "partition": {"enum": ["dev", "validation", "confirmation"]}
+    }
+  }
+}

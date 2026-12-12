@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Brave Music Downloader 2.7.0: installer / uninstaller engine (stdlib only).
+"""Brave Music Downloader 2.7.1: installer / uninstaller engine (stdlib only).
 
 The native launcher only unpacks the bootstrap files and starts PowerShell; Setup.ps1 only
 bootstraps a verified portable Python and then runs this file. All risky logic (downloads,
@@ -50,7 +50,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bmdfs  # noqa: E402
 import payload_container  # noqa: E402
 
-VERSION = '2.7.0'
+VERSION = '2.7.1'
 HOST_NAME = 'com.bravemusic.downloader'
 EXTENSION_NAME = 'Brave Music Downloader'
 # 2.3.0 and earlier shipped the extension as "Brave Music Downloader (WAV)". An upgrade
@@ -325,11 +325,48 @@ def sha256_file(path):
     return digest.hexdigest()
 
 
+# Arbitrary error text (opener exceptions, PowerShell stderr) can embed signed URLs
+# whose query string is effectively a credential; scrub them before the text reaches
+# a DownloadFailed message or the install log. Mirrors helper._strip_url_queries:
+# absolute and scheme-relative URLs lose userinfo, query and fragment.
+_URL_IN_TEXT = re.compile(r"([a-zA-Z][a-zA-Z0-9+.-]*)://(?:[^/\s@?#\"'<>]+@)?"
+                          r"([^\s/?#\"'<>]*)([^\s?#\"'<>]*)?(?:\?[^\s\"'<>]*)?(?:#[^\s\"'<>]*)?")
+_URL_SCHEME_RELATIVE = re.compile(r"//(?:[^/\s@?#\"'<>]+@)?"
+                                  r"([^\s/?#\"'<>]*\.[^\s/?#\"'<>]*)([^\s?#\"'<>]*)?(?:\?[^\s\"'<>]*)?(?:#[^\s\"'<>]*)?")
+
+
+def _strip_url_queries(text):
+    text = _URL_IN_TEXT.sub(r'\1://\2\3', text)
+    return _URL_SCHEME_RELATIVE.sub(r'//\1\2', text)
+
+
+def display_url(url):
+    """scheme://host[:port]/basename for log lines: no userinfo, query or fragment.
+
+    Mirrors Setup.ps1's Get-DownloadName, which derives the shown name the same way.
+    Non-URL labels ('bundle:<name>') pass through unchanged.
+    """
+    text = str(url)
+    if '://' not in text:
+        return text
+    parts = urlsplit(text)
+    host = parts.hostname or ''
+    if ':' in host and not host.startswith('['):
+        host = '[' + host + ']'
+    try:
+        port = parts.port
+    except ValueError:
+        port = None
+    netloc = host + (f':{port}' if port else '')
+    base = parts.path.rstrip('/').rsplit('/', 1)[-1]
+    return f'{parts.scheme}://{netloc}/{base}' if base else f'{parts.scheme}://{netloc}'
+
+
 def check_url(url):
     parts = urlsplit(url)
     loopback = parts.hostname in ('127.0.0.1', 'localhost', '::1')
     if parts.scheme != 'https' and not (parts.scheme == 'http' and loopback):
-        raise InstallError('Refusing non-HTTPS download URL: ' + url)
+        raise InstallError('Refusing non-HTTPS download URL: ' + display_url(url))
     return url
 
 
@@ -413,7 +450,7 @@ def powershell_open(request, timeout=900):
                               '-Command', script], capture_output=True, text=True, env=env, timeout=timeout * 2,
                              creationflags=NO_WINDOW)
         if run.returncode or not os.path.isfile(target):
-            raise urllib.error.URLError('Windows could not fetch it either: ' + (run.stderr or run.stdout)[-300:])
+            raise urllib.error.URLError('Windows could not fetch it either: ' + _strip_url_queries(run.stderr or run.stdout)[-300:])
         return _FileResponse(target, folder)
     except BaseException:
         shutil.rmtree(folder, ignore_errors=True)
@@ -426,7 +463,7 @@ def default_opener(request, timeout=60):
     except (urllib.error.URLError, ssl.SSLError) as exc:
         if on_windows() and is_tls_trust_error(exc):
             log('  The bundled Python could not validate this site\'s certificate chain; '
-                'retrying through Windows (still verified): ' + request.full_url)
+                'retrying through Windows (still verified): ' + display_url(request.full_url))
             return powershell_open(request)
         raise
 
@@ -447,7 +484,7 @@ def fetch_text(url, opener=default_opener, attempts=3, delay=1.0):
             last = exc
         if attempt + 1 < attempts:            # no pause after the last try: nothing follows it
             time.sleep(delay * (attempt + 1))
-    raise DownloadFailed(f'Could not download {url} ({last}). Check your internet connection and security '
+    raise DownloadFailed(f'Could not download {display_url(url)} ({_strip_url_queries(str(last))}). Check your internet connection and security '
                          'software, then run setup again.')
 
 
@@ -509,7 +546,7 @@ def download_verified(url, destination, expected, opener=default_opener, attempt
                         if total > MAX_DOWNLOAD:
                             raise DownloadFailed('Download is larger than expected; aborting.')
                         out.write(chunk)
-                        control.throttled('download', url=url, received=total, resume_from=offset,
+                        control.throttled('download', url=display_url(url), received=total, resume_from=offset,
                                           announced=announced)
                     out.flush()
                     os.fsync(out.fileno())
@@ -517,7 +554,7 @@ def download_verified(url, destination, expected, opener=default_opener, attempt
                     # http.client reports a dropped connection as a normal end of data.
                     raise http.client.IncompleteRead(b'', int(announced) - received)
             completed = True
-            control.emit('downloaded', url=url, bytes=total)
+            control.emit('downloaded', url=display_url(url), bytes=total)
             break
         except InstallError:
             partial.unlink(missing_ok=True)
@@ -539,11 +576,11 @@ def download_verified(url, destination, expected, opener=default_opener, attempt
             if attempt < attempts:
                 time.sleep(delay * attempt)
     if not completed:
-        raise DownloadFailed(f'Download failed ({last}). Check your internet connection and run setup again.')
+        raise DownloadFailed(f'Download failed ({_strip_url_queries(str(last))}). Check your internet connection and run setup again.')
     actual = sha256_file(partial)
     if expected and actual != expected:
         partial.unlink()
-        raise DownloadFailed(f'Checksum mismatch for {url}: expected {expected[:12]}..., got {actual[:12]}.... '
+        raise DownloadFailed(f'Checksum mismatch for {display_url(url)}: expected {expected[:12]}..., got {actual[:12]}.... '
                              'The download was discarded.')
     os.replace(partial, destination)
     return actual

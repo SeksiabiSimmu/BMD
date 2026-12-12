@@ -1,0 +1,280 @@
+{
+ "key_holdout284": {
+  "A": {
+   "n": 284,
+   "exact_any_rate": 0.2183,
+   "exact_first_rate": 0.2148,
+   "top3_rate": 0.2993,
+   "precision": 0.4806,
+   "coverage": 0.4542,
+   "latency_mean_s": 1.192,
+   "categories": {
+    "exact_any": 62,
+    "other": 32,
+    "refused": 155,
+    "fifth": 13,
+    "semitone": 3,
+    "relative": 5,
+    "modal_gt": 6,
+    "parallel": 8
+   }
+  },
+  "C": {
+   "n": 284,
+   "exact_any_rate": 0.2183,
+   "exact_first_rate": 0.2148,
+   "top3_rate": 0.2993,
+   "precision": 0.4806,
+   "coverage": 0.4542,
+   "latency_mean_s": 2.032,
+   "categories": {
+    "exact_any": 62,
+    "other": 32,
+    "refused": 155,
+    "fifth": 13,
+    "semitone": 3,
+    "relative": 5,
+    "modal_gt": 6,
+    "parallel": 8
+   }
+  },
+  "D": {
+   "n": 284,
+   "exact_any_rate": 0.1796,
+   "exact_first_rate": 0.1796,
+   "top3_rate": 0.2676,
+   "precision": 0.4016,
+   "coverage": 0.4472,
+   "latency_mean_s": 0.956,
+   "categories": {
+    "refused": 157,
+    "other": 31,
+    "parallel": 13,
+    "fifth": 10,
+    "semitone": 8,
+    "exact_any": 51,
+    "relative": 7,
+    "modal_gt": 7
+   }
+  },
+  "E": {
+   "n": 284,
+   "exact_any_rate": 0.3345,
+   "exact_first_rate": 0.331,
+   "top3_rate": 0.5845,
+   "precision": 0.4148,
+   "coverage": 0.8063,
+   "latency_mean_s": 0.563,
+   "categories": {
+    "exact_any": 95,
+    "refused": 55,
+    "parallel": 43,
+    "fifth": 27,
+    "other": 50,
+    "modal_gt": 7,
+    "semitone": 1,
+    "relative": 6
+   }
+  },
+  "G": {
+   "n": 284,
+   "exact_any_rate": 0.4296,
+   "exact_first_rate": 0.4296,
+   "top3_rate": 0.5951,
+   "precision": 0.5755,
+   "coverage": 0.7465,
+   "latency_mean_s": 0.564,
+   "categories": {
+    "refused": 72,
+    "exact_any": 122,
+    "fifth": 21,
+    "parallel": 23,
+    "semitone": 3,
+    "other": 32,
+    "modal_gt": 7,
+    "relative": 4
+   }
+  }
+ },
+ "key_tuning120": {
+  "A": {
+   "n": 120,
+   "exact_any_rate": 0.225,
+   "exact_first_rate": 0.225,
+   "top3_rate": 0.3167,
+   "precision": 0.4737,
+   "coverage": 0.475,
+   "latency_mean_s": 1.121,
+   "categories": {
+    "exact_any": 27,
+    "refused": 63,
+    "fifth": 4,
+    "other": 14,
+    "semitone": 3,
+    "modal_gt": 3,
+    "parallel": 4,
+    "relative": 2
+   }
+  },
+  "C": {
+   "n": 120,
+   "exact_any_rate": 0.225,
+   "exact_first_rate": 0.225,
+   "top3_rate": 0.3167,
+   "precision": 0.4737,
+   "coverage": 0.475,
+   "latency_mean_s": 1.892,
+   "categories": {
+    "exact_any": 27,
+    "refused": 63,
+    "fifth": 4,
+    "other": 14,
+    "semitone": 3,
+    "modal_gt": 3,
+    "parallel": 4,
+    "relative": 2
+   }
+  },
+  "D": {
+   "n": 120,
+   "exact_any_rate": 0.2833,
+   "exact_first_rate": 0.2833,
+   "top3_rate": 0.3833,
+   "precision": 0.4928,
+   "coverage": 0.575,
+   "latency_mean_s": 0.883,
+   "categories": {
+    "exact_any": 34,
+    "modal_gt": 6,
+    "refused": 51,
+    "other": 15,
+    "parallel": 6,
+    "semitone": 3,
+    "relative": 3,
+    "fifth": 2
+   }
+  },
+  "E": {
+   "n": 120,
+   "exact_any_rate": 0.3333,
+   "exact_first_rate": 0.3333,
+   "top3_rate": 0.5417,
+   "precision": 0.4301,
+   "coverage": 0.775,
+   "latency_mean_s": 0.531,
+   "categories": {
+    "exact_any": 40,
+    "other": 14,
+    "modal_gt": 10,
+    "semitone": 2,
+    "fifth": 7,
+    "refused": 27,
+    "parallel": 14,
+    "relative": 6
+   }
+  },
+  "G": {
+   "n": 120,
+   "exact_any_rate": 0.3917,
+   "exact_first_rate": 0.3833,
+   "top3_rate": 0.575,
+   "precision": 0.5222,
+   "coverage": 0.75,
+   "latency_mean_s": 0.533,
+   "categories": {
+    "exact_any": 47,
+    "refused": 30,
+    "modal_gt": 8,
+    "semitone": 1,
+    "other": 13,
+    "fifth": 7,
+    "parallel": 8,
+    "relative": 6
+   }
+  }
+ },
+ "paired_bootstrap_95ci": {
+  "G-A_holdout": [
+   0.1408,
+   0.2782
+  ],
+  "G-A_tuning120": [
+   0.0667,
+   0.275
+  ],
+  "E-A_holdout": [
+   0.0493,
+   0.1831
+  ],
+  "E-A_tuning120": [
+   0.0,
+   0.2083
+  ],
+  "D-A_holdout": [
+   -0.0739,
+   -0.0035
+  ],
+  "D-A_tuning120": [
+   0.0,
+   0.1167
+  ],
+  "C-A_holdout": [
+   0.0,
+   0.0
+  ],
+  "C-A_tuning120": [
+   0.0,
+   0.0
+  ]
+ },
+ "G_holdout_gate_attribution": {
+  "tonic_margin": 53,
+  "answered": 212,
+  "mode_gap": 14,
+  "min_fit": 5
+ },
+ "G_holdout_calibration_by_fit": {
+  "0.45-0.55": {
+   "n": 4,
+   "precision": 0.25
+  },
+  "0.55-0.65": {
+   "n": 17,
+   "precision": 0.2353
+  },
+  "0.65-0.8": {
+   "n": 45,
+   "precision": 0.4667
+  },
+  "0.8-1.01": {
+   "n": 146,
+   "precision": 0.6575
+  }
+ },
+ "notes": [
+  "Key numbers computed from Stage-2 frozen harness rows (holdout284.json, tuning120b.json) in %TEMP%; holdout was evaluated once, frozen, in Stage 2 and is re-analysed here without any tuning use.",
+  "BPM synthetic failures parsed from tests/audit_bpm_key.py stdout (48/52; failures below). Real-world BPM aggregates are documented in BPM_KEY_AUDIT.md Stage 8 (100-track set, no per-track rows in repo)."
+ ],
+ "bpm_synthetic": {
+  "correct": 48,
+  "total": 52,
+  "half": 1,
+  "double": 3,
+  "missed": 0,
+  "wrong": 0
+ },
+ "bpm_real100_documented": {
+  "primary_exact": "34/100",
+  "primary_or_alternative": "57/100",
+  "ambiguity": {
+   "section-disagreement": 24,
+   "double-time": 23,
+   "half-time": 16,
+   "swing-related": 12,
+   "insufficient-evidence": 17,
+   "none": 7,
+   "subdivision": 1
+  },
+  "note": "Stage 8, BPM_KEY_AUDIT.md Workstream C; high-confidence label only 1/14 exact (calibration warning)."
+ }
+}

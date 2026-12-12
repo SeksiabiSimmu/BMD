@@ -1,0 +1,11 @@
+{
+ "generated_by": "scripts/phase20_decode_analysis.py",
+ "ffmpeg_version": "ffmpeg version 9.1-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+ "browser": "Chromium via Playwright (decodeAudioData @48000 context; OfflineAudioContext renders)",
+ "python_reference": "ffmpeg -ac {1,2} -ar 48000 f32le (Exp A/C inputs); production -ac 1 -ar 8000 (Phase 18/19 refs)",
+ "expA": "Chromium decodeAudioData stereo@48000 vs ffmpeg stereo@48000, per-channel stats+sha256",
+ "expB": "downmix mean|sum|left from identical Chromium-decoded channels, then Offline render vs JS windowed-sinc",
+ "expC": "identical ffmpeg mono@48000 input into Offline render vs JS sinc vs JS linear",
+ "downstream_metric": "JS window BPM (first 30 s) vs Python first30 window BPM, exact int agreement",
+ "tracks": "first 30 sampling-manifest entries (same subset as Phase 19)"
+}

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BMD Stage 7 annotation tool</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 52rem; }
+  label { display: block; margin: .6rem 0 .15rem; font-weight: 600; }
+  input, select, textarea { width: 100%; padding: .35rem; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  fieldset { margin-top: 1.2rem; }
+  audio { width: 100%; margin: .6rem 0; }
+  #status { color: #146; }
+</style>
+</head>
+<body>
+<h1>BMD Stage 7 annotation</h1>
+<p>Annotate from the audio only — detector predictions are never shown. Prior commercial
+labels (if any) stay collapsed until you choose to peek; recording that you peeked is part of the record.</p>
+
+<label>Corpus manifest (stage6-style JSON with entries[] incl. file + gt fields)
+  <input type="file" id="manifest" accept="application/json"></label>
+<label>Audio folder files are resolved as <code>&lt;track_id&gt;.mp3</code> next to this page when served from the corpus dir,
+  or pick audio files directly below.</label>
+<input type="file" id="audiofiles" accept="audio/*" multiple>
+<label>Annotator name <input id="annotator" required></label>
+<label>Track
+  <select id="track"></select></label>
+<audio id="player" controls></audio>
+
+<fieldset>
+  <legend>BPM</legend>
+  <div class="row">
+    <div><label>Primary BPM</label><input id="bpm_primary" type="number" step="0.1" min="30" max="400"></div>
+    <div><label>Alternative BPM</label><input id="bpm_alt" type="number" step="0.1" min="30" max="400"></div>
+  </div>
+  <label>Tempo stability
+    <select id="bpm_stability">
+      <option>stable</option><option>changing</option><option>no_pulse</option><option>unknown</option>
+    </select></label>
+  <label>BPM confidence (1–5)
+    <select id="bpm_conf"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label>
+</fieldset>
+
+<fieldset>
+  <legend>Key</legend>
+  <div class="row">
+    <div><label>Tonic
+      <select id="key_tonic">
+        <option value="">—</option><option>C</option><option>C#</option><option>D</option><option>D#</option>
+        <option>E</option><option>F</option><option>F#</option><option>G</option><option>G#</option>
+        <option>A</option><option>A#</option><option>B</option>
+      </select></label></div>
+    <div><label>Mode
+      <select id="key_mode">
+        <option>major</option><option>minor</option><option>dorian</option><option>phrygian</option>
+        <option>lydian</option><option>mixolydian</option><option>aeolian</option><option>locrian</option>
+        <option>ambiguous</option><option>atonal</option><option>unknown</option>
+      </select></label></div>
+  </div>
+  <label>Other plausible interpretations (free text)</label>
+  <input id="key_alt" type="text">
+  <label>Tonal stability
+    <select id="key_stability">
+      <option>stable</option><option>modulating</option><option>ambiguous</option><option>unknown</option>
+    </select></label>
+  <label>Key confidence (1–5)
+    <select id="key_conf"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label>
+</fieldset>
+
+<label>Ambiguity flags (comma-separated, e.g. relative-key-ambiguous, two-tonic-loop)</label>
+<input id="flags" type="text">
+<label>Notes</label>
+<textarea id="notes" rows="3"></textarea>
+
+<details id="prior" hidden>
+  <summary>Prior commercial labels (collapsed — open only after submitting your own judgement)</summary>
+  <pre id="prior_text"></pre>
+  <label><input type="checkbox" id="prior_seen"> I looked at the prior labels before submitting</label>
+</details>
+
+<p>
+  <button id="save">Save annotation</button>
+  <button id="export_json">Export JSON</button>
+  <button id="export_csv">Export CSV</button>
+  <span id="status"></span>
+</p>
+
+<script>
+let entries = [], byFile = {}, annotations = {};
+const $ = id => document.getElementById(id);
+const store = () => { localStorage.setItem('bmd-stage7-annotations', JSON.stringify(annotations)); };
+try { annotations = JSON.parse(localStorage.getItem('bmd-stage7-annotations') || '{}'); } catch (e) { annotations = {}; }
+
+$('manifest').addEventListener('change', async ev => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const doc = JSON.parse(await file.text());
+  entries = doc.entries || doc.tracks || [];
+  $('track').innerHTML = entries.map((e, i) =>
+    `<option value="${i}">${e.track_id || e.id} — ${e.title || e.file || ''}</option>`).join('');
+  $('prior').hidden = false;
+  show(0);
+});
+$('audiofiles').addEventListener('change', ev => {
+  byFile = {};
+  for (const f of ev.target.files) byFile[f.name] = URL.createObjectURL(f);
+  show(+$('track').value || 0);
+});
+$('track').addEventListener('change', () => show(+$('track').value));
+
+function show(i) {
+  const e = entries[i];
+  if (!e) return;
+  const name = e.file || (e.track_id + '.mp3');
+  $('player').src = byFile[name] || name;
+  $('prior_text').textContent = JSON.stringify(e.key_labels || e.gt_keys || {}, null, 1);
+  const prior = annotations[e.track_id];
+  $('status').textContent = prior ? 'already annotated — editing updates that record' : '';
+}
+
+$('save').addEventListener('click', () => {
+  const e = entries[+$('track').value];
+  if (!e || !$('annotator').value) { alert('Pick a track and give your annotator name.'); return; }
+  annotations[e.track_id] = {
+    track_id: e.track_id, audio_sha256: e.sha256 || '', annotator: $('annotator').value,
+    annotated_at: new Date().toISOString(),
+    bpm: { primary_bpm: num('bpm_primary'), alternative_bpm: num('bpm_alt'),
+           stability: $('bpm_stability').value, confidence: +$('bpm_conf').value },
+    key: { tonic: $('key_tonic').value || null, mode: $('key_mode').value,
+           alternatives: $('key_alt').value ? [$('key_alt').value] : [],
+           stability: $('key_stability').value, confidence: +$('key_conf').value,
+           notes: $('notes').value },
+    flags: $('flags').value.split(',').map(s => s.trim()).filter(Boolean),
+    prior_labels_seen: $('prior_seen').checked,
+  };
+  store();
+  $('status').textContent = 'saved ' + e.track_id;
+});
+
+function num(id) { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : null; }
+function download(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; a.click();
+}
+$('export_json').addEventListener('click', () =>
+  download('stage7-annotations.json', JSON.stringify(Object.values(annotations), null, 1), 'application/json'));
+$('export_csv').addEventListener('click', () => {
+  const rows = [['track_id','annotator','bpm_primary','bpm_alt','bpm_conf','tonic','mode','key_conf','flags']];
+  for (const a of Object.values(annotations))
+    rows.push([a.track_id, a.annotator, a.bpm.primary_bpm ?? '', a.bpm.alternative_bpm ?? '',
+               a.bpm.confidence, a.key.tonic ?? '', a.key.mode, a.key.confidence, (a.flags || []).join(';')]);
+  download('stage7-annotations.csv', rows.map(r => r.map(v => '"' + String(v).replaceAll('"', '""') + '"').join(',')).join('\n'), 'text/csv');
+});
+</script>
+</body>
+</html>

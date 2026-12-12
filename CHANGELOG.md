@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 2.7.1
+
+Post-2.7.0 hardening release. Detector thresholds and policies are unchanged;
+BPM/key accuracy remains not human-validated (0 human labels collected).
 
 ### Changed
 - **Clean download filenames.** Files no longer carry the source video id suffix
@@ -20,8 +23,24 @@
   (`metadata_error`) with the audio preserved, instead of only a log line.
   The library scan also re-indexes clean-named files after a database loss by
   recovering the video id from the embedded Source comment.
+- **Experimental browser tempo/key preview (opt-in, off by default).** The popup
+  gains a clearly labelled preview that analyses a locally picked audio file
+  on-device (Web Audio decode + Worker). It never writes tags and never replaces
+  the Python helper's results; unchecking the option fully disables it.
+  Browser decoding differs measurably from the FFmpeg production decode, so
+  preview values can differ from the tags the helper eventually writes.
 
 ### Fixed
+- **Short-track analysis heard the file tail instead of the opening.**
+  The binary capture cap in the helper (`helper.command`) was fixed at
+  1,600,000 bytes (presumed 50 s) while `decode_mono` requests up to 120 s
+  (3,840,000 bytes), so analysis silently received the last 50 s for files
+  over 50 s. The cap is now derived from the decode constants and the full
+  documented opening stretch reaches the detectors. Expect BPM/key tags on
+  re-downloads to differ in some cases (on the validation corpus: BPM
+  changed on 49/200 tracks, key on 93/200, E1 flips on 19) — no detector
+  thresholds or policies changed; the spanning audio is the documented one.
+  Human-labelled accuracy validation of either span remains pending.
 - **MusicBrainz covers never reached the FLAC/MP3 encoder** (the fetched bytes were
   never written to the temp cover file), so encodes with a MusicBrainz cover failed.
   Covers are now written, decode-probed before encoding, and dropped with a warning
@@ -34,6 +53,13 @@
   collisions) and `tests/test_metadata_embed.py`: real encodes read back with
   ffprobe (and mutagen where available) for WAV/FLAC/MP3 tags, artwork, BPM/key,
   Unicode, placeholder absence, re-embed replacement, and post-embed decodability.
+
+### Packaging / security (Phase 24)
+- FFmpeg's GPLv3 LICENSE and README now install with the tools
+  (`tools/licenses/`) in both the online and offline flows; the lock refresh
+  preserves this.
+- CI pins Playwright and globs the JavaScript suites instead of enumerating
+  files, so new suites cannot be silently skipped.
 
 ## 2.7.0
 

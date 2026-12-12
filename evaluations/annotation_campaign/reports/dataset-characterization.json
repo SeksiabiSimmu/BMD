@@ -1,0 +1,72 @@
+{
+ "n_tracks": 200,
+ "human_annotations": 0,
+ "status": "awaiting_human_annotators",
+ "genres": {
+  "Breaks": 13,
+  "Deep House": 12,
+  "Drum & Bass": 14,
+  "Dubstep": 13,
+  "Electro House": 12,
+  "Electronica / Downtempo": 15,
+  "Funky / Groove / Jackin' House": 6,
+  "Hard Dance": 14,
+  "Hip-Hop / R&B": 14,
+  "House": 12,
+  "Minimal / Deep Tech": 17,
+  "Progressive House": 12,
+  "Psy-Trance": 12,
+  "Tech House": 12,
+  "Techno": 12,
+  "Trance": 10
+ },
+ "partitions": {
+  "dev": 104,
+  "validation": 96
+ },
+ "batches": {
+  "batch-1": 100,
+  "batch-2": 100
+ },
+ "store_bpm": {
+  "labelled": 199,
+  "unlabelled_or_zero": 1,
+  "min": 68,
+  "median": 128,
+  "max": 188,
+  "bands": {
+   "<90": 14,
+   "90-119": 20,
+   "120-139": 122,
+   "140-174": 40,
+   ">=175": 3
+  }
+ },
+ "store_key_families": {
+  "major": 194,
+  "minor": 6
+ },
+ "analyst_key_families": {
+  "major": 83,
+  "minor": 90,
+  "other": 25,
+  "modal-flavour": 2
+ },
+ "modal_flavour_tracks": 2,
+ "duration_s": {
+  "total_hours": 19.93,
+  "median": 361.54999999999995,
+  "max": 4669.6
+ },
+ "provenance": {
+  "corpus": "Stage 7 corpus (Beatport-sourced store metadata strata; see stage7-corpus-manifest.json)",
+  "audio_location": "Persistent sibling annotation_campaign/audio/ (hash-verified, NOT in git); do not redistribute copyrighted audio",
+  "selection": "stage8-sampling-manifest.json (seed 20261209, dev+validation pool of 539; confirmation excluded by construction)",
+  "labels_note": "store/analyst labels in manifests are sampling strata, NOT human ground truth"
+ },
+ "known_limitations": [
+  "Genre cells 6-17 tracks: no genre-level accuracy claims.",
+  "Modal-flavour tracks are scarce by source labels (see modal_flavour_tracks).",
+  "Store-BPM strata describe catalogue convention, not perceived tempo."
+ ]
+}

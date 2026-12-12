@@ -1,0 +1,37 @@
+{
+ "generated_by": "scripts/phase16_investigations.py",
+ "labels_status": "no human labels exist (0/200); all figures are runtime/detector agreement, not accuracy",
+ "key_hpcp_vs_goertzel": {
+  "n": 30,
+  "both_refuse": 4,
+  "production_only_answers": 9,
+  "fallback_only_answers": 9,
+  "both_answer": 8,
+  "both_answer_agree": 5,
+  "note": "Production is HPCP+EDMA (refusal is final); fallback is Goertzel+KK (the JS port target). Refusal divergence is algorithm policy, not port error."
+ },
+ "bpm_window_vs_production": {
+  "n": 30,
+  "categories": {
+   "both_refuse": 1,
+   "production_eq_window": 29
+  },
+  "note": "Window = detect_bpm(first segment, multi-window aggregate); production adds E1. Octave gaps here trace to aggregation/E1 stages, investigated in Phase 15."
+ },
+ "e1_recount": {
+  "n_first_segments": 30,
+  "e1_swaps_on_first_segments": [
+   {
+    "track_id": "997069",
+    "window_aggregate_bpm": 130,
+    "e1_original_bpm": 260
+   },
+   {
+    "track_id": "297608",
+    "window_aggregate_bpm": 128,
+    "e1_original_bpm": 258
+   }
+  ],
+  "note": "First-segment recount only (not full multi-segment production detail)."
+ }
+}

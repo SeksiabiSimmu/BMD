@@ -1,0 +1,4 @@
+{
+ "imports": [],
+ "note": "No annotation files have been imported. The Stage-8 smoke-test export in %TEMP% was a tooling test with a synthetic fixture annotator and is not human data; it was not imported into any evaluation artifact."
+}

@@ -1,0 +1,612 @@
+{
+ "version": 1,
+ "generated_by": "scripts/make_phase14_golden.py",
+ "estimator_rate_hz": 8000,
+ "note": "Established Python behaviour on the exact WAV bytes (16-bit quantization included). generation_expected is the synthetic construction truth; python_got/python_*_key are snapshots to parity-test other runtimes against — not accuracy claims. Regenerate explicitly and review diffs.",
+ "cases": [
+  {
+   "id": "bpm-four_floor-60",
+   "kind": "bpm",
+   "file": "bpm-four_floor-60.wav",
+   "sha256": "0db95157562023774f5907cba9faa27c16ab2a006d028d958404708b002244eb",
+   "generation_expected": 60,
+   "python_got": 60,
+   "python_confidence": 0.8472,
+   "python_alt_bpm": 120
+  },
+  {
+   "id": "bpm-four_floor-90",
+   "kind": "bpm",
+   "file": "bpm-four_floor-90.wav",
+   "sha256": "94933070a3c487171d7432532aa62dbf3372cb634f3a8992629ea2d38e48ae5f",
+   "generation_expected": 90,
+   "python_got": 90,
+   "python_confidence": 0.8938,
+   "python_alt_bpm": 180
+  },
+  {
+   "id": "bpm-four_floor-120",
+   "kind": "bpm",
+   "file": "bpm-four_floor-120.wav",
+   "sha256": "d8dbac8076dc8d8c2b93a4c2af8198826792b58e3af323cbd577204800fa4414",
+   "generation_expected": 120,
+   "python_got": 120,
+   "python_confidence": 0.9156,
+   "python_alt_bpm": 240
+  },
+  {
+   "id": "bpm-four_floor-128",
+   "kind": "bpm",
+   "file": "bpm-four_floor-128.wav",
+   "sha256": "ee462db50538f82afc9a1d0c9b0a9fd983cdc9176bf7fc72c2e319dd2e28477f",
+   "generation_expected": 128,
+   "python_got": 128,
+   "python_confidence": 0.9205,
+   "python_alt_bpm": 256
+  },
+  {
+   "id": "bpm-four_floor-174",
+   "kind": "bpm",
+   "file": "bpm-four_floor-174.wav",
+   "sha256": "f39a6a8f007c797ddf5faeeaa49fa00409bc5a31d29ba4dc187d709c7fd4e1e1",
+   "generation_expected": 174,
+   "python_got": 174,
+   "python_confidence": 0.9446,
+   "python_alt_bpm": null
+  },
+  {
+   "id": "bpm-four_floor-240",
+   "kind": "bpm",
+   "file": "bpm-four_floor-240.wav",
+   "sha256": "a11f145f3964d0e964763b2ad02dce19dff41cf425907c25dc90b92627b155db",
+   "generation_expected": 240,
+   "python_got": 240,
+   "python_confidence": 0.9531,
+   "python_alt_bpm": null
+  },
+  {
+   "id": "bpm-edm_hats-128",
+   "kind": "bpm",
+   "file": "bpm-edm_hats-128.wav",
+   "sha256": "1245534ec7625ac4eac0de94861f9e5d4c61f11e6bb4cf0d418bdcdbbf715a8c",
+   "generation_expected": 128,
+   "python_got": 128,
+   "python_confidence": 0.848,
+   "python_alt_bpm": 256
+  },
+  {
+   "id": "bpm-edm_hats-85",
+   "kind": "bpm",
+   "file": "bpm-edm_hats-85.wav",
+   "sha256": "55f4a525286732836767e303f359cd2ec7f22f60d878455d119d68189b67b1a2",
+   "generation_expected": 85,
+   "python_got": 85,
+   "python_confidence": 0.7992,
+   "python_alt_bpm": 170
+  },
+  {
+   "id": "bpm-rock-120",
+   "kind": "bpm",
+   "file": "bpm-rock-120.wav",
+   "sha256": "b7ba87db95cb4d9b3ea368ecfbd6c46df46d31f14f464427d54c816adf27abce",
+   "generation_expected": 120,
+   "python_got": 120,
+   "python_confidence": 0.6076,
+   "python_alt_bpm": 240
+  },
+  {
+   "id": "bpm-hiphop-90",
+   "kind": "bpm",
+   "file": "bpm-hiphop-90.wav",
+   "sha256": "507219a0b5431d733340929a0b263ad564fda44b617b648c5a579f9b31f9091c",
+   "generation_expected": 90,
+   "python_got": 90,
+   "python_confidence": 0.4907,
+   "python_alt_bpm": 180
+  },
+  {
+   "id": "bpm-hiphop_hats-90",
+   "kind": "bpm",
+   "file": "bpm-hiphop_hats-90.wav",
+   "sha256": "6ad00f7db47ecf7084668ba6262ec07f945a07c4a00a841c52c7df7362449642",
+   "generation_expected": 90,
+   "python_got": 90,
+   "python_confidence": 0.4863,
+   "python_alt_bpm": 180
+  },
+  {
+   "id": "bpm-swung_eighths-89",
+   "kind": "bpm",
+   "file": "bpm-swung_eighths-89.wav",
+   "sha256": "9780f11f8a51138504850d698f9aaf0dba35839a671af630c1e5693655521be6",
+   "generation_expected": 89,
+   "python_got": 89,
+   "python_confidence": 0.8903,
+   "python_alt_bpm": 178
+  },
+  {
+   "id": "bpm-syncopated_eighths-120",
+   "kind": "bpm",
+   "file": "bpm-syncopated_eighths-120.wav",
+   "sha256": "64aa17169520861b78d4e3dc95aa919ce6f99afafc97069c342973759bea5e28",
+   "generation_expected": 120,
+   "python_got": 120,
+   "python_confidence": 0.3007,
+   "python_alt_bpm": 240
+  },
+  {
+   "id": "bpm-dnb-174",
+   "kind": "bpm",
+   "file": "bpm-dnb-174.wav",
+   "sha256": "4d18deed05a7a11ee6059995b14831bfa62328646861dadf07e42a9917cac68c",
+   "generation_expected": 174,
+   "python_got": 174,
+   "python_confidence": 0.857,
+   "python_alt_bpm": null
+  },
+  {
+   "id": "bpm-dnb_hats-174",
+   "kind": "bpm",
+   "file": "bpm-dnb_hats-174.wav",
+   "sha256": "3aee1eb93a1fa5843c16208ed6c6ee9919ede643a7dd8e81a5ffb20a3143e1c9",
+   "generation_expected": 174,
+   "python_got": 174,
+   "python_confidence": 0.9244,
+   "python_alt_bpm": null
+  },
+  {
+   "id": "bpm-sparse_half-140",
+   "kind": "bpm",
+   "file": "bpm-sparse_half-140.wav",
+   "sha256": "1dd4eaea450c709339dd6e44180cf7b12b3c3e800d72509e92b3c5c563956621",
+   "generation_expected": 140,
+   "python_got": 70,
+   "python_confidence": 0.8333,
+   "python_alt_bpm": 140
+  },
+  {
+   "id": "bpm-pad_only-100",
+   "kind": "bpm",
+   "file": "bpm-pad_only-100.wav",
+   "sha256": "611ff4fd521543f1a33a14b74d984fe272052d24de22a9c8685c6d11ad23473c",
+   "generation_expected": 100,
+   "python_got": 100,
+   "python_confidence": 0.9356,
+   "python_alt_bpm": null
+  },
+  {
+   "id": "bpm-white-noise",
+   "kind": "bpm",
+   "file": "bpm-white-noise.wav",
+   "sha256": "cf4ae52cdee253f057237369a4b1e2b1258b29fddffddf87ff061234bba5d807",
+   "generation_expected": null,
+   "python_got": null,
+   "python_confidence": 0.0,
+   "python_alt_bpm": null
+  },
+  {
+   "id": "bpm-silence",
+   "kind": "bpm",
+   "file": "bpm-silence.wav",
+   "sha256": "b65d7d685c91082107e66030dfc4bfa86a281c1354a55cecaad014032c755cff",
+   "generation_expected": null,
+   "python_got": null,
+   "python_confidence": 0.0,
+   "python_alt_bpm": null
+  },
+  {
+   "id": "bpm-dc",
+   "kind": "bpm",
+   "file": "bpm-dc.wav",
+   "sha256": "c81d87e9b8eaa0db867d97840375a98c12a3b70a453dde1aad13ada7e9ad4ca8",
+   "generation_expected": null,
+   "python_got": null,
+   "python_confidence": 0.0,
+   "python_alt_bpm": null
+  },
+  {
+   "id": "bpm-short-1s",
+   "kind": "bpm",
+   "file": "bpm-short-1s.wav",
+   "sha256": "3cbdcd3ea61a3b474e7f353e682903096c0d17fd582a5ec5d0df96941269d459",
+   "generation_expected": 120,
+   "python_got": null,
+   "python_confidence": 0.0,
+   "python_alt_bpm": null
+  },
+  {
+   "id": "bpm-ext-drift-118-122",
+   "kind": "bpm",
+   "file": "bpm-ext-drift-118-122.wav",
+   "sha256": "d163631232c0fc91cd7f9fd686600462148831e4895a4bb2b33266255d1ea9f6",
+   "generation_expected": 120,
+   "python_got": 120,
+   "python_confidence": 0.9197,
+   "python_alt_bpm": 240
+  },
+  {
+   "id": "bpm-ext-change-120-140",
+   "kind": "bpm",
+   "file": "bpm-ext-change-120-140.wav",
+   "sha256": "08b9c6fc2cc62f2a3a8db3f060e02a1bae0b1208c005ff6a897fd90df1f4b885",
+   "generation_expected": "120_to_140",
+   "python_got": 140,
+   "python_confidence": 0.8271,
+   "python_alt_bpm": 280
+  },
+  {
+   "id": "bpm-ext-competing-120-60",
+   "kind": "bpm",
+   "file": "bpm-ext-competing-120-60.wav",
+   "sha256": "e01808ea7b867deebcb0b062fec472ed227524353f92718ac1f457f99fd1c7f4",
+   "generation_expected": "120_and_60",
+   "python_got": 120,
+   "python_confidence": 0.9263,
+   "python_alt_bpm": 240
+  },
+  {
+   "id": "bpm-ext-swing-hiphop-90",
+   "kind": "bpm",
+   "file": "bpm-ext-swing-hiphop-90.wav",
+   "sha256": "17232a2be870684d1b19b6ee194651a7cb9e3bbe63abc39d612c0d1678674b53",
+   "generation_expected": 90,
+   "python_got": 270,
+   "python_confidence": 0.8267,
+   "python_alt_bpm": null
+  },
+  {
+   "id": "bpm-ext-silence-intro-128",
+   "kind": "bpm",
+   "file": "bpm-ext-silence-intro-128.wav",
+   "sha256": "d2215aa440a44e090c7d46963f6b6731a21844abb272e4cda58f369d5f08873c",
+   "generation_expected": 128,
+   "python_got": 128,
+   "python_confidence": 0.9199,
+   "python_alt_bpm": 256
+  },
+  {
+   "id": "bpm-ext-transient-heavy-128",
+   "kind": "bpm",
+   "file": "bpm-ext-transient-heavy-128.wav",
+   "sha256": "4398128c2b8643088331754439b0f7cd9662c1fa1ff9a3deceef857b967842bb",
+   "generation_expected": 128,
+   "python_got": 128,
+   "python_confidence": 0.9162,
+   "python_alt_bpm": 256
+  },
+  {
+   "id": "bpm-ext-very-short-0.5s",
+   "kind": "bpm",
+   "file": "bpm-ext-very-short-0.5s.wav",
+   "sha256": "13afa66b0698d30e5cc5da686b04ef0d96690ea824ac860bc5f88a4c569be74c",
+   "generation_expected": 120,
+   "python_got": null,
+   "python_confidence": 0.0,
+   "python_alt_bpm": null
+  },
+  {
+   "id": "key-major-C",
+   "kind": "key",
+   "file": "key-major-C.wav",
+   "sha256": "1517d2ab031028510ad3c582bb3b3eb8a059a6920aa2f6a39e7ddb115603ebad",
+   "generation_expected": "C",
+   "python_fallback_key": "C",
+   "python_production_key": "C"
+  },
+  {
+   "id": "key-major-C#",
+   "kind": "key",
+   "file": "key-major-C#.wav",
+   "sha256": "e90ee199c119ac7df9047e522c162303496fb7bb351d8a19bf85b515736a555c",
+   "generation_expected": "C#",
+   "python_fallback_key": "C#",
+   "python_production_key": "C#"
+  },
+  {
+   "id": "key-major-D",
+   "kind": "key",
+   "file": "key-major-D.wav",
+   "sha256": "4ef9f33b6853d612fbc409b585ad0d0eb2804cbee26d171d0ed42083b52dcd49",
+   "generation_expected": "D",
+   "python_fallback_key": "D",
+   "python_production_key": "D"
+  },
+  {
+   "id": "key-major-D#",
+   "kind": "key",
+   "file": "key-major-D#.wav",
+   "sha256": "606f7d22a1ab9510eb91d50a974756a31ef9edadf563564722094b70a06c9500",
+   "generation_expected": "D#",
+   "python_fallback_key": "D#",
+   "python_production_key": "D#"
+  },
+  {
+   "id": "key-major-E",
+   "kind": "key",
+   "file": "key-major-E.wav",
+   "sha256": "9f92d9c5d07e07bf6b67bfb4d3bfda4b1aa93d82cb670ca8eafeff1609aefa42",
+   "generation_expected": "E",
+   "python_fallback_key": "E",
+   "python_production_key": "E"
+  },
+  {
+   "id": "key-major-F",
+   "kind": "key",
+   "file": "key-major-F.wav",
+   "sha256": "51dacaa1a0984fff9cd044e6d9a6db22d3858dc1963df9c6a7dcbf447695f454",
+   "generation_expected": "F",
+   "python_fallback_key": "F",
+   "python_production_key": "F"
+  },
+  {
+   "id": "key-major-F#",
+   "kind": "key",
+   "file": "key-major-F#.wav",
+   "sha256": "27cba78b37823824b245ae6f54eec4b69724dca15d8dcce1dabf9f4e5ac13d57",
+   "generation_expected": "F#",
+   "python_fallback_key": "F#",
+   "python_production_key": "F#"
+  },
+  {
+   "id": "key-major-G",
+   "kind": "key",
+   "file": "key-major-G.wav",
+   "sha256": "72c6c29779493f3533534ddfa67e632cb2a12787fdf91f28755aea36ebd152a8",
+   "generation_expected": "G",
+   "python_fallback_key": "G",
+   "python_production_key": "G"
+  },
+  {
+   "id": "key-major-G#",
+   "kind": "key",
+   "file": "key-major-G#.wav",
+   "sha256": "44d276c4460f148b0490976cf225fb8c062f3af1da87a6ea6fe57f45eb7cf1e5",
+   "generation_expected": "G#",
+   "python_fallback_key": "G#",
+   "python_production_key": "G#"
+  },
+  {
+   "id": "key-major-A",
+   "kind": "key",
+   "file": "key-major-A.wav",
+   "sha256": "9d0209dda85f67b434147473609c45969b0063e6b71503e9216b76b4ae7c25a6",
+   "generation_expected": "A",
+   "python_fallback_key": "A",
+   "python_production_key": "A"
+  },
+  {
+   "id": "key-major-A#",
+   "kind": "key",
+   "file": "key-major-A#.wav",
+   "sha256": "7f912ec2df4259d3a8c1587bf12f8d9261115f021ca2fb54ea29813e46d5fbc1",
+   "generation_expected": "A#",
+   "python_fallback_key": "A#",
+   "python_production_key": "A#"
+  },
+  {
+   "id": "key-major-B",
+   "kind": "key",
+   "file": "key-major-B.wav",
+   "sha256": "021fa57a6ae2df340f4dd0ac32c1fafe6fb47c1aa5b328492495fd7b95e73a18",
+   "generation_expected": "B",
+   "python_fallback_key": "B",
+   "python_production_key": "B"
+  },
+  {
+   "id": "key-minor-Cm",
+   "kind": "key",
+   "file": "key-minor-Cm.wav",
+   "sha256": "1a28cf71608b00ee03db43c72df6b1b8368d0042e2435d92a31dc77fb4fea0ad",
+   "generation_expected": "Cm",
+   "python_fallback_key": "Cm",
+   "python_production_key": "Cm"
+  },
+  {
+   "id": "key-minor-C#m",
+   "kind": "key",
+   "file": "key-minor-C#m.wav",
+   "sha256": "c6ba67f05dc97b9e659cf907516caee2531d94e1568951f92a522d5ec7b13901",
+   "generation_expected": "C#m",
+   "python_fallback_key": "C#m",
+   "python_production_key": "C#m"
+  },
+  {
+   "id": "key-minor-Dm",
+   "kind": "key",
+   "file": "key-minor-Dm.wav",
+   "sha256": "4197543e13f49c2f396dc950222eb435b57b86cfcdadafdf0d8f75e99827ae17",
+   "generation_expected": "Dm",
+   "python_fallback_key": "Dm",
+   "python_production_key": "Dm"
+  },
+  {
+   "id": "key-minor-D#m",
+   "kind": "key",
+   "file": "key-minor-D#m.wav",
+   "sha256": "9755f675eea91bed097269cf6160fde330c082af1cc203abd37ac6d79026add6",
+   "generation_expected": "D#m",
+   "python_fallback_key": "D#m",
+   "python_production_key": "D#m"
+  },
+  {
+   "id": "key-minor-Em",
+   "kind": "key",
+   "file": "key-minor-Em.wav",
+   "sha256": "f3fab66e26473982db53b2453ce6aeb3364b24de6393c1bc1c8ad87137f0cce0",
+   "generation_expected": "Em",
+   "python_fallback_key": "Em",
+   "python_production_key": "Em"
+  },
+  {
+   "id": "key-minor-Fm",
+   "kind": "key",
+   "file": "key-minor-Fm.wav",
+   "sha256": "444fb9d783586c3cb86dae14c4a8df417f277635342f1b63aed7aa41695c49f8",
+   "generation_expected": "Fm",
+   "python_fallback_key": "Fm",
+   "python_production_key": "Fm"
+  },
+  {
+   "id": "key-minor-F#m",
+   "kind": "key",
+   "file": "key-minor-F#m.wav",
+   "sha256": "6cf97c0730ac63b8378bd16cb829a68f6b9ff828421e5ec9d3d891cbd353ed72",
+   "generation_expected": "F#m",
+   "python_fallback_key": "F#m",
+   "python_production_key": "F#m"
+  },
+  {
+   "id": "key-minor-Gm",
+   "kind": "key",
+   "file": "key-minor-Gm.wav",
+   "sha256": "f072a0f28abfd89cf3f118e377c14d43ebf98cac6154fc57c66a9fc457b0d68c",
+   "generation_expected": "Gm",
+   "python_fallback_key": "Gm",
+   "python_production_key": "Gm"
+  },
+  {
+   "id": "key-minor-G#m",
+   "kind": "key",
+   "file": "key-minor-G#m.wav",
+   "sha256": "d38206a1df6ae942684f461c9fb72833662cb756151de649bb02f84bf31f8fb2",
+   "generation_expected": "G#m",
+   "python_fallback_key": "G#m",
+   "python_production_key": "G#m"
+  },
+  {
+   "id": "key-minor-Am",
+   "kind": "key",
+   "file": "key-minor-Am.wav",
+   "sha256": "293cefd6aa71d42955df32da7255b1355e4cfb0faffb38f33051bc645377e1d2",
+   "generation_expected": "Am",
+   "python_fallback_key": "Am",
+   "python_production_key": "Am"
+  },
+  {
+   "id": "key-minor-A#m",
+   "kind": "key",
+   "file": "key-minor-A#m.wav",
+   "sha256": "46152a038b0d64c0f6418a6dc49761c14c89c3f6bc8da1331c9f0768d7324b97",
+   "generation_expected": "A#m",
+   "python_fallback_key": "A#m",
+   "python_production_key": "A#m"
+  },
+  {
+   "id": "key-minor-Bm",
+   "kind": "key",
+   "file": "key-minor-Bm.wav",
+   "sha256": "e8c086a76e4c9de6d9b888505ad51f26ffeaf496e8c9ba3f9e3d65b56c18102c",
+   "generation_expected": "Bm",
+   "python_fallback_key": "Bm",
+   "python_production_key": "Bm"
+  },
+  {
+   "id": "key-bass-heavy-C",
+   "kind": "key",
+   "file": "key-bass-heavy-C.wav",
+   "sha256": "4e46796214dce67b1298ab0ae77bbe742d0aa044994e99dfdef2bd73fe10ab40",
+   "generation_expected": "C",
+   "python_fallback_key": "C",
+   "python_production_key": "C"
+  },
+  {
+   "id": "key-bass-heavy-Am",
+   "kind": "key",
+   "file": "key-bass-heavy-Am.wav",
+   "sha256": "51b6dc876639a3fbfcd6c3dff3513496e98c657e77d22d680965b15043db733b",
+   "generation_expected": "Am",
+   "python_fallback_key": "Am",
+   "python_production_key": "Am"
+  },
+  {
+   "id": "key-percussive-G",
+   "kind": "key",
+   "file": "key-percussive-G.wav",
+   "sha256": "dcc51a8cfc73932fc2df8723d2b36cb1198c1ec7bd91469afea60085df31878d",
+   "generation_expected": "G",
+   "python_fallback_key": "G",
+   "python_production_key": "G"
+  },
+  {
+   "id": "key-harmonic-minor-Am",
+   "kind": "key",
+   "file": "key-harmonic-minor-Am.wav",
+   "sha256": "ccb7cd8bf90e1798562db1f0f60d906fc556b0faacf835891dd5b8238291fc2c",
+   "generation_expected": "Am",
+   "python_fallback_key": "Am",
+   "python_production_key": "Am"
+  },
+  {
+   "id": "key-single-triad-C",
+   "kind": "key",
+   "file": "key-single-triad-C.wav",
+   "sha256": "8d7fb2fc2ccb58f73fa792aac618740f7457c030bf5a0612b5eef6937b54dd11",
+   "generation_expected": "C",
+   "python_fallback_key": "C",
+   "python_production_key": "C"
+  },
+  {
+   "id": "key-silence",
+   "kind": "key",
+   "file": "key-silence.wav",
+   "sha256": "3871797c7759a28ff7844a4a3752c35d488aa55855c357ef17de90e722da48ff",
+   "generation_expected": null,
+   "python_fallback_key": null,
+   "python_production_key": null
+  },
+  {
+   "id": "key-white-noise",
+   "kind": "key",
+   "file": "key-white-noise.wav",
+   "sha256": "165333f21671b3c6173aa7d36e40be85c5504e1c105c2747f9e2cb1f44d364ef",
+   "generation_expected": null,
+   "python_fallback_key": null,
+   "python_production_key": null
+  },
+  {
+   "id": "key-ext-dorian-D",
+   "kind": "key",
+   "file": "key-ext-dorian-D.wav",
+   "sha256": "dbd822cfba3caf603bb6bde1f7f56077ee145f02f991bb0f378954ce68f0c661",
+   "generation_expected": "D dorian",
+   "python_fallback_key": "Dm",
+   "python_production_key": null
+  },
+  {
+   "id": "key-ext-ambiguous-C-Am",
+   "kind": "key",
+   "file": "key-ext-ambiguous-C-Am.wav",
+   "sha256": "4b86ad093c004f49606eaaec8b3cd821b343637d601ae9d0ddd820794182be4e",
+   "generation_expected": "ambiguous",
+   "python_fallback_key": "Am",
+   "python_production_key": null
+  },
+  {
+   "id": "key-ext-weak-C",
+   "kind": "key",
+   "file": "key-ext-weak-C.wav",
+   "sha256": "ed1c46d3a72e71f2c46ac7130a5d602f754ba48c29095fcdb7e14b3b6fd96739",
+   "generation_expected": "C",
+   "python_fallback_key": "C",
+   "python_production_key": null
+  },
+  {
+   "id": "key-ext-lowfreq-C",
+   "kind": "key",
+   "file": "key-ext-lowfreq-C.wav",
+   "sha256": "0077913c5c75c9d4f74ec287bb67ab8eecb2e0afd559764a59e900dd60285304",
+   "generation_expected": "C",
+   "python_fallback_key": "C",
+   "python_production_key": null
+  },
+  {
+   "id": "key-ext-modulation-C-G",
+   "kind": "key",
+   "file": "key-ext-modulation-C-G.wav",
+   "sha256": "b42d8582ae768c244314898a28b7cd5c72f006e4ab1337dc0c5410e180c71a22",
+   "generation_expected": "C-or-G",
+   "python_fallback_key": null,
+   "python_production_key": "G"
+  }
+ ]
+}

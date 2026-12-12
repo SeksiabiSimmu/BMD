@@ -1,4 +1,4 @@
-"""Brave Music Downloader 2.7.0: audio queue and processing engine (WAV / FLAC / MP3).
+"""Brave Music Downloader 2.7.1: audio queue and processing engine (WAV / FLAC / MP3).
 
 Runs inside the native-messaging host (stdlib only). There is no network server.
 Use only with content you are authorized to save.
@@ -30,13 +30,19 @@ from urllib.parse import parse_qs, urlsplit
 
 import bmdfs
 import paths
-from audio_core import (audio_filters, bpm_from_segments, decode_mono, decode_segments,
-                         detect_key_segments, encode_command,
+from audio_core import (analyse_segments, audio_filters, decode_segments,
+                         encode_command, DECODE_RATE, DECODE_SECONDS,
                          metadata_from_info, format_spec, SUPPORTED_FORMATS, embed_wav_metadata)  # noqa: F401  (native_host reads core.SUPPORTED_FORMATS)
+
+# Binary stdout cap for decode windows: a full decode_mono stretch is
+# DECODE_SECONDS of 8 kHz f32le mono. (Phase 20 find: the previous fixed
+# 1,600,000-byte cap assumed 50 s and tail-truncated 120 s decodes to their
+# last 50 s, silently analysing the file tail instead of the opening stretch.)
+_BINARY_TAIL_BYTES = DECODE_SECONDS * DECODE_RATE * 4
 from music_metadata import fetch_cover, match_track
 from store import JOB_ID, Store
 
-VERSION = '2.7.0'
+VERSION = '2.7.1'
 OUTPUT = paths.OUTPUT
 JOB_CACHE = paths.JOB_CACHE
 MB_CACHE = paths.MB_CACHE
@@ -435,8 +441,8 @@ def command(job_id, args, timeout=900, binary=False):
             try:
                 output, _ = proc.communicate(timeout=.35)
                 if binary:
-                    # 50s of 8 kHz f32le mono = 1,600,000 bytes; keep 4-byte sample alignment.
-                    tail = output[-1_600_000:]
+                    # Full decode_mono stretch (DECODE_SECONDS @ 8 kHz f32le); keep 4-byte alignment.
+                    tail = output[-_BINARY_TAIL_BYTES:]
                     rem = len(tail) % 4
                     return proc.returncode, tail[rem:] if rem else tail
                 return proc.returncode, output[-12000:]
@@ -502,7 +508,7 @@ def streamed_download(job_id, url, workdir, artwork=True):
         if pending:                      # the last tick was held back by the throttle; never lose it
             STORE.update(job_id, stage='downloading', percent=pending[0], message=pending[1])
         if proc.returncode:
-            raise RuntimeError('yt-dlp failed: ' + ' | '.join(logs)[-700:])
+            raise RuntimeError('yt-dlp failed: ' + _strip_url_queries(' | '.join(logs))[-700:])
     finally:
         kill_process(proc)
         end_process(job_id, proc)
@@ -550,7 +556,7 @@ def trim_leading_silence(job_id, source, output):
             '-af', audio_filters(False, None, True), '-c:a', 'pcm_f32le', '-f', 'wav', str(output)]
     rc, text = command(job_id, args, 1200)
     if rc or not output.exists() or output.stat().st_size < 44:
-        raise RuntimeError('FFmpeg leading silence trim failed: ' + text[-650:])
+        raise RuntimeError('FFmpeg leading silence trim failed: ' + _strip_url_queries(text)[-650:])
     return output
 
 
@@ -559,7 +565,7 @@ def measure_loudness(job_id, source, trim_start=False):
             '-af', audio_filters(True, None, trim_start) + ':print_format=json', '-f', 'null', '-']
     rc, output = command(job_id, args, 900)
     if rc:
-        raise RuntimeError('FFmpeg loudness analysis failed: ' + output[-650:])
+        raise RuntimeError('FFmpeg loudness analysis failed: ' + _strip_url_queries(output)[-650:])
     matches = LOUDNESS.findall(output)
     if not matches:
         raise RuntimeError('FFmpeg did not provide loudness measurements')
@@ -598,7 +604,7 @@ def validate_wav(job_id, path, expected_seconds=None):
         codec = data['streams'][0]['codec_name']
         seconds = float(data['format']['duration'])
     except (ValueError, KeyError, IndexError, TypeError):
-        raise RuntimeError('FFprobe could not read the new file: ' + output[-300:]) from None
+        raise RuntimeError('FFprobe could not read the new file: ' + _strip_url_queries(output)[-300:]) from None
     expected_codec = {'wav': 'pcm_s24le', 'flac': 'flac', 'mp3': 'mp3'}
     if rc or codec != expected_codec.get(path.suffix.lower().lstrip('.'), codec):
         raise RuntimeError(f'Unexpected encoding: {codec}')
@@ -725,12 +731,15 @@ def run_download(job):
             if segments:
                 # A reading only soft, sub-gate windows support is reported as rescued by
                 # the detailed API and deliberately not written as a tempo tag.
-                detail = bpm_from_segments(segments)
+                # analyse_segments is the shared Audio Core facade (Phase 14):
+                # same detectors, same order, one call.
+                analysis = analyse_segments(segments)
+                detail = analysis['tempo']
                 bpm = None if detail['rescued'] else detail['bpm']
                 if bpm and detail.get('contested'):
                     bpm_alt = detail.get('alt_bpm')
                     bpm_contested = bool(bpm_alt)
-                key = detect_key_segments(segments)
+                key = analysis['key']
         except Canceled:
             raise
         except Exception:               # tempo/key are best-effort; never let them stop a download
@@ -761,7 +770,7 @@ def run_download(job):
                 try:
                     tempcover.write_bytes(cover_bytes)
                 except OSError as exc:
-                    LOG.warning('Job %s: cover artwork could not be staged (%s); saving without it', ident, exc)
+                    LOG.warning('Job %s: cover artwork could not be staged (%s); saving without it', ident, _strip_url_queries(str(exc)))
                     cover_bytes = None
                 else:
                     artwork_source = 'MusicBrainz Cover Art Archive'
@@ -798,7 +807,7 @@ def run_download(job):
                               cover=tempcover if (have_cover and spec['embeds_art']) else None)
         rc, text = command(ident, args, 1200)
         if rc:
-            raise RuntimeError(f'FFmpeg {fmt.upper()} conversion failed: ' + text[-700:])
+            raise RuntimeError(f'FFmpeg {fmt.upper()} conversion failed: ' + _strip_url_queries(text)[-700:])
         duration = None if trim else info.get('duration')
         validate_wav(ident, tempout, duration if isinstance(duration, (int, float)) else None)
         bmdfs.fsync_file(tempout)
@@ -810,8 +819,8 @@ def run_download(job):
                     metadata_error = 'WAV metadata could not be embedded'
                     LOG.warning('Job %s: WAV metadata could not be embedded (audio saved without it)', ident)
             except Exception as exc:  # never let metadata embedding kill a download
-                metadata_error = f'WAV metadata embedding failed: {exc}'
-                LOG.warning('Job %s: WAV metadata embedding failed: %s (audio saved)', ident, exc)
+                metadata_error = f'WAV metadata embedding failed: {_strip_url_queries(str(exc))}'
+                LOG.warning('Job %s: WAV metadata embedding failed: %s (audio saved)', ident, _strip_url_queries(str(exc)))
         check_canceled(ident)
         with STORE.lock:
             check_canceled(ident)
@@ -848,6 +857,25 @@ def run_download(job):
 
 
 # --------------------------------------------------------------- worker ----
+# Subprocess error text often embeds signed redirect/stream URLs whose query string is
+# effectively a credential. Absolute URLs in tool output (scheme://host[:port]/path,
+# including empty-host file:/// forms, plus scheme-relative //host/path) are rewritten
+# without userinfo, query or fragment before the text is stored, shown or logged.
+# Accepted limitations: schemeless hosts, line-wrapped URLs and JSON-escaped URLs
+# (https:\/\/...) are not matched -- yt-dlp/ffmpeg do not emit those shapes on the
+# paths sanitized here, and matching them would risk mangling ordinary prose.
+_URL_IN_TEXT = re.compile(r"([a-zA-Z][a-zA-Z0-9+.-]*)://(?:[^/\s@?#\"'<>]+@)?"
+                          r"([^\s/?#\"'<>]*)([^\s?#\"'<>]*)?(?:\?[^\s\"'<>]*)?(?:#[^\s\"'<>]*)?")
+# Scheme-relative form; the host must contain a dot so prose like "a // b" is untouched.
+_URL_SCHEME_RELATIVE = re.compile(r"//(?:[^/\s@?#\"'<>]+@)?"
+                                  r"([^\s/?#\"'<>]*\.[^\s/?#\"'<>]*)([^\s?#\"'<>]*)?(?:\?[^\s\"'<>]*)?(?:#[^\s\"'<>]*)?")
+
+
+def _strip_url_queries(text):
+    text = _URL_IN_TEXT.sub(r'\1://\2\3', text)
+    return _URL_SCHEME_RELATIVE.sub(r'//\1\2', text)
+
+
 def is_permanent(exc):
     if isinstance(exc, (PermanentError, ValueError)):
         return True
@@ -881,7 +909,7 @@ def process_job(ident):
             except Exception as exc:
                 if STORE.get(ident)['state'] == 'canceled':
                     break
-                message = str(exc).strip()[:750] or 'Unexpected processing error'
+                message = _strip_url_queries(str(exc).strip())[:750] or 'Unexpected processing error'
                 LOG.warning('Job %s attempt %d failed (%s): %s', ident, attempt,
                             'permanent' if is_permanent(exc) else 'transient', message)
                 if attempt == MAX_ATTEMPTS or is_permanent(exc):
@@ -940,7 +968,7 @@ def preview_playlist(url):
     except subprocess.TimeoutExpired:
         raise ValueError('Playlist preview timed out; try a smaller playlist') from None
     if result.returncode:
-        raise ValueError('Playlist import failed: ' + result.stderr[-550:])
+        raise ValueError('Playlist import failed: ' + _strip_url_queries(result.stderr or '')[-550:])
     try:
         info = json.loads(result.stdout)
     except json.JSONDecodeError:

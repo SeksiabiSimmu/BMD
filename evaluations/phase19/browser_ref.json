@@ -1,0 +1,667 @@
+{
+ "generated_by": "scripts/phase20_reference.py (post-cap-fix production decode)",
+ "sample_rate": 8000,
+ "n_tracks": 30,
+ "tracks": [
+  {
+   "track_id": "103857",
+   "genre": "Breaks",
+   "source_file": "103857.mp3",
+   "source_sha256": "094638d7e5ac381dfb6b744ea305a56217b3140f3d6c3b6ae0aba2451679ab10",
+   "duration_s": 461.1,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.45595148,
+    "peak": 1.46724916,
+    "sha256_f32": "53f31b475548604bb8a8565da10a2bb696399ac7bf304e472c4abf3f849b92d8"
+   },
+   "python_production_bpm": null,
+   "python_window_bpm": null,
+   "python_first30_window_bpm": null,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "997069",
+   "genre": "Breaks",
+   "source_file": "997069.mp3",
+   "source_sha256": "4764a78ac153f8e8960af290344bb373bce99f827c7fc486a2a54475a7c96c03",
+   "duration_s": 459.3,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.30461003,
+    "peak": 1.56428146,
+    "sha256_f32": "4faa97fa5f427c616ea2f493245fbe30b88927771e29ba4f47ab5b84e567724b"
+   },
+   "python_production_bpm": 130,
+   "python_window_bpm": 130,
+   "python_first30_window_bpm": null,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "6235742",
+   "genre": "Breaks",
+   "source_file": "6235742.mp3",
+   "source_sha256": "be7b4439fa0fd2a04dffc9a5fe041cf9e343f4e7f8573e65d5b896a69c546d3c",
+   "duration_s": 425.1,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.26624522,
+    "peak": 1.4322536,
+    "sha256_f32": "6aec8cb52319ec66def87e681c7403f3ca72acd4851acd12810c0b38ee77c6a0"
+   },
+   "python_production_bpm": 140,
+   "python_window_bpm": 140,
+   "python_first30_window_bpm": 140,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "4299047",
+   "genre": "Deep House",
+   "source_file": "4299047.mp3",
+   "source_sha256": "35cb0f885310aec2399bde992c32ba503f8bee63a484bc8ffb798a51717dfd02",
+   "duration_s": 340.3,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.30901485,
+    "peak": 1.42190647,
+    "sha256_f32": "3c7d31ea0e42deb3d086ea68d263bc0c4b780dc8fb304002a2d84b285319a35e"
+   },
+   "python_production_bpm": 125,
+   "python_window_bpm": 125,
+   "python_first30_window_bpm": 125,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "868240",
+   "genre": "Deep House",
+   "source_file": "868240.mp3",
+   "source_sha256": "773dbba9f98cec95e1c41241db72438430e2f0582f9330553912256e6709b266",
+   "duration_s": 401.4,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.3237069,
+    "peak": 1.37091017,
+    "sha256_f32": "2cd6809c9a72900fcc2bd78a5e3459399945fd3c489a53f574eb007a187fb433"
+   },
+   "python_production_bpm": 115,
+   "python_window_bpm": 115,
+   "python_first30_window_bpm": 115,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "2047805",
+   "genre": "Drum & Bass",
+   "source_file": "2047805.mp3",
+   "source_sha256": "8bb2bebd1b25aad0306b5a737efd53d1424ef966a0f0f1c221b1f73bc26fcf19",
+   "duration_s": 329.0,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.35710474,
+    "peak": 1.62609959,
+    "sha256_f32": "b41ea89f510a2b278cd15b7a045fd1e0764c08ea4b5e00f1a19d0fc2765875b0"
+   },
+   "python_production_bpm": 89,
+   "python_window_bpm": 89,
+   "python_first30_window_bpm": 89,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "3139360",
+   "genre": "Drum & Bass",
+   "source_file": "3139360.mp3",
+   "source_sha256": "bf2b3eaf85e593e659a638ea938a1e9f6bcbdd8008b2bf7299492f253279a859",
+   "duration_s": 343.5,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.42153265,
+    "peak": 1.75087357,
+    "sha256_f32": "480d946c709cb25ad2361ed82098cb0331b2aacf5118809686fc77227e57f7ac"
+   },
+   "python_production_bpm": 172,
+   "python_window_bpm": 172,
+   "python_first30_window_bpm": 172,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "5622199",
+   "genre": "Drum & Bass",
+   "source_file": "5622199.mp3",
+   "source_sha256": "b8d62e24e6c9fe7eb7fd242b1d615bb249154743676b6471e411e49e7480b77d",
+   "duration_s": 303.3,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.55947412,
+    "peak": 1.86085379,
+    "sha256_f32": "903994310fbfce977241c69845a2e9749ac435ac1454b07246b01f7538d18760"
+   },
+   "python_production_bpm": 109,
+   "python_window_bpm": 109,
+   "python_first30_window_bpm": 218,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "4510650",
+   "genre": "Dubstep",
+   "source_file": "4510650.mp3",
+   "source_sha256": "a6f5a6dfc24a698898495b0ee2d0ee5f4f80d6bc059d026aad5d61c50ffe734f",
+   "duration_s": 253.3,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.4002699,
+    "peak": 1.4503057,
+    "sha256_f32": "43de6a1370d4a3b905ef545fefcc11d2e539a01540583a243eb89c03ac3e67e8"
+   },
+   "python_production_bpm": 146,
+   "python_window_bpm": 146,
+   "python_first30_window_bpm": 146,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "4805277",
+   "genre": "Dubstep",
+   "source_file": "4805277.mp3",
+   "source_sha256": "697f74c0d510a7cfe1d350a38fd7e13bb140c63b37c703944826372d18d388e9",
+   "duration_s": 301.7,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.45452428,
+    "peak": 1.52141607,
+    "sha256_f32": "c893d0356e94b8201f762f2f44acc33f70a719dbb2e90dd75d56e12758c1e5f6"
+   },
+   "python_production_bpm": 140,
+   "python_window_bpm": 140,
+   "python_first30_window_bpm": 140,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "5330075",
+   "genre": "Dubstep",
+   "source_file": "5330075.mp3",
+   "source_sha256": "323dd068bc44a0f1acd4a9cc3a42a19e152dea4f67281c5b90dc6358daf13458",
+   "duration_s": 207.5,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.39488793,
+    "peak": 1.42966878,
+    "sha256_f32": "ba02d3df065a32ceb1f5164745222384e8f5d9fbf2357bfaef5399b13178bd35"
+   },
+   "python_production_bpm": 70,
+   "python_window_bpm": 70,
+   "python_first30_window_bpm": null,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "691843",
+   "genre": "Electro House",
+   "source_file": "691843.mp3",
+   "source_sha256": "9a7d280845bfeaefb4b990893965f41677b971d767ebb076453adb2da201fc17",
+   "duration_s": 432.7,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.33419042,
+    "peak": 1.49009824,
+    "sha256_f32": "396f039d7b10beffea2ae8aaf9e550845c902947fafcdeb0822c377c4d68cb1a"
+   },
+   "python_production_bpm": 128,
+   "python_window_bpm": 128,
+   "python_first30_window_bpm": 128,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "700076",
+   "genre": "Electro House",
+   "source_file": "700076.mp3",
+   "source_sha256": "d4722f1cb5bc73f0b985b0d98e3c4071eacfc9a6a71a92c3ef8774a249b487d3",
+   "duration_s": 0.0,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.54803633,
+    "peak": 1.91159654,
+    "sha256_f32": "0290e0d70c8705a8f7c7a8df09d80e53e45714a2c463ad1bd0361d15f2712454"
+   },
+   "python_production_bpm": 128,
+   "python_window_bpm": 128,
+   "python_first30_window_bpm": 128,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "297129",
+   "genre": "Electronica / Downtempo",
+   "source_file": "297129.mp3",
+   "source_sha256": "3325adc45ecf9e8ffff7531137b7744805c3f469037e0b9adb5024333752e94b",
+   "duration_s": 420.1,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.22836572,
+    "peak": 1.33600938,
+    "sha256_f32": "23d42d12e82a2afaf41ce85faa1618b536c8eb9d8d6a85ebc853e3ad9ac4d211"
+   },
+   "python_production_bpm": 92,
+   "python_window_bpm": 92,
+   "python_first30_window_bpm": 92,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "299298",
+   "genre": "Electronica / Downtempo",
+   "source_file": "299298.mp3",
+   "source_sha256": "3d5a8c598ba8c3bb42abe5ef3c8596af333d831f6276ebad39aad633f6b43fc1",
+   "duration_s": 387.7,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.26312864,
+    "peak": 1.56306028,
+    "sha256_f32": "6c19db27f17ac23adfbb5ee8d97a84ccf405b61ada763cf1a2e139f527acd796"
+   },
+   "python_production_bpm": 272,
+   "python_window_bpm": 272,
+   "python_first30_window_bpm": 272,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "3948315",
+   "genre": "Electronica / Downtempo",
+   "source_file": "3948315.mp3",
+   "source_sha256": "ab3f953879d6d241c46fda3e792f48c0a325a8ebccbcae7a080948b132e72098",
+   "duration_s": 312.8,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.41955342,
+    "peak": 1.44152558,
+    "sha256_f32": "1def4ce8db74f28aa75e67d4102d0fd932a9b5459ffb707ef971455fe9da69ee"
+   },
+   "python_production_bpm": 132,
+   "python_window_bpm": 132,
+   "python_first30_window_bpm": null,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "297608",
+   "genre": "Funky / Groove / Jackin' House",
+   "source_file": "297608.mp3",
+   "source_sha256": "a58f7db1f5e410dfe0f980d75f3bcae0fd79c81c2683b86cdca62c1c9e333178",
+   "duration_s": 391.4,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.3716021,
+    "peak": 1.46467233,
+    "sha256_f32": "5cee01aff80bb1d50457c56abcca7d5ccdb0f4d91977caccbc83e3489330e077"
+   },
+   "python_production_bpm": 129,
+   "python_window_bpm": 129,
+   "python_first30_window_bpm": 129,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "299453",
+   "genre": "Funky / Groove / Jackin' House",
+   "source_file": "299453.mp3",
+   "source_sha256": "b8fd9ea80a5ae093b0e3fb5c957b4d9269fcd1c484cf485dbb2da34ce20efdd6",
+   "duration_s": 491.6,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.36542473,
+    "peak": 1.69401526,
+    "sha256_f32": "9d96c76d4076bb3f439fc9ed3943beace30a74c72b47b70b076556d89651d568"
+   },
+   "python_production_bpm": 129,
+   "python_window_bpm": 129,
+   "python_first30_window_bpm": 129,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "410637",
+   "genre": "Hard Dance",
+   "source_file": "410637.mp3",
+   "source_sha256": "bdbfd2877b175d774e231616a25058b37d460eac6290925c32a12ef6a51fd1a6",
+   "duration_s": 316.3,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.31624342,
+    "peak": 1.39070487,
+    "sha256_f32": "734fba2e6afec764aa9e12ff184e3593775e6d40c5ac4ef9da21367305e131b6"
+   },
+   "python_production_bpm": 144,
+   "python_window_bpm": 144,
+   "python_first30_window_bpm": 72,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "4887623",
+   "genre": "Hard Dance",
+   "source_file": "4887623.mp3",
+   "source_sha256": "d902178a95ce412a2a6274b7616165c35f00666c1628e6065c07e87e1f0b91eb",
+   "duration_s": 299.3,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.43164428,
+    "peak": 1.54214168,
+    "sha256_f32": "aa3b3e57f09d8178312d3e4c3af33b6f06c04d40fe19c536152cc0fe0f6ad634"
+   },
+   "python_production_bpm": 140,
+   "python_window_bpm": 140,
+   "python_first30_window_bpm": 140,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "5060362",
+   "genre": "Hard Dance",
+   "source_file": "5060362.mp3",
+   "source_sha256": "b39b873c09b5f8c8dcf52bfb932f239e7756112c5813ceeb344ccc2c06c62948",
+   "duration_s": 289.7,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.44258155,
+    "peak": 1.55717981,
+    "sha256_f32": "b09876397b2a4ec98692c4c089bf5668f690c973005782942585b275949677c7"
+   },
+   "python_production_bpm": 150,
+   "python_window_bpm": 150,
+   "python_first30_window_bpm": null,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "4164104",
+   "genre": "Hip-Hop / R&B",
+   "source_file": "4164104.mp3",
+   "source_sha256": "e17f6ae7d98a3c93e764c46905e494019f068f083f78f3617bba60879df26564",
+   "duration_s": 181.2,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.23979498,
+    "peak": 1.4657042,
+    "sha256_f32": "d0f8ead016ad7f8267fc491a4028a6b7d3abd413eac1a088de4b0400289c867d"
+   },
+   "python_production_bpm": 99,
+   "python_window_bpm": 99,
+   "python_first30_window_bpm": 99,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "4906181",
+   "genre": "Hip-Hop / R&B",
+   "source_file": "4906181.mp3",
+   "source_sha256": "a0f7c78b227660d4bf56808b904b6ba0d297bdc85c54e9c8a97a9dc0875f2f26",
+   "duration_s": 0.0,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.29919075,
+    "peak": 1.3698535,
+    "sha256_f32": "de22ce1a9cf9c468d62f84594b743a7a9f5bec97e88d60dd90615cf28326b428"
+   },
+   "python_production_bpm": 180,
+   "python_window_bpm": 180,
+   "python_first30_window_bpm": 180,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "489613",
+   "genre": "Hip-Hop / R&B",
+   "source_file": "489613.mp3",
+   "source_sha256": "8306312f62e221ec3466be172af176837c006ee6e6afa97c0ec7adcdca96c24a",
+   "duration_s": 176.5,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.38947815,
+    "peak": 1.44494462,
+    "sha256_f32": "f056e8f007bd6944b522b2fdf9e4c67b0c793ea01d4205177d553f55c517e1f3"
+   },
+   "python_production_bpm": 106,
+   "python_window_bpm": 106,
+   "python_first30_window_bpm": null,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "30278",
+   "genre": "House",
+   "source_file": "30278.mp3",
+   "source_sha256": "b76572cfe7e6e3e02bee977bc9097b060848c1238b9abee3a854ea09e66c32b4",
+   "duration_s": 369.6,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.3098037,
+    "peak": 1.66947424,
+    "sha256_f32": "c6d24b31acb434f719c9051b3cf422861b2daf80cceec761c77f736d60bfcbc5"
+   },
+   "python_production_bpm": 79,
+   "python_window_bpm": 79,
+   "python_first30_window_bpm": 79,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "190288",
+   "genre": "House",
+   "source_file": "190288.mp3",
+   "source_sha256": "efb65ef712ab280d944b2a050f00db28215fdbf5b19021ea8ec3a1b97d6b3caa",
+   "duration_s": 405.0,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.34257084,
+    "peak": 1.40892315,
+    "sha256_f32": "470a22f0d7f492f18a99f35258bc8c5d9e4652a05463822f0000c727835785a0"
+   },
+   "python_production_bpm": 125,
+   "python_window_bpm": 125,
+   "python_first30_window_bpm": 125,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "3857465",
+   "genre": "Minimal / Deep Tech",
+   "source_file": "3857465.mp3",
+   "source_sha256": "de3ce1793743173eabb473b11903d6a2646167c38fa34dd418fda50b6fb61c91",
+   "duration_s": 393.7,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.49660634,
+    "peak": 1.89257443,
+    "sha256_f32": "745293caeca1cfb7991d5016a6b7cf80fe203718f7471afb010fdb57b37870d8"
+   },
+   "python_production_bpm": 256,
+   "python_window_bpm": 256,
+   "python_first30_window_bpm": 128,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "1896153",
+   "genre": "Minimal / Deep Tech",
+   "source_file": "1896153.mp3",
+   "source_sha256": "9a5148e128afc03a8ea06b10a24072015ab49da4f3562686251b9af3855ed57d",
+   "duration_s": 279.5,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.55211474,
+    "peak": 1.56353712,
+    "sha256_f32": "e505f3c6afe36eb6d988dc7e33810da7a39ffdd7f61ba2b433d971ea0b1ede0a"
+   },
+   "python_production_bpm": 128,
+   "python_window_bpm": 128,
+   "python_first30_window_bpm": 128,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "297280",
+   "genre": "Minimal / Deep Tech",
+   "source_file": "297280.mp3",
+   "source_sha256": "fea0df9aedd927afcf00b4054b2211bfb1a81f07ef6270391ef25b62e4a2a498",
+   "duration_s": 369.5,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.34005237,
+    "peak": 1.51154459,
+    "sha256_f32": "f02b96c17dc2f555b8413d6b3dbd5fd3648a9406e20762b782024a30135e8359"
+   },
+   "python_production_bpm": 187,
+   "python_window_bpm": 187,
+   "python_first30_window_bpm": null,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  },
+  {
+   "track_id": "299832",
+   "genre": "Progressive House",
+   "source_file": "299832.mp3",
+   "source_sha256": "eb357fd8e8ca2e0d18a7a6a1ee8dd1ec2751d9fb6c8d116fa9f9ffcddc0f1e1b",
+   "duration_s": 216.6,
+   "python_first_segment": {
+    "n": 960000,
+    "rms": 0.36501216,
+    "peak": 1.58568513,
+    "sha256_f32": "c2aff5facaf466e112dbe63218ae0113c62d4a3bf127a24a399a1f7a63b5ccbd"
+   },
+   "python_production_bpm": 120,
+   "python_window_bpm": 120,
+   "python_first30_window_bpm": 120,
+   "segment_offsets": [
+    0.0
+   ],
+   "segment_lengths": [
+    960000
+   ]
+  }
+ ]
+}

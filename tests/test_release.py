@@ -819,6 +819,19 @@ class LockRefreshTests(unittest.TestCase):
         self.assertEqual(len(problems), 1)
         self.assertIn('yt-dlp: Download failed', problems[0])
 
+    def test_fetch_refuses_non_python_org_and_non_https_urls(self):
+        # The lock-refresh fetcher must never be pointed at an arbitrary host: only
+        # https://www.python.org (or python.org) without credentials or odd ports.
+        for url in ('http://www.python.org/ftp/python/3.12.10/x.zip',
+                    'https://example.com/x.zip',
+                    'https://127.0.0.1/x.zip',
+                    'https://localhost/x.zip',
+                    'https://user@www.python.org/x.zip',
+                    'https://www.python.org:8443/x.zip'):
+            with self.subTest(url=url), self.assertRaisesRegex(sv.VerifyError, 'Refusing to fetch'):
+                sv.fetch(url, self.tmp / 'never-downloaded.bin')
+        self.assertFalse((self.tmp / 'never-downloaded.bin').exists())
+
     def test_signer_comes_from_python_orgs_table(self):
         self.assertEqual(sv.signer('3.12.10'), ('thomas@python.org', 'https://accounts.google.com'))
         self.assertEqual(sv.signer('3.12'), sv.signer('3.12.9'))

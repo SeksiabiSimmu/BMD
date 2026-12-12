@@ -1,0 +1,22 @@
+{
+ "tierS_tracks": 368,
+ "cells": {
+  "edm": 120,
+  "dnb": 48,
+  "house": 48,
+  "techno": 48,
+  "hiphop": 40,
+  "modal": 64
+ },
+ "mode_families": {
+  "major_minor": 256,
+  "modal": 64,
+  "ambiguous_relative": 24,
+  "modulating": 24
+ },
+ "detuned_tracks": 24,
+ "sparse_or_bassheavy_tracks": 24,
+ "ground_truth": "exact by construction (generator parameters); key candidates + grid BPM + detune cents per track in stage6-corpus-manifest.json",
+ "real_tier_status": "not obtained: GTZAN lacks key/BPM ground truth in its release; GiantSteps (non-plus) shares Beatport provenance and possible id overlap with GiantSteps+",
+ "bpm_gt_note": "Tier-S BPM GT is the synthesis grid tempo (exact). GiantSteps tuning/holdout BPM evaluations used Beatport nominal BPM (secondary source, documented in Stage 5)."
+}

@@ -1,0 +1,214 @@
+{
+ "tierS_key": {
+  "key_SHIP": {
+   "exact_rate": 0.288,
+   "precision": 0.351,
+   "coverage": 0.8207,
+   "exact_n": 106
+  },
+  "key_POOL_MEAN": {
+   "exact_rate": 0.288,
+   "precision": 0.351,
+   "coverage": 0.8207,
+   "exact_n": 106
+  },
+  "key_POOL_MED": {
+   "exact_rate": 0.288,
+   "precision": 0.351,
+   "coverage": 0.8207,
+   "exact_n": 106
+  }
+ },
+ "paired_tierS": {
+  "paired_POOL_MEAN": {
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "gained": 0,
+   "lost": 0,
+   "net": 0
+  },
+  "paired_POOL_MED": {
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "gained": 0,
+   "lost": 0,
+   "net": 0
+  }
+ },
+ "cells_tierS": {
+  "dnb": {
+   "SHIP": {
+    "n": 48,
+    "exact": 8,
+    "cov": 44
+   },
+   "POOL_MEAN": {
+    "n": 48,
+    "exact": 8,
+    "cov": 44
+   }
+  },
+  "edm": {
+   "SHIP": {
+    "n": 120,
+    "exact": 55,
+    "cov": 101
+   },
+   "POOL_MEAN": {
+    "n": 120,
+    "exact": 55,
+    "cov": 101
+   }
+  },
+  "hiphop": {
+   "SHIP": {
+    "n": 40,
+    "exact": 11,
+    "cov": 25
+   },
+   "POOL_MEAN": {
+    "n": 40,
+    "exact": 11,
+    "cov": 25
+   }
+  },
+  "house": {
+   "SHIP": {
+    "n": 48,
+    "exact": 16,
+    "cov": 48
+   },
+   "POOL_MEAN": {
+    "n": 48,
+    "exact": 16,
+    "cov": 48
+   }
+  },
+  "modal": {
+   "SHIP": {
+    "n": 64,
+    "exact": 0,
+    "cov": 36
+   },
+   "POOL_MEAN": {
+    "n": 64,
+    "exact": 0,
+    "cov": 36
+   }
+  },
+  "techno": {
+   "SHIP": {
+    "n": 48,
+    "exact": 16,
+    "cov": 48
+   },
+   "POOL_MEAN": {
+    "n": 48,
+    "exact": 16,
+    "cov": 48
+   }
+  }
+ },
+ "bpm_tierS": {
+  "n": 368,
+  "primary_rate": 0.7609,
+  "primary_or_alt_rate": 0.7609,
+  "ambiguity": {
+   "double-time": 267,
+   "none": 42,
+   "swing-related": 19,
+   "insufficient-evidence": 40
+  }
+ },
+ "bpm_rerank_rules_tierS": {
+  "bpm_rule_grid:0.0": {
+   "primary_rate": 0.4565,
+   "swaps": 116,
+   "paired_ci": [
+    -0.3478,
+    -0.2582
+   ]
+  },
+  "bpm_rule_grid:0.05": {
+   "primary_rate": 0.6304,
+   "swaps": 48,
+   "paired_ci": [
+    -0.163,
+    -0.0951
+   ]
+  },
+  "bpm_rule_grid:0.1": {
+   "primary_rate": 0.7609,
+   "swaps": 0,
+   "paired_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  "bpm_rule_kick:0.0": {
+   "primary_rate": 0.0,
+   "swaps": 286,
+   "paired_ci": [
+    -0.8043,
+    -0.7147
+   ]
+  },
+  "bpm_rule_kick:0.2": {
+   "primary_rate": 0.7609,
+   "swaps": 6,
+   "paired_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  "bpm_rule_stab:0.0": {
+   "primary_rate": 0.6304,
+   "swaps": 54,
+   "paired_ci": [
+    -0.163,
+    -0.0951
+   ]
+  },
+  "bpm_rule_gridkick:0.0": {
+   "primary_rate": 0.4565,
+   "swaps": 118,
+   "paired_ci": [
+    -0.3478,
+    -0.2582
+   ]
+  },
+  "bpm_rule_gridkick:0.05": {
+   "primary_rate": 0.6304,
+   "swaps": 54,
+   "paired_ci": [
+    -0.163,
+    -0.0951
+   ]
+  }
+ },
+ "modal_tierS": {
+  "n": 64,
+  "answered_wrong": 36,
+  "best_entropy_free_rule": {
+   "gap_threshold": 0.011,
+   "modal_wrong_removed": 32,
+   "correct_lost": 0
+  }
+ },
+ "modal_real_tuning316_crosscheck": {
+  "modal_n": 17,
+  "modal_answered": 14,
+  "note": "Real-audio modal-gap separation fails (medians modal +0.054 vs major/minor +0.028); best rule removes 0 modal errors at 0 correct lost. Tier-S separation was generator/template circularity. Rows recomputed from cached tuning audio this stage (n=316)."
+ },
+ "adoption_decisions": {
+  "POOL_MEAN": "not adopted (Tier-S paired CI [0,0] exact null; tuning CI included 0)",
+  "POOL_MED": "not adopted (null on both partitions)",
+  "bpm_rerank": "rejected (all candidate-feature rules harmful or null on Tier-S)",
+  "modal_residual_rule": "rejected (separates synthetic modal only; fails on real tuning audio)",
+  "sub60_exclusion_R5": "rejected in Stage 5 (DnB regression); not revisited"
+ }
+}

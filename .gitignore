@@ -26,3 +26,16 @@ node_modules/
 /BraveMusicDownloader-Setup*.exe
 /Application.zip
 /*.zip
+.zcode/
+.git-credentials
+_netrc
+.netrc
+id_rsa*
+id_ed25519*
+credentials.json
+*.credentials
+hosts.yml
+compile_commands.json
+/config.json
+evaluations/release/dist-rc/
+evaluations/release/dist-verify/

@@ -360,7 +360,7 @@ class ExtensionInChromium(unittest.TestCase):
         self.addCleanup(dash.close)
         dash.click('.nav[data-page="diagnostics"]')
         dash.click('#checkDependencies')
-        # Connected state: the dashboard appends version and transport ("Connected · v2.7.0 · …"),
+        # Connected state: the dashboard appends version and transport ("Connected · v2.7.1 · …"),
         # so match the prefix; a refused connection is exactly "Disconnected". (This used to match
         # the whole text against the two bare words, which cannot ever be true while connected -
         # it only ever passed on a machine without a helper.)

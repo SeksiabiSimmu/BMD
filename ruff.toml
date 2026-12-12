@@ -1,0 +1,19 @@
+# Ruff baseline config (Stage 3, S3-03). This file is a developer/CI gate only:
+# it lives at the repo root, is not listed in PAYLOAD in scripts/build_release.py,
+# and never enters the shipped release payload.
+#
+# Deliberately conservative: pyflakes (F) plus the pycodestyle *error* subsets
+# E4 (imports), E7 (statements) and E9 (runtime), nothing more. The ignore list
+# is empty on purpose so the first baseline report is honest; suppressions are
+# added later only with a reason. No [format] section: Ruff is used here as a
+# checker only, never to mass-format the tree.
+
+# Codebase style measured 2026-12-10 over app/, scripts/, tests/ (18,737 lines):
+# p50 ~68, p95 101, p99 116; only 106 lines (0.6%) exceed 120. 120 matches the
+# existing style without pretending the tree is 88-column.
+line-length = 120
+target-version = "py312"
+
+[lint]
+select = ["E4", "E7", "E9", "F"]
+ignore = []

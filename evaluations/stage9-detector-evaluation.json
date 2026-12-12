@@ -1,0 +1,6 @@
+{
+ "status": "pending_human_annotations",
+ "human_labelled_tracks": 0,
+ "detector_evaluation": "not_run",
+ "note": "No detector was evaluated against human labels because none are resolved. Store-BPM and perceived-tempo targets are reported separately once labels exist."
+}

@@ -87,6 +87,76 @@ The full history — eight stages, failed experiments, synthetic and real-world
 the measurements do not support. Confidence values are scores, not calibrated
 probabilities.
 
+## Phase 14 — shared Audio Core foundation (implemented, experimental JS)
+
+*Status after Phase 20: golden fixtures (64 cases), the typed Python facade,
+the full JS pipeline (aggregation + E1 + HPCP Policy A), a 200-track
+real-audio parity benchmark (200/200 decision-identical on identical PCM),
+a Worker execution path proven in Chromium, decode-equivalence work
+(swr-matched JS preprocessing: 198/200 BPM + 200/200 key agreement through
+*different* decoders — see `evaluations/phase20/`), and an off-by-default
+browser preview in the popup (`app/extension/audio/`, flag-gated, labelled
+experimental) exist. The native host remains authoritative; no runtime
+switching is enabled. The proposal that follows is retained as the migration
+rationale. Phase 21 addendum: cross-browser decode measured (Chromium
+24/30, Firefox 28/30 downstream agreement on the harness subset; Playwright
+WebKit has no OfflineAudioContext — Safari itself untested), and the
+Phase 20 decode-span fix quantified (BPM changed 49/200, key 93/200, E1
+flips 19 — span only, detectors identical; see `BMD_PHASE21_REPORT.md`).*
+
+### Current boundaries (verified Phase 13)
+
+`helper.py` orchestrates everything: download → `decode_segments`
+(`audio_core.py`, ffmpeg subprocess) → `bpm_from_segments` +
+`detect_key_segments` (pure functions over `(offset, samples)` segments;
+samples are now compact float32 `array('f')`) → tags dict → `encode_command`
+/ `_metadata_args` / `wav_id3_tag`. The detectors are already nearly pure:
+the only external dependency is optional NumPy for HPCP key detection, with
+a stdlib Goertzel/KK fallback. Confidence is already structured
+(`confidence_detail`, candidate lists) rather than a bare number.
+
+### Proposed Audio Core interfaces
+
+| Concern | Interface (sketch) | Current home |
+| --- | --- | --- |
+| Ingestion | `decode(source) -> Segment[]` (offsets + float32 samples) | `decode_mono/window/segments` |
+| Preprocessing | loudness measure + trim decisions as data in/out | helper ffmpeg filters |
+| BPM | `detect_tempo(segments) -> TempoResult` (bpm, alt, ambiguity, confidence_detail) | `bpm_from_segments` |
+| Key | `detect_key(segments) -> KeyResult` (key, camelot, calibrated confidence) | `detect_key_segments` |
+| Metadata | `build_tags(...) -> TagSet` per format | `_metadata_args`, `wav_id3_tag` |
+| Extension comms | Native Messaging JSON (unchanged wire format) | `native_host.py` |
+
+### Migration steps (ordered, each reversible)
+
+1. **Freeze behaviour with golden fixtures.** Turn the synthetic audit cases
+   (`tests/audit_bpm_key.py` generators) into versioned fixture files with
+   expected outputs; any core change must reproduce them bit-for-bit
+   (float-tolerance stated per field). This is the parity harness Phase 14 needs
+   *before* porting anything.
+2. **Facade in the helper (no behaviour change).** Wrap decode→analyse→tags
+   behind the interfaces above inside `audio_core.py`/`helper.py`; keep the
+   Native Messaging protocol and tag formats byte-identical.
+3. **Portable subset first.** The stdlib Goertzel/KK key path and the Python
+   tempogram are the portable core (no NumPy). Prototype them in JS
+   (`Float32Array` in, same fixtures) and measure parity + latency in-browser;
+   HPCP/FFT in JS only if parity holds — otherwise the browser core is an
+   instant-preview path and the native host remains authoritative for tags.
+4. **Extension integration.** Service worker (sole Native Messaging caller)
+   keeps final authority; an in-browser core may only add preview hints,
+   clearly labelled as such, never silently differing tag values.
+5. **Shared fixture corpus.** Versioned synthetic + licensed-audio fixtures run
+   in both Python and JS CI lanes; accuracy claims cite fixture-set versions.
+
+### Risks / open questions
+
+JS vs Python float behaviour (Goertzel sums, FFT rounding) can flip borderline
+gates (tonic margin 0.05, mode gap 0.015) — parity tolerances must be decided
+from fixture diffs, not assumed. Browser latency/memory budgets for
+60 s analysis need measurement (current Python: ~0.3 s per detector at
+8 kHz mono). Payload duplication of the pinned URL scrubber
+(`helper.py`/`installer_core.py`) stays as-is until the payload layout itself
+changes — it is deliberate process isolation, pinned by agreement tests.
+
 ## Installer chain
 
 `BraveMusicDownloader-Setup.exe` (C launcher) verifies each payload entry’s SHA-256,

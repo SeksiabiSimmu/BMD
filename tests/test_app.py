@@ -568,8 +568,9 @@ class PipelineTests(Base):
         # whatever the segment analysis returns must end up as tags inside the file.
         detail = {'bpm': 128, 'confidence': 0.9, 'alt_bpm': None, 'contested': False,
                   'rescued': False, 'sections': [128], 'section_times': [15.0]}
-        with mock.patch.object(helper, 'bpm_from_segments', return_value=detail), \
-                mock.patch.object(helper, 'detect_key_segments', return_value='Am'):
+        # Phase 14: helper consumes the analyse_segments facade; mocks target that seam.
+        with mock.patch.object(helper, 'analyse_segments',
+                               return_value={'tempo': detail, 'key': 'Am', 'camelot': '8A'}):
             ident, job = self.run_job(metadata=True, vid='BK000000001')
         self.assertEqual(job['state'], 'done', job['message'])
         self.assertIn('BPM: 128', job['message'])
@@ -586,8 +587,8 @@ class PipelineTests(Base):
         # message names the rival interpretation instead of presenting one number.
         detail = {'bpm': 87, 'confidence': 0.6, 'alt_bpm': 174, 'contested': True,
                   'rescued': False, 'sections': [87], 'section_times': [15.0]}
-        with mock.patch.object(helper, 'bpm_from_segments', return_value=detail), \
-                mock.patch.object(helper, 'detect_key_segments', return_value=None):
+        with mock.patch.object(helper, 'analyse_segments',
+                               return_value={'tempo': detail, 'key': None, 'camelot': None}):
             ident, job = self.run_job(metadata=True, vid='BC000000001')
         self.assertEqual(job['state'], 'done', job['message'])
         self.assertIn('BPM: 87 (alternative 174, contested)', job['message'])
@@ -599,8 +600,8 @@ class PipelineTests(Base):
         # detailed API but must not become a TBPM tag or a BPM claim in the message.
         detail = {'bpm': 128, 'confidence': 0.4, 'alt_bpm': None, 'contested': False,
                   'rescued': True, 'sections': [128], 'section_times': [15.0]}
-        with mock.patch.object(helper, 'bpm_from_segments', return_value=detail), \
-                mock.patch.object(helper, 'detect_key_segments', return_value='Am'):
+        with mock.patch.object(helper, 'analyse_segments',
+                               return_value={'tempo': detail, 'key': 'Am', 'camelot': '8A'}):
             ident, job = self.run_job(metadata=True, vid='BR000000001')
         self.assertEqual(job['state'], 'done', job['message'])
         self.assertNotIn('BPM:', job['message'])
@@ -609,9 +610,8 @@ class PipelineTests(Base):
 
     def test_analysis_failure_does_not_fail_the_download(self):
         # Stage-7 reliability: pattern/key analysis is best-effort only.
-        with mock.patch.object(helper, 'bpm_from_segments',
-                               side_effect=RuntimeError('decoder exploded')), \
-                mock.patch.object(helper, 'detect_key_segments', return_value=None):
+        with mock.patch.object(helper, 'analyse_segments',
+                               side_effect=RuntimeError('decoder exploded')):
             ident, job = self.run_job(metadata=True, vid='BF000000001')
         self.assertEqual(job['state'], 'done', job['message'])
         wav = Path(job['folder']) / job['filename']
@@ -874,6 +874,163 @@ for i in range({lines}):
         self.assertLess(time.time() - started, 2)
         self.assertEqual(errors, ['canceled'])
         self.assertNotIn(ident, helper.ACTIVE)
+
+
+SIGNED_URL = ('https://rr1---sn-xxx.googlevideo.com/videoplayback'
+              '?expire=123&ip=1.2.3.4&signature=ABCD')
+SIGNED_CLEAN = 'https://rr1---sn-xxx.googlevideo.com/videoplayback'
+
+
+class UrlQueryStripTests(unittest.TestCase):
+    """Subprocess error text must never persist signed-URL query strings (F-03)."""
+
+    def test_strip_url_queries(self):
+        cases = [
+            (f'ERROR: unable to download {SIGNED_URL} HTTP 403',
+             f'ERROR: unable to download {SIGNED_CLEAN} HTTP 403'),
+            ('see https://user:pass@host.example/dir/file?q=1#frag end',
+             'see https://host.example/dir/file end'),
+            ('x https://host.example:8443/a/b?x=1 y https://plain.example/noquery z',
+             'x https://host.example:8443/a/b y https://plain.example/noquery z'),
+            ('no urls here, just text.', 'no urls here, just text.'),
+            ('tail https://host.example/search?q=only', 'tail https://host.example/search'),
+            ('redirect //cdn.example.com/videoplayback?sig=SECRET end',
+             'redirect //cdn.example.com/videoplayback end'),
+            ('open file:///C:/tmp/a.wav?sig=SECRET failed', 'open file:///C:/tmp/a.wav failed'),
+            ('HTTPS://HOST.example/Path?x=1 y https://[::1]:8080/p?q=1',
+             'HTTPS://HOST.example/Path y https://[::1]:8080/p'),
+            ('what is this? a // b, really? yes.', 'what is this? a // b, really? yes.'),
+        ]
+        for given, expected in cases:
+            with self.subTest(given=given):
+                self.assertEqual(helper._strip_url_queries(given), expected)
+
+    def test_trim_loudness_and_probe_failures_are_stripped(self):
+        signed = f'HTTP Error 403 for {SIGNED_URL}'
+        dest = self._tmpdir()
+        with mock.patch.object(helper, 'tool', return_value='tool'), \
+                mock.patch.object(helper, 'command', return_value=(1, signed)):
+            with self.assertRaises(RuntimeError) as caught:
+                helper.trim_leading_silence('job', Path('in.wav'), dest / 'out.wav')
+            self._assert_clean(str(caught.exception))
+            with self.assertRaises(RuntimeError) as caught:
+                helper.measure_loudness('job', Path('in.wav'))
+            self._assert_clean(str(caught.exception))
+            with self.assertRaises(RuntimeError) as caught:
+                helper.validate_wav('job', dest / 'out.wav')
+            self._assert_clean(str(caught.exception))
+
+    def _tmpdir(self):
+        tmp = tmpdir()
+        self.addCleanup(lambda: shutil.rmtree(tmp, ignore_errors=True))
+        return tmp
+
+    def _assert_clean(self, text):
+        self.assertNotIn('?', text)
+        self.assertNotIn('signature', text)
+        self.assertNotIn('expire', text)
+        self.assertIn('rr1---sn-xxx.googlevideo.com/videoplayback', text)
+
+
+class UrlRedactionPersistenceTests(Base):
+    """A failing download's message/last_error (and the log line) carry no query (F-03)."""
+
+    def make_signed_failure_tool(self):
+        body = ("import sys\n"
+                f"print('ERROR: unable to download video data: {SIGNED_URL}', flush=True)\n"
+                "print('ERROR: HTTP Error 403: Forbidden', flush=True)\n"
+                "sys.exit(1)\n")
+        make_launchable_tool(self.tools, body)
+
+    def test_streamed_download_error_is_stripped(self):
+        self.make_signed_failure_tool()
+        ident = self.enqueue()
+        self.store.next_queued()
+        work = self.tmp / 'work'
+        work.mkdir()
+        with self.assertRaises(RuntimeError) as caught:
+            helper.streamed_download(ident, 'https://www.youtube.com/watch?v=' + VID, work, artwork=False)
+        text = str(caught.exception)
+        self.assertIn('yt-dlp failed', text)
+        self.assertNotIn('?', text)
+        self.assertNotIn('signature', text)
+        self.assertIn(SIGNED_CLEAN, text)
+
+    def test_process_job_persists_and_logs_stripped_text(self):
+        self.make_signed_failure_tool()
+        ident = self.enqueue()
+        real_tool = helper.tool
+
+        def fake_tool(name):
+            return real_tool('yt-dlp') if name == 'yt-dlp' else f'fake-{name}'
+        with mock.patch.object(helper, 'tool', side_effect=fake_tool):
+            with self.assertLogs(helper.LOG, level='WARNING') as logs:
+                helper.process_job(ident)
+        job = self.store.get(ident)
+        self.assertEqual(job['state'], 'error', job['message'])
+        for field in ('message', 'last_error'):
+            self.assertNotIn('?', job[field], field)
+            self.assertNotIn('signature', job[field], field)
+            self.assertIn(SIGNED_CLEAN, job[field], field)
+        logged = '\n'.join(logs.output)
+        self.assertNotIn('signature', logged)
+        self.assertIn(SIGNED_CLEAN, logged)
+
+    def test_process_job_sink_strips_errors_from_any_origin(self):
+        # The exception bypasses every tool-output site (stubbed run_download), so only
+        # the central strip in process_job can clean it: removing that strip reddens this.
+        ident = self.enqueue()
+        boom = RuntimeError(f'unexpected backend failure fetching {SIGNED_URL}')
+        with mock.patch.object(helper, 'run_download', side_effect=boom):
+            with self.assertLogs(helper.LOG, level='WARNING') as logs:
+                helper.process_job(ident)
+        job = self.store.get(ident)
+        self.assertEqual(job['state'], 'error', job['message'])
+        for field in ('message', 'last_error'):
+            self.assertNotIn('?', job[field], field)
+            self.assertNotIn('signature', job[field], field)
+            self.assertIn('unexpected backend failure', job[field], field)
+            self.assertIn(SIGNED_CLEAN, job[field], field)
+        logged = '\n'.join(logs.output)
+        self.assertNotIn('signature', logged)
+        self.assertIn(SIGNED_CLEAN, logged)
+
+    def test_encode_conversion_failure_is_stripped(self):
+        ident = self.enqueue(metadata=False, artwork=False, normalize=False)
+        job = self.store.get(ident)
+        work = helper.job_cache_dir(ident)
+        work.mkdir(parents=True)
+        (work / 'source.m4a').write_bytes(b'x' * 100)
+        (work / 'source.info.json').write_text(
+            json.dumps({'id': VID, 'title': 'T', 'uploader': 'A', 'duration': 3}), encoding='utf-8')
+        (work / 'download.json').write_text(
+            json.dumps({'source': 'source.m4a', 'size': 100, 'info': 'source.info.json'}), encoding='utf-8')
+
+        def fake_command(job_id, args, timeout=900, binary=False):
+            if any('sample_rate' in str(arg) for arg in args):
+                return 0, '48000'
+            return 1, f'ffmpeg blew up on {SIGNED_URL}'
+        with mock.patch.object(helper, 'tool', return_value='tool'), \
+                mock.patch.object(helper, 'command', side_effect=fake_command):
+            with self.assertRaises(RuntimeError) as caught:
+                helper.run_download(job)
+        text = str(caught.exception)
+        self.assertIn('conversion failed', text)
+        self.assertNotIn('?', text)
+        self.assertNotIn('signature', text)
+        self.assertIn(SIGNED_CLEAN, text)
+
+    def test_playlist_import_failure_is_stripped(self):
+        self.enqueue()  # tools/store fixture as in the other error-path tests
+        failed = subprocess.CompletedProcess([], 1, '', f'ERROR: {SIGNED_URL} failed')
+        with mock.patch('subprocess.run', return_value=failed):
+            with self.assertRaises(ValueError) as caught:
+                helper.preview_playlist('https://www.youtube.com/playlist?list=PLabcdefghij')
+        text = str(caught.exception)
+        self.assertIn('Playlist import failed', text)
+        self.assertNotIn('?', text)
+        self.assertNotIn('signature', text)
+        self.assertIn(SIGNED_CLEAN, text)
 
 
 class LibraryScanTests(Base):
@@ -1242,7 +1399,7 @@ class NativeHostTests(Base):
                                 'format': 'wav', 'metadata': True, 'normalize': False,
                                 'items': [{'id': 'v%010d' % i, 'title': 't'} for i in range(5)]}},
                             {'id': 3, 'method': 'jobs', 'params': {'limit': 2}})
-        self.assertEqual(replies[0]['data']['version'], '2.7.0')
+        self.assertEqual(replies[0]['data']['version'], '2.7.1')
         self.assertIn('pagination', replies[0]['data']['features'])
         self.assertEqual(len(replies[1]['data']['added']), 5)
         page = replies[2]['data']
@@ -1251,6 +1408,19 @@ class NativeHostTests(Base):
         nxt = self.talk({'id': 4, 'method': 'jobs', 'params': {'limit': 10, 'cursor': page['next_cursor']}})[0]
         self.assertEqual(len(nxt['data']['jobs']), 3)
         self.assertIsNone(nxt['data']['next_cursor'])
+
+    def test_error_reply_strips_signed_url_queries(self):
+        # The (ValueError, KeyError, TypeError) branch in run() surfaces str(error) to the UI;
+        # a signed URL riding in that text must be scrubbed like every other error sink (F-03).
+        boom = ValueError(f'backend fetch failed for {SIGNED_URL}')
+        with mock.patch.object(native_host, 'dispatch', side_effect=boom):
+            reply = self.talk({'id': 1, 'method': 'health'})[0]
+        self.assertFalse(reply['ok'])
+        self.assertEqual(reply['id'], 1)
+        self.assertNotIn('?', reply['error'])
+        self.assertNotIn('signature', reply['error'])
+        self.assertIn(SIGNED_CLEAN, reply['error'])
+        self.assertIn('backend fetch failed', reply['error'])
 
     def test_bad_input_never_kills_the_host(self):
         junk = struct.pack('<I', 5) + b'{nope'

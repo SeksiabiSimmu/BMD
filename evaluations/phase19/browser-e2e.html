@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BMD Phase 19 browser-native prototype (experimental, off by default)</title>
+</head>
+<body>
+<h1>Browser-native analysis prototype — EXPERIMENTAL</h1>
+<p>Python/native host remains authoritative. This page only runs when the
+opt-in flag below is checked; results are labelled prototype previews and
+never written as file tags.</p>
+<label><input type="checkbox" id="enable-flag"> Enable browser-native prototype (development testing only)</label>
+<br>
+<input type="file" id="audio-file" accept="audio/*" disabled>
+<button id="run" disabled>Analyse in Worker</button>
+<pre id="status">flag off — prototype disabled</pre>
+<pre id="result"></pre>
+<pre id="timings"></pre>
+<script>
+(function () {
+  const flag = document.getElementById('enable-flag');
+  const fileInput = document.getElementById('audio-file');
+  const runBtn = document.getElementById('run');
+  const status = document.getElementById('status');
+  const result = document.getElementById('result');
+  const timings = document.getElementById('timings');
+  flag.addEventListener('change', () => {
+    fileInput.disabled = !flag.checked;
+    runBtn.disabled = !flag.checked;
+    status.textContent = flag.checked ? 'prototype enabled — pick an audio file' : 'flag off — prototype disabled';
+  });
+  runBtn.addEventListener('click', async () => {
+    if (!flag.checked) return;
+    const file = fileInput.files[0];
+    if (!file) { status.textContent = 'no file selected'; return; }
+    const t0 = performance.now();
+    status.textContent = 'decoding…';
+    const buf = await file.arrayBuffer();
+    const decodeCtx = new OfflineAudioContext(1, 1, 48000);
+    const decoded = await decodeCtx.decodeAudioData(buf);
+    const tDecode = performance.now();
+    const offline = new OfflineAudioContext(1, Math.ceil(decoded.duration * 8000), 8000);
+    const src = offline.createBufferSource();
+    src.buffer = decoded;
+    src.connect(offline.destination);
+    src.start();
+    const rendered = await offline.startRendering();
+    const tRender = performance.now();
+    const samples = rendered.getChannelData(0).slice();
+    status.textContent = 'analysing in Worker…';
+    const worker = new Worker('/BMD-main-final/tests/js/audio_core_worker.js');
+    const done = new Promise((resolve, reject) => {
+      worker.onmessage = (e) => resolve(e.data);
+      worker.onerror = (e) => reject(new Error(e.message || 'worker error'));
+    });
+    const payload = { type: 'analyse', jobId: 'e2e-1', contractVersion: 1, segments: [[0.0, samples]] };
+    worker.postMessage(payload, [samples.buffer]);
+    const msg = await done;
+    const tWorker = performance.now();
+    worker.terminate();
+    result.textContent = JSON.stringify(msg);
+    timings.textContent = JSON.stringify({
+      decode_ms: Math.round((tDecode - t0) * 10) / 10,
+      render_ms: Math.round((tRender - tDecode) * 10) / 10,
+      worker_ms: Math.round((tWorker - tRender) * 10) / 10,
+      total_ms: Math.round((tWorker - t0) * 10) / 10,
+      source: { rate: decoded.sampleRate, channels: decoded.numberOfChannels, duration: decoded.duration },
+    });
+    window.__e2eDone = msg;
+    status.textContent = 'done (prototype preview — not production tags)';
+  });
+})();
+</script>
+</body>
+</html>

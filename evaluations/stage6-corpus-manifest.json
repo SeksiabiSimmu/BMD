@@ -1,0 +1,7401 @@
+{
+ "generator": "tests/stage6_corpus.py",
+ "seed_base": 20261209,
+ "sample_rate": 22050,
+ "duration_s": 16,
+ "n_tracks": 368,
+ "cells": {
+  "dnb": 48,
+  "edm": 120,
+  "hiphop": 40,
+  "house": 48,
+  "modal": 64,
+  "techno": 48
+ },
+ "entries": [
+  {
+   "track_id": "s6-0000",
+   "file": "s6-0000.wav",
+   "sha256": "4a0518fa3c1b806d3c5fab662c302b01c9f85917b57ceb67d5bda002a4cdbaf6",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "C major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 0,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20261209
+  },
+  {
+   "track_id": "s6-0001",
+   "file": "s6-0001.wav",
+   "sha256": "5de05f4fce379102651aa3050dcf2226e898665fc1cf5afc30b3689a9ec1f0e6",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "C minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 0,
+   "mode": "minor",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20269128
+  },
+  {
+   "track_id": "s6-0002",
+   "file": "s6-0002.wav",
+   "sha256": "aff0b03a179df96af302ec3a1f9e6b9236fa3816f4ecafaad0b2cdc25c913306",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "C# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 1,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20277047
+  },
+  {
+   "track_id": "s6-0003",
+   "file": "s6-0003.wav",
+   "sha256": "e17ed18692713ef0fefe5b520386fd6d50ff90305292911d6de40d77a10f4739",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "C# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 1,
+   "mode": "minor",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20284966
+  },
+  {
+   "track_id": "s6-0004",
+   "file": "s6-0004.wav",
+   "sha256": "8314bd10c42e66cc8e7646e60c9bdaea900a5dde9cf6d0ff206cb29d02b7f73b",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "D major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 2,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20292885
+  },
+  {
+   "track_id": "s6-0005",
+   "file": "s6-0005.wav",
+   "sha256": "a7e27cbdc4d6fbd38bcc30ed36a1c1247789ebff2e0d460f629322b85f89f622",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "D minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 2,
+   "mode": "minor",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20300804
+  },
+  {
+   "track_id": "s6-0006",
+   "file": "s6-0006.wav",
+   "sha256": "58e54bcc8a781b5734d924bcaa4fc70e62e794710807eb7463039cce047ff398",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "D# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 3,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20308723
+  },
+  {
+   "track_id": "s6-0007",
+   "file": "s6-0007.wav",
+   "sha256": "4f1e33782ded0a83088448a5411c2841ca36a932bd788b766ec741a88c6385b2",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "D# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 3,
+   "mode": "minor",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20316642
+  },
+  {
+   "track_id": "s6-0008",
+   "file": "s6-0008.wav",
+   "sha256": "9656f60a81c4d9c4fdc7f2c421b076826cab1140a8ab3f349728b935b20b01ca",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "E major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 4,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20324561
+  },
+  {
+   "track_id": "s6-0009",
+   "file": "s6-0009.wav",
+   "sha256": "4812b722a837388b81c54f835f93de3e10c85c48dc7e7a1178a2ea88b394c7d9",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "E minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 4,
+   "mode": "minor",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20332480
+  },
+  {
+   "track_id": "s6-0010",
+   "file": "s6-0010.wav",
+   "sha256": "c021756ff9b05dc3b26fd55895089eb9d31d1631d0616ae7647dcaa529129a40",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "F major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 5,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20340399
+  },
+  {
+   "track_id": "s6-0011",
+   "file": "s6-0011.wav",
+   "sha256": "ff9fff30a52611af95e8948786d30e433c2b69ca53e64f83d6a13f601aa6c78a",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "F minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 5,
+   "mode": "minor",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20348318
+  },
+  {
+   "track_id": "s6-0012",
+   "file": "s6-0012.wav",
+   "sha256": "e1eed28717806835b32f00a509d6d2951454f2d05b22479d3aa4853c6aea56e9",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "F# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 6,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20356237
+  },
+  {
+   "track_id": "s6-0013",
+   "file": "s6-0013.wav",
+   "sha256": "d10ea2d25f23e70cbcd51190fe0da144d13624fbd7495e18d0423d4c518ca0bf",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "F# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 6,
+   "mode": "minor",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20364156
+  },
+  {
+   "track_id": "s6-0014",
+   "file": "s6-0014.wav",
+   "sha256": "5698da56a2d97e44615b5187ff25f75268162e273bc3fa379b523c4c41f134af",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "G major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 7,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20372075
+  },
+  {
+   "track_id": "s6-0015",
+   "file": "s6-0015.wav",
+   "sha256": "815dd6654eaacd00d57e1e41f049508f21d1cdd7642e36caef3c2bf6cfab1a06",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "G minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 7,
+   "mode": "minor",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20379994
+  },
+  {
+   "track_id": "s6-0016",
+   "file": "s6-0016.wav",
+   "sha256": "3ce065b7a15bc7e4fa05064947319e2ae2d59d31a32afafab254fef33cac5c66",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "G# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 8,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20387913
+  },
+  {
+   "track_id": "s6-0017",
+   "file": "s6-0017.wav",
+   "sha256": "28ac44679a98094bd979b799b4fc60ca9d49bae11c07446e960bf8ebccbd4c8c",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "G# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 8,
+   "mode": "minor",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20395832
+  },
+  {
+   "track_id": "s6-0018",
+   "file": "s6-0018.wav",
+   "sha256": "0420ab4970655b77846632698903ee94fb3fbdfbe273e82aea799fc29f08a25c",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "A major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 9,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20403751
+  },
+  {
+   "track_id": "s6-0019",
+   "file": "s6-0019.wav",
+   "sha256": "ef4c923e0d0dc8bd9797e0077487b7a462e7c3e068a5d728e7e0dfcf82fe205f",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "A minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 9,
+   "mode": "minor",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20411670
+  },
+  {
+   "track_id": "s6-0020",
+   "file": "s6-0020.wav",
+   "sha256": "5a0987e5ab5cb856bcb1601125835ec39a9e16d9c650ca9b4517597e4e9f95e3",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "A# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 10,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20419589
+  },
+  {
+   "track_id": "s6-0021",
+   "file": "s6-0021.wav",
+   "sha256": "9da0ee5bf1bf240c48ce058e2e8d56963cdc34c6b6b5fa46de2ed827d958e499",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "A# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 10,
+   "mode": "minor",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20427508
+  },
+  {
+   "track_id": "s6-0022",
+   "file": "s6-0022.wav",
+   "sha256": "03ed9fe5db2bd8f6b86b0322cb6dc35d8e9d38fd1e1590e6e7d8f8e7a060638d",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "B major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 11,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20435427
+  },
+  {
+   "track_id": "s6-0023",
+   "file": "s6-0023.wav",
+   "sha256": "f146930fccfb8565e2be8efacc77c1842980d9baa23f0afcb8cdd571347b1f2c",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "B minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 11,
+   "mode": "minor",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20443346
+  },
+  {
+   "track_id": "s6-0024",
+   "file": "s6-0024.wav",
+   "sha256": "6a76e3e2c03f5f97bbc8be0687889a69ad282918b5d4da4f2df9fcf9849b79bf",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "C major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 0,
+   "mode": "major",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20451265
+  },
+  {
+   "track_id": "s6-0025",
+   "file": "s6-0025.wav",
+   "sha256": "2aa76acb43abbeddecd174e8e1ac36c91c0c037b49c6ee466f39b2eb17b8bf46",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "C# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 1,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20459184
+  },
+  {
+   "track_id": "s6-0026",
+   "file": "s6-0026.wav",
+   "sha256": "b3cb032f5e2124a85d0d74ccaa1701f6d80d9557ddc8cdc05b4de692f8a85d38",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "D minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 2,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20467103
+  },
+  {
+   "track_id": "s6-0027",
+   "file": "s6-0027.wav",
+   "sha256": "8da0c9b5a9c2149189d7fa673630182dfc945d885e107bde6e9a112357d1aece",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "D# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 3,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20475022
+  },
+  {
+   "track_id": "s6-0028",
+   "file": "s6-0028.wav",
+   "sha256": "5167d4c092587117f3f1d9e61f8c6775f367be14ca35b386e0ee9e43586f0be0",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "E major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 4,
+   "mode": "major",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20482941
+  },
+  {
+   "track_id": "s6-0029",
+   "file": "s6-0029.wav",
+   "sha256": "f873fc6c21d6c77c3badf09c5ab1232fead68b6f33acc914cea034d349a03539",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "F minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 5,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20490860
+  },
+  {
+   "track_id": "s6-0030",
+   "file": "s6-0030.wav",
+   "sha256": "2aa28ef7e3a5831618d3c53256eec6482102ba24ca08157f948a2e4267c43ba8",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "F# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 6,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20498779
+  },
+  {
+   "track_id": "s6-0031",
+   "file": "s6-0031.wav",
+   "sha256": "ae336ef4d59b0763537fa70bc57a01abf812f3bfbbc28b1b6a7d87908b12c3ea",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "G minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 7,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20506698
+  },
+  {
+   "track_id": "s6-0032",
+   "file": "s6-0032.wav",
+   "sha256": "c576014a44f21c89a9fe3db183269b82aa56cdd4a88a8f980e3f257d68b6ec20",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "G# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 8,
+   "mode": "major",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20514617
+  },
+  {
+   "track_id": "s6-0033",
+   "file": "s6-0033.wav",
+   "sha256": "70121f5db69089aaa8dff4b77413826d6e6650968ef58cf6a40bed84af56c786",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "A minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 9,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20522536
+  },
+  {
+   "track_id": "s6-0034",
+   "file": "s6-0034.wav",
+   "sha256": "4ae995404ae28f3efd600ad94b92ba69f8e80314150fe7b323f99345ce578424",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "A# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 10,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20530455
+  },
+  {
+   "track_id": "s6-0035",
+   "file": "s6-0035.wav",
+   "sha256": "b2e02ba81510ce808dba908a888ee0c55b52afea5dd0c4e7cf984d2a5343cff9",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "B minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 11,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20538374
+  },
+  {
+   "track_id": "s6-0036",
+   "file": "s6-0036.wav",
+   "sha256": "6cd50d1984335d02de56db30950de274e364d6800d993f76f6dc8c933a295f1e",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "C major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 0,
+   "mode": "major",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20546293
+  },
+  {
+   "track_id": "s6-0037",
+   "file": "s6-0037.wav",
+   "sha256": "65f7abe4513ffeaaf8009110b744adb0aa2ae6e9091672d93adef78d2c5f77e5",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "C# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 1,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20554212
+  },
+  {
+   "track_id": "s6-0038",
+   "file": "s6-0038.wav",
+   "sha256": "a09607345fcd2d5569618920956ba56f541d6c193ed588077d3a244735e23bd4",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "D minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 2,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20562131
+  },
+  {
+   "track_id": "s6-0039",
+   "file": "s6-0039.wav",
+   "sha256": "400995b742a47fcb756ca01e32af9fa0a2cf2d8b18e96fb4ef3956b4bca1f365",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "D# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 3,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20570050
+  },
+  {
+   "track_id": "s6-0040",
+   "file": "s6-0040.wav",
+   "sha256": "836216e316ffb4cde1c82176ea1d2f50039fc436355cb4e4641724f199968423",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "E major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 4,
+   "mode": "major",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20577969
+  },
+  {
+   "track_id": "s6-0041",
+   "file": "s6-0041.wav",
+   "sha256": "f19a2ad281cd0bb6d53d08746c25cf39308bbd383b125ead402a851fdb90da7b",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "F minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 5,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20585888
+  },
+  {
+   "track_id": "s6-0042",
+   "file": "s6-0042.wav",
+   "sha256": "36536ea1bfbf2e1f80154a9485559f81a038fc7843dea4f791f04e4b7e81a54b",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "F# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 6,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20593807
+  },
+  {
+   "track_id": "s6-0043",
+   "file": "s6-0043.wav",
+   "sha256": "9b16fed7b15fb6fb5e2a17ccad4417d0547a0910b37052730116905db703b922",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "G minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 7,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20601726
+  },
+  {
+   "track_id": "s6-0044",
+   "file": "s6-0044.wav",
+   "sha256": "062f6e657a0cbf7947f04f1e2275a5a10d42176d5d37b02475fbe92d150b86a6",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "G# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 8,
+   "mode": "major",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20609645
+  },
+  {
+   "track_id": "s6-0045",
+   "file": "s6-0045.wav",
+   "sha256": "472926b4452eb6b7911613ee4c4f24cfdfd8d74b3770d702a8aa03f3d35df6ea",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "A minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 9,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20617564
+  },
+  {
+   "track_id": "s6-0046",
+   "file": "s6-0046.wav",
+   "sha256": "cbf4739172825a61fb8913edfbc9427f2f07b02506ec8c97183b47fb82974ce3",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "A# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 10,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20625483
+  },
+  {
+   "track_id": "s6-0047",
+   "file": "s6-0047.wav",
+   "sha256": "466d0f36618fcb40d023fbf03f942d206011c310406dd1acfee82e3143225e14",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "B minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 11,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20633402
+  },
+  {
+   "track_id": "s6-0048",
+   "file": "s6-0048.wav",
+   "sha256": "487b93c7d126543373a449c0a9208316db29580ba0f5ce57f92184b3f4e68330",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "C major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 0,
+   "mode": "major",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20641321
+  },
+  {
+   "track_id": "s6-0049",
+   "file": "s6-0049.wav",
+   "sha256": "e80bc87a2519737cf7e1b4c5b684c8ff0e40ccb28ab9aa055cc77ac28235a0f5",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "C# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 1,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20649240
+  },
+  {
+   "track_id": "s6-0050",
+   "file": "s6-0050.wav",
+   "sha256": "d697efa8964276cdc0655aca49fbcaf6b6226c6c989a56f7d0f0786b015d6c1b",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "D minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 2,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20657159
+  },
+  {
+   "track_id": "s6-0051",
+   "file": "s6-0051.wav",
+   "sha256": "24f492b98cee00d415d80b817bdd04fe3a74c399b60553ef8c6f41ec5449da73",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "D# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 3,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20665078
+  },
+  {
+   "track_id": "s6-0052",
+   "file": "s6-0052.wav",
+   "sha256": "28158067188e4108556231b14fbcf9fd419ff814ba13e16314ade1be39d33678",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "E major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 4,
+   "mode": "major",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20672997
+  },
+  {
+   "track_id": "s6-0053",
+   "file": "s6-0053.wav",
+   "sha256": "5bb636e464121a46de21404e20fb7c8eca3a3223a12b846b841f06868d52071a",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "F minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 5,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20680916
+  },
+  {
+   "track_id": "s6-0054",
+   "file": "s6-0054.wav",
+   "sha256": "8e123464d30e4362819615167b97c1b6c4018549d64c613087407b47a28a6246",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "F# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 6,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20688835
+  },
+  {
+   "track_id": "s6-0055",
+   "file": "s6-0055.wav",
+   "sha256": "9407d06c016a9622075d84fbeb9b838b6151caabe76958732871e6f20c4b9ec0",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "G minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 7,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20696754
+  },
+  {
+   "track_id": "s6-0056",
+   "file": "s6-0056.wav",
+   "sha256": "f4219f95873e557e07e33fb6a794fce1788e0b012fe9a1c640401ce6bfefbc56",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "G# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 8,
+   "mode": "major",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20704673
+  },
+  {
+   "track_id": "s6-0057",
+   "file": "s6-0057.wav",
+   "sha256": "6e33d32fb79549d3d49ee4ceed80eba400ff92af05676d0bc1450c0ca4d61109",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "A minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 9,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20712592
+  },
+  {
+   "track_id": "s6-0058",
+   "file": "s6-0058.wav",
+   "sha256": "7e2a6ea711dd004b21dcd4075038a5e7f8294e8111b8b17ddd9b67a036c6299c",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "A# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 10,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20720511
+  },
+  {
+   "track_id": "s6-0059",
+   "file": "s6-0059.wav",
+   "sha256": "a00c848c2737dc2538eb8ecc17f45285844c113dd37cd11ef84f0777afad8599",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "B minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 11,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20728430
+  },
+  {
+   "track_id": "s6-0060",
+   "file": "s6-0060.wav",
+   "sha256": "c50d9f60c396598b7c6564081ddc89643a21ab3046e3a4e06057ad740e11ee72",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "C major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 0,
+   "mode": "major",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20736349
+  },
+  {
+   "track_id": "s6-0061",
+   "file": "s6-0061.wav",
+   "sha256": "b467cbf398a2c034929770d1c986433c648407e9a4b66bcbde30761e8d5b46f2",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "C# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 1,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20744268
+  },
+  {
+   "track_id": "s6-0062",
+   "file": "s6-0062.wav",
+   "sha256": "cef20e08091f43b90a4027d1ed6a3683e7dc5796e3bb12194c5e538519147a44",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "D minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 2,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20752187
+  },
+  {
+   "track_id": "s6-0063",
+   "file": "s6-0063.wav",
+   "sha256": "2a19495f3a89b9e20183bc821afa189e5f44715982f25d394f5b6edf4f96c74d",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "D# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 3,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20760106
+  },
+  {
+   "track_id": "s6-0064",
+   "file": "s6-0064.wav",
+   "sha256": "b42a4af91da4562f6d0e93b602c7211e4df924d6cc6037008fe3705cbc1d0038",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "E major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 4,
+   "mode": "major",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20768025
+  },
+  {
+   "track_id": "s6-0065",
+   "file": "s6-0065.wav",
+   "sha256": "085e88ec9c06201c928f5fa24e7e321a4f924ab4aec057b7b3daeb99c51426f8",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "F minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 5,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20775944
+  },
+  {
+   "track_id": "s6-0066",
+   "file": "s6-0066.wav",
+   "sha256": "f33f15a4778df317ac288200c3aa75637076ccf9f8eca0b93e24265fb2be96a8",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "F# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 6,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20783863
+  },
+  {
+   "track_id": "s6-0067",
+   "file": "s6-0067.wav",
+   "sha256": "701a335ccd495e040b59109615ec44fa6934661627fe174e4482b79a8272c5fc",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "G minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 7,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20791782
+  },
+  {
+   "track_id": "s6-0068",
+   "file": "s6-0068.wav",
+   "sha256": "eec711b12257284fdd5342afa3cd821954f8acbc8402afe0d226c8ff03d8b326",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "G# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 8,
+   "mode": "major",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20799701
+  },
+  {
+   "track_id": "s6-0069",
+   "file": "s6-0069.wav",
+   "sha256": "97543c6352043b75a0b0dca3f095b52ec9a32f195e96a3dd759db7b9ced61bcb",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "A minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 9,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20807620
+  },
+  {
+   "track_id": "s6-0070",
+   "file": "s6-0070.wav",
+   "sha256": "a679215cb3bb20418c052bc3d7be1d9978071781f93defdf2e35ba2704a26db5",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "A# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 10,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20815539
+  },
+  {
+   "track_id": "s6-0071",
+   "file": "s6-0071.wav",
+   "sha256": "e26dcaa3c0b13aa2b62c0c6532237413a0b619b0861c4fdb9bb28dac6e5519a6",
+   "cell": "dnb",
+   "genre": "dnb",
+   "gt_keys": [
+    "B minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 11,
+   "mode": "minor",
+   "bpm": 174,
+   "detune_cents": 0.0,
+   "bass_gain": 1.6,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20823458
+  },
+  {
+   "track_id": "s6-0072",
+   "file": "s6-0072.wav",
+   "sha256": "01319f19f6c4ca92ba444360c61644df094d0f16cc6a2a4c506b348b2502b6ab",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "C major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 0,
+   "mode": "major",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20831377
+  },
+  {
+   "track_id": "s6-0073",
+   "file": "s6-0073.wav",
+   "sha256": "958695c1db689adb5bbb8019b6bd1b7296d6409235489d6e05e07c3af626bc4f",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "F minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 5,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20839296
+  },
+  {
+   "track_id": "s6-0074",
+   "file": "s6-0074.wav",
+   "sha256": "9b3380e28ae6c3f79f11e25b047a69f4d3afdb373182f26a81a5a93182f8636d",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "A# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 10,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20847215
+  },
+  {
+   "track_id": "s6-0075",
+   "file": "s6-0075.wav",
+   "sha256": "dc403c4b0de7d34c819b67432d61ac556a1d866590ceec1fa8777aa74f6bfc5e",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "D# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 3,
+   "mode": "major",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20855134
+  },
+  {
+   "track_id": "s6-0076",
+   "file": "s6-0076.wav",
+   "sha256": "5ea6f9239e6d87c8644b2e3c5a20ac972cc41818c8e5fe03803fee8bd5535c1a",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "G# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 8,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20863053
+  },
+  {
+   "track_id": "s6-0077",
+   "file": "s6-0077.wav",
+   "sha256": "e0181d1dd6ec74b8eedfdf89a84650cdebed5f420dc8e4891f4a5f26313f45f4",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "C# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 1,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20870972
+  },
+  {
+   "track_id": "s6-0078",
+   "file": "s6-0078.wav",
+   "sha256": "adfeb421cd1c82dbe382041cd128806a08adc1457404179c8335ebb53734d925",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "F# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 6,
+   "mode": "major",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20878891
+  },
+  {
+   "track_id": "s6-0079",
+   "file": "s6-0079.wav",
+   "sha256": "b8dfd11a8fd850eae517c8f74a1edea7ee74530105121a45e9689d18f7418587",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "B minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 11,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20886810
+  },
+  {
+   "track_id": "s6-0080",
+   "file": "s6-0080.wav",
+   "sha256": "017d5c77bdea2dc793a618ae9b59dc6b49d815504244f8386168eafca7c10fb6",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "E minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 4,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20894729
+  },
+  {
+   "track_id": "s6-0081",
+   "file": "s6-0081.wav",
+   "sha256": "3a1b95dcdb949b7ad6b08f36c164247f65c1f095a5042b329502c0586b23b35d",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "A major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 9,
+   "mode": "major",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20902648
+  },
+  {
+   "track_id": "s6-0082",
+   "file": "s6-0082.wav",
+   "sha256": "41a90c1c80d6609b7150f180328ffc137db071488102a3cc67b1c49db5eaf3a0",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "D minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 2,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20910567
+  },
+  {
+   "track_id": "s6-0083",
+   "file": "s6-0083.wav",
+   "sha256": "d4c340a15db18b06ff8420f8d43a1a0ae8e9eacd8a03c67ea36842e15c6af135",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "G minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 7,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20918486
+  },
+  {
+   "track_id": "s6-0084",
+   "file": "s6-0084.wav",
+   "sha256": "573ad424961c98b36a878f7e777cf6518fdb5d7cc5ac389c6bae3bfda01fa749",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "C major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 0,
+   "mode": "major",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20926405
+  },
+  {
+   "track_id": "s6-0085",
+   "file": "s6-0085.wav",
+   "sha256": "5cfde588d2d000a0c455e3cc4277ce4c5eb352d1a6b0017936eb88ea9e09e7b8",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "F minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 5,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20934324
+  },
+  {
+   "track_id": "s6-0086",
+   "file": "s6-0086.wav",
+   "sha256": "cf011672aa7da54e05ccaf27d32618eb5c440d0809627a22c83aef4feee884b4",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "A# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 10,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20942243
+  },
+  {
+   "track_id": "s6-0087",
+   "file": "s6-0087.wav",
+   "sha256": "bfee3f6174e6835cbc374e77fd0a3a01df7cf6017d48a58a9e0a7bcaa4adb6a1",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "D# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 3,
+   "mode": "major",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20950162
+  },
+  {
+   "track_id": "s6-0088",
+   "file": "s6-0088.wav",
+   "sha256": "755f004644513b99985f799154c9fd9674a5fbf9ad57d869e6070d0b863be8a2",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "G# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 8,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20958081
+  },
+  {
+   "track_id": "s6-0089",
+   "file": "s6-0089.wav",
+   "sha256": "0fba0bfd357be14cb1ec240778eb80eb917f57aed73d14de7a32baa7b99d9aab",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "C# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 1,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20966000
+  },
+  {
+   "track_id": "s6-0090",
+   "file": "s6-0090.wav",
+   "sha256": "1a553abbb056eb77f0559d920941c2f09052cedb479d19007daf7f0f34cdacd1",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "F# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 6,
+   "mode": "major",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20973919
+  },
+  {
+   "track_id": "s6-0091",
+   "file": "s6-0091.wav",
+   "sha256": "c6650c0ef3be4f102104c30b22b774060a1c952fc4e50d69fbfe3073e142fb3c",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "B minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 11,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20981838
+  },
+  {
+   "track_id": "s6-0092",
+   "file": "s6-0092.wav",
+   "sha256": "ea8cfbd4da4b8e1f1284f0e2639ae39e5a05b35731053f79e118e09b71c9011d",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "E minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 4,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20989757
+  },
+  {
+   "track_id": "s6-0093",
+   "file": "s6-0093.wav",
+   "sha256": "d8ed398f902b33c31b87ba0b5d3750e03898669de6c5ea18fb76067bbc3fc8b6",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "A major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 9,
+   "mode": "major",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 20997676
+  },
+  {
+   "track_id": "s6-0094",
+   "file": "s6-0094.wav",
+   "sha256": "12df2e52862e108866174bd6400a57e0bc47cd4eb5a247496a1a09b8c81267fd",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "D minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 2,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21005595
+  },
+  {
+   "track_id": "s6-0095",
+   "file": "s6-0095.wav",
+   "sha256": "f1c8efa458bdf63b61257609e46934f5e16a1d2cbf675337ad2466fa256ab434",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "G minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 7,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21013514
+  },
+  {
+   "track_id": "s6-0096",
+   "file": "s6-0096.wav",
+   "sha256": "7da400e39d9a6d0c7e900edddc63a3bcc954aec6a3c8fb1fbe8ed9bbf4ed1d8f",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "C major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 0,
+   "mode": "major",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21021433
+  },
+  {
+   "track_id": "s6-0097",
+   "file": "s6-0097.wav",
+   "sha256": "c33890de46fba168a606cf464ae958268fd8bc58b88fe26bf420eed19be69c4a",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "F minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 5,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21029352
+  },
+  {
+   "track_id": "s6-0098",
+   "file": "s6-0098.wav",
+   "sha256": "b447d3577b8a92fcf1e9144ca3e2995cb0ab12dd7dc9d0afe6cdec85f4450597",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "A# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 10,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21037271
+  },
+  {
+   "track_id": "s6-0099",
+   "file": "s6-0099.wav",
+   "sha256": "ef8165dea66120ff99bcddd1fa5a59fae0b0ea5e71203270e627a4d2b532e7a8",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "D# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 3,
+   "mode": "major",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21045190
+  },
+  {
+   "track_id": "s6-0100",
+   "file": "s6-0100.wav",
+   "sha256": "aff6901dc5b4a500aed088e838f14448728f884bbd8bb4bf8ee4e35a95795cdf",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "G# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 8,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21053109
+  },
+  {
+   "track_id": "s6-0101",
+   "file": "s6-0101.wav",
+   "sha256": "ae65e568e041934df6486789b2bb2c89a3bb5a39deb8a4182b12d04a1ad6c88a",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "C# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 1,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21061028
+  },
+  {
+   "track_id": "s6-0102",
+   "file": "s6-0102.wav",
+   "sha256": "deb4b435a3e63e82a3778ace14249c70c63446f30588353f1803316061766dd0",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "F# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 6,
+   "mode": "major",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21068947
+  },
+  {
+   "track_id": "s6-0103",
+   "file": "s6-0103.wav",
+   "sha256": "37bf8ed4f5d2cefb7063ada678701e87d892f1453829e3e8c04338c152d4eee5",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "B minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 11,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21076866
+  },
+  {
+   "track_id": "s6-0104",
+   "file": "s6-0104.wav",
+   "sha256": "99a8176ea756f8098ea1bff8f58975237490eb9d39c3e586b47e7db44c1f4d2c",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "E minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 4,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21084785
+  },
+  {
+   "track_id": "s6-0105",
+   "file": "s6-0105.wav",
+   "sha256": "d61fc46d35142bbe0cd83855b3fec49169cf331683dd58ba26fdd3f8b0b49166",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "A major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 9,
+   "mode": "major",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21092704
+  },
+  {
+   "track_id": "s6-0106",
+   "file": "s6-0106.wav",
+   "sha256": "ceac9151f7e956bccf33a42ccb654b11423db44178efbed3cdf75130cb08edb5",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "D minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 2,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21100623
+  },
+  {
+   "track_id": "s6-0107",
+   "file": "s6-0107.wav",
+   "sha256": "699ffe7bcf7289eb7fda033c05e174937bcdb8e3078a3a8b53b81f508fbc07b3",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "G minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 7,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21108542
+  },
+  {
+   "track_id": "s6-0108",
+   "file": "s6-0108.wav",
+   "sha256": "4b19b7bc5f9c524a1de549b8c7b8d2455e06aa588e6eff71eaaec201fc9709f5",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "C major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 0,
+   "mode": "major",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21116461
+  },
+  {
+   "track_id": "s6-0109",
+   "file": "s6-0109.wav",
+   "sha256": "b442229a34c51784372efe1b47443db73d7370fce07144d457913c48ce5cb257",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "F minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 5,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21124380
+  },
+  {
+   "track_id": "s6-0110",
+   "file": "s6-0110.wav",
+   "sha256": "db8db8c02f5124092a701dfe05a14c4dec06b7e26f58eab96ad3c9d9b61eea48",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "A# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 10,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21132299
+  },
+  {
+   "track_id": "s6-0111",
+   "file": "s6-0111.wav",
+   "sha256": "267aac62921d54e75b9e1a1435af0193e457e12363a58c90ee4ffb94d492e39e",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "D# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 3,
+   "mode": "major",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21140218
+  },
+  {
+   "track_id": "s6-0112",
+   "file": "s6-0112.wav",
+   "sha256": "094244c9b980a91f0a49b4924720da827180f07d88718e372b84b2b2331385d9",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "G# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 8,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21148137
+  },
+  {
+   "track_id": "s6-0113",
+   "file": "s6-0113.wav",
+   "sha256": "0576f9f4db456b5216543223f85a783a35249cd2c65049d2aa78b6270a5621c5",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "C# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 1,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21156056
+  },
+  {
+   "track_id": "s6-0114",
+   "file": "s6-0114.wav",
+   "sha256": "895fb6f78c63d63acdce0df553c8b4c599651d1d17243358bafc91d75c40b1ed",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "F# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 6,
+   "mode": "major",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21163975
+  },
+  {
+   "track_id": "s6-0115",
+   "file": "s6-0115.wav",
+   "sha256": "103cc969fe1cfc1ff8224e185228f79cb847730c19afef445ed9771058a8f1a9",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "B minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 11,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21171894
+  },
+  {
+   "track_id": "s6-0116",
+   "file": "s6-0116.wav",
+   "sha256": "fbca5753902fe90348705cae8d35c213f1ad50f175dafd823e27dbdae9078cba",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "E minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 4,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21179813
+  },
+  {
+   "track_id": "s6-0117",
+   "file": "s6-0117.wav",
+   "sha256": "c603113ab7909c773a8dac5dad528b08453365f33ff72a10e395df0b134ca148",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "A major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 9,
+   "mode": "major",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21187732
+  },
+  {
+   "track_id": "s6-0118",
+   "file": "s6-0118.wav",
+   "sha256": "326826ae44c595ed606605bbff215d667bea456538f765937043083775443270",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "D minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 2,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21195651
+  },
+  {
+   "track_id": "s6-0119",
+   "file": "s6-0119.wav",
+   "sha256": "68250087fdbb58b236ac913957ee4ddbde387c168ed7765083bc3cc13adfc38b",
+   "cell": "house",
+   "genre": "house",
+   "gt_keys": [
+    "G minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 7,
+   "mode": "minor",
+   "bpm": 124,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21203570
+  },
+  {
+   "track_id": "s6-0120",
+   "file": "s6-0120.wav",
+   "sha256": "c3b3b763cef1eed9c92b88f82e9b75e3f15609a9ff576757bac1a1a67df94683",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "C major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 0,
+   "mode": "major",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21211489
+  },
+  {
+   "track_id": "s6-0121",
+   "file": "s6-0121.wav",
+   "sha256": "bcae3597bc5cdfc269f714f9cda548bdf65b010d98d7255f4003514b7188f1d1",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "G minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 7,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21219408
+  },
+  {
+   "track_id": "s6-0122",
+   "file": "s6-0122.wav",
+   "sha256": "32ae3557cf811b2482e57373910b30ce07f6c4b4dc130f914125030a2a3f2695",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "D minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 2,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21227327
+  },
+  {
+   "track_id": "s6-0123",
+   "file": "s6-0123.wav",
+   "sha256": "094d0ab64593d5507ecb1531c393282e7e232dadd8ab3210902a385c48c6f8ae",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "A major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 9,
+   "mode": "major",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21235246
+  },
+  {
+   "track_id": "s6-0124",
+   "file": "s6-0124.wav",
+   "sha256": "a141d452f7d277ab155bca2d12b9ea1a768b5f5c8903d20b1567662dcf34e22e",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "E minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 4,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21243165
+  },
+  {
+   "track_id": "s6-0125",
+   "file": "s6-0125.wav",
+   "sha256": "81a5689085999a8f155ab88b170a3ff919b627689663f94bcae262682da95877",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "B minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 11,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21251084
+  },
+  {
+   "track_id": "s6-0126",
+   "file": "s6-0126.wav",
+   "sha256": "c43203d4cd20d49317c85f23c670a48caaea14b006a486f91699a9fe2fd52dbd",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "F# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 6,
+   "mode": "major",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21259003
+  },
+  {
+   "track_id": "s6-0127",
+   "file": "s6-0127.wav",
+   "sha256": "89ea6f4c933756da97b73b217f67a84613cbd052c31a2a5749fb7b455c5e15e2",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "C# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 1,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21266922
+  },
+  {
+   "track_id": "s6-0128",
+   "file": "s6-0128.wav",
+   "sha256": "c9282a8753c481d9fdfdf589b208643082abd37290690536de68d75c46c87a8e",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "G# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 8,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21274841
+  },
+  {
+   "track_id": "s6-0129",
+   "file": "s6-0129.wav",
+   "sha256": "a3bbbde9d3c2b7b81162e323b6de09460a48995d6b2994324a8edcaf21bd3b36",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "D# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 3,
+   "mode": "major",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21282760
+  },
+  {
+   "track_id": "s6-0130",
+   "file": "s6-0130.wav",
+   "sha256": "97e68c8a9b39721087e68a7c4fe0658056e544104c9a4d7504086f9469d4c5d4",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "A# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 10,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21290679
+  },
+  {
+   "track_id": "s6-0131",
+   "file": "s6-0131.wav",
+   "sha256": "95f762aab30a22eaf22ca02318ccb84ab992618441281a19580ea4608f20a3c0",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "F minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 5,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21298598
+  },
+  {
+   "track_id": "s6-0132",
+   "file": "s6-0132.wav",
+   "sha256": "6d83786f85627d7378aaf8105376b2632e92677fff5411f2bef8b3afb9c5fabb",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "C major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 0,
+   "mode": "major",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21306517
+  },
+  {
+   "track_id": "s6-0133",
+   "file": "s6-0133.wav",
+   "sha256": "6d7cc3b7af122619385a6cc16de1b68125abbe789443fe97c5472d5efafd2cbd",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "G minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 7,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21314436
+  },
+  {
+   "track_id": "s6-0134",
+   "file": "s6-0134.wav",
+   "sha256": "61aa3bb1e14111838853236648c987111a64a9ba6e6f1c4c653e9d4685c3006f",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "D minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 2,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21322355
+  },
+  {
+   "track_id": "s6-0135",
+   "file": "s6-0135.wav",
+   "sha256": "c855fb348b4bc252d7dd22d59c7f5596cd06f35468f48e723bf816cdd5adc849",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "A major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 9,
+   "mode": "major",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21330274
+  },
+  {
+   "track_id": "s6-0136",
+   "file": "s6-0136.wav",
+   "sha256": "593d12b59268b29b5741033bedaa7820b6f2c3529b703712766610348782d458",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "E minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 4,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21338193
+  },
+  {
+   "track_id": "s6-0137",
+   "file": "s6-0137.wav",
+   "sha256": "a7e97fa5e424644056c40482b73a78a292dfe575d76456fbd4911c3f22252c40",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "B minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 11,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21346112
+  },
+  {
+   "track_id": "s6-0138",
+   "file": "s6-0138.wav",
+   "sha256": "d4eece01f867dbf1538a883904f56b3f3eda6ada7def686f4b3f7c3df71e02b6",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "F# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 6,
+   "mode": "major",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21354031
+  },
+  {
+   "track_id": "s6-0139",
+   "file": "s6-0139.wav",
+   "sha256": "34d3a6acd95e89092d200a0a9c9df3672ea45c5eab04b1e3ada8cf949ec78972",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "C# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 1,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21361950
+  },
+  {
+   "track_id": "s6-0140",
+   "file": "s6-0140.wav",
+   "sha256": "a296850a7002b39805cc1a765ec256138685d2475c77a4508589893518666f8e",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "G# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 8,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21369869
+  },
+  {
+   "track_id": "s6-0141",
+   "file": "s6-0141.wav",
+   "sha256": "1762caade36a37a738a284249b37ebdd629d00f1eb33fad07069024b018f73bc",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "D# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 3,
+   "mode": "major",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21377788
+  },
+  {
+   "track_id": "s6-0142",
+   "file": "s6-0142.wav",
+   "sha256": "af55f9938869298dd04b27fd8e052e3c7c4265164d420c6215840fbd74586920",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "A# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 10,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21385707
+  },
+  {
+   "track_id": "s6-0143",
+   "file": "s6-0143.wav",
+   "sha256": "cf8fca55ef11e765adda4716008762d4e67526eec31c1fc9156b0fbe4aad786f",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "F minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 5,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21393626
+  },
+  {
+   "track_id": "s6-0144",
+   "file": "s6-0144.wav",
+   "sha256": "67d6c617bf173dbb39b14321d8f30c28a0db6f68a6224a720a43bdb2ed7395ac",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "C major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 0,
+   "mode": "major",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21401545
+  },
+  {
+   "track_id": "s6-0145",
+   "file": "s6-0145.wav",
+   "sha256": "bf9c298c8695d0eb45ab6ac5eeda28946a29f5a35670d30fc79a419f25aa723c",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "G minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 7,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21409464
+  },
+  {
+   "track_id": "s6-0146",
+   "file": "s6-0146.wav",
+   "sha256": "a97eebc3e1f8dc45cc000eca361be287e82597fa11f7556cc9276e591aee557e",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "D minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 2,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21417383
+  },
+  {
+   "track_id": "s6-0147",
+   "file": "s6-0147.wav",
+   "sha256": "33c8bf36d5dbb483798fa6c2dcffa72f63d5960325ea449e64fe3e7b0ca20a8c",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "A major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 9,
+   "mode": "major",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21425302
+  },
+  {
+   "track_id": "s6-0148",
+   "file": "s6-0148.wav",
+   "sha256": "589e030ac846a3e5841dc48b731fea33443916148170f6427e8555d38f2f7bc6",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "E minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 4,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21433221
+  },
+  {
+   "track_id": "s6-0149",
+   "file": "s6-0149.wav",
+   "sha256": "e48e798650cbb5cf743b074b12ed8e28490d55d1441db14a9ac618c6a7965b8f",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "B minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 11,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21441140
+  },
+  {
+   "track_id": "s6-0150",
+   "file": "s6-0150.wav",
+   "sha256": "52d9da0e3ebd8a0b38641d93782a9584752b165b67f7224ebb12099b6971e09b",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "F# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 6,
+   "mode": "major",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21449059
+  },
+  {
+   "track_id": "s6-0151",
+   "file": "s6-0151.wav",
+   "sha256": "3fb272270e8138e378c6072dc7ee9c6972384bef24abaa458d08b3dbd28840ad",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "C# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 1,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21456978
+  },
+  {
+   "track_id": "s6-0152",
+   "file": "s6-0152.wav",
+   "sha256": "7f91d93b81ea71ce828ecdb4000f2cef01136283b3d4192df4cb0291b10223d9",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "G# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 8,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21464897
+  },
+  {
+   "track_id": "s6-0153",
+   "file": "s6-0153.wav",
+   "sha256": "906b1d467f2b197e63f134c299e435d79d234643b3c30ba982724bcb70eed284",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "D# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 3,
+   "mode": "major",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21472816
+  },
+  {
+   "track_id": "s6-0154",
+   "file": "s6-0154.wav",
+   "sha256": "f5b6ce4bdb8f3eb75133fa7a551c62dac2722679984c7faeb2b09f50164c6b9c",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "A# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 10,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21480735
+  },
+  {
+   "track_id": "s6-0155",
+   "file": "s6-0155.wav",
+   "sha256": "106a9e537fa6df1bf46592453e446eb7c88b1647167d632ee98ffd215514ac62",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "F minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 5,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21488654
+  },
+  {
+   "track_id": "s6-0156",
+   "file": "s6-0156.wav",
+   "sha256": "db2863a9e3747402fbea12a3d5332575a62b6fde954e6a16279fb132bbc75413",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "C major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 0,
+   "mode": "major",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21496573
+  },
+  {
+   "track_id": "s6-0157",
+   "file": "s6-0157.wav",
+   "sha256": "ad1c5b877e9bade9c8798fdf5794cffb95a1900b8534099e38f5c4c2cd23907b",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "G minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 7,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21504492
+  },
+  {
+   "track_id": "s6-0158",
+   "file": "s6-0158.wav",
+   "sha256": "2479c43bca717a150dad07b6ccbde05390dbc346a60ddfb7b11889d0a4d9a7a0",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "D minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 2,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21512411
+  },
+  {
+   "track_id": "s6-0159",
+   "file": "s6-0159.wav",
+   "sha256": "34da08e3627889922706739ab739bf21d26c4f21ded337c3ffe8b8a02a2d7c69",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "A major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 9,
+   "mode": "major",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21520330
+  },
+  {
+   "track_id": "s6-0160",
+   "file": "s6-0160.wav",
+   "sha256": "8c032fd9fac3800a75e7b51d798818a07cfe1f42596d397b5224cd6f187064c7",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "E minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 4,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21528249
+  },
+  {
+   "track_id": "s6-0161",
+   "file": "s6-0161.wav",
+   "sha256": "5cd852349fa7f7b929c7045e66b954daa4e37f75abdbefa378c59373ed406210",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "B minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 11,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21536168
+  },
+  {
+   "track_id": "s6-0162",
+   "file": "s6-0162.wav",
+   "sha256": "7a756967c35bddc5a47a49124cf3dd7ffece24b77a345a6afa411bc6f1a04119",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "F# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 6,
+   "mode": "major",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21544087
+  },
+  {
+   "track_id": "s6-0163",
+   "file": "s6-0163.wav",
+   "sha256": "b025ad31cd83fe3e71465d73c7ddf3ebf49ac588501fa7593c0069d492bd8772",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "C# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 1,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21552006
+  },
+  {
+   "track_id": "s6-0164",
+   "file": "s6-0164.wav",
+   "sha256": "319f15a6ab74d1d737a3638fe03c49d39a07b05c286fcd8ddc9aceb6dc04d212",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "G# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 8,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21559925
+  },
+  {
+   "track_id": "s6-0165",
+   "file": "s6-0165.wav",
+   "sha256": "70687052cccbd33f336537584d07da48794e0fff4fd7f10a150a87269694f4ce",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "D# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 3,
+   "mode": "major",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21567844
+  },
+  {
+   "track_id": "s6-0166",
+   "file": "s6-0166.wav",
+   "sha256": "fa1bc8a5e2f12f9162b45ab359000a67454953008056a0864c3534531f4e46c7",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "A# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 10,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21575763
+  },
+  {
+   "track_id": "s6-0167",
+   "file": "s6-0167.wav",
+   "sha256": "7d498c5e79df19e94a6ca73850c3ac0deb1c2cc89255dab19f4f8e79dec351ed",
+   "cell": "techno",
+   "genre": "techno",
+   "gt_keys": [
+    "F minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 5,
+   "mode": "minor",
+   "bpm": 130,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21583682
+  },
+  {
+   "track_id": "s6-0168",
+   "file": "s6-0168.wav",
+   "sha256": "9a710b46eeba38f1259f83d8cbedcc0b9f117b0a7959654998c047a16a574ade",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "C minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 0,
+   "mode": "minor",
+   "bpm": 72,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.55,
+   "modulate_semitones": 0,
+   "seed": 21591601
+  },
+  {
+   "track_id": "s6-0169",
+   "file": "s6-0169.wav",
+   "sha256": "5af55571caa5c2b886ea298093a8ed70b68f7f4e43140b3f90d40fd1776ed1a1",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "C# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 1,
+   "mode": "minor",
+   "bpm": 80,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.6000000000000001,
+   "modulate_semitones": 0,
+   "seed": 21599520
+  },
+  {
+   "track_id": "s6-0170",
+   "file": "s6-0170.wav",
+   "sha256": "bfe5df4121a12a379d710df0d4e189f4812a5a471d81e7a21c9e05012ee9542a",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "D minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 2,
+   "mode": "minor",
+   "bpm": 88,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.65,
+   "modulate_semitones": 0,
+   "seed": 21607439
+  },
+  {
+   "track_id": "s6-0171",
+   "file": "s6-0171.wav",
+   "sha256": "52f0354277fca82cfbe6c35f1953be3f1c022854229c85ead67654e94afcf08c",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "D# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 3,
+   "mode": "minor",
+   "bpm": 72,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.55,
+   "modulate_semitones": 0,
+   "seed": 21615358
+  },
+  {
+   "track_id": "s6-0172",
+   "file": "s6-0172.wav",
+   "sha256": "bdb34a9a716f7f1fa6e7bcfc5f52e68b445229a30bba676e77541da465d8132f",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "E minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 4,
+   "mode": "minor",
+   "bpm": 80,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.6000000000000001,
+   "modulate_semitones": 0,
+   "seed": 21623277
+  },
+  {
+   "track_id": "s6-0173",
+   "file": "s6-0173.wav",
+   "sha256": "70f285883801788ac8363c0b380447929c3071983d13ab055b5189c976650c0b",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "F minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 5,
+   "mode": "minor",
+   "bpm": 88,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.65,
+   "modulate_semitones": 0,
+   "seed": 21631196
+  },
+  {
+   "track_id": "s6-0174",
+   "file": "s6-0174.wav",
+   "sha256": "16192f37d5872dfa49b2d68892e08b100b7acd2e3639123b0edee0759ff2188b",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "F# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 6,
+   "mode": "minor",
+   "bpm": 72,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.55,
+   "modulate_semitones": 0,
+   "seed": 21639115
+  },
+  {
+   "track_id": "s6-0175",
+   "file": "s6-0175.wav",
+   "sha256": "3a1074a8ecb9263ea638ebc94eb758c09fec4835cd31abca73f0b18b19058230",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "G minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 7,
+   "mode": "minor",
+   "bpm": 80,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.6000000000000001,
+   "modulate_semitones": 0,
+   "seed": 21647034
+  },
+  {
+   "track_id": "s6-0176",
+   "file": "s6-0176.wav",
+   "sha256": "e35ccb94de284196cf39900178944f04a51c7de4c3c44cb89efef21cd6bc17a2",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "G# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 8,
+   "mode": "minor",
+   "bpm": 88,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.65,
+   "modulate_semitones": 0,
+   "seed": 21654953
+  },
+  {
+   "track_id": "s6-0177",
+   "file": "s6-0177.wav",
+   "sha256": "91e21dd8a4bf492c0d6787f20c96f878e8079e6f5aa928ec66cd1c2df638811e",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "A minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 9,
+   "mode": "minor",
+   "bpm": 72,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.55,
+   "modulate_semitones": 0,
+   "seed": 21662872
+  },
+  {
+   "track_id": "s6-0178",
+   "file": "s6-0178.wav",
+   "sha256": "217413799a65f36919fa4e46a8a79d19ed8021da4fd8f682599e6e4deb855e9d",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "A# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 10,
+   "mode": "minor",
+   "bpm": 80,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.6000000000000001,
+   "modulate_semitones": 0,
+   "seed": 21670791
+  },
+  {
+   "track_id": "s6-0179",
+   "file": "s6-0179.wav",
+   "sha256": "208ead890a7ac0c8bd3fadf0b3e9b2ec6f0a66f0408b01fa16aff7bd9f972fde",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "B minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 11,
+   "mode": "minor",
+   "bpm": 88,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.65,
+   "modulate_semitones": 0,
+   "seed": 21678710
+  },
+  {
+   "track_id": "s6-0180",
+   "file": "s6-0180.wav",
+   "sha256": "6cee3b038c9199e8b1a67eade835e48133cc4e280bbfab856ff8191f5a8979c1",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "C minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 0,
+   "mode": "minor",
+   "bpm": 72,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.55,
+   "modulate_semitones": 0,
+   "seed": 21686629
+  },
+  {
+   "track_id": "s6-0181",
+   "file": "s6-0181.wav",
+   "sha256": "389718fbab35c3f8cb3d3693277fd1c79ad4c6391190a5fc36e4fc8e8c8963d4",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "C# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 1,
+   "mode": "minor",
+   "bpm": 80,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.6000000000000001,
+   "modulate_semitones": 0,
+   "seed": 21694548
+  },
+  {
+   "track_id": "s6-0182",
+   "file": "s6-0182.wav",
+   "sha256": "ab9075e161a92c02912ecf2bdde19bf07da6625627445b0212d0b6e964ac99e9",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "D minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 2,
+   "mode": "minor",
+   "bpm": 88,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.65,
+   "modulate_semitones": 0,
+   "seed": 21702467
+  },
+  {
+   "track_id": "s6-0183",
+   "file": "s6-0183.wav",
+   "sha256": "5b6ae69bcad224cfdf4b431b3e671916c6339b8df8759c8029d0a9e410d8fc1e",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "D# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 3,
+   "mode": "minor",
+   "bpm": 72,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.55,
+   "modulate_semitones": 0,
+   "seed": 21710386
+  },
+  {
+   "track_id": "s6-0184",
+   "file": "s6-0184.wav",
+   "sha256": "e48f50f430b99de491edf248562fcd4857ee368710f5ebe5931fedf9f17c17c2",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "E minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 4,
+   "mode": "minor",
+   "bpm": 80,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.6000000000000001,
+   "modulate_semitones": 0,
+   "seed": 21718305
+  },
+  {
+   "track_id": "s6-0185",
+   "file": "s6-0185.wav",
+   "sha256": "d7f82569c8f6d33b7684b1469bc3985839118b51b9285ae47838f648d1fa612c",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "F minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 5,
+   "mode": "minor",
+   "bpm": 88,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.65,
+   "modulate_semitones": 0,
+   "seed": 21726224
+  },
+  {
+   "track_id": "s6-0186",
+   "file": "s6-0186.wav",
+   "sha256": "4e42778b9d05a5e0552dee7b1030f19c96962322d92e3afdf79ba103bdc03cc6",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "F# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 6,
+   "mode": "minor",
+   "bpm": 72,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.55,
+   "modulate_semitones": 0,
+   "seed": 21734143
+  },
+  {
+   "track_id": "s6-0187",
+   "file": "s6-0187.wav",
+   "sha256": "e6e5b060865ecbc288c150ddcc0e7d62cea5d67105aada4838763b5baf262547",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "G minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 7,
+   "mode": "minor",
+   "bpm": 80,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.6000000000000001,
+   "modulate_semitones": 0,
+   "seed": 21742062
+  },
+  {
+   "track_id": "s6-0188",
+   "file": "s6-0188.wav",
+   "sha256": "12c4aa13bb343d80d767ffa7b9435197e64658ddaf55cc46e1a25e3ffbcb333c",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "G# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 8,
+   "mode": "minor",
+   "bpm": 88,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.65,
+   "modulate_semitones": 0,
+   "seed": 21749981
+  },
+  {
+   "track_id": "s6-0189",
+   "file": "s6-0189.wav",
+   "sha256": "5c6f8c81ec4d0d1617503b3b168bb83d68c91c663efc6f7200066f54a2605bf1",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "A minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 9,
+   "mode": "minor",
+   "bpm": 72,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.55,
+   "modulate_semitones": 0,
+   "seed": 21757900
+  },
+  {
+   "track_id": "s6-0190",
+   "file": "s6-0190.wav",
+   "sha256": "1232debb8b63ba3700061dacbf3574de9728729217b8dcfa9ddcf760256f6777",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "A# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 10,
+   "mode": "minor",
+   "bpm": 80,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.6000000000000001,
+   "modulate_semitones": 0,
+   "seed": 21765819
+  },
+  {
+   "track_id": "s6-0191",
+   "file": "s6-0191.wav",
+   "sha256": "0eca847fb6504c81db2b01d7e32939d60bfdd6e6ab34412adc6ba6b54f45fa91",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "B minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 11,
+   "mode": "minor",
+   "bpm": 88,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.65,
+   "modulate_semitones": 0,
+   "seed": 21773738
+  },
+  {
+   "track_id": "s6-0192",
+   "file": "s6-0192.wav",
+   "sha256": "b184b16ce1346a97db0de9f97885184d62406c1d034213e3cae4b414f9ba3211",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "C minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 0,
+   "mode": "minor",
+   "bpm": 72,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.55,
+   "modulate_semitones": 0,
+   "seed": 21781657
+  },
+  {
+   "track_id": "s6-0193",
+   "file": "s6-0193.wav",
+   "sha256": "52da9aded57c11dbe291607e482df651deb3bac6169d0a8646b1ef47fd1b4dd3",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "C# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 1,
+   "mode": "minor",
+   "bpm": 80,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.6000000000000001,
+   "modulate_semitones": 0,
+   "seed": 21789576
+  },
+  {
+   "track_id": "s6-0194",
+   "file": "s6-0194.wav",
+   "sha256": "aa5e1964013473d0eb73def9f26da23507f02baa1d6a04b5e1069df2ab234fd6",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "D minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 2,
+   "mode": "minor",
+   "bpm": 88,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.65,
+   "modulate_semitones": 0,
+   "seed": 21797495
+  },
+  {
+   "track_id": "s6-0195",
+   "file": "s6-0195.wav",
+   "sha256": "3f79eb7d91f3e09727350eb08a4cc6d9e158433ec6991b11fd1f3e52b4e255b5",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "D# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 3,
+   "mode": "minor",
+   "bpm": 72,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.55,
+   "modulate_semitones": 0,
+   "seed": 21805414
+  },
+  {
+   "track_id": "s6-0196",
+   "file": "s6-0196.wav",
+   "sha256": "7805ce35cce11057c3c18fde8855896dfb83ebd8f97ebb89bcaf0a65e4c70b74",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "E minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 4,
+   "mode": "minor",
+   "bpm": 80,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.6000000000000001,
+   "modulate_semitones": 0,
+   "seed": 21813333
+  },
+  {
+   "track_id": "s6-0197",
+   "file": "s6-0197.wav",
+   "sha256": "a66cc24958860d8dfb54124ce038d5c6b1e817a0fcfeddb0c80c043614879b4a",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "F minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 5,
+   "mode": "minor",
+   "bpm": 88,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.65,
+   "modulate_semitones": 0,
+   "seed": 21821252
+  },
+  {
+   "track_id": "s6-0198",
+   "file": "s6-0198.wav",
+   "sha256": "f57de88c22f79a6d26d1551d32a521dec82b68044ac9c8953fa88c15eefed982",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "F# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 6,
+   "mode": "minor",
+   "bpm": 72,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.55,
+   "modulate_semitones": 0,
+   "seed": 21829171
+  },
+  {
+   "track_id": "s6-0199",
+   "file": "s6-0199.wav",
+   "sha256": "42599dbb3537cc25edb537cd053180423bd8d259e30704c2cf11f1143038ab8a",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "G minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 7,
+   "mode": "minor",
+   "bpm": 80,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.6000000000000001,
+   "modulate_semitones": 0,
+   "seed": 21837090
+  },
+  {
+   "track_id": "s6-0200",
+   "file": "s6-0200.wav",
+   "sha256": "34cec4b47182e7ab1990bf479f0089c12bb84263db6fded9c6d91e28a478c660",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "G# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 8,
+   "mode": "minor",
+   "bpm": 88,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.65,
+   "modulate_semitones": 0,
+   "seed": 21845009
+  },
+  {
+   "track_id": "s6-0201",
+   "file": "s6-0201.wav",
+   "sha256": "6d6a67791f295c269d0ead95dae9fde8df39072e86c2c2545c4480bd02441935",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "A minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 9,
+   "mode": "minor",
+   "bpm": 72,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.55,
+   "modulate_semitones": 0,
+   "seed": 21852928
+  },
+  {
+   "track_id": "s6-0202",
+   "file": "s6-0202.wav",
+   "sha256": "b59b74a81f73fed76f5cf70245768d0b422cbd757fa7b7ed736212cfa439d785",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "A# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 10,
+   "mode": "minor",
+   "bpm": 80,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.6000000000000001,
+   "modulate_semitones": 0,
+   "seed": 21860847
+  },
+  {
+   "track_id": "s6-0203",
+   "file": "s6-0203.wav",
+   "sha256": "6ba1e6fa64d4d98a4507d61104c75f3f2f90def2d88f8afa2d1a8ddfbcd15276",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "B minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 11,
+   "mode": "minor",
+   "bpm": 88,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.65,
+   "modulate_semitones": 0,
+   "seed": 21868766
+  },
+  {
+   "track_id": "s6-0204",
+   "file": "s6-0204.wav",
+   "sha256": "7d9e9e0aef5d90df5f81a1765e85bf99bc428d5b37562607fddf01455ee731c0",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "C minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 0,
+   "mode": "minor",
+   "bpm": 72,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.55,
+   "modulate_semitones": 0,
+   "seed": 21876685
+  },
+  {
+   "track_id": "s6-0205",
+   "file": "s6-0205.wav",
+   "sha256": "31b7545d763128583126617569e5f49b5ffdfe1fb4be87823d23cbb04b693ed3",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "C# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 1,
+   "mode": "minor",
+   "bpm": 80,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.6000000000000001,
+   "modulate_semitones": 0,
+   "seed": 21884604
+  },
+  {
+   "track_id": "s6-0206",
+   "file": "s6-0206.wav",
+   "sha256": "83f134ce4ce82c7f10774048ebae5b316d687b9582dfdeed35b6ab15994ad1b2",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "D minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 2,
+   "mode": "minor",
+   "bpm": 88,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.65,
+   "modulate_semitones": 0,
+   "seed": 21892523
+  },
+  {
+   "track_id": "s6-0207",
+   "file": "s6-0207.wav",
+   "sha256": "cbd4812cb3f6cfd9db53ad35655c622758bb38943975424958ea60dc1b4f4650",
+   "cell": "hiphop",
+   "genre": "hiphop",
+   "gt_keys": [
+    "D# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 3,
+   "mode": "minor",
+   "bpm": 72,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.55,
+   "modulate_semitones": 0,
+   "seed": 21900442
+  },
+  {
+   "track_id": "s6-0208",
+   "file": "s6-0208.wav",
+   "sha256": "f664fcc315dc6c17a5fc0cfaab67549a8bdc57e63703686867ad2a466ca3bc52",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "C dorian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 0,
+   "mode": "dorian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21908361
+  },
+  {
+   "track_id": "s6-0209",
+   "file": "s6-0209.wav",
+   "sha256": "8aa676690876af3d2e0aee5578e43a2c5ce9c070cf4ddd0f9488c65f0b0172fa",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "D# dorian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 3,
+   "mode": "dorian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21916280
+  },
+  {
+   "track_id": "s6-0210",
+   "file": "s6-0210.wav",
+   "sha256": "d7666ea8d0f33621603eeab05c90d22eb7a7b51f0ca5a475ffe3fa2952b7f561",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "F# dorian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 6,
+   "mode": "dorian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21924199
+  },
+  {
+   "track_id": "s6-0211",
+   "file": "s6-0211.wav",
+   "sha256": "cdc4239e6e244722c1924ba64896aced1ecd5d53528474f5437ec3fd7b4faafc",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "A dorian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 9,
+   "mode": "dorian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21932118
+  },
+  {
+   "track_id": "s6-0212",
+   "file": "s6-0212.wav",
+   "sha256": "707112b56a913afeb5ef37380388200ce1e1a9b5f1d34afa312f7d4e234dd089",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "C dorian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 0,
+   "mode": "dorian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21940037
+  },
+  {
+   "track_id": "s6-0213",
+   "file": "s6-0213.wav",
+   "sha256": "113b7dee523bdc2c27807d690880348342f19f82746a7fd9ecbb09cd92328eca",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "D# dorian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 3,
+   "mode": "dorian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21947956
+  },
+  {
+   "track_id": "s6-0214",
+   "file": "s6-0214.wav",
+   "sha256": "1812496dc9e717f1f8d503d4e782949d0c5748e0a45d028b9e16fc6ea6b0c85d",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "F# dorian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 6,
+   "mode": "dorian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21955875
+  },
+  {
+   "track_id": "s6-0215",
+   "file": "s6-0215.wav",
+   "sha256": "b89526a072eace13395a3c9f9859b5ae5bb6bd2c5cb2d95b829b7a0061fc1272",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "A dorian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 9,
+   "mode": "dorian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21963794
+  },
+  {
+   "track_id": "s6-0216",
+   "file": "s6-0216.wav",
+   "sha256": "6a62c193acda676aa8e08db8da6a649e5834a2b99e9db378753f976132d2414b",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "C dorian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 0,
+   "mode": "dorian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21971713
+  },
+  {
+   "track_id": "s6-0217",
+   "file": "s6-0217.wav",
+   "sha256": "7eb03828263ce788794b214c3a03d95dcbe5abe251caf402c2647dd461ea47f2",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "D# dorian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 3,
+   "mode": "dorian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21979632
+  },
+  {
+   "track_id": "s6-0218",
+   "file": "s6-0218.wav",
+   "sha256": "b11113e35d2e24e231ebe2eb402ff11bfc1295fc6a4e5416f46f61a265f666ab",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "F# dorian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 6,
+   "mode": "dorian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21987551
+  },
+  {
+   "track_id": "s6-0219",
+   "file": "s6-0219.wav",
+   "sha256": "6cdc88b5087c1306f015e3129f4ebd3237540d9587101e522e8a7053989bba54",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "A dorian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 9,
+   "mode": "dorian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 21995470
+  },
+  {
+   "track_id": "s6-0220",
+   "file": "s6-0220.wav",
+   "sha256": "bf351ad406507ea8ecd560f4664a8383658406e207bbc62e249589e43fdf49df",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "C dorian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 0,
+   "mode": "dorian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22003389
+  },
+  {
+   "track_id": "s6-0221",
+   "file": "s6-0221.wav",
+   "sha256": "60faad1de2ef2fb6375bfd1a6ca49f1b6a4bd86418ed3b80a64b1e537929ee75",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "D# dorian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 3,
+   "mode": "dorian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22011308
+  },
+  {
+   "track_id": "s6-0222",
+   "file": "s6-0222.wav",
+   "sha256": "485d93e9aeaf4f9d0af51d1470ac87dceb79da2df4573ee59c8632456afbe42f",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "F# dorian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 6,
+   "mode": "dorian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22019227
+  },
+  {
+   "track_id": "s6-0223",
+   "file": "s6-0223.wav",
+   "sha256": "6ce4d2976000a643693e199b480dc635405a5ce88518c0d2d9eea438162146d2",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "A dorian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 9,
+   "mode": "dorian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22027146
+  },
+  {
+   "track_id": "s6-0224",
+   "file": "s6-0224.wav",
+   "sha256": "1a8560b4db9b5e52de66e90c2bfd5220302263e28c49f16b829dac8382fea593",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "C phrygian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 0,
+   "mode": "phrygian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22035065
+  },
+  {
+   "track_id": "s6-0225",
+   "file": "s6-0225.wav",
+   "sha256": "edd552659dda526c21c958d37ad7306dcd55817a8a79886fbb8dc068f3d2a9d0",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "D# phrygian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 3,
+   "mode": "phrygian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22042984
+  },
+  {
+   "track_id": "s6-0226",
+   "file": "s6-0226.wav",
+   "sha256": "0d0497e2575f4745d37d785cb9243796fb3e2832458a5fd9b8bbd9f0d508e845",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "F# phrygian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 6,
+   "mode": "phrygian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22050903
+  },
+  {
+   "track_id": "s6-0227",
+   "file": "s6-0227.wav",
+   "sha256": "659c73bf8f8dc03b34729f298af6d1e55a885d036d3bd2cb3ad8613945530d91",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "A phrygian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 9,
+   "mode": "phrygian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22058822
+  },
+  {
+   "track_id": "s6-0228",
+   "file": "s6-0228.wav",
+   "sha256": "a8648ee0b9141a75e69d441abbe3ae2314a6061579a5d8cee742aee860d8012f",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "C phrygian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 0,
+   "mode": "phrygian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22066741
+  },
+  {
+   "track_id": "s6-0229",
+   "file": "s6-0229.wav",
+   "sha256": "dd796851fba5b30a3e85ac5e3620ce2036daca7b5e9025d6fba875f486560abe",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "D# phrygian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 3,
+   "mode": "phrygian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22074660
+  },
+  {
+   "track_id": "s6-0230",
+   "file": "s6-0230.wav",
+   "sha256": "ebe8e7e1e532ca86b91b258c967fa0877b584f01b0d1e70bbc0c2a4dc4a23d17",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "F# phrygian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 6,
+   "mode": "phrygian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22082579
+  },
+  {
+   "track_id": "s6-0231",
+   "file": "s6-0231.wav",
+   "sha256": "cc689b55a9c5bd474eb0a41edca13b06b4118d212259f9f1e59d97547091ec06",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "A phrygian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 9,
+   "mode": "phrygian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22090498
+  },
+  {
+   "track_id": "s6-0232",
+   "file": "s6-0232.wav",
+   "sha256": "b00c024a31f167caff5bf8be93363d8313a36a1a73d5a2bee618c80ac7586b5a",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "C phrygian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 0,
+   "mode": "phrygian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22098417
+  },
+  {
+   "track_id": "s6-0233",
+   "file": "s6-0233.wav",
+   "sha256": "36b34c184880c4ad8d3e5b94ffdba9ed47bd86c582a1bc2c33a0c0875333ced2",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "D# phrygian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 3,
+   "mode": "phrygian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22106336
+  },
+  {
+   "track_id": "s6-0234",
+   "file": "s6-0234.wav",
+   "sha256": "7aea29ea2070ba15249a3fed021e25b2d03a7cf0c88194727316d2cd2a582821",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "F# phrygian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 6,
+   "mode": "phrygian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22114255
+  },
+  {
+   "track_id": "s6-0235",
+   "file": "s6-0235.wav",
+   "sha256": "1e623abeb8e892e9bd442557f3dff02fce84b4e17ba94fbb4db0fdbe1daa0ae1",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "A phrygian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 9,
+   "mode": "phrygian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22122174
+  },
+  {
+   "track_id": "s6-0236",
+   "file": "s6-0236.wav",
+   "sha256": "54eba070c31b6f9abb6ef0f666ced01cbda2bd187b4dcd44c0e660117a654458",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "C phrygian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 0,
+   "mode": "phrygian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22130093
+  },
+  {
+   "track_id": "s6-0237",
+   "file": "s6-0237.wav",
+   "sha256": "68adabcb80a072ae7ec7e080aff72dd5083b15c8469eaff9a0fd957dbb29678c",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "D# phrygian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 3,
+   "mode": "phrygian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22138012
+  },
+  {
+   "track_id": "s6-0238",
+   "file": "s6-0238.wav",
+   "sha256": "15239c6e961bf9878fa64269fe7481aaf4a85c74fa3cfb26cf8cc82e92b77469",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "F# phrygian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 6,
+   "mode": "phrygian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22145931
+  },
+  {
+   "track_id": "s6-0239",
+   "file": "s6-0239.wav",
+   "sha256": "787a13594b05818a3f43cef05663c4d8eff2b89aaed576f02c591fb1d3bf7d72",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "A phrygian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 9,
+   "mode": "phrygian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22153850
+  },
+  {
+   "track_id": "s6-0240",
+   "file": "s6-0240.wav",
+   "sha256": "f3758a56e378cbf22455120003aa6695edaa62e847ca10619d93ef5474370c84",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "C lydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 0,
+   "mode": "lydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22161769
+  },
+  {
+   "track_id": "s6-0241",
+   "file": "s6-0241.wav",
+   "sha256": "95489776d63d40a8d1afb7efbebe94414e7395a61e18347144b46544612a47b4",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "D# lydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 3,
+   "mode": "lydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22169688
+  },
+  {
+   "track_id": "s6-0242",
+   "file": "s6-0242.wav",
+   "sha256": "7ae26126eb973ebd8cf60f679347dca231fb61ba61df8f0f1298e29c0f13006e",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "F# lydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 6,
+   "mode": "lydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22177607
+  },
+  {
+   "track_id": "s6-0243",
+   "file": "s6-0243.wav",
+   "sha256": "e527612ae9cb5fe2a8ffbeaf336d6dcb91e9298684e73f964911fe24c61a38aa",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "A lydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 9,
+   "mode": "lydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22185526
+  },
+  {
+   "track_id": "s6-0244",
+   "file": "s6-0244.wav",
+   "sha256": "acb8fec3ea06c169d28f62e6c85191616f8e17bd4549eaa681372fec5ff7c2d3",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "C lydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 0,
+   "mode": "lydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22193445
+  },
+  {
+   "track_id": "s6-0245",
+   "file": "s6-0245.wav",
+   "sha256": "198dc5645577eaeaf35d0fa6a66bff8796898f529cb9c7e8c1eecc81a93aeb98",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "D# lydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 3,
+   "mode": "lydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22201364
+  },
+  {
+   "track_id": "s6-0246",
+   "file": "s6-0246.wav",
+   "sha256": "2aad9b213c4fd7cb223bf816111d4deb172a833ec5b51a43216729c53c221397",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "F# lydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 6,
+   "mode": "lydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22209283
+  },
+  {
+   "track_id": "s6-0247",
+   "file": "s6-0247.wav",
+   "sha256": "4b50a1db5f5424e637ad4cc4057db11ad1ecbb9b4b69412423f4f47e6ff8dc58",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "A lydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 9,
+   "mode": "lydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22217202
+  },
+  {
+   "track_id": "s6-0248",
+   "file": "s6-0248.wav",
+   "sha256": "5dc6209b55b1887b4ac99b497a803da56b5342e70c8da58bc3474edf5a120c3a",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "C lydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 0,
+   "mode": "lydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22225121
+  },
+  {
+   "track_id": "s6-0249",
+   "file": "s6-0249.wav",
+   "sha256": "a70747b09decbb62ab158358890cc8ebf0f90cbd8ab7d8f9aedd8fa106054cda",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "D# lydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 3,
+   "mode": "lydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22233040
+  },
+  {
+   "track_id": "s6-0250",
+   "file": "s6-0250.wav",
+   "sha256": "467d7b15b71700fd71858856e98dae89cf8e96feb99149817d5aebb3f9d5cd81",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "F# lydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 6,
+   "mode": "lydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22240959
+  },
+  {
+   "track_id": "s6-0251",
+   "file": "s6-0251.wav",
+   "sha256": "19da813b5927e4d8d8d94d3f02aed6199e799ededbef04031c6d10e59f19549f",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "A lydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 9,
+   "mode": "lydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22248878
+  },
+  {
+   "track_id": "s6-0252",
+   "file": "s6-0252.wav",
+   "sha256": "4a980fe3198f2a9ebba6023577c8fc6d9ed95123e3c9c5bb9119aa4178547110",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "C lydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 0,
+   "mode": "lydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22256797
+  },
+  {
+   "track_id": "s6-0253",
+   "file": "s6-0253.wav",
+   "sha256": "38caa9498ed0c6fc2d4ef2dde82d7a72f0665d840edf2e08b2946cb587675740",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "D# lydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 3,
+   "mode": "lydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22264716
+  },
+  {
+   "track_id": "s6-0254",
+   "file": "s6-0254.wav",
+   "sha256": "4a8ecf373803e7cae76d6ac1ca2a5c701aa21d1109212bfdc4d57778a246d566",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "F# lydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 6,
+   "mode": "lydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22272635
+  },
+  {
+   "track_id": "s6-0255",
+   "file": "s6-0255.wav",
+   "sha256": "f968a52dfef15b49265f78396fd75a1e3c78ec565d64f7e5b24d63b2b133887e",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "A lydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 9,
+   "mode": "lydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22280554
+  },
+  {
+   "track_id": "s6-0256",
+   "file": "s6-0256.wav",
+   "sha256": "db2abcb30b4f48510f6cd71d7930169007f75499055debef884664501bc2c8dc",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "C mixolydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 0,
+   "mode": "mixolydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22288473
+  },
+  {
+   "track_id": "s6-0257",
+   "file": "s6-0257.wav",
+   "sha256": "056834a7d48b14631d77d2cf3b2d6b26693db5ff415a2883174c15abf6c5024c",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "D# mixolydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 3,
+   "mode": "mixolydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22296392
+  },
+  {
+   "track_id": "s6-0258",
+   "file": "s6-0258.wav",
+   "sha256": "fb333fb3125b8c76ca04150f5143faa59087d975cf434e6857af5362d0149add",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "F# mixolydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 6,
+   "mode": "mixolydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22304311
+  },
+  {
+   "track_id": "s6-0259",
+   "file": "s6-0259.wav",
+   "sha256": "9d25a1c13d1d0ab7d30fed5418cef96042242cfab4f1738224a9219ac7052765",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "A mixolydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 9,
+   "mode": "mixolydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22312230
+  },
+  {
+   "track_id": "s6-0260",
+   "file": "s6-0260.wav",
+   "sha256": "837e524c216bda55738184d164956bf1f8c3836a15f98a2c601da663cb4fbee6",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "C mixolydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 0,
+   "mode": "mixolydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22320149
+  },
+  {
+   "track_id": "s6-0261",
+   "file": "s6-0261.wav",
+   "sha256": "e89f30e609dc7e624ab7c44bc684bca37dd1eb64043d101e3172440180a5a31e",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "D# mixolydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 3,
+   "mode": "mixolydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22328068
+  },
+  {
+   "track_id": "s6-0262",
+   "file": "s6-0262.wav",
+   "sha256": "57cd164ede2664417e874f8a52c0ae6f5806bef16b2331f482987887c47da3ba",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "F# mixolydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 6,
+   "mode": "mixolydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22335987
+  },
+  {
+   "track_id": "s6-0263",
+   "file": "s6-0263.wav",
+   "sha256": "d87ed174ec1ff395dd5448968c285d903ddc71cc0fb947d65036a6e851b2bf58",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "A mixolydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 9,
+   "mode": "mixolydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22343906
+  },
+  {
+   "track_id": "s6-0264",
+   "file": "s6-0264.wav",
+   "sha256": "6a753f5b68a1c99f97813a623c80ce0b2619ff596d2966a9d8de4e0a0fc41555",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "C mixolydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 0,
+   "mode": "mixolydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22351825
+  },
+  {
+   "track_id": "s6-0265",
+   "file": "s6-0265.wav",
+   "sha256": "00706ea5e2fa10df8bcbe7e4d165b71fd6bde8db318d6e8df980611e0aa36ac1",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "D# mixolydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 3,
+   "mode": "mixolydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22359744
+  },
+  {
+   "track_id": "s6-0266",
+   "file": "s6-0266.wav",
+   "sha256": "83b5568b7128f11d1589bac7345fbf12102c6dbff08faadfccbf8574e13805e8",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "F# mixolydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 6,
+   "mode": "mixolydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22367663
+  },
+  {
+   "track_id": "s6-0267",
+   "file": "s6-0267.wav",
+   "sha256": "3388a7ad81049e78e456520c292ad0f1d17ea363b6b258995b58debb37cf3c9a",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "A mixolydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 9,
+   "mode": "mixolydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22375582
+  },
+  {
+   "track_id": "s6-0268",
+   "file": "s6-0268.wav",
+   "sha256": "bb4788c67b4465f26f155475afaa91cc75b951cecfda05277304e86e5362402d",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "C mixolydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 0,
+   "mode": "mixolydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22383501
+  },
+  {
+   "track_id": "s6-0269",
+   "file": "s6-0269.wav",
+   "sha256": "3d48df13f0b9ebd7943dcf898e44d18a704c7a4e08317c2bc8a394aa47312e0b",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "D# mixolydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 3,
+   "mode": "mixolydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22391420
+  },
+  {
+   "track_id": "s6-0270",
+   "file": "s6-0270.wav",
+   "sha256": "7269591b7ec695daed883d2859e0ed8e8ee7e039d649904042c943cd302101ff",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "F# mixolydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 6,
+   "mode": "mixolydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22399339
+  },
+  {
+   "track_id": "s6-0271",
+   "file": "s6-0271.wav",
+   "sha256": "899e244dfca67daf5860514df16c3a3b1f8966ea95b93bcb2a5c488c323bf2f2",
+   "cell": "modal",
+   "genre": "modal",
+   "gt_keys": [
+    "A mixolydian"
+   ],
+   "mode_family": "modal",
+   "tonic_pc": 9,
+   "mode": "mixolydian",
+   "bpm": 120,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22407258
+  },
+  {
+   "track_id": "s6-0272",
+   "file": "s6-0272.wav",
+   "sha256": "4a52a50ad54196e6ce458643b0e6d24cda6c8156efd1d674e87e0ef45c8dcdd9",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "C major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 0,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": -50,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22415177
+  },
+  {
+   "track_id": "s6-0273",
+   "file": "s6-0273.wav",
+   "sha256": "8ba515ad24da453d71f076f63afdf5007f0c41af8b5bd3969a9b23ebf6e1e384",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "C# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 1,
+   "mode": "minor",
+   "bpm": 128,
+   "detune_cents": -43,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22423096
+  },
+  {
+   "track_id": "s6-0274",
+   "file": "s6-0274.wav",
+   "sha256": "f39939a1cbc3b9fb113801eb0a73f023276441154f7e88032412442d9e64f1b0",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "D major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 2,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": -36,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22431015
+  },
+  {
+   "track_id": "s6-0275",
+   "file": "s6-0275.wav",
+   "sha256": "aea0b8d2a4f019117d948faf8c00f647590864f6c4bb73e0472251246c6baba7",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "D# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 3,
+   "mode": "minor",
+   "bpm": 128,
+   "detune_cents": -29,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22438934
+  },
+  {
+   "track_id": "s6-0276",
+   "file": "s6-0276.wav",
+   "sha256": "419a1f625e0ae409f62c8209a61a6ee531da8dcdbe14f737312c167ec6c88f48",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "E major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 4,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": -22,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22446853
+  },
+  {
+   "track_id": "s6-0277",
+   "file": "s6-0277.wav",
+   "sha256": "32a690d45688487ef51bffb2cb96756cfc713ad752d06ef18aa461f3bc1ea884",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "F minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 5,
+   "mode": "minor",
+   "bpm": 128,
+   "detune_cents": -15,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22454772
+  },
+  {
+   "track_id": "s6-0278",
+   "file": "s6-0278.wav",
+   "sha256": "f7c23b9b259b6aa815b4e6d7c58ca92051be677d5fffc2d83485251351ab4d7f",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "F# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 6,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": -8,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22462691
+  },
+  {
+   "track_id": "s6-0279",
+   "file": "s6-0279.wav",
+   "sha256": "bbd84b88bcee03a6d0010f6c34fb14d947f3adb7bae908b4d96d5c2254c93d41",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "G minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 7,
+   "mode": "minor",
+   "bpm": 128,
+   "detune_cents": -1,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22470610
+  },
+  {
+   "track_id": "s6-0280",
+   "file": "s6-0280.wav",
+   "sha256": "fec9acf4e570f097d175c1d4e5b7ddf01a4dee11cfcc4ce9110ac526269e5664",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "G# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 8,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 6,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22478529
+  },
+  {
+   "track_id": "s6-0281",
+   "file": "s6-0281.wav",
+   "sha256": "17995fae7f5e86abf04133617936b2bf257cead21c8aebc9dddec2fb062940f7",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "A minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 9,
+   "mode": "minor",
+   "bpm": 128,
+   "detune_cents": 13,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22486448
+  },
+  {
+   "track_id": "s6-0282",
+   "file": "s6-0282.wav",
+   "sha256": "8d86d9ce40e7e318f1616903308bf17e87353de77840d937d88745510c8ce7e3",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "A# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 10,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 20,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22494367
+  },
+  {
+   "track_id": "s6-0283",
+   "file": "s6-0283.wav",
+   "sha256": "3405389573751799b94d43bb28442df940222fc29c7a03168b57539372fb59ce",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "B minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 11,
+   "mode": "minor",
+   "bpm": 128,
+   "detune_cents": 27,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22502286
+  },
+  {
+   "track_id": "s6-0284",
+   "file": "s6-0284.wav",
+   "sha256": "166b8dbae8015906cabf193992d27b8414bc7f87613876a87b9815915ae2063f",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "C major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 0,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 34,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22510205
+  },
+  {
+   "track_id": "s6-0285",
+   "file": "s6-0285.wav",
+   "sha256": "67bebe62eaf081de65927cda9f3d046992967ed30e11f876b53abb42fdfa0ec1",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "C# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 1,
+   "mode": "minor",
+   "bpm": 128,
+   "detune_cents": 41,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22518124
+  },
+  {
+   "track_id": "s6-0286",
+   "file": "s6-0286.wav",
+   "sha256": "a57caa2952d94ccd88ac6cac2f9d0582297de2d5c1f276ff157bb4b401a54e6a",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "D major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 2,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 48,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22526043
+  },
+  {
+   "track_id": "s6-0287",
+   "file": "s6-0287.wav",
+   "sha256": "d81f6e8a0a1c9c39fbc10fb75c1dbba5dff2de5279627fda3656f6f97ccaf0d5",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "D# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 3,
+   "mode": "minor",
+   "bpm": 128,
+   "detune_cents": -46,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22533962
+  },
+  {
+   "track_id": "s6-0288",
+   "file": "s6-0288.wav",
+   "sha256": "65b69dacd5611c29f5bd3874927d2249564e5b8396f12044c5728101d5c7eb2b",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "E major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 4,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": -39,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22541881
+  },
+  {
+   "track_id": "s6-0289",
+   "file": "s6-0289.wav",
+   "sha256": "dcad8c10cee89082e6405027c6a92e6ed141f767ba14386d64e1c8108fd5b51c",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "F minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 5,
+   "mode": "minor",
+   "bpm": 128,
+   "detune_cents": -32,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22549800
+  },
+  {
+   "track_id": "s6-0290",
+   "file": "s6-0290.wav",
+   "sha256": "4ae979017fb35e469501794d76bd2a7176f1c72ed969da171d14e36a127aaad3",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "F# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 6,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": -25,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22557719
+  },
+  {
+   "track_id": "s6-0291",
+   "file": "s6-0291.wav",
+   "sha256": "fdfc743814ea3aca0d9c9adf877318ae1fc115fcfaa93d3ac354fa333d50c553",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "G minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 7,
+   "mode": "minor",
+   "bpm": 128,
+   "detune_cents": -18,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22565638
+  },
+  {
+   "track_id": "s6-0292",
+   "file": "s6-0292.wav",
+   "sha256": "ce559537ad4d0570b81924e6d22ef4cab4324090e6f08cfd135c13390e23fd4b",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "G# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 8,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": -11,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22573557
+  },
+  {
+   "track_id": "s6-0293",
+   "file": "s6-0293.wav",
+   "sha256": "a4828c50950c1496f5b0af813141370669b79b38ad92ef0e957f43c0ba03ca42",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "A minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 9,
+   "mode": "minor",
+   "bpm": 128,
+   "detune_cents": -4,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22581476
+  },
+  {
+   "track_id": "s6-0294",
+   "file": "s6-0294.wav",
+   "sha256": "337fb5668b1d5cad071c7b0862e297dddac3dbf5f39f805f6e59dc4869e18dfa",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "A# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 10,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 3,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22589395
+  },
+  {
+   "track_id": "s6-0295",
+   "file": "s6-0295.wav",
+   "sha256": "34e6b3252e13fd6e8082736f9b6a310ad91ba8e0aa2ceef86ace5bc45d0538c1",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "B minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 11,
+   "mode": "minor",
+   "bpm": 128,
+   "detune_cents": 10,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22597314
+  },
+  {
+   "track_id": "s6-0296",
+   "file": "s6-0296.wav",
+   "sha256": "f1ea649dbfff1e0d078c1981442b4f7c08ebd68f9fa27592a5b0edd90f7c1841",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "C major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 0,
+   "mode": "major",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 2.2,
+   "sparse": true,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22605233
+  },
+  {
+   "track_id": "s6-0297",
+   "file": "s6-0297.wav",
+   "sha256": "022a937ba9b2204fd2f1ef76bf02cec0c19b77322ce8fde5294a352977847268",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "F minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 5,
+   "mode": "minor",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 2.2,
+   "sparse": true,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22613152
+  },
+  {
+   "track_id": "s6-0298",
+   "file": "s6-0298.wav",
+   "sha256": "3c12c9bf34258580cd46386a6c32695b91c7232ac972836b8d1505c46d168739",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "A# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 10,
+   "mode": "major",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 2.2,
+   "sparse": true,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22621071
+  },
+  {
+   "track_id": "s6-0299",
+   "file": "s6-0299.wav",
+   "sha256": "eaca932971f24ee665c13760a59a177c04adc016eb72664752de561bae37569e",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "D# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 3,
+   "mode": "minor",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 2.2,
+   "sparse": true,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22628990
+  },
+  {
+   "track_id": "s6-0300",
+   "file": "s6-0300.wav",
+   "sha256": "52f57dbd2ce42b107be2cd8a1d2630eee253fbdfa3685940a4f4a7444d147ce0",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "G# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 8,
+   "mode": "major",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 2.2,
+   "sparse": true,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22636909
+  },
+  {
+   "track_id": "s6-0301",
+   "file": "s6-0301.wav",
+   "sha256": "1ff1b139a871d012d007b09f98dfa20891000ee86b26f8c96ba9279e411d137f",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "C# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 1,
+   "mode": "minor",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 2.2,
+   "sparse": true,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22644828
+  },
+  {
+   "track_id": "s6-0302",
+   "file": "s6-0302.wav",
+   "sha256": "a306c3172463dfdb63ffa038003a44a80aa19914ff182b0ad55f4328307cf5ad",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "F# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 6,
+   "mode": "major",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 2.2,
+   "sparse": true,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22652747
+  },
+  {
+   "track_id": "s6-0303",
+   "file": "s6-0303.wav",
+   "sha256": "9a3f2be3d6b7e6f25f4eb66edb30b3f2aaaf74f1d0f57c352a1c8f3a545633f1",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "B minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 11,
+   "mode": "minor",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 2.2,
+   "sparse": true,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22660666
+  },
+  {
+   "track_id": "s6-0304",
+   "file": "s6-0304.wav",
+   "sha256": "6a438beb779367140720475feacb90671d07c2ce565b3610f8f2bb0bd76ac454",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "E major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 4,
+   "mode": "major",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 2.2,
+   "sparse": true,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22668585
+  },
+  {
+   "track_id": "s6-0305",
+   "file": "s6-0305.wav",
+   "sha256": "95384fd6e6f6db33cde151728e21211f80ac2b021666fbbc9e2d80021f9c9582",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "A minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 9,
+   "mode": "minor",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 2.2,
+   "sparse": true,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22676504
+  },
+  {
+   "track_id": "s6-0306",
+   "file": "s6-0306.wav",
+   "sha256": "4d21e798854b48349218140afb7c7c0dad562495f7d0cf8d2de1b3eb813c084a",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "D major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 2,
+   "mode": "major",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 2.2,
+   "sparse": true,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22684423
+  },
+  {
+   "track_id": "s6-0307",
+   "file": "s6-0307.wav",
+   "sha256": "4453076804d95388c70c97f4e011958b22f2d2000ba8b499e84cc2928dfb809c",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "G minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 7,
+   "mode": "minor",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 2.2,
+   "sparse": true,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22692342
+  },
+  {
+   "track_id": "s6-0308",
+   "file": "s6-0308.wav",
+   "sha256": "425cd006d2fa68172ef610ed5e0992d1d0c5bdb7461a45ecb80ae8f211019104",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "C major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 0,
+   "mode": "major",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 2.2,
+   "sparse": true,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22700261
+  },
+  {
+   "track_id": "s6-0309",
+   "file": "s6-0309.wav",
+   "sha256": "320c99c20c343d22fd7ba85f7a6a1b09f1c945b75c8d5886700a2553bf4eacff",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "F minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 5,
+   "mode": "minor",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 2.2,
+   "sparse": true,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22708180
+  },
+  {
+   "track_id": "s6-0310",
+   "file": "s6-0310.wav",
+   "sha256": "f0d6cd20882929fa4db10190b531587134adf8f4d5eee7a73181cd7c8e0e727c",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "A# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 10,
+   "mode": "major",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 2.2,
+   "sparse": true,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22716099
+  },
+  {
+   "track_id": "s6-0311",
+   "file": "s6-0311.wav",
+   "sha256": "1df8291924cd04a736fcce8c77f374b075ab578815d34ab52cf8c18e2099d30d",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "D# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 3,
+   "mode": "minor",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 2.2,
+   "sparse": true,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22724018
+  },
+  {
+   "track_id": "s6-0312",
+   "file": "s6-0312.wav",
+   "sha256": "ca64dd4c7745112513ce4f397ff49a84840f4dd28f7087d5f908cd840f89886a",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "G# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 8,
+   "mode": "major",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 2.2,
+   "sparse": true,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22731937
+  },
+  {
+   "track_id": "s6-0313",
+   "file": "s6-0313.wav",
+   "sha256": "6ff01aeea7610e5537d830a648d2fa13a8642486c44e0eddef8725acab4bcdf0",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "C# minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 1,
+   "mode": "minor",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 2.2,
+   "sparse": true,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22739856
+  },
+  {
+   "track_id": "s6-0314",
+   "file": "s6-0314.wav",
+   "sha256": "6ea745403dcc271c35cbb82f6dea16e53db345b7f43ceb7523a82f543e74acb6",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "F# major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 6,
+   "mode": "major",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 2.2,
+   "sparse": true,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22747775
+  },
+  {
+   "track_id": "s6-0315",
+   "file": "s6-0315.wav",
+   "sha256": "6ef5f2f84a24dbaa8b8f26f60183333bf01e5ca36627e82f16b3b217e1bf5c31",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "B minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 11,
+   "mode": "minor",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 2.2,
+   "sparse": true,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22755694
+  },
+  {
+   "track_id": "s6-0316",
+   "file": "s6-0316.wav",
+   "sha256": "ec55bce4c2dd83a25d2407ff7d0f3a6b1d9c54f98348d891b9ecf1a97105b73b",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "E major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 4,
+   "mode": "major",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 2.2,
+   "sparse": true,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22763613
+  },
+  {
+   "track_id": "s6-0317",
+   "file": "s6-0317.wav",
+   "sha256": "828b740920de30009d5916cf6423f29ac4ef970e6eeb04b1c8e5d5fa0127be23",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "A minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 9,
+   "mode": "minor",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 2.2,
+   "sparse": true,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22771532
+  },
+  {
+   "track_id": "s6-0318",
+   "file": "s6-0318.wav",
+   "sha256": "3344a496af2670aa27a56d69ca5d93982131e5549d8e987a58d1a4dc59468bd0",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "D major"
+   ],
+   "mode_family": "major",
+   "tonic_pc": 2,
+   "mode": "major",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 2.2,
+   "sparse": true,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22779451
+  },
+  {
+   "track_id": "s6-0319",
+   "file": "s6-0319.wav",
+   "sha256": "54e31c9a854c18b24b9dce139eeb32d38c81aa699a4522f908fe3e87f38f9dd2",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "G minor"
+   ],
+   "mode_family": "minor",
+   "tonic_pc": 7,
+   "mode": "minor",
+   "bpm": 126,
+   "detune_cents": 0.0,
+   "bass_gain": 2.2,
+   "sparse": true,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22787370
+  },
+  {
+   "track_id": "s6-0320",
+   "file": "s6-0320.wav",
+   "sha256": "bc8341d61bb298436136613f7bd0ca92fa49334bd7d3d840700164451277bace",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "C major"
+   ],
+   "mode_family": "modulating",
+   "tonic_pc": 0,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 2,
+   "seed": 22795289
+  },
+  {
+   "track_id": "s6-0321",
+   "file": "s6-0321.wav",
+   "sha256": "4a18ed68491331f403e478821a2eeaa0f3b280f81dce25a21fd9be67652a95a3",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "C# minor"
+   ],
+   "mode_family": "modulating",
+   "tonic_pc": 1,
+   "mode": "minor",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 2,
+   "seed": 22803208
+  },
+  {
+   "track_id": "s6-0322",
+   "file": "s6-0322.wav",
+   "sha256": "ca5d4d3dec6ff047dc293f3a68d692db633d3600b0633c32d0c7aa17787b8272",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "D major"
+   ],
+   "mode_family": "modulating",
+   "tonic_pc": 2,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 2,
+   "seed": 22811127
+  },
+  {
+   "track_id": "s6-0323",
+   "file": "s6-0323.wav",
+   "sha256": "7c01323e1e68d5249806a571029fd1c648f3c1cca9b1ed5ab85a29d9283afd01",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "D# minor"
+   ],
+   "mode_family": "modulating",
+   "tonic_pc": 3,
+   "mode": "minor",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 2,
+   "seed": 22819046
+  },
+  {
+   "track_id": "s6-0324",
+   "file": "s6-0324.wav",
+   "sha256": "146119e6eee78f13e0ac54e78e53b9abe87ea26c945a1a3a5982303036888b6d",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "E major"
+   ],
+   "mode_family": "modulating",
+   "tonic_pc": 4,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 2,
+   "seed": 22826965
+  },
+  {
+   "track_id": "s6-0325",
+   "file": "s6-0325.wav",
+   "sha256": "9f740f7887c5338dae9c234b6a3dbc22da9d87b7536be0ec8a178c58bf6a0de3",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "F minor"
+   ],
+   "mode_family": "modulating",
+   "tonic_pc": 5,
+   "mode": "minor",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 2,
+   "seed": 22834884
+  },
+  {
+   "track_id": "s6-0326",
+   "file": "s6-0326.wav",
+   "sha256": "255519dc16dc4430822aafa58119a342c5b570702df9cf1ea74034e008243ec4",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "F# major"
+   ],
+   "mode_family": "modulating",
+   "tonic_pc": 6,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 2,
+   "seed": 22842803
+  },
+  {
+   "track_id": "s6-0327",
+   "file": "s6-0327.wav",
+   "sha256": "d73f29cbbca14008fa7890973fb51873bf05f08a60790f27be479537c33fdb26",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "G minor"
+   ],
+   "mode_family": "modulating",
+   "tonic_pc": 7,
+   "mode": "minor",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 2,
+   "seed": 22850722
+  },
+  {
+   "track_id": "s6-0328",
+   "file": "s6-0328.wav",
+   "sha256": "22622ece1da15117164fe83d782ea292ddcec8bc026e6949c7a53ef00bfff48e",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "G# major"
+   ],
+   "mode_family": "modulating",
+   "tonic_pc": 8,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 2,
+   "seed": 22858641
+  },
+  {
+   "track_id": "s6-0329",
+   "file": "s6-0329.wav",
+   "sha256": "62212e087153641be5073664846d11e6f2521006c4cd42d10cfe604aa178896a",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "A minor"
+   ],
+   "mode_family": "modulating",
+   "tonic_pc": 9,
+   "mode": "minor",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 2,
+   "seed": 22866560
+  },
+  {
+   "track_id": "s6-0330",
+   "file": "s6-0330.wav",
+   "sha256": "9972fb14488bece8d7d1cd90a78dc283d293c6d2c69c324c4240ece415bdaf11",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "A# major"
+   ],
+   "mode_family": "modulating",
+   "tonic_pc": 10,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 2,
+   "seed": 22874479
+  },
+  {
+   "track_id": "s6-0331",
+   "file": "s6-0331.wav",
+   "sha256": "9fba5c55f7d5323485e01104ce3945182d19d9dfbf8985b7b379b49b77b73908",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "B minor"
+   ],
+   "mode_family": "modulating",
+   "tonic_pc": 11,
+   "mode": "minor",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 2,
+   "seed": 22882398
+  },
+  {
+   "track_id": "s6-0332",
+   "file": "s6-0332.wav",
+   "sha256": "b0dee916db9d121cedb993063a6bc6c5502e790d76d32e7113cc4ef30cbf17ba",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "C major"
+   ],
+   "mode_family": "modulating",
+   "tonic_pc": 0,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 2,
+   "seed": 22890317
+  },
+  {
+   "track_id": "s6-0333",
+   "file": "s6-0333.wav",
+   "sha256": "fa6149938036be191bf6fff60b5742461c553137967161dfd5c71653be4ba738",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "C# minor"
+   ],
+   "mode_family": "modulating",
+   "tonic_pc": 1,
+   "mode": "minor",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 2,
+   "seed": 22898236
+  },
+  {
+   "track_id": "s6-0334",
+   "file": "s6-0334.wav",
+   "sha256": "b431ec24198bf943bb72cf882133e6d6aad97510e23aa36f30c2ff138cc6f4b4",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "D major"
+   ],
+   "mode_family": "modulating",
+   "tonic_pc": 2,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 2,
+   "seed": 22906155
+  },
+  {
+   "track_id": "s6-0335",
+   "file": "s6-0335.wav",
+   "sha256": "1768d59f96fea3e6c60f1dd8787d4ad8944e0f8606583a94f116dd725f222edb",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "D# minor"
+   ],
+   "mode_family": "modulating",
+   "tonic_pc": 3,
+   "mode": "minor",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 2,
+   "seed": 22914074
+  },
+  {
+   "track_id": "s6-0336",
+   "file": "s6-0336.wav",
+   "sha256": "a94932e488ebdc51a3335b032100b1c9150114bda10c0218e81ec82d4c0245b0",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "E major"
+   ],
+   "mode_family": "modulating",
+   "tonic_pc": 4,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 2,
+   "seed": 22921993
+  },
+  {
+   "track_id": "s6-0337",
+   "file": "s6-0337.wav",
+   "sha256": "ae69a3d0c8e7a5b0d55a38fea062e282e3766c7d67aab4a50f28e6c0f2332c5c",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "F minor"
+   ],
+   "mode_family": "modulating",
+   "tonic_pc": 5,
+   "mode": "minor",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 2,
+   "seed": 22929912
+  },
+  {
+   "track_id": "s6-0338",
+   "file": "s6-0338.wav",
+   "sha256": "4caede886e9b0b375364f417675b50a396454686d2f2614c1c6aada4dcdf2c72",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "F# major"
+   ],
+   "mode_family": "modulating",
+   "tonic_pc": 6,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 2,
+   "seed": 22937831
+  },
+  {
+   "track_id": "s6-0339",
+   "file": "s6-0339.wav",
+   "sha256": "65859a56c977eb5fe67a0367ffc549de8ad325a8a1d2082047fb23e0f81526c5",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "G minor"
+   ],
+   "mode_family": "modulating",
+   "tonic_pc": 7,
+   "mode": "minor",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 2,
+   "seed": 22945750
+  },
+  {
+   "track_id": "s6-0340",
+   "file": "s6-0340.wav",
+   "sha256": "973dc5797eeef49cf6f85f8c74932c20efeddc4b8f1c2df45d7d48600df9b0b8",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "G# major"
+   ],
+   "mode_family": "modulating",
+   "tonic_pc": 8,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 2,
+   "seed": 22953669
+  },
+  {
+   "track_id": "s6-0341",
+   "file": "s6-0341.wav",
+   "sha256": "e8d7bb8d43d4b1de087d4f5763d50e9bf3c0207a1dfdb489d94c6b69610e094e",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "A minor"
+   ],
+   "mode_family": "modulating",
+   "tonic_pc": 9,
+   "mode": "minor",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 2,
+   "seed": 22961588
+  },
+  {
+   "track_id": "s6-0342",
+   "file": "s6-0342.wav",
+   "sha256": "876f9e26e609829c288686de7ac214ef2c99b8981a223402395ae1bffc4dde8f",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "A# major"
+   ],
+   "mode_family": "modulating",
+   "tonic_pc": 10,
+   "mode": "major",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 2,
+   "seed": 22969507
+  },
+  {
+   "track_id": "s6-0343",
+   "file": "s6-0343.wav",
+   "sha256": "23ec9dce9ced28d6762802e1395dc5888573c1118b901703bca3b7c48e36a293",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "B minor"
+   ],
+   "mode_family": "modulating",
+   "tonic_pc": 11,
+   "mode": "minor",
+   "bpm": 128,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 2,
+   "seed": 22977426
+  },
+  {
+   "track_id": "s6-0344",
+   "file": "s6-0344.wav",
+   "sha256": "d8edc2358cb23b1123df8097937e1528fbe5b0ba352dd29f73eac01f470efd23",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "C major",
+    "A minor"
+   ],
+   "mode_family": "ambiguous",
+   "tonic_pc": 0,
+   "mode": "ambiguous_relative",
+   "bpm": 122,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22985345
+  },
+  {
+   "track_id": "s6-0345",
+   "file": "s6-0345.wav",
+   "sha256": "4022337624047e46f1309149adadecce5aff1ae07ccd5247f8e5b0c5f2858afa",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "C# major",
+    "A# minor"
+   ],
+   "mode_family": "ambiguous",
+   "tonic_pc": 1,
+   "mode": "ambiguous_relative",
+   "bpm": 122,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 22993264
+  },
+  {
+   "track_id": "s6-0346",
+   "file": "s6-0346.wav",
+   "sha256": "aa184d14769f608e0f00d665ecd23b9d943541e57acee35c1ccd646637ec2626",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "D major",
+    "B minor"
+   ],
+   "mode_family": "ambiguous",
+   "tonic_pc": 2,
+   "mode": "ambiguous_relative",
+   "bpm": 122,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 23001183
+  },
+  {
+   "track_id": "s6-0347",
+   "file": "s6-0347.wav",
+   "sha256": "1dd6ea58bb3851c8c13eb23fb6645921ec9cf995f2de2157f947d3380c925ee1",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "D# major",
+    "C minor"
+   ],
+   "mode_family": "ambiguous",
+   "tonic_pc": 3,
+   "mode": "ambiguous_relative",
+   "bpm": 122,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 23009102
+  },
+  {
+   "track_id": "s6-0348",
+   "file": "s6-0348.wav",
+   "sha256": "af0af5c4641bc6c85bcb5e0b8c56cead39db73cdf78505ef88eb44446ee42539",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "E major",
+    "C# minor"
+   ],
+   "mode_family": "ambiguous",
+   "tonic_pc": 4,
+   "mode": "ambiguous_relative",
+   "bpm": 122,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 23017021
+  },
+  {
+   "track_id": "s6-0349",
+   "file": "s6-0349.wav",
+   "sha256": "739610fed3a62441b71bc3283f241e4aff0ae23fbf68965d1fdfd2b576708ff2",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "F major",
+    "D minor"
+   ],
+   "mode_family": "ambiguous",
+   "tonic_pc": 5,
+   "mode": "ambiguous_relative",
+   "bpm": 122,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 23024940
+  },
+  {
+   "track_id": "s6-0350",
+   "file": "s6-0350.wav",
+   "sha256": "41426856f2742626c316238d074e2e8111c6115629fbb7fd47501eb98dba66ab",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "F# major",
+    "D# minor"
+   ],
+   "mode_family": "ambiguous",
+   "tonic_pc": 6,
+   "mode": "ambiguous_relative",
+   "bpm": 122,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 23032859
+  },
+  {
+   "track_id": "s6-0351",
+   "file": "s6-0351.wav",
+   "sha256": "bfeabfcdcd3f53d987ac3cc7eb3dbba20d884dfb199ebd86cc789838f288fefd",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "G major",
+    "E minor"
+   ],
+   "mode_family": "ambiguous",
+   "tonic_pc": 7,
+   "mode": "ambiguous_relative",
+   "bpm": 122,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 23040778
+  },
+  {
+   "track_id": "s6-0352",
+   "file": "s6-0352.wav",
+   "sha256": "67d7eb23770558376bda0008723769e5feaea9ae004ffda58a897a32016f0737",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "G# major",
+    "F minor"
+   ],
+   "mode_family": "ambiguous",
+   "tonic_pc": 8,
+   "mode": "ambiguous_relative",
+   "bpm": 122,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 23048697
+  },
+  {
+   "track_id": "s6-0353",
+   "file": "s6-0353.wav",
+   "sha256": "b20e335fe914cb9593db3358e0bfc90b177605f6075814d3ad6daaff2aabe321",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "A major",
+    "F# minor"
+   ],
+   "mode_family": "ambiguous",
+   "tonic_pc": 9,
+   "mode": "ambiguous_relative",
+   "bpm": 122,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 23056616
+  },
+  {
+   "track_id": "s6-0354",
+   "file": "s6-0354.wav",
+   "sha256": "24f022df65679f2e4beb3b0f35c2b0c21d6079d293c3c0d866ca33d1f3ab874b",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "A# major",
+    "G minor"
+   ],
+   "mode_family": "ambiguous",
+   "tonic_pc": 10,
+   "mode": "ambiguous_relative",
+   "bpm": 122,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 23064535
+  },
+  {
+   "track_id": "s6-0355",
+   "file": "s6-0355.wav",
+   "sha256": "91d6f7093274b7dd2a170fe6162431414cd98ceca9c3e7b3dc7876e1931d54b5",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "B major",
+    "G# minor"
+   ],
+   "mode_family": "ambiguous",
+   "tonic_pc": 11,
+   "mode": "ambiguous_relative",
+   "bpm": 122,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 23072454
+  },
+  {
+   "track_id": "s6-0356",
+   "file": "s6-0356.wav",
+   "sha256": "1004b71751beab41f1bad85be3ea7e14d651a88ec0b139ea21a4518159c51c7b",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "C major",
+    "A minor"
+   ],
+   "mode_family": "ambiguous",
+   "tonic_pc": 0,
+   "mode": "ambiguous_relative",
+   "bpm": 122,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 23080373
+  },
+  {
+   "track_id": "s6-0357",
+   "file": "s6-0357.wav",
+   "sha256": "d0911f44a21afb90bfdc7872bff96e01a5e8a748a8eacdf33d1fc94b1d98d239",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "C# major",
+    "A# minor"
+   ],
+   "mode_family": "ambiguous",
+   "tonic_pc": 1,
+   "mode": "ambiguous_relative",
+   "bpm": 122,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 23088292
+  },
+  {
+   "track_id": "s6-0358",
+   "file": "s6-0358.wav",
+   "sha256": "8873cd543089ded1490b4adf3ce493919f155bb0e651405339e8575b5f51dd51",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "D major",
+    "B minor"
+   ],
+   "mode_family": "ambiguous",
+   "tonic_pc": 2,
+   "mode": "ambiguous_relative",
+   "bpm": 122,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 23096211
+  },
+  {
+   "track_id": "s6-0359",
+   "file": "s6-0359.wav",
+   "sha256": "c0ede375410b38d96dc45b294a33f12684afcec0021c5c7c762f755365ea92dc",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "D# major",
+    "C minor"
+   ],
+   "mode_family": "ambiguous",
+   "tonic_pc": 3,
+   "mode": "ambiguous_relative",
+   "bpm": 122,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 23104130
+  },
+  {
+   "track_id": "s6-0360",
+   "file": "s6-0360.wav",
+   "sha256": "4b5cbbe25f899cfd5cd1e0ba9f9f61e0a5e41afc278b2ed5b2780bfbfad44da8",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "E major",
+    "C# minor"
+   ],
+   "mode_family": "ambiguous",
+   "tonic_pc": 4,
+   "mode": "ambiguous_relative",
+   "bpm": 122,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 23112049
+  },
+  {
+   "track_id": "s6-0361",
+   "file": "s6-0361.wav",
+   "sha256": "f6331b2bfd41c87b1049b75d25b10f955a5235cf8a72424df252e9a1a5eae1de",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "F major",
+    "D minor"
+   ],
+   "mode_family": "ambiguous",
+   "tonic_pc": 5,
+   "mode": "ambiguous_relative",
+   "bpm": 122,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 23119968
+  },
+  {
+   "track_id": "s6-0362",
+   "file": "s6-0362.wav",
+   "sha256": "db99fefbedab78c0c40d5ef8589635c04085c03dbb2a011e0d07d1f024dd54cd",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "F# major",
+    "D# minor"
+   ],
+   "mode_family": "ambiguous",
+   "tonic_pc": 6,
+   "mode": "ambiguous_relative",
+   "bpm": 122,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 23127887
+  },
+  {
+   "track_id": "s6-0363",
+   "file": "s6-0363.wav",
+   "sha256": "3c15211b4612b0bdd6057e6dec95f68e236ec379dd30525d7be29476202bd634",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "G major",
+    "E minor"
+   ],
+   "mode_family": "ambiguous",
+   "tonic_pc": 7,
+   "mode": "ambiguous_relative",
+   "bpm": 122,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 23135806
+  },
+  {
+   "track_id": "s6-0364",
+   "file": "s6-0364.wav",
+   "sha256": "293839c5540eae76bdf4e29ac519ba10234b44d2e9883abe57e0ff44d7565db6",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "G# major",
+    "F minor"
+   ],
+   "mode_family": "ambiguous",
+   "tonic_pc": 8,
+   "mode": "ambiguous_relative",
+   "bpm": 122,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 23143725
+  },
+  {
+   "track_id": "s6-0365",
+   "file": "s6-0365.wav",
+   "sha256": "a9732a8888e23579d19ee5e81f45764795ffdde918d35bfdefe205a8ba06c069",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "A major",
+    "F# minor"
+   ],
+   "mode_family": "ambiguous",
+   "tonic_pc": 9,
+   "mode": "ambiguous_relative",
+   "bpm": 122,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 23151644
+  },
+  {
+   "track_id": "s6-0366",
+   "file": "s6-0366.wav",
+   "sha256": "ac4ed1388e281c3d907124cfd99e1c548de7a9f7c5bb1392b2056dd704d89ef2",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "A# major",
+    "G minor"
+   ],
+   "mode_family": "ambiguous",
+   "tonic_pc": 10,
+   "mode": "ambiguous_relative",
+   "bpm": 122,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 23159563
+  },
+  {
+   "track_id": "s6-0367",
+   "file": "s6-0367.wav",
+   "sha256": "8c5826ce002dff435a677a3e82791c896ba5a67e13494e6ff3fb476e938998dc",
+   "cell": "edm",
+   "genre": "edm",
+   "gt_keys": [
+    "B major",
+    "G# minor"
+   ],
+   "mode_family": "ambiguous",
+   "tonic_pc": 11,
+   "mode": "ambiguous_relative",
+   "bpm": 122,
+   "detune_cents": 0.0,
+   "bass_gain": 1.0,
+   "sparse": false,
+   "swing": 0.0,
+   "modulate_semitones": 0,
+   "seed": 23167482
+  }
+ ]
+}

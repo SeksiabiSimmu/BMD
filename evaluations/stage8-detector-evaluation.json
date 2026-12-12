@@ -1,0 +1,7 @@
+{
+ "status": "pending_human_annotations",
+ "human_labelled_tracks": 0,
+ "detector_evaluation": "pending_human_annotations",
+ "commercial_tier_reference": "Stage 7 dev-partition baseline (SHIP 25.2% exact vs keys_txt / 20.4% vs store_meta; BPM 62.8% primary vs store tempo) — commercial GT, not human GT.",
+ "confirmation_partition": "locked; never evaluated in Stage 8"
+}

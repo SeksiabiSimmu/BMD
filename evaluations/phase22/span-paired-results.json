@@ -1,0 +1,6007 @@
+{
+ "generated_by": "scripts/phase22_span_paired.py",
+ "note": "Paired span dataset for FUTURE accuracy scoring. Human fields null = pending, never inferred from store metadata or detector output.",
+ "n_tracks": 200,
+ "rows": [
+  {
+   "track_id": "103857",
+   "genre": "Breaks",
+   "audio_sha256": "094638d7e5ac381dfb6b744ea305a56217b3140f3d6c3b6ae0aba2451679ab10",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": null,
+    "key": "E",
+    "confidence": 0.0,
+    "e1_applied": false,
+    "ambiguity": "insufficient-evidence"
+   },
+   "corrected": {
+    "bpm": null,
+    "key": "E",
+    "confidence": 0.0,
+    "e1_applied": false,
+    "ambiguity": "insufficient-evidence"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "997069",
+   "genre": "Breaks",
+   "audio_sha256": "4764a78ac153f8e8960af290344bb373bce99f827c7fc486a2a54475a7c96c03",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 130,
+    "key": "F",
+    "confidence": 0.895,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "corrected": {
+    "bpm": 130,
+    "key": "C",
+    "confidence": 0.8818,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "6235742",
+   "genre": "Breaks",
+   "audio_sha256": "be7b4439fa0fd2a04dffc9a5fe041cf9e343f4e7f8573e65d5b896a69c546d3c",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 280,
+    "key": null,
+    "confidence": 0.4749,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 140,
+    "key": null,
+    "confidence": 0.2936,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "4299047",
+   "genre": "Deep House",
+   "audio_sha256": "35cb0f885310aec2399bde992c32ba503f8bee63a484bc8ffb798a51717dfd02",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 125,
+    "key": "Gm",
+    "confidence": 0.8975,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 125,
+    "key": "Gm",
+    "confidence": 0.8565,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "868240",
+   "genre": "Deep House",
+   "audio_sha256": "773dbba9f98cec95e1c41241db72438430e2f0582f9330553912256e6709b266",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 115,
+    "key": "A",
+    "confidence": 0.9253,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 115,
+    "key": "A",
+    "confidence": 0.9352,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "2047805",
+   "genre": "Drum & Bass",
+   "audio_sha256": "8bb2bebd1b25aad0306b5a737efd53d1424ef966a0f0f1c221b1f73bc26fcf19",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 89,
+    "key": "B",
+    "confidence": 0.8313,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 89,
+    "key": "B",
+    "confidence": 0.8053,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "3139360",
+   "genre": "Drum & Bass",
+   "audio_sha256": "bf2b3eaf85e593e659a638ea938a1e9f6bcbdd8008b2bf7299492f253279a859",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 172,
+    "key": "Cm",
+    "confidence": 0.5158,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 172,
+    "key": "Cm",
+    "confidence": 0.8667,
+    "e1_applied": false,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "5622199",
+   "genre": "Drum & Bass",
+   "audio_sha256": "b8d62e24e6c9fe7eb7fd242b1d615bb249154743676b6471e411e49e7480b77d",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 130,
+    "key": null,
+    "confidence": 0.8038,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 109,
+    "key": "Dm",
+    "confidence": 0.8198,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "4510650",
+   "genre": "Dubstep",
+   "audio_sha256": "a6f5a6dfc24a698898495b0ee2d0ee5f4f80d6bc059d026aad5d61c50ffe734f",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 146,
+    "key": null,
+    "confidence": 0.4563,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 146,
+    "key": "D#m",
+    "confidence": 0.626,
+    "e1_applied": false,
+    "ambiguity": "subdivision"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "4805277",
+   "genre": "Dubstep",
+   "audio_sha256": "697f74c0d510a7cfe1d350a38fd7e13bb140c63b37c703944826372d18d388e9",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 140,
+    "key": "B",
+    "confidence": 0.596,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 140,
+    "key": "B",
+    "confidence": 0.6168,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "5330075",
+   "genre": "Dubstep",
+   "audio_sha256": "323dd068bc44a0f1acd4a9cc3a42a19e152dea4f67281c5b90dc6358daf13458",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 140,
+    "key": "Fm",
+    "confidence": 0.8156,
+    "e1_applied": false,
+    "ambiguity": "half-time"
+   },
+   "corrected": {
+    "bpm": 70,
+    "key": "Fm",
+    "confidence": 0.6942,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "691843",
+   "genre": "Electro House",
+   "audio_sha256": "9a7d280845bfeaefb4b990893965f41677b971d767ebb076453adb2da201fc17",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 128,
+    "key": "C#m",
+    "confidence": 0.2696,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 128,
+    "key": "C#",
+    "confidence": 0.7538,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "700076",
+   "genre": "Electro House",
+   "audio_sha256": "d4722f1cb5bc73f0b985b0d98e3c4071eacfc9a6a71a92c3ef8774a249b487d3",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 128,
+    "key": "A#",
+    "confidence": 0.4638,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 128,
+    "key": "A#m",
+    "confidence": 0.6174,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "297129",
+   "genre": "Electronica / Downtempo",
+   "audio_sha256": "3325adc45ecf9e8ffff7531137b7744805c3f469037e0b9adb5024333752e94b",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 184,
+    "key": null,
+    "confidence": 0.4342,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 92,
+    "key": "D",
+    "confidence": 0.5637,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "299298",
+   "genre": "Electronica / Downtempo",
+   "audio_sha256": "3d5a8c598ba8c3bb42abe5ef3c8596af333d831f6276ebad39aad633f6b43fc1",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 272,
+    "key": null,
+    "confidence": 0.9076,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "corrected": {
+    "bpm": 272,
+    "key": "Dm",
+    "confidence": 0.9013,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "3948315",
+   "genre": "Electronica / Downtempo",
+   "audio_sha256": "ab3f953879d6d241c46fda3e792f48c0a325a8ebccbcae7a080948b132e72098",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 264,
+    "key": null,
+    "confidence": 0.8611,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "corrected": {
+    "bpm": 132,
+    "key": "C#",
+    "confidence": 0.8403,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "297608",
+   "genre": "Funky / Groove / Jackin' House",
+   "audio_sha256": "a58f7db1f5e410dfe0f980d75f3bcae0fd79c81c2683b86cdca62c1c9e333178",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 128,
+    "key": null,
+    "confidence": 0.8384,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "corrected": {
+    "bpm": 129,
+    "key": null,
+    "confidence": 0.451,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "299453",
+   "genre": "Funky / Groove / Jackin' House",
+   "audio_sha256": "b8fd9ea80a5ae093b0e3fb5c957b4d9269fcd1c484cf485dbb2da34ce20efdd6",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 129,
+    "key": null,
+    "confidence": 0.7146,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 129,
+    "key": null,
+    "confidence": 0.7698,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "410637",
+   "genre": "Hard Dance",
+   "audio_sha256": "bdbfd2877b175d774e231616a25058b37d460eac6290925c32a12ef6a51fd1a6",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 144,
+    "key": "G#",
+    "confidence": 0.8999,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 144,
+    "key": "Fm",
+    "confidence": 0.7127,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "4887623",
+   "genre": "Hard Dance",
+   "audio_sha256": "d902178a95ce412a2a6274b7616165c35f00666c1628e6065c07e87e1f0b91eb",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 140,
+    "key": "F#m",
+    "confidence": 0.9229,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 140,
+    "key": "E",
+    "confidence": 0.9022,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "5060362",
+   "genre": "Hard Dance",
+   "audio_sha256": "b39b873c09b5f8c8dcf52bfb932f239e7756112c5813ceeb344ccc2c06c62948",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 150,
+    "key": "G",
+    "confidence": 0.3477,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 150,
+    "key": "E",
+    "confidence": 0.3179,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "4164104",
+   "genre": "Hip-Hop / R&B",
+   "audio_sha256": "e17f6ae7d98a3c93e764c46905e494019f068f083f78f3617bba60879df26564",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 99,
+    "key": null,
+    "confidence": 0.7954,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 99,
+    "key": "Fm",
+    "confidence": 0.5751,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "4906181",
+   "genre": "Hip-Hop / R&B",
+   "audio_sha256": "a0f7c78b227660d4bf56808b904b6ba0d297bdc85c54e9c8a97a9dc0875f2f26",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 180,
+    "key": null,
+    "confidence": 0.4401,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 180,
+    "key": null,
+    "confidence": 0.5745,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "489613",
+   "genre": "Hip-Hop / R&B",
+   "audio_sha256": "8306312f62e221ec3466be172af176837c006ee6e6afa97c0ec7adcdca96c24a",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 106,
+    "key": null,
+    "confidence": 0.507,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 106,
+    "key": "Cm",
+    "confidence": 0.5006,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "30278",
+   "genre": "House",
+   "audio_sha256": "b76572cfe7e6e3e02bee977bc9097b060848c1238b9abee3a854ea09e66c32b4",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 79,
+    "key": "Bm",
+    "confidence": 0.6108,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 79,
+    "key": "Bm",
+    "confidence": 0.3299,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "190288",
+   "genre": "House",
+   "audio_sha256": "efb65ef712ab280d944b2a050f00db28215fdbf5b19021ea8ec3a1b97d6b3caa",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 125,
+    "key": "C#",
+    "confidence": 0.8766,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 125,
+    "key": null,
+    "confidence": 0.7003,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "3857465",
+   "genre": "Minimal / Deep Tech",
+   "audio_sha256": "de3ce1793743173eabb473b11903d6a2646167c38fa34dd418fda50b6fb61c91",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 128,
+    "key": null,
+    "confidence": 0.809,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 256,
+    "key": "D#m",
+    "confidence": 0.4861,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1896153",
+   "genre": "Minimal / Deep Tech",
+   "audio_sha256": "9a5148e128afc03a8ea06b10a24072015ab49da4f3562686251b9af3855ed57d",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 256,
+    "key": "Cm",
+    "confidence": 0.5019,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 128,
+    "key": "Cm",
+    "confidence": 0.374,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "297280",
+   "genre": "Minimal / Deep Tech",
+   "audio_sha256": "fea0df9aedd927afcf00b4054b2211bfb1a81f07ef6270391ef25b62e4a2a498",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 125,
+    "key": null,
+    "confidence": 0.7274,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 187,
+    "key": "A",
+    "confidence": 0.6067,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "299832",
+   "genre": "Progressive House",
+   "audio_sha256": "eb357fd8e8ca2e0d18a7a6a1ee8dd1ec2751d9fb6c8d116fa9f9ffcddc0f1e1b",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 120,
+    "key": "C#",
+    "confidence": 0.8733,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 120,
+    "key": "C#",
+    "confidence": 0.8958,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "4793409",
+   "genre": "Progressive House",
+   "audio_sha256": "d97873b7c2636891da2ce9b52724477bebadec8423629c07d63ce5542a3f67d4",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 64,
+    "key": "F#",
+    "confidence": 0.2954,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 128,
+    "key": "F#",
+    "confidence": 0.6169,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1857841",
+   "genre": "Psy-Trance",
+   "audio_sha256": "fa2cf8293c2d7198784fe5503c8effe0c3834da97b3bc37730bc07a414be39fb",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 145,
+    "key": null,
+    "confidence": 0.5156,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 145,
+    "key": null,
+    "confidence": 0.8424,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "471711",
+   "genre": "Psy-Trance",
+   "audio_sha256": "fdc08a86e27c2e40664aea8e039084ed47332c8001b7e947bf7e4526af572d27",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 145,
+    "key": "Gm",
+    "confidence": 0.5696,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 145,
+    "key": "Gm",
+    "confidence": 0.6631,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "3023456",
+   "genre": "Psy-Trance",
+   "audio_sha256": "32e9cb8bb621208578c3ba8a6d578c0155e6ee893741f20946c0b80733467316",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 185,
+    "key": "G",
+    "confidence": 0.9081,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "corrected": {
+    "bpm": 185,
+    "key": null,
+    "confidence": 0.9263,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "3303218",
+   "genre": "Tech House",
+   "audio_sha256": "322df826a39c2f556a0b26e254d13bd29942304ffd37a1a14008fab371814296",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 123,
+    "key": "C#",
+    "confidence": 0.853,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 123,
+    "key": "C#",
+    "confidence": 0.8867,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "909102",
+   "genre": "Tech House",
+   "audio_sha256": "089f23353514940a4ebc097538e93a53ce182fd252cc45e641fbec78ff8f07ba",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 120,
+    "key": "G#",
+    "confidence": 0.7884,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 120,
+    "key": "G#",
+    "confidence": 0.6492,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1435514",
+   "genre": "Tech House",
+   "audio_sha256": "69753bee3c297ff5753ea2acc69b05bdac37c413d49261aa57584148e3d20e9d",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 248,
+    "key": "D#",
+    "confidence": 0.9409,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "corrected": {
+    "bpm": 248,
+    "key": "D#",
+    "confidence": 0.4901,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "299063",
+   "genre": "Techno",
+   "audio_sha256": "b1ce75a8fee604d5a93ebfd8707709f69b8f57909f277ac8bf7ba7de25a89c25",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 128,
+    "key": "G#m",
+    "confidence": 0.9048,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 128,
+    "key": "G#m",
+    "confidence": 0.8935,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "299968",
+   "genre": "Techno",
+   "audio_sha256": "80db926d0deecc156c92ffa08685692bab823df636abaf2c8372cec21645f766",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 80,
+    "key": "Bm",
+    "confidence": 0.1767,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 80,
+    "key": null,
+    "confidence": 0.202,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "297541",
+   "genre": "Techno",
+   "audio_sha256": "38b92c66277ddd29fe6bb723991dae529af8bd085857864b3d558f92e13e24b3",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 124,
+    "key": "D",
+    "confidence": 0.702,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 124,
+    "key": null,
+    "confidence": 0.7162,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "37779",
+   "genre": "Trance",
+   "audio_sha256": "7cf286b37f1151ad0012abaafdcc8c15eb1f946243e46a2b330b0d1890dae91b",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 138,
+    "key": "A#m",
+    "confidence": 0.9226,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 138,
+    "key": "A#m",
+    "confidence": 0.9122,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "297161",
+   "genre": "Trance",
+   "audio_sha256": "d17202bcb53d95bf45ce82af34c402b432b32952f7da1b00e3d896d35cb30de1",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 130,
+    "key": "G",
+    "confidence": 0.91,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 130,
+    "key": "G",
+    "confidence": 0.8064,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "2664585",
+   "genre": "Breaks",
+   "audio_sha256": "a60b73ecc5e4a0d5dac002d322d62a069fb6c53ef23663959f1913d1066d8f84",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 97,
+    "key": "G",
+    "confidence": 0.8183,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 98,
+    "key": "G",
+    "confidence": 0.8173,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "4907717",
+   "genre": "Breaks",
+   "audio_sha256": "6dab6209dc7593ea2a0303035ba097321b6d3c05597091085fc65a156080eecd",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 60,
+    "key": "Bm",
+    "confidence": 0.1466,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 240,
+    "key": null,
+    "confidence": 0.5811,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "108844",
+   "genre": "Breaks",
+   "audio_sha256": "a0864cee09a35b3da3dcf723a80145d5c64f7574a45a89bc1819166ab96556ee",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 270,
+    "key": "F",
+    "confidence": 0.8859,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "corrected": {
+    "bpm": 135,
+    "key": "Gm",
+    "confidence": 0.8799,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "3783446",
+   "genre": "Deep House",
+   "audio_sha256": "980ac4223616156c2999383ab6dcb58c64d703ddac086b0334ad105fc7e57ab4",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 130,
+    "key": null,
+    "confidence": 0.8435,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 130,
+    "key": "C#",
+    "confidence": 0.6954,
+    "e1_applied": false,
+    "ambiguity": "subdivision"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1681314",
+   "genre": "Deep House",
+   "audio_sha256": "cd68d486eed9c01474f09bbd471fc3e7026e240d1f14ee75a082bcb4b2c5f082",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 124,
+    "key": null,
+    "confidence": 0.271,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 124,
+    "key": null,
+    "confidence": 0.303,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1868905",
+   "genre": "Drum & Bass",
+   "audio_sha256": "e9fc6b05777413d715fc9cbe9a92a40072c089b2c97c2fc8dcceb0f2433d7db2",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 65,
+    "key": "Cm",
+    "confidence": 0.6342,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 131,
+    "key": null,
+    "confidence": 0.7606,
+    "e1_applied": false,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "4944953",
+   "genre": "Drum & Bass",
+   "audio_sha256": "9749e62824f460db66b1fdf5fdb198be0a77b68a0eab315f0b6bb20880e4f58f",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 175,
+    "key": "G",
+    "confidence": 0.8851,
+    "e1_applied": false,
+    "ambiguity": "half-time"
+   },
+   "corrected": {
+    "bpm": 175,
+    "key": "Gm",
+    "confidence": 0.8863,
+    "e1_applied": false,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "3968158",
+   "genre": "Drum & Bass",
+   "audio_sha256": "d060ed0f785237beca14945d52fb047697170dc457a3707445b24b79a44157e1",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 280,
+    "key": "A",
+    "confidence": 0.7587,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "corrected": {
+    "bpm": 280,
+    "key": "A",
+    "confidence": 0.4791,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1446566",
+   "genre": "Dubstep",
+   "audio_sha256": "d1b125f84113136c466e9c39c04cf72396dd585de5c9f2bf0f81290818ca8dc3",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 140,
+    "key": "Fm",
+    "confidence": 0.3468,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 140,
+    "key": "F",
+    "confidence": 0.5499,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "3766235",
+   "genre": "Dubstep",
+   "audio_sha256": "596821cc82779b3e9f2d46014a5c9a02f82688bc77057b9459605b7727c4a326",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 140,
+    "key": "D#",
+    "confidence": 0.8384,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 140,
+    "key": null,
+    "confidence": 0.8454,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "5124113",
+   "genre": "Dubstep",
+   "audio_sha256": "b5176a09366799fee8222f3a65aa5d039b4147c4a6932735dcdb48623fa9271d",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 165,
+    "key": "F",
+    "confidence": 0.829,
+    "e1_applied": false,
+    "ambiguity": "half-time"
+   },
+   "corrected": {
+    "bpm": 165,
+    "key": null,
+    "confidence": 0.8252,
+    "e1_applied": false,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1795965",
+   "genre": "Electro House",
+   "audio_sha256": "ca754cf6d319b220ce2126f6cb2444a578503c1197415d91a0d19f6a91058283",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 256,
+    "key": null,
+    "confidence": 0.4534,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 128,
+    "key": "C",
+    "confidence": 0.4105,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "255895",
+   "genre": "Electro House",
+   "audio_sha256": "ba2b89b536b0c08fff3b2dda7a7711660b7054086b86a37684d235fe46fd75a8",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 130,
+    "key": "D#m",
+    "confidence": 0.848,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 130,
+    "key": "D#m",
+    "confidence": 0.7474,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "189045",
+   "genre": "Electronica / Downtempo",
+   "audio_sha256": "7220e8024f5d1a450b8e55098c12f4b295c5983897145ec041b07163cfcde741",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 128,
+    "key": null,
+    "confidence": 0.4972,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 128,
+    "key": "D",
+    "confidence": 0.3652,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "299492",
+   "genre": "Electronica / Downtempo",
+   "audio_sha256": "0ebf8a50e9512a3ee2a2819ee7b619d2fd21834b5726436302a826a259b7d557",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 150,
+    "key": "A",
+    "confidence": 0.5485,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 300,
+    "key": "C#m",
+    "confidence": 0.5334,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "3558946",
+   "genre": "Electronica / Downtempo",
+   "audio_sha256": "2b361fc4e01941686f9948e8387d8742043de3557dcb9016b2ce14b31a93a34c",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 52,
+    "key": "Em",
+    "confidence": 0.2294,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 104,
+    "key": "C",
+    "confidence": 0.6823,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "5287841",
+   "genre": "Funky / Groove / Jackin' House",
+   "audio_sha256": "2bf7a890f6779c2bddb5b820f2b6e0fd88a5a3fa033305f760e7c219ab8441fb",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 248,
+    "key": "A#",
+    "confidence": 0.4813,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 248,
+    "key": "A#",
+    "confidence": 0.4986,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "316031",
+   "genre": "Funky / Groove / Jackin' House",
+   "audio_sha256": "e0fa855b866527b024a7b5f81f063823c6ac74fbe2abc04f504c87826aa221f4",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 139,
+    "key": null,
+    "confidence": 0.8705,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 139,
+    "key": null,
+    "confidence": 0.8433,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1342043",
+   "genre": "Hard Dance",
+   "audio_sha256": "bd617260d818b978332c221bb347231335a43fada11f3a860f53ba098b51c52b",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 150,
+    "key": "E",
+    "confidence": 0.9369,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "corrected": {
+    "bpm": 150,
+    "key": "E",
+    "confidence": 0.7623,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1716212",
+   "genre": "Hard Dance",
+   "audio_sha256": "55a679e932088cd4ab3d58aca71d1505f7dfd549ee9c3fd9b91d6c5f002cf978",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 134,
+    "key": "Bm",
+    "confidence": 0.1738,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 134,
+    "key": null,
+    "confidence": 0.6828,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "180779",
+   "genre": "Hard Dance",
+   "audio_sha256": "5c536326feac06fe395ccdc46b2f1f4a4dafe865ec9f2f0429abc65a6530557b",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 134,
+    "key": "A#m",
+    "confidence": 0.9513,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 134,
+    "key": null,
+    "confidence": 0.9536,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "4590691",
+   "genre": "Hip-Hop / R&B",
+   "audio_sha256": "ab2df631ef82bfc090d48d22188cd1fea9bfb25d19fd0c07892ce3275340e9b1",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 268,
+    "key": "C#",
+    "confidence": 0.4533,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 134,
+    "key": "C#",
+    "confidence": 0.3285,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "4855328",
+   "genre": "Hip-Hop / R&B",
+   "audio_sha256": "58a25c3f5035849bd57c255fb657317e63160919d45aeecd056a40551f6ec96d",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 138,
+    "key": null,
+    "confidence": 0.8728,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "corrected": {
+    "bpm": 138,
+    "key": "C#m",
+    "confidence": 0.6339,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "654335",
+   "genre": "Hip-Hop / R&B",
+   "audio_sha256": "5f0fa439c12563e8d177af9ddbbfdf7fe0928043a48f3f3f7fcb7a342f2f8c37",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 66,
+    "key": null,
+    "confidence": 0.0796,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 133,
+    "key": null,
+    "confidence": 0.1768,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "299870",
+   "genre": "House",
+   "audio_sha256": "b7daf8e83d9abcd4bce4c52e3708815872281d0f88d97cd874916795b6432d43",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 256,
+    "key": "D",
+    "confidence": 0.4901,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 128,
+    "key": "D",
+    "confidence": 0.9437,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "299761",
+   "genre": "House",
+   "audio_sha256": "ede19b7358246a92bc94f19ec0d273cbff71cb30c7ebed15c82db82dcfc45c6c",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 124,
+    "key": "Gm",
+    "confidence": 0.9388,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 124,
+    "key": "F",
+    "confidence": 0.9303,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "299995",
+   "genre": "Minimal / Deep Tech",
+   "audio_sha256": "89fca5647da35d8f49aacb3bd53ee79173e7a0e0d5c8ee7c5a229dd055a50a81",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 126,
+    "key": "A",
+    "confidence": 0.3597,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 126,
+    "key": "Am",
+    "confidence": 0.3204,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "3581368",
+   "genre": "Minimal / Deep Tech",
+   "audio_sha256": "bd8a877374095707c0657f97ba4c17bc7e853f997cbb8bf2a435aa5938ff019a",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 122,
+    "key": null,
+    "confidence": 0.7777,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 122,
+    "key": null,
+    "confidence": 0.8051,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "923844",
+   "genre": "Minimal / Deep Tech",
+   "audio_sha256": "43a9c03938692db5a256ec88323ca8543ab2f6f229edc4a24b4105a67b168669",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 127,
+    "key": null,
+    "confidence": 0.8966,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 127,
+    "key": "A",
+    "confidence": 0.5796,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "5359592",
+   "genre": "Progressive House",
+   "audio_sha256": "8a38dfb25fd68ad244fe68418c7001c2e3ec73674f50292286b7f4ad1749ae67",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 128,
+    "key": "A#",
+    "confidence": 0.7088,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 128,
+    "key": "A#",
+    "confidence": 0.3666,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "74680",
+   "genre": "Progressive House",
+   "audio_sha256": "6d738cb5f2a53a2d444dc21dc4b93ee586cf020f505568b66398999de5490fc2",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 130,
+    "key": "Am",
+    "confidence": 0.7618,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 130,
+    "key": null,
+    "confidence": 0.6192,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1474885",
+   "genre": "Psy-Trance",
+   "audio_sha256": "1c282aeb4bc80da1ed8d7f91a43b6724732791269784a16f666df17fdc8f3ee7",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 284,
+    "key": "D",
+    "confidence": 0.4985,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 284,
+    "key": null,
+    "confidence": 0.4893,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "4089252",
+   "genre": "Psy-Trance",
+   "audio_sha256": "d56fa72885c755d83a79c40ac9a3d22ce612f28436777e662a297b62857c4174",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 140,
+    "key": null,
+    "confidence": 0.7789,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 140,
+    "key": null,
+    "confidence": 0.8222,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1541713",
+   "genre": "Psy-Trance",
+   "audio_sha256": "231aca1ac39658cdb730851316693558d10e5607673794c5f35ae98ae032b2a2",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 148,
+    "key": "D#m",
+    "confidence": 0.8561,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 148,
+    "key": "A#",
+    "confidence": 0.5671,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "49721",
+   "genre": "Tech House",
+   "audio_sha256": "f9bdd875bdef75ed7fb67a8891803d2df77f918454c6dab4451e087688b35d73",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 130,
+    "key": "C",
+    "confidence": 0.9395,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 130,
+    "key": "C",
+    "confidence": 0.7581,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "297501",
+   "genre": "Tech House",
+   "audio_sha256": "9e9481dc5c078403dbb3e189374e2538f7d3ff9695ea31c6de5b7671998a3bee",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 123,
+    "key": "Fm",
+    "confidence": 0.8601,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 123,
+    "key": "Fm",
+    "confidence": 0.8047,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1461499",
+   "genre": "Tech House",
+   "audio_sha256": "5d489c50d761bd3265a33f063c95899d324ea5a4e0533624683312972e0975c6",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 126,
+    "key": null,
+    "confidence": 0.7264,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 126,
+    "key": null,
+    "confidence": 0.8401,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "6379893",
+   "genre": "Techno",
+   "audio_sha256": "0e693375049cb259fbdfcc490cee532b431afe68a8262e1a9f3647306295a651",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 128,
+    "key": null,
+    "confidence": 0.9241,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 128,
+    "key": null,
+    "confidence": 0.8066,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1460099",
+   "genre": "Techno",
+   "audio_sha256": "89d887a86d3848a6079a16575dd7419c12e4229c131c0157277c12dde2bebad7",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 140,
+    "key": "D#",
+    "confidence": 0.4986,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 140,
+    "key": "D#",
+    "confidence": 0.4583,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "5841117",
+   "genre": "Techno",
+   "audio_sha256": "096114cc820ab08671b29aaf97cfd1f13ceddc836e76925ef3ac0183c69a45dd",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 126,
+    "key": "F",
+    "confidence": 0.9157,
+    "e1_applied": false,
+    "ambiguity": "half-time"
+   },
+   "corrected": {
+    "bpm": 126,
+    "key": "F",
+    "confidence": 0.9114,
+    "e1_applied": false,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "616415",
+   "genre": "Trance",
+   "audio_sha256": "9dcacc4c9de9cf3285bd6006c1b22923d5d480b408605409de1af79554d8d521",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 128,
+    "key": "A#",
+    "confidence": 0.4319,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 128,
+    "key": "A#",
+    "confidence": 0.4463,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "5554987",
+   "genre": "Trance",
+   "audio_sha256": "66ad239c45ee0a345dcf541703dae237d6c05535b88c384b6b87bff87b8aab7a",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 138,
+    "key": "G#",
+    "confidence": 0.7673,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 138,
+    "key": "G#",
+    "confidence": 0.41,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "6105589",
+   "genre": "Breaks",
+   "audio_sha256": "c6584bc1d9c23a31f35d79247a994e2a293e13ec91a170fd736bfb3e09ed3f6c",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 195,
+    "key": "C#",
+    "confidence": 0.9056,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "corrected": {
+    "bpm": 195,
+    "key": null,
+    "confidence": 0.8951,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "299887",
+   "genre": "Breaks",
+   "audio_sha256": "1e6fc78e150b8dcd3fed2ad08a1479d9f44407652bb5654a95e66ed69e6c9fd9",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 97,
+    "key": "Fm",
+    "confidence": 0.2781,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 195,
+    "key": "Fm",
+    "confidence": 0.47,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "5653983",
+   "genre": "Deep House",
+   "audio_sha256": "72cd224a43327b315527d293901862f7251c6de8d1688e04239471668a1c9553",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 244,
+    "key": "D",
+    "confidence": 0.5114,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 122,
+    "key": "D",
+    "confidence": 0.7861,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "734930",
+   "genre": "Deep House",
+   "audio_sha256": "83fcaf515343576966dbcfc46abb6ba198343fa4691ab70d3b200b15f75b5027",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 119,
+    "key": "Am",
+    "confidence": 0.8163,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 119,
+    "key": "Am",
+    "confidence": 0.8161,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "2090586",
+   "genre": "Drum & Bass",
+   "audio_sha256": "b0f9d747dee0b3deccb52540a25d562a0d6dbdd574befc97adadfacf350faf7b",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 178,
+    "key": null,
+    "confidence": 0.479,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 223,
+    "key": "B",
+    "confidence": 0.5586,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "940966",
+   "genre": "Drum & Bass",
+   "audio_sha256": "79f207fc261d1b9949f6c20285d7112a391e14b4db5572c8d2d4640241b97cc0",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 87,
+    "key": "C#",
+    "confidence": 0.7169,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 86,
+    "key": "C#",
+    "confidence": 0.7495,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "4411864",
+   "genre": "Dubstep",
+   "audio_sha256": "0492c5872ddc48a884b42763ce68e3207ccd07aa39abe26deeb93524dffa7c30",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 140,
+    "key": null,
+    "confidence": 0.3364,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 70,
+    "key": "A#",
+    "confidence": 0.342,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "4741346",
+   "genre": "Dubstep",
+   "audio_sha256": "0de4ec46142a4f9fb194ff563c941b8916f6baa61e1bb5ccf7a6bcb07e6c2001",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 70,
+    "key": "C#",
+    "confidence": 0.8069,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 70,
+    "key": null,
+    "confidence": 0.7821,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "299073",
+   "genre": "Electro House",
+   "audio_sha256": "6ecb6f6c4762faa6a33233ad3b1cb0ef345ab11eba414a0790d6adb548a67b22",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 63,
+    "key": "Em",
+    "confidence": 0.2599,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 127,
+    "key": "E",
+    "confidence": 0.4801,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "3801208",
+   "genre": "Electro House",
+   "audio_sha256": "5d48a1100e324044be3eb69bc4d6fd61f1719d329c9ce39a6bc99bd39981dae1",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 255,
+    "key": "D#m",
+    "confidence": 0.4874,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 128,
+    "key": "D#m",
+    "confidence": 0.3753,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "4222236",
+   "genre": "Electronica / Downtempo",
+   "audio_sha256": "2a1ba3f70940f4cd5e3738de8da4ab9dd64386a9d81bdbaac310f6dc8ec401af",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 148,
+    "key": "F",
+    "confidence": 0.7991,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 148,
+    "key": "Dm",
+    "confidence": 0.8462,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "297188",
+   "genre": "Electronica / Downtempo",
+   "audio_sha256": "254c272186f5d0a5a0a6c4bcf183df9daa672865931459df0c590e44ddf8fc15",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": null,
+    "key": "E",
+    "confidence": 0.0,
+    "e1_applied": false,
+    "ambiguity": "insufficient-evidence"
+   },
+   "corrected": {
+    "bpm": null,
+    "key": "E",
+    "confidence": 0.0,
+    "e1_applied": false,
+    "ambiguity": "insufficient-evidence"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "3727019",
+   "genre": "Electronica / Downtempo",
+   "audio_sha256": "01227d7cb06bf6c1a352710f41e447df41f41490502d03a93979952d5615b984",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 261,
+    "key": "G",
+    "confidence": 0.3873,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 130,
+    "key": null,
+    "confidence": 0.5599,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "299454",
+   "genre": "Funky / Groove / Jackin' House",
+   "audio_sha256": "f015902698c13ccc3740812e5a61730d403ee6e5920a164ce62c6840e21d33c2",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 65,
+    "key": "C",
+    "confidence": 0.4771,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 194,
+    "key": "C",
+    "confidence": 0.4517,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1622037",
+   "genre": "Hard Dance",
+   "audio_sha256": "c63b5097310694a31fb453d790b39f3f04fda1ab5c08d6c9908b1c9b432f9bcc",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 147,
+    "key": "Am",
+    "confidence": 0.9169,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 147,
+    "key": "Am",
+    "confidence": 0.8776,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "298015",
+   "genre": "Hard Dance",
+   "audio_sha256": "f087fd0237ca24918d1c81827886b190ffe6bb3f866f2fcb53ac2558ddf546d9",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 280,
+    "key": "A",
+    "confidence": 0.5051,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 140,
+    "key": "G#m",
+    "confidence": 0.6823,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "3520807",
+   "genre": "Hip-Hop / R&B",
+   "audio_sha256": "50686d1af88bd068974831e1190a65a8e835b2f119af109612d40948554fa861",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 94,
+    "key": "Gm",
+    "confidence": 0.3449,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 94,
+    "key": null,
+    "confidence": 0.4557,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1362355",
+   "genre": "Hip-Hop / R&B",
+   "audio_sha256": "87ec139a7ba64bffb30f5757fe3b98a9c46ce5c9b632e22395973d2c7df8008d",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 178,
+    "key": "F#m",
+    "confidence": 0.4424,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 178,
+    "key": "F#m",
+    "confidence": 0.6538,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "5123514",
+   "genre": "House",
+   "audio_sha256": "a88aadcf51741f166a97d0eddf73747caeda40389e9c25d585acc7725c6a1346",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 120,
+    "key": null,
+    "confidence": 0.332,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 120,
+    "key": "Cm",
+    "confidence": 0.1628,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "297319",
+   "genre": "House",
+   "audio_sha256": "42f091fd17b4e5a6a76d9136fcd8dddab0f5bf8493f80cbab83f130dae4de48d",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 124,
+    "key": null,
+    "confidence": 0.9382,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 124,
+    "key": "Em",
+    "confidence": 0.9038,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "299862",
+   "genre": "Minimal / Deep Tech",
+   "audio_sha256": "85d5b48a2e9213ba2752b70ada1678d248a40420dc0be931c7fe03be2a8ee5a7",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 126,
+    "key": "C",
+    "confidence": 0.7774,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 126,
+    "key": null,
+    "confidence": 0.8447,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "33583",
+   "genre": "Minimal / Deep Tech",
+   "audio_sha256": "bb8c73c262e48c98d17d791fd84f5d34c0766a22681908f313c5e4f631d7fd0c",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 124,
+    "key": null,
+    "confidence": 0.4942,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 124,
+    "key": "Em",
+    "confidence": 0.3159,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "299890",
+   "genre": "Minimal / Deep Tech",
+   "audio_sha256": "3a49d0262fa3a214c3670f61c058839e5479bed9d59b4145dce8d030d01e20cb",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 128,
+    "key": null,
+    "confidence": 0.7376,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 128,
+    "key": null,
+    "confidence": 0.6971,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "299834",
+   "genre": "Progressive House",
+   "audio_sha256": "6b66d3319a804cd38187db9272495b9913fca094589f596e7381dab469c9b0c0",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 254,
+    "key": "C#",
+    "confidence": 0.9211,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "corrected": {
+    "bpm": 127,
+    "key": "C#",
+    "confidence": 0.7772,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "335862",
+   "genre": "Progressive House",
+   "audio_sha256": "9430999586d99338e38938d8010f9f64238a4ad21d142ea4f275c5f0a82330fa",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 129,
+    "key": null,
+    "confidence": 0.9031,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 129,
+    "key": null,
+    "confidence": 0.9325,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "4376323",
+   "genre": "Psy-Trance",
+   "audio_sha256": "57ec8484f23cf9d052a53346c47cba98d23fa623441ad20c6e5606bcde72940c",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 145,
+    "key": "Fm",
+    "confidence": 0.4348,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 145,
+    "key": "Fm",
+    "confidence": 0.7332,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "3098555",
+   "genre": "Psy-Trance",
+   "audio_sha256": "dac9f0fb9fe0a3981bf3853d0a19cb02a18827a9d2866f0c7e381962090dcb42",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 145,
+    "key": "Gm",
+    "confidence": 0.6379,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 145,
+    "key": "Gm",
+    "confidence": 0.6331,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "297071",
+   "genre": "Tech House",
+   "audio_sha256": "24c0214106d80d6a27132a9768e0efec3824f3046b7c28375ba9368f52fb955e",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 128,
+    "key": "G#",
+    "confidence": 0.8292,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 128,
+    "key": "G#",
+    "confidence": 0.7882,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "4767556",
+   "genre": "Tech House",
+   "audio_sha256": "bfac68f4ab7fc99cac625dfadc2a132cd8ea067efa11630b1e18fa968ffe1970",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 126,
+    "key": null,
+    "confidence": 0.9009,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 126,
+    "key": null,
+    "confidence": 0.8263,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "297658",
+   "genre": "Techno",
+   "audio_sha256": "62c3d08d793d72e28e4463533a8aa98fb4816836c8ae41957888456db1d7d45b",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 126,
+    "key": null,
+    "confidence": 0.9163,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 126,
+    "key": "F",
+    "confidence": 0.8432,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "5495991",
+   "genre": "Techno",
+   "audio_sha256": "f39a34b51410549978e47c2e662c09e077f20fe1373c26ce83e3ab42affdeae3",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 128,
+    "key": "A#",
+    "confidence": 0.8276,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 128,
+    "key": null,
+    "confidence": 0.8248,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "298984",
+   "genre": "Trance",
+   "audio_sha256": "57955ae3a78b6f9797a830f7cd1387de02b4aef5ab7b2dcf82e4ed6d6dd58430",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 140,
+    "key": null,
+    "confidence": 0.9305,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 140,
+    "key": "D#",
+    "confidence": 0.7036,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "297604",
+   "genre": "Trance",
+   "audio_sha256": "9f8ace9031e8c3e79b22f2ead33d1caee7301a5b882336db4429a27e3bccbb9a",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 272,
+    "key": "Am",
+    "confidence": 0.495,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 272,
+    "key": "A",
+    "confidence": 0.928,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "144851",
+   "genre": "Breaks",
+   "audio_sha256": "31a32d799db2411f0a0b847b4849bdb8ea495c94e66956b72292861e9956253c",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 268,
+    "key": "B",
+    "confidence": 0.8852,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "corrected": {
+    "bpm": 268,
+    "key": "B",
+    "confidence": 0.6619,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "5903646",
+   "genre": "Breaks",
+   "audio_sha256": "9dabd23ac63526614683c6ed75a25fc975611cec3ebeb503fa21123569622516",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 68,
+    "key": "Am",
+    "confidence": 0.3714,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 170,
+    "key": "F",
+    "confidence": 0.6129,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "5831818",
+   "genre": "Deep House",
+   "audio_sha256": "195a2e95c476ad403731b2234001d24546dec6a8e285d368c3557d20c3788401",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 116,
+    "key": "Fm",
+    "confidence": 0.9026,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "corrected": {
+    "bpm": 116,
+    "key": "A#m",
+    "confidence": 0.6092,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "3905287",
+   "genre": "Deep House",
+   "audio_sha256": "7c63420638f9e94a519e435c64729926c3033225e1a44771b4df0cb6e61b0a43",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 125,
+    "key": "Cm",
+    "confidence": 0.4743,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 125,
+    "key": "Cm",
+    "confidence": 0.7755,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "203541",
+   "genre": "Drum & Bass",
+   "audio_sha256": "eb57ccabde7d2f1fb372756aea543bd88133bb6bb49c2ebb3f6f519f03f9558f",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 86,
+    "key": "C#",
+    "confidence": 0.6116,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 86,
+    "key": "C#",
+    "confidence": 0.4443,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "3527620",
+   "genre": "Drum & Bass",
+   "audio_sha256": "08013de7ccff324aa7f5185a058a59740eb86aacb3a5f42de2fc2361fd85cfa0",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": null,
+    "key": "Gm",
+    "confidence": 0.0,
+    "e1_applied": false,
+    "ambiguity": "insufficient-evidence"
+   },
+   "corrected": {
+    "bpm": 113,
+    "key": "Gm",
+    "confidence": 0.2918,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "987207",
+   "genre": "Dubstep",
+   "audio_sha256": "ef760d091e63219e98c4c8b4d4bba1fc37076bf632df4cc6180d321027419c50",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 136,
+    "key": "Fm",
+    "confidence": 0.2187,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 136,
+    "key": "Fm",
+    "confidence": 0.2425,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "687544",
+   "genre": "Dubstep",
+   "audio_sha256": "5e114b22fd8f662b87580f9adcdca9f11196f1e7f952484edca4154fbea50564",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 202,
+    "key": null,
+    "confidence": 0.4399,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 101,
+    "key": "G#m",
+    "confidence": 0.215,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "4943671",
+   "genre": "Electro House",
+   "audio_sha256": "398c6a72d276acb2fabe65d59142f0393ba298638134f5d14275332e730795d6",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 64,
+    "key": null,
+    "confidence": 0.4122,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 64,
+    "key": null,
+    "confidence": 0.3265,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "5955816",
+   "genre": "Electro House",
+   "audio_sha256": "9061984473d890b93fdbfe14cfd7cb55536f01b2a1b3ffaf88a6e98a8004fda6",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 130,
+    "key": "F",
+    "confidence": 0.9144,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 130,
+    "key": "Fm",
+    "confidence": 0.7502,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "4664095",
+   "genre": "Electronica / Downtempo",
+   "audio_sha256": "b3f00945917300de49818e7fee7dbb3e5ae7ac9fb5a17411d0b32484ceb57799",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": null,
+    "key": "F#m",
+    "confidence": 0.0,
+    "e1_applied": false,
+    "ambiguity": "insufficient-evidence"
+   },
+   "corrected": {
+    "bpm": null,
+    "key": "F#m",
+    "confidence": 0.0,
+    "e1_applied": false,
+    "ambiguity": "insufficient-evidence"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "297409",
+   "genre": "Electronica / Downtempo",
+   "audio_sha256": "d04267b76588567200236a1317a84ddaa81af9d9790eeffe2874e0f4293f40f6",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": null,
+    "key": null,
+    "confidence": 0.0,
+    "e1_applied": false,
+    "ambiguity": "insufficient-evidence"
+   },
+   "corrected": {
+    "bpm": 87,
+    "key": null,
+    "confidence": 0.4675,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "299452",
+   "genre": "Funky / Groove / Jackin' House",
+   "audio_sha256": "1903d4b94e1921fe31ab1f1d91954c0cdad0a43aec997c9c67a56f3b05fcb4d2",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 129,
+    "key": "F",
+    "confidence": 0.919,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "corrected": {
+    "bpm": 129,
+    "key": "Fm",
+    "confidence": 0.6876,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1783835",
+   "genre": "Hard Dance",
+   "audio_sha256": "d4c9b511a26cbd86364c0b690f00ce687979a06c27854e97f9aa904684770384",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 142,
+    "key": "G#",
+    "confidence": 0.6002,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 142,
+    "key": "C#",
+    "confidence": 0.7298,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1093726",
+   "genre": "Hard Dance",
+   "audio_sha256": "c5b55d227c82141bf759be64bef48c4edda93ad1c5486d0c01125d6c6d6270f9",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 140,
+    "key": "C#m",
+    "confidence": 0.8931,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 140,
+    "key": "C#m",
+    "confidence": 0.9076,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1338256",
+   "genre": "Hip-Hop / R&B",
+   "audio_sha256": "1e739e2f82e7e05b01cd25e4bd006ed086151199f31fbd66178f1698c3d65c99",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 190,
+    "key": "D",
+    "confidence": 0.8817,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "corrected": {
+    "bpm": 95,
+    "key": "D",
+    "confidence": 0.6503,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "638337",
+   "genre": "Hip-Hop / R&B",
+   "audio_sha256": "979ac9065e6dbe4a39f8586f7207e9678ec67c99ce602a78ecbc400d85ac9baf",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 184,
+    "key": "Dm",
+    "confidence": 0.4423,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 184,
+    "key": "Dm",
+    "confidence": 0.8351,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "4134179",
+   "genre": "House",
+   "audio_sha256": "c0121e734cce08dfad2f45f90dafef237320db3e5f00b2f7534f643a95a64099",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 126,
+    "key": null,
+    "confidence": 0.8245,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 126,
+    "key": "Cm",
+    "confidence": 0.8373,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "298847",
+   "genre": "House",
+   "audio_sha256": "87a266599bbc9878286763772aed99d6dcffb7d64db65e8d48ca7999721ab3d8",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 128,
+    "key": "F",
+    "confidence": 0.377,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 256,
+    "key": "F",
+    "confidence": 0.4885,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "3360682",
+   "genre": "Minimal / Deep Tech",
+   "audio_sha256": "9888ec26891f982ebe7f89462b84b6f0ef4fd9f65185c1f1826edf87afc6a661",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 128,
+    "key": "Gm",
+    "confidence": 0.9456,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 128,
+    "key": null,
+    "confidence": 0.9296,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "5234073",
+   "genre": "Minimal / Deep Tech",
+   "audio_sha256": "a36b1db61a7f5a20a078a4ea16fc46d9d5186ab549813a0bcc3244d2d848284f",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 124,
+    "key": "F#m",
+    "confidence": 0.5335,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 124,
+    "key": "F#m",
+    "confidence": 0.889,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "4372159",
+   "genre": "Minimal / Deep Tech",
+   "audio_sha256": "5e91ba29f571519187e583260e7b326b6de412c1932544c09b461c81bd4ea956",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 128,
+    "key": "G",
+    "confidence": 0.8104,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 128,
+    "key": "G",
+    "confidence": 0.8716,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1115626",
+   "genre": "Progressive House",
+   "audio_sha256": "717d99cae7393097ff050f937b8bcda5bb06ba9ce7161c4847664e175fe6ebae",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 250,
+    "key": "Bm",
+    "confidence": 0.5498,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 250,
+    "key": "D",
+    "confidence": 0.5382,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "755905",
+   "genre": "Progressive House",
+   "audio_sha256": "0228e3f9f0e3250f7be92476c643ab63830f9f040f69c0752d44bc2c3a81727e",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 127,
+    "key": "Bm",
+    "confidence": 0.911,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 127,
+    "key": "Bm",
+    "confidence": 0.7457,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "297271",
+   "genre": "Psy-Trance",
+   "audio_sha256": "67c88b708d61cea9dd708e5b27eacad0204984a36e7e76515520bfd1381999e0",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 142,
+    "key": null,
+    "confidence": 0.8062,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 142,
+    "key": "G#m",
+    "confidence": 0.8984,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "6320574",
+   "genre": "Psy-Trance",
+   "audio_sha256": "7614125d4ddf23151edf6d8cd9545058cbeec921d600486a0adbf96417ae608d",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 145,
+    "key": "F",
+    "confidence": 0.8094,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 145,
+    "key": "F",
+    "confidence": 0.7623,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "6087559",
+   "genre": "Tech House",
+   "audio_sha256": "9d04953ff878ae6dbfd1a98357b4e20c86e79ef9b2627ca0e38caca2c5bb0ed4",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 123,
+    "key": "A#m",
+    "confidence": 0.8853,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 123,
+    "key": "A#m",
+    "confidence": 0.8444,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "299810",
+   "genre": "Tech House",
+   "audio_sha256": "3be0d888d763f124dbaa37e4a239e50aceadb5b899e7c16b13951d1f821be1ae",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 129,
+    "key": "Gm",
+    "confidence": 0.8892,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 129,
+    "key": null,
+    "confidence": 0.7562,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "331595",
+   "genre": "Techno",
+   "audio_sha256": "117ad0ab15e8eaa6cf2bf4ab9fb993b1ff2d1158d16a896d29def62b300b97b5",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 120,
+    "key": "Gm",
+    "confidence": 0.8113,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 120,
+    "key": "Gm",
+    "confidence": 0.7617,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "51936",
+   "genre": "Techno",
+   "audio_sha256": "72d02769c5443eb3574d97aa4472a1cd4bfde25a9b58d1be2ddb9b78954abf73",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 125,
+    "key": null,
+    "confidence": 0.9339,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 125,
+    "key": "Am",
+    "confidence": 0.9358,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "4878879",
+   "genre": "Trance",
+   "audio_sha256": "8d3f9a867e9dcf76ed534b00185a07e0af41c00c79fd8ece925dc5060ba37110",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 128,
+    "key": null,
+    "confidence": 0.3082,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 128,
+    "key": null,
+    "confidence": 0.4638,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "14344",
+   "genre": "Trance",
+   "audio_sha256": "43f4ac72c714866bade052539bb3fa833357bd0650115aa25ab6108ea38294d2",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 135,
+    "key": "Dm",
+    "confidence": 0.3478,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 135,
+    "key": null,
+    "confidence": 0.6427,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "328299",
+   "genre": "Breaks",
+   "audio_sha256": "8b2374a21a420d546ca25058f0f06ee0d331e1380e393bc34ce405e98d06c1bb",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 67,
+    "key": "A",
+    "confidence": 0.1384,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 268,
+    "key": null,
+    "confidence": 0.8932,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "298430",
+   "genre": "Breaks",
+   "audio_sha256": "11fe905ec21f5fea220a0a96096a99be26d5ec8aa7f8285bff22a3ca44a03796",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 222,
+    "key": "Fm",
+    "confidence": 0.9168,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "corrected": {
+    "bpm": 222,
+    "key": "Fm",
+    "confidence": 0.6762,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "482720",
+   "genre": "Deep House",
+   "audio_sha256": "ed6edcf01ffa819ffefceb6c7d123659e00a066de81dd5cdd237736c2f4f411c",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 124,
+    "key": "A",
+    "confidence": 0.6721,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 248,
+    "key": null,
+    "confidence": 0.4918,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "3994605",
+   "genre": "Deep House",
+   "audio_sha256": "077ec2e4cae4ac4bebef8f5ef6aa10f369fea77cf43e33f54a70a6c76cf0c3a0",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 120,
+    "key": "G#",
+    "confidence": 0.9041,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 120,
+    "key": "Gm",
+    "confidence": 0.8957,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "4631771",
+   "genre": "Drum & Bass",
+   "audio_sha256": "54d07b84f7099663c2a3ec9f2fae418fbc81674749b89d7b6296343b99d0345b",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 160,
+    "key": null,
+    "confidence": 0.4664,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 80,
+    "key": null,
+    "confidence": 0.2682,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "299497",
+   "genre": "Drum & Bass",
+   "audio_sha256": "249981c6b184a52c1fa3c10ee04f7812c70cebc8ad39eb92581b56c85da9e429",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 88,
+    "key": null,
+    "confidence": 0.4686,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 88,
+    "key": null,
+    "confidence": 0.4933,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "3272193",
+   "genre": "Dubstep",
+   "audio_sha256": "587f1a7cef1ebcd0a1525c2c433c502ded9d63c33a23c2216609f426f94879bc",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": null,
+    "key": "Gm",
+    "confidence": 0.0,
+    "e1_applied": false,
+    "ambiguity": "insufficient-evidence"
+   },
+   "corrected": {
+    "bpm": 140,
+    "key": "Gm",
+    "confidence": 0.6335,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "2022073",
+   "genre": "Dubstep",
+   "audio_sha256": "a249218f825f7229a8379b82f8a4c2861513d1269170856f4f3be2d072f1995a",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 140,
+    "key": "G#",
+    "confidence": 0.1393,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 140,
+    "key": null,
+    "confidence": 0.1632,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "793946",
+   "genre": "Electro House",
+   "audio_sha256": "10be2c9a416e8c50974b4d3aa8cb57bfd2bc50efc83109c044bd34e1ff753567",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 127,
+    "key": "D#m",
+    "confidence": 0.9183,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 127,
+    "key": "D#",
+    "confidence": 0.7512,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "5996975",
+   "genre": "Electro House",
+   "audio_sha256": "f372b44470db790cccfe45f0ed884b8e730b4d7d44e4bd27f88b319def070a06",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 256,
+    "key": "G",
+    "confidence": 0.9539,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "corrected": {
+    "bpm": 256,
+    "key": "G",
+    "confidence": 0.9467,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "299450",
+   "genre": "Electronica / Downtempo",
+   "audio_sha256": "b0887018a129205cf43d05939db2fdb8af91f3d2802dcbce89a4cf43d0d2bcbe",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 98,
+    "key": "A#",
+    "confidence": 0.1997,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 98,
+    "key": null,
+    "confidence": 0.2088,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "297696",
+   "genre": "Electronica / Downtempo",
+   "audio_sha256": "553017601ef0e8b18d19836946bf1e33547f83adab6e34b8cdcdd9e4dec2c3de",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 130,
+    "key": null,
+    "confidence": 0.5176,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 130,
+    "key": "F#m",
+    "confidence": 0.353,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "2028917",
+   "genre": "Hard Dance",
+   "audio_sha256": "d3ef477d3ae8b555dbbb1c3e30b6a55adf868ab8a4bdbf30eee6baa9185ed037",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 115,
+    "key": "C",
+    "confidence": 0.4992,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 115,
+    "key": "Cm",
+    "confidence": 0.6573,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "297993",
+   "genre": "Hard Dance",
+   "audio_sha256": "3cbee739f449505fb9b0c00171a3375ab3e6dc905e744b1da3335e01d3f9a818",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 142,
+    "key": null,
+    "confidence": 0.7789,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 142,
+    "key": null,
+    "confidence": 0.5769,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "501476",
+   "genre": "Hip-Hop / R&B",
+   "audio_sha256": "b0d8f6d5b1e84ca37e18a84cc7ddb5018ad01b23428e32e66cc6ddbe8292691b",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 85,
+    "key": "D",
+    "confidence": 0.4875,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 85,
+    "key": "D",
+    "confidence": 0.5626,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "3445831",
+   "genre": "Hip-Hop / R&B",
+   "audio_sha256": "0e9cf4ade164ec4e469499d5308e9587f946e1ae7004c788cc06bf540aa9c6e4",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 120,
+    "key": "G#",
+    "confidence": 0.3904,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 120,
+    "key": "G#",
+    "confidence": 0.3272,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "6147973",
+   "genre": "House",
+   "audio_sha256": "bb20fa28419c1f3b1e40fa6f64e0ca2950a177d68f8f99fceeca03f7698d9724",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 128,
+    "key": "A#",
+    "confidence": 0.9059,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 128,
+    "key": "A#",
+    "confidence": 0.7229,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "273553",
+   "genre": "House",
+   "audio_sha256": "10e9899dfac2138d5415328ee000b1e8bbdeebb8274e4e580c13b38607b933f0",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 131,
+    "key": "Fm",
+    "confidence": 0.7222,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 131,
+    "key": "G#",
+    "confidence": 0.462,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "3207588",
+   "genre": "Minimal / Deep Tech",
+   "audio_sha256": "ead1ccf85d4bdec2d4957a8f8576a10fbe612d3a356c9266aa307d39b797049b",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 122,
+    "key": "C#",
+    "confidence": 0.2869,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 122,
+    "key": "C#",
+    "confidence": 0.9367,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "5876668",
+   "genre": "Minimal / Deep Tech",
+   "audio_sha256": "6d5f0825860509587f2070fa41fd554e46d4979927dde0839e6841eb7bac0250",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 128,
+    "key": "Cm",
+    "confidence": 0.3894,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 128,
+    "key": "Cm",
+    "confidence": 0.9469,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "4770235",
+   "genre": "Minimal / Deep Tech",
+   "audio_sha256": "e0bbdd5167b9621d1e9c4830bd08979d5c7506917f583e55b515095d60c3367b",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 128,
+    "key": "E",
+    "confidence": 0.9105,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 128,
+    "key": "Em",
+    "confidence": 0.8854,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1072514",
+   "genre": "Progressive House",
+   "audio_sha256": "9411869d65c5436c8a4a6bebbd2fdcb6cfa57a91b9b2ae2db57ec233b4ac2a9e",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 65,
+    "key": "D",
+    "confidence": 0.5219,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 65,
+    "key": "D",
+    "confidence": 0.5078,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "297378",
+   "genre": "Progressive House",
+   "audio_sha256": "2a0fae2aa3670ef904d7ecec2b2737a3e9ee341ca9dfbcbb8600cad686d01e15",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 128,
+    "key": "D",
+    "confidence": 0.9451,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 128,
+    "key": "D",
+    "confidence": 0.9427,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1758691",
+   "genre": "Psy-Trance",
+   "audio_sha256": "71a4def00b5f7ffaa7c3468f801630c9e654ccbaa8917100d232cac4ede85a15",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 142,
+    "key": "A",
+    "confidence": 0.7595,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 142,
+    "key": "Bm",
+    "confidence": 0.7097,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "3027735",
+   "genre": "Psy-Trance",
+   "audio_sha256": "b9cef93720325312c27bb8a53110b712bfcd638ce1c4b69978d704e4b42071cd",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 276,
+    "key": "Cm",
+    "confidence": 0.853,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "corrected": {
+    "bpm": 138,
+    "key": "Cm",
+    "confidence": 0.2394,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "3655850",
+   "genre": "Tech House",
+   "audio_sha256": "e9c31c74cc5a251b32836b3e7fdbfe020091eeece6f312d259b9ed5957a3f68d",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 130,
+    "key": null,
+    "confidence": 0.6542,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 130,
+    "key": "Em",
+    "confidence": 0.6833,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "299754",
+   "genre": "Tech House",
+   "audio_sha256": "716092a6437a5066c42b621dfdca4a2b4496127b96ad1357efe44a51341e7602",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 126,
+    "key": null,
+    "confidence": 0.8075,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 126,
+    "key": "D",
+    "confidence": 0.8114,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "299970",
+   "genre": "Techno",
+   "audio_sha256": "0221cf86d1ec0b9b3e47dd31aa4ee3f38da5b895fe77e645b656add09df3c095",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 300,
+    "key": null,
+    "confidence": 0.9556,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "corrected": {
+    "bpm": 300,
+    "key": null,
+    "confidence": 0.5122,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "297535",
+   "genre": "Techno",
+   "audio_sha256": "c7ff124eb65d40b9958f14247ad5b137b165927c1bef659e7e3e4fe67a74343f",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 248,
+    "key": "D#",
+    "confidence": 0.4829,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 124,
+    "key": null,
+    "confidence": 0.5929,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "298914",
+   "genre": "Trance",
+   "audio_sha256": "2ead3524da000e38e3f175f35403be72671a9ef16e39234cc7d14ddc7c1f7e64",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 142,
+    "key": "F#m",
+    "confidence": 0.5645,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 142,
+    "key": "F#m",
+    "confidence": 0.6939,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1051007",
+   "genre": "Trance",
+   "audio_sha256": "5e5613a198fdd8a36d231e30a0bf5e2a16f90d125f2874a0a211bae09ec15bf9",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 128,
+    "key": "G#",
+    "confidence": 0.2868,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 128,
+    "key": "G#",
+    "confidence": 0.9473,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1958231",
+   "genre": "Breaks",
+   "audio_sha256": "28141ea7cf8460936138e201ba5e99bbc7fe39f429666b29954f1f99076350b0",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 125,
+    "key": "C#",
+    "confidence": 0.6668,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "corrected": {
+    "bpm": 62,
+    "key": null,
+    "confidence": 0.3346,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "5886473",
+   "genre": "Deep House",
+   "audio_sha256": "3a23782c8a6520768b7ee771debae0adb9778041b3e4b408f36478bb23f6c6b4",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 120,
+    "key": "E",
+    "confidence": 0.932,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 120,
+    "key": "Cm",
+    "confidence": 0.9048,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1740984",
+   "genre": "Deep House",
+   "audio_sha256": "16fc08382744e71d0517cff20669010c22ddc485d42f70c9565abb3e405978f0",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 123,
+    "key": null,
+    "confidence": 0.9416,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "corrected": {
+    "bpm": 123,
+    "key": "A#",
+    "confidence": 0.7541,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "4149415",
+   "genre": "Drum & Bass",
+   "audio_sha256": "e77752efe283381cab365efab0ffb17a433c6e5bb62adbc4d4abb7e18d6287f0",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": null,
+    "key": "G#m",
+    "confidence": 0.0,
+    "e1_applied": false,
+    "ambiguity": "insufficient-evidence"
+   },
+   "corrected": {
+    "bpm": 90,
+    "key": "B",
+    "confidence": 0.196,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "3937649",
+   "genre": "Drum & Bass",
+   "audio_sha256": "57e4c7d4fe527a24503c3231351fc28d622697f79b7f8571acbb88f5a249bfa8",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 174,
+    "key": "A#m",
+    "confidence": 0.8511,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "corrected": {
+    "bpm": 174,
+    "key": "A#m",
+    "confidence": 0.8722,
+    "e1_applied": false,
+    "ambiguity": "half-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1320423",
+   "genre": "Dubstep",
+   "audio_sha256": "5e69e3fe7279f3f43836fc9b24255d439ce08c44ed96e884411bdbe20c96c54f",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 105,
+    "key": "Am",
+    "confidence": 0.8439,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 140,
+    "key": "Am",
+    "confidence": 0.2496,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "299807",
+   "genre": "Electro House",
+   "audio_sha256": "7187b88269cafb0a989352e23798a11c2f5b6ca8d387030938f69b7f8b93d91e",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 130,
+    "key": "D#",
+    "confidence": 0.4643,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 260,
+    "key": "D#",
+    "confidence": 0.5844,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "297721",
+   "genre": "Electro House",
+   "audio_sha256": "439f3e5e1cd46f14bd10f5d3fdea585edd80555a94dce84733957b4a72a4a570",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 126,
+    "key": "Dm",
+    "confidence": 0.9243,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 126,
+    "key": null,
+    "confidence": 0.9198,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1974069",
+   "genre": "Electronica / Downtempo",
+   "audio_sha256": "529e2fd229fa6a6fb5b395b24873d205add56f07578d1747b3ed41b5b5f3e783",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 128,
+    "key": "G#m",
+    "confidence": 0.9145,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 128,
+    "key": "G#m",
+    "confidence": 0.9176,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "298007",
+   "genre": "Electronica / Downtempo",
+   "audio_sha256": "65dfd11563f664ffd251bea894e70937a5ac423c4854fa8646330b4667541296",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 240,
+    "key": "Em",
+    "confidence": 0.4768,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 240,
+    "key": "Em",
+    "confidence": 0.4881,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "836000",
+   "genre": "Hard Dance",
+   "audio_sha256": "78f885d016aaa308031af990ea9ecc1b8a3ed5f9ed6391235ec4b40bd1276546",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 142,
+    "key": null,
+    "confidence": 0.4972,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "corrected": {
+    "bpm": 142,
+    "key": null,
+    "confidence": 0.8044,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "298129",
+   "genre": "Hard Dance",
+   "audio_sha256": "bfe8fc68425a4f8c0c0eb1e6c34acb678a49a47969820daecf657fa60ff44476",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 142,
+    "key": null,
+    "confidence": 0.9035,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 142,
+    "key": "E",
+    "confidence": 0.4703,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "218890",
+   "genre": "Hip-Hop / R&B",
+   "audio_sha256": "c4ad341494a322adb55af3de2df0d68f4f6eb414fdfddb33d6762088e560f2cd",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 98,
+    "key": null,
+    "confidence": 0.5202,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 97,
+    "key": "A",
+    "confidence": 0.2273,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "401815",
+   "genre": "Hip-Hop / R&B",
+   "audio_sha256": "80082b2aaef2b113261a55fec7152c772ca64efeda0a4ac4fe649d1bd3b61ea9",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 122,
+    "key": "C#m",
+    "confidence": 0.8688,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 122,
+    "key": "C#m",
+    "confidence": 0.7853,
+    "e1_applied": false,
+    "ambiguity": "swing-related"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "1456345",
+   "genre": "House",
+   "audio_sha256": "53a574fac795c72578af3122a12f900f839ae05ee312f7f6f4c1854b18b3266a",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 129,
+    "key": "Gm",
+    "confidence": 0.9286,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 129,
+    "key": "Gm",
+    "confidence": 0.9302,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "446875",
+   "genre": "House",
+   "audio_sha256": "87f297245612689513924022a71c780a861ebf3afd72cbc05824f31d58da69e8",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 190,
+    "key": "Dm",
+    "confidence": 0.8374,
+    "e1_applied": false,
+    "ambiguity": "none"
+   },
+   "corrected": {
+    "bpm": 190,
+    "key": "A#",
+    "confidence": 0.5277,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "3408131",
+   "genre": "Minimal / Deep Tech",
+   "audio_sha256": "ee0658affe37138d44cbdd5cdba6fb01df5b02006fbd006907d931822c0adc22",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 65,
+    "key": null,
+    "confidence": 0.148,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 130,
+    "key": "A#",
+    "confidence": 0.6278,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "6161061",
+   "genre": "Minimal / Deep Tech",
+   "audio_sha256": "387908e293206606cf7bad1c212b199b7506097166558d4249ef9e477dceb570",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 123,
+    "key": null,
+    "confidence": 0.8171,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 123,
+    "key": null,
+    "confidence": 0.48,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "6227783",
+   "genre": "Progressive House",
+   "audio_sha256": "da3938f457c7cf8d71988a7767544bebee1ab97493507f41d908a608e3ec46b4",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 130,
+    "key": null,
+    "confidence": 0.9285,
+    "e1_applied": true,
+    "ambiguity": "half-time"
+   },
+   "corrected": {
+    "bpm": 130,
+    "key": null,
+    "confidence": 0.3687,
+    "e1_applied": false,
+    "ambiguity": "section-disagreement"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  },
+  {
+   "track_id": "754389",
+   "genre": "Progressive House",
+   "audio_sha256": "683ad2de61be5bf56893828535bd712b92f56fb99bda1f88db20d84eccdd3795",
+   "span_definitions": {
+    "historical": "pre-fix tail truncation: last 400000 samples of decode_mono segment",
+    "corrected": "post-fix documented opening decode (full segment, windowed)"
+   },
+   "historical": {
+    "bpm": 128,
+    "key": "D",
+    "confidence": 0.9089,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "corrected": {
+    "bpm": 128,
+    "key": "D",
+    "confidence": 0.5473,
+    "e1_applied": false,
+    "ambiguity": "double-time"
+   },
+   "browser_preview": null,
+   "human": {
+    "perceived_bpm": null,
+    "store_bpm": null,
+    "key": null,
+    "source": "pending_human_annotations"
+   }
+  }
+ ]
+}

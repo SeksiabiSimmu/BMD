@@ -1,0 +1,2853 @@
+{
+ "generated_by": "scripts/phase20_decode_analysis.py",
+ "note": "Decision-level (exact int BPM) agreement on identical first-30s windows unless stated. PCM stats are full-length variant renders vs first-segment Python reference where noted.",
+ "n_tracks": 30,
+ "expA_decoder": {
+  "channels_compared": 60,
+  "sha_identical": 0,
+  "n_mismatch": 0,
+  "rms_ratio_median": 0.9999
+ },
+ "expB_downmix_bpm30_agreement": {
+  "mean": {
+   "offline": 24,
+   "sinc": 28
+  },
+  "sum": {
+   "offline": 24,
+   "sinc": 28
+  },
+  "left": {
+   "offline": 25,
+   "sinc": 25
+  }
+ },
+ "expC_resampler_bpm30_agreement": {
+  "offline": 24,
+  "sinc": 28,
+  "linear": 24
+ },
+ "n_compared": 30,
+ "rows": [
+  {
+   "track_id": "103857",
+   "genre": "Breaks",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.2846725916868288,
+     "rms_ffmpeg": 0.28484168,
+     "rms_ratio": 0.9994,
+     "peak_browser": 1.1913635730743408,
+     "peak_ffmpeg": 1.48191881
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.2938735814025735,
+     "rms_ffmpeg": 0.29403566,
+     "rms_ratio": 0.9994,
+     "peak_browser": 1.2071282863616943,
+     "peak_ffmpeg": 1.38681757
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.2494964548295243,
+      "peak": 1.1157374382019043,
+      "bpm30": null
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.23502648774831614,
+      "peak": 0.926543116569519,
+      "bpm30": null
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.4989929096590486,
+      "peak": 2.2314748764038086,
+      "bpm30": null
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.4700529754966323,
+      "peak": 1.853086233139038,
+      "bpm30": null
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.2845926742644291,
+      "peak": 1.1742388010025024,
+      "bpm30": null
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.26985651818685946,
+      "peak": 1.0071845054626465,
+      "bpm30": null
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.3530535624538707,
+     "peak": 1.7647349834442139,
+     "bpm30": null
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.33253124587090804,
+     "peak": 1.3370919227600098,
+     "bpm30": null
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.3530535624538707,
+     "peak": 1.7647349834442139,
+     "bpm30": null
+    }
+   },
+   "python_first30_window_bpm": null,
+   "python_production_bpm": null
+  },
+  {
+   "track_id": "997069",
+   "genre": "Breaks",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.20231340587469526,
+     "rms_ffmpeg": 0.20231999,
+     "rms_ratio": 1.0,
+     "peak_browser": 1.0924233198165894,
+     "peak_ffmpeg": 1.15023315
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.20337508777660956,
+     "rms_ffmpeg": 0.203386,
+     "rms_ratio": 0.9999,
+     "peak_browser": 1.1179604530334473,
+     "peak_ffmpeg": 1.22851992
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.17361768458746224,
+      "peak": 0.900225043296814,
+      "bpm30": null
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.16875053870439888,
+      "peak": 0.8802666664123535,
+      "bpm30": null
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.3472353691749245,
+      "peak": 1.800450086593628,
+      "bpm30": null
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.33750107740879776,
+      "peak": 1.760533332824707,
+      "bpm30": null
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.20235964119498132,
+      "peak": 1.076207160949707,
+      "bpm30": null
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.19601692711143845,
+      "peak": 1.0139334201812744,
+      "bpm30": null
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.24553879681912427,
+     "peak": 1.273103952407837,
+     "bpm30": null
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.23865326862988975,
+     "peak": 1.2448962926864624,
+     "bpm30": null
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.24553879681912427,
+     "peak": 1.273103952407837,
+     "bpm30": null
+    }
+   },
+   "python_first30_window_bpm": null,
+   "python_production_bpm": 130
+  },
+  {
+   "track_id": "6235742",
+   "genre": "Breaks",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.20466188971135932,
+     "rms_ffmpeg": 0.20468227,
+     "rms_ratio": 0.9999,
+     "peak_browser": 1.0850813388824463,
+     "peak_ffmpeg": 1.23717582
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.20769467585058077,
+     "rms_ffmpeg": 0.20772521,
+     "rms_ratio": 0.9999,
+     "peak_browser": 1.036991834640503,
+     "peak_ffmpeg": 1.2214067
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.1941640853614058,
+      "peak": 0.9958914518356323,
+      "bpm30": 280
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.18268157574143193,
+      "peak": 0.9701648950576782,
+      "bpm30": 140
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.3883281707228116,
+      "peak": 1.9917829036712646,
+      "bpm30": 280
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.36536315148286386,
+      "peak": 1.9403297901153564,
+      "bpm30": 140
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.20455847420304038,
+      "peak": 1.0493261814117432,
+      "bpm30": 280
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.190209091411394,
+      "peak": 0.9974908828735352,
+      "bpm30": 280
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.27462341357642345,
+     "peak": 1.4950742721557617,
+     "bpm30": 280
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.25837796311650035,
+     "peak": 1.414400577545166,
+     "bpm30": 140
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.27462341357642345,
+     "peak": 1.4950742721557617,
+     "bpm30": 280
+    }
+   },
+   "python_first30_window_bpm": 140,
+   "python_production_bpm": 140
+  },
+  {
+   "track_id": "4299047",
+   "genre": "Deep House",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.2496665503702602,
+     "rms_ffmpeg": 0.2496741,
+     "rms_ratio": 1.0,
+     "peak_browser": 1.0021055936813354,
+     "peak_ffmpeg": 1.17742574
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.2528371227769021,
+     "rms_ffmpeg": 0.25283286,
+     "rms_ratio": 1.0,
+     "peak_browser": 1.0088558197021484,
+     "peak_ffmpeg": 1.07521248
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.2505431532017043,
+      "peak": 0.9431425333023071,
+      "bpm30": 125
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.25003084287501987,
+      "peak": 0.9427576065063477,
+      "bpm30": 125
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.5010863064034086,
+      "peak": 1.8862850666046143,
+      "bpm30": 125
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.5000616857500397,
+      "peak": 1.8855152130126953,
+      "bpm30": 125
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.24968005706893434,
+      "peak": 1.0021055936813354,
+      "bpm30": 125
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.24906369949945012,
+      "peak": 1.0070737600326538,
+      "bpm30": 125
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.35432301607125377,
+     "peak": 1.4229707717895508,
+     "bpm30": 125
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.35359794261775246,
+     "peak": 1.4174838066101074,
+     "bpm30": 125
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.35432301607125377,
+     "peak": 1.4229707717895508,
+     "bpm30": 125
+    }
+   },
+   "python_first30_window_bpm": 125,
+   "python_production_bpm": 125
+  },
+  {
+   "track_id": "868240",
+   "genre": "Deep House",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.27222100284096884,
+     "rms_ffmpeg": 0.27221652,
+     "rms_ratio": 1.0,
+     "peak_browser": 1.0017502307891846,
+     "peak_ffmpeg": 1.14324546
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.274462771243107,
+     "rms_ffmpeg": 0.27446,
+     "rms_ratio": 1.0,
+     "peak_browser": 1.0619863271713257,
+     "peak_ffmpeg": 1.10795879
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.26435728421552196,
+      "peak": 0.9856609106063843,
+      "bpm30": 115
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.2632852247866168,
+      "peak": 0.969887375831604,
+      "bpm30": 115
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.5287145684310439,
+      "peak": 1.9713218212127686,
+      "bpm30": 115
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.5265704495732336,
+      "peak": 1.939774751663208,
+      "bpm30": 115
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.27223772812879726,
+      "peak": 0.9762754440307617,
+      "bpm30": 115
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.27136812730836485,
+      "peak": 0.9657660722732544,
+      "bpm30": 115
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.3738515366397769,
+     "peak": 1.4029603004455566,
+     "bpm30": 115
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.3723345239389683,
+     "peak": 1.3850913047790527,
+     "bpm30": 115
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.3738515366397769,
+     "peak": 1.4029603004455566,
+     "bpm30": 115
+    }
+   },
+   "python_first30_window_bpm": 115,
+   "python_production_bpm": 115
+  },
+  {
+   "track_id": "2047805",
+   "genre": "Drum & Bass",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.31274167119629354,
+     "rms_ffmpeg": 0.3130805,
+     "rms_ratio": 0.9989,
+     "peak_browser": 1.1434683799743652,
+     "peak_ffmpeg": 1.51845241
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.31773531764054647,
+     "rms_ffmpeg": 0.31849903,
+     "rms_ratio": 0.9976,
+     "peak_browser": 1.1316230297088623,
+     "peak_ffmpeg": 1.81385195
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.2996784658673811,
+      "peak": 1.1050012111663818,
+      "bpm30": 89
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.2821192703632282,
+      "peak": 0.999424159526825,
+      "bpm30": 89
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.5993569317347622,
+      "peak": 2.2100024223327637,
+      "bpm30": 89
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.5642385407264564,
+      "peak": 1.99884831905365,
+      "bpm30": 89
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.31242047454507843,
+      "peak": 1.1434683799743652,
+      "bpm30": 89
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.294334114996101,
+      "peak": 1.0245059728622437,
+      "bpm30": 89
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.42451724250374884,
+     "peak": 1.839308500289917,
+     "bpm30": 89
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.3995323431393079,
+     "peak": 1.653904676437378,
+     "bpm30": 89
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.42451724250374884,
+     "peak": 1.839308500289917,
+     "bpm30": 89
+    }
+   },
+   "python_first30_window_bpm": 89,
+   "python_production_bpm": 89
+  },
+  {
+   "track_id": "3139360",
+   "genre": "Drum & Bass",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.36252674282657893,
+     "rms_ffmpeg": 0.36374674,
+     "rms_ratio": 0.9966,
+     "peak_browser": 1.160555362701416,
+     "peak_ffmpeg": 1.60180485
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.3405210545218392,
+     "rms_ffmpeg": 0.34195651,
+     "rms_ratio": 0.9958,
+     "peak_browser": 1.1742088794708252,
+     "peak_ffmpeg": 1.6018486
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.343446593158675,
+      "peak": 1.1369521617889404,
+      "bpm30": 172
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.32334423900364034,
+      "peak": 1.0397934913635254,
+      "bpm30": 172
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.68689318631735,
+      "peak": 2.273904323577881,
+      "bpm30": 172
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.6466884780072807,
+      "peak": 2.079586982727051,
+      "bpm30": 172
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.3624474090574441,
+      "peak": 1.160555362701416,
+      "bpm30": 172
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.34392446859622333,
+      "peak": 1.0394238233566284,
+      "bpm30": 172
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.48745194898416044,
+     "peak": 1.9970712661743164,
+     "bpm30": 172
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.458709302587435,
+     "peak": 1.6379801034927368,
+     "bpm30": 172
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.48745194898416044,
+     "peak": 1.9970712661743164,
+     "bpm30": 172
+    }
+   },
+   "python_first30_window_bpm": 172,
+   "python_production_bpm": 172
+  },
+  {
+   "track_id": "5622199",
+   "genre": "Drum & Bass",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.37273408833057553,
+     "rms_ffmpeg": 0.37382505,
+     "rms_ratio": 0.9971,
+     "peak_browser": 1.1559215784072876,
+     "peak_ffmpeg": 1.68035412
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.37200135248055066,
+     "rms_ffmpeg": 0.37290571,
+     "rms_ratio": 0.9976,
+     "peak_browser": 1.134019136428833,
+     "peak_ffmpeg": 1.48273671
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.36015818007463213,
+      "peak": 1.104032039642334,
+      "bpm30": 218
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.35431177184501156,
+      "peak": 1.0019246339797974,
+      "bpm30": 218
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.7203163601492643,
+      "peak": 2.208064079284668,
+      "bpm30": 218
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.7086235436900231,
+      "peak": 2.0038492679595947,
+      "bpm30": 218
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.37271200791334347,
+      "peak": 1.0977623462677002,
+      "bpm30": 218
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.3656011996973623,
+      "peak": 1.0226699113845825,
+      "bpm30": 217
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.5106269458167197,
+     "peak": 1.812967300415039,
+     "bpm30": 218
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.5023313226548063,
+     "peak": 1.6940200328826904,
+     "bpm30": 218
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.5106269458167197,
+     "peak": 1.812967300415039,
+     "bpm30": 218
+    }
+   },
+   "python_first30_window_bpm": 218,
+   "python_production_bpm": 109
+  },
+  {
+   "track_id": "4510650",
+   "genre": "Dubstep",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.30747553451825727,
+     "rms_ffmpeg": 0.30748007,
+     "rms_ratio": 1.0,
+     "peak_browser": 1.0134261846542358,
+     "peak_ffmpeg": 1.16539061
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.31214691351462925,
+     "rms_ffmpeg": 0.31214526,
+     "rms_ratio": 1.0,
+     "peak_browser": 1.0081202983856201,
+     "peak_ffmpeg": 1.08055615
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.2627376980935556,
+      "peak": 0.9713680744171143,
+      "bpm30": 146
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.2623726554937584,
+      "peak": 0.971824586391449,
+      "bpm30": 146
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.5254753961871113,
+      "peak": 1.9427361488342285,
+      "bpm30": 146
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.5247453109875168,
+      "peak": 1.943649172782898,
+      "bpm30": 146
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.30748860416375245,
+      "peak": 1.0028455257415771,
+      "bpm30": 146
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.30678355031265375,
+      "peak": 1.0375127792358398,
+      "bpm30": 146
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.37156896170742215,
+     "peak": 1.3934662342071533,
+     "bpm30": 146
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.3710518134316637,
+     "peak": 1.3863327503204346,
+     "bpm30": 146
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.37156896170742215,
+     "peak": 1.3934662342071533,
+     "bpm30": 146
+    }
+   },
+   "python_first30_window_bpm": 146,
+   "python_production_bpm": 146
+  },
+  {
+   "track_id": "4805277",
+   "genre": "Dubstep",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.35067981970353007,
+     "rms_ffmpeg": 0.35071574,
+     "rms_ratio": 0.9999,
+     "peak_browser": 1.0698928833007812,
+     "peak_ffmpeg": 1.35037899
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.3565545325147746,
+     "rms_ffmpeg": 0.35658394,
+     "rms_ratio": 0.9999,
+     "peak_browser": 1.0980656147003174,
+     "peak_ffmpeg": 1.28100324
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.33634921940537854,
+      "peak": 1.0174094438552856,
+      "bpm30": null
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.3324171107718512,
+      "peak": 1.0142914056777954,
+      "bpm30": 140
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.6726984388107571,
+      "peak": 2.0348188877105713,
+      "bpm30": null
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.6648342215437024,
+      "peak": 2.028582811355591,
+      "bpm30": 140
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.3506831175585912,
+      "peak": 1.0698928833007812,
+      "bpm30": null
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.3459729673649525,
+      "peak": 1.0180983543395996,
+      "bpm30": 140
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.47570104238283173,
+     "peak": 1.4771442413330078,
+     "bpm30": null
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.4701402486833995,
+     "peak": 1.4612466096878052,
+     "bpm30": 140
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.47570104238283173,
+     "peak": 1.4771442413330078,
+     "bpm30": null
+    }
+   },
+   "python_first30_window_bpm": 140,
+   "python_production_bpm": 140
+  },
+  {
+   "track_id": "5330075",
+   "genre": "Dubstep",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.31238912074676756,
+     "rms_ffmpeg": 0.31238844,
+     "rms_ratio": 1.0,
+     "peak_browser": 1.0398138761520386,
+     "peak_ffmpeg": 1.24001801
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.3450067849834126,
+     "rms_ffmpeg": 0.34500304,
+     "rms_ratio": 1.0,
+     "peak_browser": 1.0205018520355225,
+     "peak_ffmpeg": 1.11814857
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.3083407210542055,
+      "peak": 0.9484490752220154,
+      "bpm30": 70
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.30773688439013236,
+      "peak": 0.9524165987968445,
+      "bpm30": 70
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.616681442108411,
+      "peak": 1.8968981504440308,
+      "bpm30": 70
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.6154737687802647,
+      "peak": 1.904833197593689,
+      "bpm30": 70
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.3123315514812122,
+      "peak": 1.0398138761520386,
+      "bpm30": 70
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.311556526680332,
+      "peak": 1.0042167901992798,
+      "bpm30": 70
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.4360555523108148,
+     "peak": 1.356460690498352,
+     "bpm30": 70
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.4352011086112586,
+     "peak": 1.3469241857528687,
+     "bpm30": 70
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.4360555523108148,
+     "peak": 1.356460690498352,
+     "bpm30": 70
+    }
+   },
+   "python_first30_window_bpm": null,
+   "python_production_bpm": 70
+  },
+  {
+   "track_id": "691843",
+   "genre": "Electro House",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.12022866321306122,
+     "rms_ffmpeg": 0.12023083,
+     "rms_ratio": 1.0,
+     "peak_browser": 0.8936790227890015,
+     "peak_ffmpeg": 0.89374852
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.11518612538539398,
+     "rms_ffmpeg": 0.11518651,
+     "rms_ratio": 1.0,
+     "peak_browser": 0.858146607875824,
+     "peak_ffmpeg": 0.85820258
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.11296199757208064,
+      "peak": 0.6958193778991699,
+      "bpm30": 256
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.10461164412580412,
+      "peak": 0.6362103223800659,
+      "bpm30": 128
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.22592399514416128,
+      "peak": 1.3916387557983398,
+      "bpm30": 256
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.20922328825160824,
+      "peak": 1.2724206447601318,
+      "bpm30": 128
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.12034702595592238,
+      "peak": 0.861836314201355,
+      "bpm30": 256
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.10673027798353729,
+      "peak": 0.7701632976531982,
+      "bpm30": 256
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.1597534437391132,
+     "peak": 0.98406982421875,
+     "bpm30": 256
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.14794185396755402,
+     "peak": 0.8997177481651306,
+     "bpm30": 128
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.1597534437391132,
+     "peak": 0.98406982421875,
+     "bpm30": 256
+    }
+   },
+   "python_first30_window_bpm": 128,
+   "python_production_bpm": 128
+  },
+  {
+   "track_id": "700076",
+   "genre": "Electro House",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.4376955966078092,
+     "rms_ffmpeg": 0.43958006,
+     "rms_ratio": 0.9957,
+     "peak_browser": 1.287287712097168,
+     "peak_ffmpeg": 1.61021018
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.4478644199493566,
+     "rms_ffmpeg": 0.44936498,
+     "rms_ratio": 0.9967,
+     "peak_browser": 1.2858915328979492,
+     "peak_ffmpeg": 1.83277678
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.43805640104057225,
+      "peak": 1.2865896224975586,
+      "bpm30": 128
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.42847828542243205,
+      "peak": 1.0860929489135742,
+      "bpm30": 128
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.8761128020811445,
+      "peak": 2.573179244995117,
+      "bpm30": 128
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.8569565708448641,
+      "peak": 2.1721858978271484,
+      "bpm30": 128
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.4377915926271716,
+      "peak": 1.287287712097168,
+      "bpm30": 128
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.4259338458093496,
+      "peak": 1.0920518636703491,
+      "bpm30": 128
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.6217564558096288,
+     "peak": 2.014524459838867,
+     "bpm30": 128
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.6079161809002928,
+     "peak": 1.684205174446106,
+     "bpm30": 128
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.6217564558096288,
+     "peak": 2.014524459838867,
+     "bpm30": 128
+    }
+   },
+   "python_first30_window_bpm": 128,
+   "python_production_bpm": 128
+  },
+  {
+   "track_id": "297129",
+   "genre": "Electronica / Downtempo",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.14694793934194564,
+     "rms_ffmpeg": 0.14694543,
+     "rms_ratio": 1.0,
+     "peak_browser": 1.0221314430236816,
+     "peak_ffmpeg": 1.02306414
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.15148958872618878,
+     "rms_ffmpeg": 0.15148679,
+     "rms_ratio": 1.0,
+     "peak_browser": 1.0035806894302368,
+     "peak_ffmpeg": 1.00354838
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.1465109513749354,
+      "peak": 0.9343442320823669,
+      "bpm30": 92
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.14525040588692473,
+      "peak": 0.8828500509262085,
+      "bpm30": 92
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.2930219027498708,
+      "peak": 1.8686884641647339,
+      "bpm30": 92
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.29050081177384945,
+      "peak": 1.765700101852417,
+      "bpm30": 92
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.14697653874029543,
+      "peak": 0.9313452839851379,
+      "bpm30": 92
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.14561563298586583,
+      "peak": 0.8819132447242737,
+      "bpm30": 92
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.20719385641692212,
+     "peak": 1.3214443922042847,
+     "bpm30": 92
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.20541102814772985,
+     "peak": 1.2485355138778687,
+     "bpm30": 92
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.20719385641692212,
+     "peak": 1.3214443922042847,
+     "bpm30": 92
+    }
+   },
+   "python_first30_window_bpm": 92,
+   "python_production_bpm": 92
+  },
+  {
+   "track_id": "299298",
+   "genre": "Electronica / Downtempo",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.16826917782769074,
+     "rms_ffmpeg": 0.16827536,
+     "rms_ratio": 1.0,
+     "peak_browser": 1.023604393005371,
+     "peak_ffmpeg": 1.08676195
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.18526628889121305,
+     "rms_ffmpeg": 0.18539384,
+     "rms_ratio": 0.9993,
+     "peak_browser": 1.1385139226913452,
+     "peak_ffmpeg": 1.51788282
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.16456493728560345,
+      "peak": 1.010500192642212,
+      "bpm30": 272
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.1632966945819704,
+      "peak": 1.002475619316101,
+      "bpm30": 272
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.3291298745712069,
+      "peak": 2.021000385284424,
+      "bpm30": 272
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.3265933891639408,
+      "peak": 2.004951238632202,
+      "bpm30": 272
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.1682352882569132,
+      "peak": 1.0154047012329102,
+      "bpm30": 272
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.16698616691353133,
+      "peak": 1.0135197639465332,
+      "bpm30": 272
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.23281581037829088,
+     "peak": 1.5776264667510986,
+     "bpm30": 272
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.2310201346203519,
+     "peak": 1.5720874071121216,
+     "bpm30": 272
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.23281581037829088,
+     "peak": 1.5776264667510986,
+     "bpm30": 272
+    }
+   },
+   "python_first30_window_bpm": 272,
+   "python_production_bpm": 272
+  },
+  {
+   "track_id": "3948315",
+   "genre": "Electronica / Downtempo",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.32729967940642896,
+     "rms_ffmpeg": 0.32731952,
+     "rms_ratio": 0.9999,
+     "peak_browser": 1.0434486865997314,
+     "peak_ffmpeg": 1.19964027
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.3370220041900515,
+     "rms_ffmpeg": 0.33704696,
+     "rms_ratio": 0.9999,
+     "peak_browser": 1.0420899391174316,
+     "peak_ffmpeg": 1.24723721
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.29611740172284945,
+      "peak": 0.9790278673171997,
+      "bpm30": null
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.29397436637652113,
+      "peak": 0.9682738780975342,
+      "bpm30": null
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.5922348034456989,
+      "peak": 1.9580557346343994,
+      "bpm30": null
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.5879487327530423,
+      "peak": 1.9365477561950684,
+      "bpm30": null
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.3272895783562881,
+      "peak": 1.0224549770355225,
+      "bpm30": null
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.3251481677455756,
+      "peak": 1.0237112045288086,
+      "bpm30": null
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.4188015619039309,
+     "peak": 1.4858564138412476,
+     "bpm30": null
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.41576840634360185,
+     "peak": 1.44870924949646,
+     "bpm30": null
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.4188015619039309,
+     "peak": 1.4858564138412476,
+     "bpm30": null
+    }
+   },
+   "python_first30_window_bpm": null,
+   "python_production_bpm": 132
+  },
+  {
+   "track_id": "297608",
+   "genre": "Funky / Groove / Jackin' House",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.3003489033566347,
+     "rms_ffmpeg": 0.30036968,
+     "rms_ratio": 0.9999,
+     "peak_browser": 1.07401442527771,
+     "peak_ffmpeg": 1.21054709
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.28984102187470506,
+     "rms_ffmpeg": 0.28984973,
+     "rms_ratio": 1.0,
+     "peak_browser": 1.0392568111419678,
+     "peak_ffmpeg": 1.19607806
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.2844504404897004,
+      "peak": 0.9917883276939392,
+      "bpm30": 129
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.2822662402064223,
+      "peak": 0.9871844053268433,
+      "bpm30": 129
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.5689008809794008,
+      "peak": 1.9835766553878784,
+      "bpm30": 129
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.5645324804128447,
+      "peak": 1.9743688106536865,
+      "bpm30": 129
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.30039809188272165,
+      "peak": 1.0223314762115479,
+      "bpm30": 129
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.2972906903694599,
+      "peak": 1.0093716382980347,
+      "bpm30": 129
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.4022927059798512,
+     "peak": 1.5177171230316162,
+     "bpm30": 129
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.39920139673621075,
+     "peak": 1.442162275314331,
+     "bpm30": 129
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.4022927059798512,
+     "peak": 1.5177171230316162,
+     "bpm30": 129
+    }
+   },
+   "python_first30_window_bpm": 129,
+   "python_production_bpm": 129
+  },
+  {
+   "track_id": "299453",
+   "genre": "Funky / Groove / Jackin' House",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.2730399694666928,
+     "rms_ffmpeg": 0.27319511,
+     "rms_ratio": 0.9994,
+     "peak_browser": 1.1189422607421875,
+     "peak_ffmpeg": 1.3546052
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.2699558387519619,
+     "rms_ffmpeg": 0.27011626,
+     "rms_ratio": 0.9994,
+     "peak_browser": 1.099501371383667,
+     "peak_ffmpeg": 1.43495369
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.2666752601354523,
+      "peak": 1.091442346572876,
+      "bpm30": 129
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.25507951427987463,
+      "peak": 1.0115320682525635,
+      "bpm30": 129
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.5333505202709046,
+      "peak": 2.182884693145752,
+      "bpm30": 129
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.5101590285597493,
+      "peak": 2.023064136505127,
+      "bpm30": 129
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.2730742746185491,
+      "peak": 1.083383321762085,
+      "bpm30": 129
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.2608186585411267,
+      "peak": 1.0462629795074463,
+      "bpm30": 129
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.3773567024934848,
+     "peak": 1.7439771890640259,
+     "bpm30": 129
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.36091724773234085,
+     "peak": 1.6611160039901733,
+     "bpm30": 129
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.3773567024934848,
+     "peak": 1.7439771890640259,
+     "bpm30": 129
+    }
+   },
+   "python_first30_window_bpm": 129,
+   "python_production_bpm": 129
+  },
+  {
+   "track_id": "410637",
+   "genre": "Hard Dance",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.13228536853255948,
+     "rms_ffmpeg": 0.13228759,
+     "rms_ratio": 1.0,
+     "peak_browser": 0.987633228302002,
+     "peak_ffmpeg": 0.9876436
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.11324668153443801,
+     "rms_ffmpeg": 0.11324838,
+     "rms_ratio": 1.0,
+     "peak_browser": 0.8287532925605774,
+     "peak_ffmpeg": 0.82875872
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.10110361557589295,
+      "peak": 0.8576186299324036,
+      "bpm30": null
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.09557190045168157,
+      "peak": 0.8213295936584473,
+      "bpm30": 72
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.2022072311517859,
+      "peak": 1.7152372598648071,
+      "bpm30": null
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.19114380090336314,
+      "peak": 1.6426591873168945,
+      "bpm30": 72
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.13229797160379647,
+      "peak": 0.9237115979194641,
+      "bpm30": 72
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.1248256175382093,
+      "peak": 0.873317539691925,
+      "bpm30": 72
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.142984475159243,
+     "peak": 1.2128738164901733,
+     "bpm30": null
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.13516053274103784,
+     "peak": 1.16154944896698,
+     "bpm30": 72
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.142984475159243,
+     "peak": 1.2128738164901733,
+     "bpm30": null
+    }
+   },
+   "python_first30_window_bpm": 72,
+   "python_production_bpm": 144
+  },
+  {
+   "track_id": "4887623",
+   "genre": "Hard Dance",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.3787674216579082,
+     "rms_ffmpeg": 0.37891957,
+     "rms_ratio": 0.9996,
+     "peak_browser": 1.076770544052124,
+     "peak_ffmpeg": 1.33511591
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.3764685938371135,
+     "rms_ffmpeg": 0.37661601,
+     "rms_ratio": 0.9996,
+     "peak_browser": 1.0693241357803345,
+     "peak_ffmpeg": 1.31917143
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.3528761079315859,
+      "peak": 1.0184121131896973,
+      "bpm30": 140
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.3446682542171966,
+      "peak": 1.006679892539978,
+      "bpm30": 140
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.7057522158631718,
+      "peak": 2.0368242263793945,
+      "bpm30": 140
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.6893365084343932,
+      "peak": 2.013359785079956,
+      "bpm30": 140
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.3789393898383867,
+      "peak": 1.059793472290039,
+      "bpm30": 140
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.36780391289799,
+      "peak": 1.0324664115905762,
+      "bpm30": 140
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.4992295944461697,
+     "peak": 1.6318387985229492,
+     "bpm30": 140
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.48760853567131457,
+     "peak": 1.5382074117660522,
+     "bpm30": 140
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.4992295944461697,
+     "peak": 1.6318387985229492,
+     "bpm30": 140
+    }
+   },
+   "python_first30_window_bpm": 140,
+   "python_production_bpm": 140
+  },
+  {
+   "track_id": "5060362",
+   "genre": "Hard Dance",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.33344778798462177,
+     "rms_ffmpeg": 0.33345662,
+     "rms_ratio": 1.0,
+     "peak_browser": 1.0133464336395264,
+     "peak_ffmpeg": 1.26179957
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.33388672875562336,
+     "rms_ffmpeg": 0.33389119,
+     "rms_ratio": 1.0,
+     "peak_browser": 1.0072107315063477,
+     "peak_ffmpeg": 1.1322763
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.3290604030816803,
+      "peak": 0.996273398399353,
+      "bpm30": null
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.32789492475827486,
+      "peak": 0.9825294017791748,
+      "bpm30": null
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.6581208061633605,
+      "peak": 1.992546796798706,
+      "bpm30": null
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.6557898495165497,
+      "peak": 1.9650588035583496,
+      "bpm30": null
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.3334683356473031,
+      "peak": 1.0133464336395264,
+      "bpm30": null
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.3322390090867652,
+      "peak": 1.0023304224014282,
+      "bpm30": null
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.4653702260796171,
+     "peak": 1.547577142715454,
+     "bpm30": null
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.4637214724186501,
+     "peak": 1.5524839162826538,
+     "bpm30": null
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.4653702260796171,
+     "peak": 1.547577142715454,
+     "bpm30": null
+    }
+   },
+   "python_first30_window_bpm": null,
+   "python_production_bpm": 150
+  },
+  {
+   "track_id": "4164104",
+   "genre": "Hip-Hop / R&B",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.20249240486796571,
+     "rms_ffmpeg": 0.20249247,
+     "rms_ratio": 1.0,
+     "peak_browser": 1.0151426792144775,
+     "peak_ffmpeg": 1.08160412
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.20064057427593593,
+     "rms_ffmpeg": 0.20066247,
+     "rms_ratio": 0.9999,
+     "peak_browser": 1.040515422821045,
+     "peak_ffmpeg": 1.17646635
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.19718582238606597,
+      "peak": 1.0009002685546875,
+      "bpm30": 99
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.19526773654586874,
+      "peak": 0.9990730881690979,
+      "bpm30": 99
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.39437164477213194,
+      "peak": 2.001800537109375,
+      "bpm30": 99
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.3905354730917375,
+      "peak": 1.9981461763381958,
+      "bpm30": 99
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.20256793612861887,
+      "peak": 1.0034725666046143,
+      "bpm30": 99
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.2003319985918847,
+      "peak": 0.9979299902915955,
+      "bpm30": 99
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.27887472789902207,
+     "peak": 1.5110433101654053,
+     "bpm30": 99
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.27616205861380216,
+     "peak": 1.475460171699524,
+     "bpm30": 99
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.27887472789902207,
+     "peak": 1.5110433101654053,
+     "bpm30": 99
+    }
+   },
+   "python_first30_window_bpm": 99,
+   "python_production_bpm": 99
+  },
+  {
+   "track_id": "4906181",
+   "genre": "Hip-Hop / R&B",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.2418389179964585,
+     "rms_ffmpeg": 0.24184126,
+     "rms_ratio": 1.0,
+     "peak_browser": 1.0724942684173584,
+     "peak_ffmpeg": 1.09716666
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.2415300875072001,
+     "rms_ffmpeg": 0.24153491,
+     "rms_ratio": 1.0,
+     "peak_browser": 1.0407257080078125,
+     "peak_ffmpeg": 1.11227584
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.2242876312401466,
+      "peak": 0.962764322757721,
+      "bpm30": 180
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.21719863173971368,
+      "peak": 0.9292649626731873,
+      "bpm30": 180
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.4485752624802932,
+      "peak": 1.925528645515442,
+      "bpm30": 180
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.43439726347942736,
+      "peak": 1.8585299253463745,
+      "bpm30": 180
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.24152330940979383,
+      "peak": 1.0133732557296753,
+      "bpm30": 180
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.233308983103691,
+      "peak": 0.9848285913467407,
+      "bpm30": 180
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.3171956781195948,
+     "peak": 1.3675930500030518,
+     "bpm30": 180
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.3071677469003066,
+     "peak": 1.3250360488891602,
+     "bpm30": 180
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.3171956781195948,
+     "peak": 1.3675930500030518,
+     "bpm30": 180
+    }
+   },
+   "python_first30_window_bpm": 180,
+   "python_production_bpm": 180
+  },
+  {
+   "track_id": "489613",
+   "genre": "Hip-Hop / R&B",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.27983774279806145,
+     "rms_ffmpeg": 0.27983153,
+     "rms_ratio": 1.0,
+     "peak_browser": 0.9992034435272217,
+     "peak_ffmpeg": 0.99917394
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.29727478902307575,
+     "rms_ffmpeg": 0.29727214,
+     "rms_ratio": 1.0,
+     "peak_browser": 1.001901626586914,
+     "peak_ffmpeg": 1.06390572
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.2865167083834486,
+      "peak": 0.9862787127494812,
+      "bpm30": null
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.28637782282757446,
+      "peak": 0.982020378112793,
+      "bpm30": null
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.5730334167668972,
+      "peak": 1.9725574254989624,
+      "bpm30": null
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.5727556456551489,
+      "peak": 1.964040756225586,
+      "bpm30": null
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.2798506007591186,
+      "peak": 0.9989516735076904,
+      "bpm30": null
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.27970344812728526,
+      "peak": 0.998923122882843,
+      "bpm30": null
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.4051897493603817,
+     "peak": 1.417814016342163,
+     "bpm30": null
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.40499304057816893,
+     "peak": 1.4070557355880737,
+     "bpm30": null
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.4051897493603817,
+     "peak": 1.417814016342163,
+     "bpm30": null
+    }
+   },
+   "python_first30_window_bpm": null,
+   "python_production_bpm": 106
+  },
+  {
+   "track_id": "30278",
+   "genre": "House",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.21251343916844148,
+     "rms_ffmpeg": 0.21269804,
+     "rms_ratio": 0.9991,
+     "peak_browser": 1.1867939233779907,
+     "peak_ffmpeg": 1.43616891
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.24378971515993902,
+     "rms_ffmpeg": 0.24387263,
+     "rms_ratio": 0.9997,
+     "peak_browser": 1.242696762084961,
+     "peak_ffmpeg": 1.42032528
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.20363373330327564,
+      "peak": 1.0893886089324951,
+      "bpm30": 63
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.1909065606496068,
+      "peak": 0.9941930174827576,
+      "bpm30": 63
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.4072674666065513,
+      "peak": 2.1787772178649902,
+      "bpm30": 63
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.3818131212992136,
+      "peak": 1.9883860349655151,
+      "bpm30": 63
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.212381617527483,
+      "peak": 1.0816220045089722,
+      "bpm30": 63
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.19890965024252313,
+      "peak": 1.003400206565857,
+      "bpm30": 63
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.28815985143406525,
+     "peak": 1.684393286705017,
+     "bpm30": 63
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.2701334947018485,
+     "peak": 1.5073832273483276,
+     "bpm30": 63
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.28815985143406525,
+     "peak": 1.684393286705017,
+     "bpm30": 63
+    }
+   },
+   "python_first30_window_bpm": 79,
+   "python_production_bpm": 79
+  },
+  {
+   "track_id": "190288",
+   "genre": "House",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.2770956958273669,
+     "rms_ffmpeg": 0.2771025,
+     "rms_ratio": 1.0,
+     "peak_browser": 1.0324963331222534,
+     "peak_ffmpeg": 1.23970222
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.2655583274314447,
+     "rms_ffmpeg": 0.26556263,
+     "rms_ratio": 1.0,
+     "peak_browser": 1.0426757335662842,
+     "peak_ffmpeg": 1.09295869
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.26488927808418833,
+      "peak": 0.9567885994911194,
+      "bpm30": 125
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.2615874227046379,
+      "peak": 0.9439789056777954,
+      "bpm30": 125
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.5297785561683767,
+      "peak": 1.9135771989822388,
+      "bpm30": 125
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.5231748454092758,
+      "peak": 1.8879578113555908,
+      "bpm30": 125
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.2767492448713025,
+      "peak": 1.0108529329299927,
+      "bpm30": 125
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.27409623576161346,
+      "peak": 1.0123085975646973,
+      "bpm30": 125
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.37461539326467186,
+     "peak": 1.386763095855713,
+     "bpm30": 125
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.3699443300842875,
+     "peak": 1.3525567054748535,
+     "bpm30": 125
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.37461539326467186,
+     "peak": 1.386763095855713,
+     "bpm30": 125
+    }
+   },
+   "python_first30_window_bpm": 125,
+   "python_production_bpm": 125
+  },
+  {
+   "track_id": "3857465",
+   "genre": "Minimal / Deep Tech",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.4263622865213419,
+     "rms_ffmpeg": 0.42666099,
+     "rms_ratio": 0.9993,
+     "peak_browser": 1.0851621627807617,
+     "peak_ffmpeg": 1.51457882
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.4267479306128075,
+     "rms_ffmpeg": 0.42719336,
+     "rms_ratio": 0.999,
+     "peak_browser": 1.0826865434646606,
+     "peak_ffmpeg": 1.44987094
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.42246900251517716,
+      "peak": 1.0476330518722534,
+      "bpm30": 128
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.4180337352084522,
+      "peak": 1.0057992935180664,
+      "bpm30": 128
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.8449380050303543,
+      "peak": 2.095266103744507,
+      "bpm30": 128
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.8360674704169044,
+      "peak": 2.011598587036133,
+      "bpm30": 128
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.42640363268312853,
+      "peak": 1.05538010597229,
+      "bpm30": 128
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.42099443859244007,
+      "peak": 1.009406566619873,
+      "bpm30": 128
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.5979282467388138,
+     "peak": 1.7075235843658447,
+     "bpm30": 128
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.5916391855444101,
+     "peak": 1.6669257879257202,
+     "bpm30": 128
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.5979282467388138,
+     "peak": 1.7075235843658447,
+     "bpm30": 128
+    }
+   },
+   "python_first30_window_bpm": 128,
+   "python_production_bpm": 256
+  },
+  {
+   "track_id": "1896153",
+   "genre": "Minimal / Deep Tech",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.41307791225615387,
+     "rms_ffmpeg": 0.41311408,
+     "rms_ratio": 0.9999,
+     "peak_browser": 1.0532522201538086,
+     "peak_ffmpeg": 1.26629937
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.41751403960247185,
+     "rms_ffmpeg": 0.41764688,
+     "rms_ratio": 0.9997,
+     "peak_browser": 1.0335087776184082,
+     "peak_ffmpeg": 1.29815567
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.41162562724212265,
+      "peak": 1.0109634399414062,
+      "bpm30": 128
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.4106417196244495,
+      "peak": 0.9999992847442627,
+      "bpm30": 128
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.8232512544842453,
+      "peak": 2.0219268798828125,
+      "bpm30": 128
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.821283439248899,
+      "peak": 1.9999985694885254,
+      "bpm30": 128
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.4128874634562718,
+      "peak": 1.0197808742523193,
+      "bpm30": 128
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.4118867545226202,
+      "peak": 1.013460636138916,
+      "bpm30": 128
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.5822255065229507,
+     "peak": 1.5879087448120117,
+     "bpm30": 128
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.5808343547265702,
+     "peak": 1.5396167039871216,
+     "bpm30": 128
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.5822255065229507,
+     "peak": 1.5879087448120117,
+     "bpm30": 128
+    }
+   },
+   "python_first30_window_bpm": 128,
+   "python_production_bpm": 128
+  },
+  {
+   "track_id": "297280",
+   "genre": "Minimal / Deep Tech",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.21271340978256256,
+     "rms_ffmpeg": 0.2127373,
+     "rms_ratio": 0.9999,
+     "peak_browser": 1.0031954050064087,
+     "peak_ffmpeg": 1.19136536
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.20316644406192702,
+     "rms_ffmpeg": 0.20316231,
+     "rms_ratio": 1.0,
+     "peak_browser": 1.0020049810409546,
+     "peak_ffmpeg": 1.01190329
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.19419035121556238,
+      "peak": 0.9577107429504395,
+      "bpm30": null
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.19399267965714878,
+      "peak": 0.9495445489883423,
+      "bpm30": null
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.38838070243112477,
+      "peak": 1.915421485900879,
+      "bpm30": null
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.38798535931429756,
+      "peak": 1.8990890979766846,
+      "bpm30": null
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.21264254601271806,
+      "peak": 1.0000932216644287,
+      "bpm30": null
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.2123584738187401,
+      "peak": 1.0011240243911743,
+      "bpm30": null
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.2746379386393805,
+     "peak": 1.3856289386749268,
+     "bpm30": null
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.27435811367207824,
+     "peak": 1.3630448579788208,
+     "bpm30": null
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.2746379386393805,
+     "peak": 1.3856289386749268,
+     "bpm30": null
+    }
+   },
+   "python_first30_window_bpm": null,
+   "python_production_bpm": 187
+  },
+  {
+   "track_id": "299832",
+   "genre": "Progressive House",
+   "expA_decoder": [
+    {
+     "channel": 0,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.2649484336077201,
+     "rms_ffmpeg": 0.26497826,
+     "rms_ratio": 0.9999,
+     "peak_browser": 1.0554745197296143,
+     "peak_ffmpeg": 1.26896822
+    },
+    {
+     "channel": 1,
+     "n_browser": 1536000,
+     "n_ffmpeg": 1536000,
+     "sha_equal": false,
+     "rms_browser": 0.2763856385536671,
+     "rms_ffmpeg": 0.27642676,
+     "rms_ratio": 0.9999,
+     "peak_browser": 1.0746341943740845,
+     "peak_ffmpeg": 1.3054626
+    }
+   ],
+   "expB_downmix": {
+    "mean": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.26297673737575544,
+      "peak": 1.0148952007293701,
+      "bpm30": 120
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.2612585717158113,
+      "peak": 1.0252138376235962,
+      "bpm30": 120
+     }
+    },
+    "sum": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.5259534747515109,
+      "peak": 2.0297904014587402,
+      "bpm30": 120
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.5225171434316226,
+      "peak": 2.0504276752471924,
+      "bpm30": 120
+     }
+    },
+    "left": {
+     "offline": {
+      "n": 256000,
+      "rms": 0.26469587686424473,
+      "peak": 1.0343780517578125,
+      "bpm30": 120
+     },
+     "sinc": {
+      "n": 256000,
+      "rms": 0.2626574607397395,
+      "peak": 1.0440722703933716,
+      "bpm30": 120
+     }
+    }
+   },
+   "expC_resampler": {
+    "offline": {
+     "n": 256000,
+     "rms": 0.3719378948456406,
+     "peak": 1.528510570526123,
+     "bpm30": 120
+    },
+    "sinc": {
+     "n": 256000,
+     "rms": 0.3695093191570282,
+     "peak": 1.5177550315856934,
+     "bpm30": 120
+    },
+    "linear": {
+     "n": 256000,
+     "rms": 0.3719378948456406,
+     "peak": 1.528510570526123,
+     "bpm30": 120
+    }
+   },
+   "python_first30_window_bpm": 120,
+   "python_production_bpm": 120
+  }
+ ]
+}

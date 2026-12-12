@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bmd-stage8-annotation-schema-v1",
+  "title": "BMD Stage 8 human annotation record (v1)",
+  "description": "One annotator's independent judgement for one track. Blind: no detector predictions and no reference labels may be present in the annotating environment. Missing/uncertain stays missing/uncertain — never coerced to a guess.",
+  "type": "object",
+  "required": ["schema_version", "track_id", "audio_sha256", "annotator_id", "session_id", "annotated_at", "original_partition", "prior_knowledge", "listening_completed", "status", "bpm", "key"],
+  "properties": {
+    "schema_version": {"const": "stage8-annotation-v1"},
+    "guideline_version": {"type": "string", "minLength": 1, "description": "Stage 10 addition. The annotation tool stamps bmd-annotation-guidelines-v2; pre-Stage-10 records without this field remain valid."},
+    "track_id": {"type": "string"},
+    "audio_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "annotator_id": {"type": "string", "minLength": 1, "description": "Pseudonymous identifier; no personal data in project artifacts."},
+    "session_id": {"type": "string"},
+    "annotated_at": {"type": "string", "format": "date-time"},
+    "original_partition": {"enum": ["dev", "validation"]},
+    "prior_knowledge": {
+      "type": "object",
+      "required": ["knew_track", "saw_reference_labels", "saw_detector_predictions"],
+      "properties": {
+        "knew_track": {"type": "boolean"},
+        "saw_reference_labels": {"type": "boolean"},
+        "saw_detector_predictions": {"type": "boolean", "description": "Must be false for a valid blind annotation."}
+      }
+    },
+    "listening_completed": {"type": "boolean"},
+    "status": {"enum": ["not_started", "in_progress", "completed", "needs_review", "adjudicated", "unusable_audio"]},
+    "bpm": {
+      "type": "object",
+      "required": ["primary_bpm", "confidence", "ambiguity_flag"],
+      "properties": {
+        "primary_bpm": {"type": ["number", "null"], "minimum": 30, "maximum": 400, "description": "Perceived musical tempo (primary target)."},
+        "alternative_bpm": {"type": ["number", "null"]},
+        "store_convention_bpm": {"type": ["number", "null"], "minimum": 30, "maximum": 400, "description": "Optional, judged separately: the BPM under store/Beatport labelling convention for this track. Stage 9 evaluates this target separately from primary_bpm; missing stays missing, never derived from primary_bpm."},
+        "alternative_relation": {"enum": ["half-time", "double-time", "other", null]},
+        "stability": {"enum": ["stable", "changing", "no_pulse", "unknown"]},
+        "tempo_changes": {"type": "boolean"},
+        "confidence": {"type": "integer", "minimum": 1, "maximum": 5},
+        "ambiguity_flag": {"type": "boolean"},
+        "notes": {"type": "string"}
+      }
+    },
+    "key": {
+      "type": "object",
+      "required": ["tonic", "mode", "confidence"],
+      "properties": {
+        "tonic": {"enum": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B", null]},
+        "mode": {"enum": ["major", "minor", "dorian", "phrygian", "lydian", "mixolydian", "aeolian", "locrian", "ambiguous", "atonal", "cannot_determine", "unknown"]},
+        "alternative": {"type": ["string", "null"], "description": "e.g. 'A minor' when a second interpretation is defensible"},
+        "genuinely_ambiguous": {"type": "boolean"},
+        "modulating": {"type": "boolean"},
+        "stability": {"enum": ["stable", "modulating", "ambiguous", "unknown"]},
+        "confidence": {"type": "integer", "minimum": 1, "maximum": 5},
+        "notes": {"type": "string"}
+      }
+    },
+    "flags": {"type": "array", "items": {"type": "string"}}
+  },
+  "adjudication_record": {
+    "type": "object",
+    "description": "Exported by tests/stage8_annotate.html (adjudication panel). Original annotations are referenced, never replaced. Validated by tests/stage9_adjudication.py.",
+    "required": ["track_id", "adjudicator_id", "adjudicated_at", "original_annotation_ids", "final_bpm", "final_key", "consensus", "reasoning"],
+    "properties": {
+      "track_id": {"type": "string"},
+      "adjudicator_id": {"type": "string", "minLength": 1},
+      "adjudicated_at": {"type": "string", "format": "date-time"},
+      "original_annotation_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1, "description": "annotator_ids of the preserved originals this adjudication considered"},
+      "final_bpm": {"type": ["number", "null"], "minimum": 30, "maximum": 400},
+      "final_key": {"type": ["string", "null"], "description": "e.g. 'A minor', 'C major', 'cannot-determine'"},
+      "consensus": {"type": "boolean"},
+      "unresolved": {"type": "boolean", "description": "Stage 9 addition; absent in legacy exports = false. Unresolved requires final_bpm null and consensus false."},
+      "confidence": {"type": ["integer", "null"], "minimum": 1, "maximum": 5},
+      "reasoning": {"type": "string", "minLength": 1}
+    }
+  },
+  "sampling_manifest_entry": {
+    "type": "object",
+    "required": ["track_id", "audio_sha256", "original_partition", "batch", "genre", "sampling_reason"],
+    "properties": {
+      "track_id": {"type": "string"},
+      "audio_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+      "original_partition": {"enum": ["dev", "validation"]},
+      "batch": {"type": "string"},
+      "genre": {"type": "string"},
+      "duration_s": {"type": "number"},
+      "sampling_reason": {"type": "string"}
+    }
+  }
+}

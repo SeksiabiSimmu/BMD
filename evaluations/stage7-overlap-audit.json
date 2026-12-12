@@ -1,0 +1,16 @@
+{
+ "gs600_ids": 600,
+ "id_overlap_with_corpus": 0,
+ "audio_hash_collisions_with_gs600": [],
+ "excluded": [],
+ "corpus_tracks": 780,
+ "dedup_layers": [
+  "beatport id set difference vs GS600",
+  "audio sha256 vs GS600 audio hashes",
+  "single recording per corpus id (audio index first-match)"
+ ],
+ "label_disagreement": {
+  "keys_txt_vs_store_meta_differ": 772,
+  "note": "Both labels preserved per track; evaluation reports each tier separately."
+ }
+}

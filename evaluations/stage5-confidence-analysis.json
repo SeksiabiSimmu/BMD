@@ -1,0 +1,89 @@
+{
+ "gate_sweep_SHIP_tuning316": {
+  "t0.02_f0.35": {
+   "coverage": 0.8987,
+   "precision": 0.5106,
+   "exact_n": 145
+  },
+  "t0.02_f0.45": {
+   "coverage": 0.8924,
+   "precision": 0.5142,
+   "exact_n": 145
+  },
+  "t0.02_f0.55": {
+   "coverage": 0.8576,
+   "precision": 0.5203,
+   "exact_n": 141
+  },
+  "t0.035_f0.35": {
+   "coverage": 0.8481,
+   "precision": 0.5261,
+   "exact_n": 141
+  },
+  "t0.035_f0.45": {
+   "coverage": 0.8449,
+   "precision": 0.5281,
+   "exact_n": 141
+  },
+  "t0.035_f0.55": {
+   "coverage": 0.8165,
+   "precision": 0.531,
+   "exact_n": 137
+  },
+  "t0.05_f0.35": {
+   "coverage": 0.8133,
+   "precision": 0.5409,
+   "exact_n": 139
+  },
+  "t0.05_f0.45": {
+   "coverage": 0.8133,
+   "precision": 0.5409,
+   "exact_n": 139
+  },
+  "t0.05_f0.55": {
+   "coverage": 0.7848,
+   "precision": 0.5444,
+   "exact_n": 135
+  },
+  "t0.065_f0.35": {
+   "coverage": 0.7911,
+   "precision": 0.548,
+   "exact_n": 137
+  },
+  "t0.065_f0.45": {
+   "coverage": 0.7911,
+   "precision": 0.548,
+   "exact_n": 137
+  },
+  "t0.065_f0.55": {
+   "coverage": 0.7627,
+   "precision": 0.5519,
+   "exact_n": 133
+  },
+  "t0.08_f0.35": {
+   "coverage": 0.7753,
+   "precision": 0.5592,
+   "exact_n": 137
+  },
+  "t0.08_f0.45": {
+   "coverage": 0.7753,
+   "precision": 0.5592,
+   "exact_n": 137
+  },
+  "t0.08_f0.55": {
+   "coverage": 0.7468,
+   "precision": 0.5636,
+   "exact_n": 133
+  }
+ },
+ "modal_tuning": {
+  "n": 17,
+  "answered_wrong": 14
+ },
+ "modal_entropy_rule_best": {
+  "threshold": 3.5701,
+  "modal_wrong_removed": 0,
+  "correct_lost": 0
+ },
+ "note": "Sweeps reconstructed from stored pre-gate scores on the tuning partition only (316 tracks). Production operating point is tonic>=0.05, mode_gap>=0.015, fit>=0.45 (unchanged)."
+}

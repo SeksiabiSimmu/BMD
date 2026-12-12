@@ -904,3 +904,989 @@ affect runtime paths except OSError guards (negligible).
 3. No further detection-algorithm stages are justified by current evidence - five feature
    families (envelope, flux, bands, metrical DP, timbre) all plateau at the same octave
    ambiguity on real data.
+
+# Stage 8 addendum (2026-12-10) — Serena reset, Stage-7 verification, confirmation-241, E1 INTEGRATED
+
+Scope note: stage numbering here follows the tasking stage ("Stage 8"); the
+addenda above (Stages 8/9 in their own numbering) are preserved unchanged.
+All measurements below with prefix "S8-" are new this session.
+
+## Serena MCP reset (Phase 0)
+
+- Diagnosis: user config `~/.zcode/cli/config.json` → `mcp.servers.serena`
+  = `{"type":"http","url":"http://127.0.0.1:9121/mcp","isolation":"workspace"}`
+  was intact, but no Serena process was listening (port 9121 refused; session
+  error `ERA_NEGOTIATION_FAILED`). No stale/duplicated Serena instance existed
+  (only the running BMD app's own Python, left untouched).
+- Action: started the configured server fresh from the repo directory with
+  the previously documented command
+  (`serena start-mcp-server --transport streamable-http --port 9121 --context=zcode --project-from-cwd`,
+  WinGet uv dir + `~/bin` on PATH). `.serena/` project data, memories and
+  caches were preserved untouched.
+- Verified live via the MCP HTTP interface (`initial_instructions` +
+  `serena_repl` `s.` facades): project `BMD-main-final` active; language
+  servers python, typescript, cpp, csharp, powershell all ready; symbol
+  overview (`bpm_experiment.py`), `find_symbol detect_bpm`,
+  `find_referencing_symbols bpm_from_segments` (correctly resolves to
+  `helper.py:32,727`) and `search_for_pattern E1_PRIOR_RATIO_MIN` all succeed.
+  Note: the session that launched during Serena's downtime cannot gain Serena
+  tools retroactively; a new session picks them up natively now that :9121
+  listens.
+
+## Repository baseline (verified, not assumed)
+
+- HEAD `9416491` "feat(key): integrate HPCP+EDMA key detection with KK
+  fallback" on `main` (Stage-7's `e6d19c8` 2.7.0 release is an ancestor).
+- Working tree dirty and preserved: 10 modified tracked files (incl.
+  `helper.py` URL-query stripping in error text — unrelated to BPM/key paths)
+  plus the untracked Stage-5–9 evidence set (`bpm_experiment.py`,
+  `evaluations/stage5..9-*`, annotation HTML tools, stage benchmark scripts).
+- `app/helper/audio_core.py` was byte-identical to HEAD at session start
+  (`git diff` empty) — the Stage-7 "production unchanged" claim held until
+  the E1 integration below.
+
+## Stage-7 claim verification (S8 recomputation)
+
+| Claim | S8 verdict |
+|---|---|
+| E1 validation 27 gained / 0 lost, CI [18, 37] | **Confirmed** — recomputed from the frozen validation-230 artifact with `tests/stage8_e1_recompute.py` (new, repo-committed): swapped 27, gained 27, lost 0, bootstrap CI [18, 37] |
+| 61.7% → 73.5% exact | **Confirmed** as 61.74% → 73.48% of 230 artifact rows (142 → 169; 228 rows scored, 2 unscored). Citation defect: these percentages live only in `DETECTION-STAGE-6.md`; `BMD_STAGE7_REPORT.md` never mentions E1 |
+| 34 experimental tests | **Stale** — `tests/test_bpm_e1_candidate.py` now contains 35 tests, all passing |
+| Production unchanged by E1 | **Confirmed** at session start (above) |
+| Human annotations 0/200 | **Still exactly 0/200** — `evaluations/stage9-annotation-progress.json`: 0 annotated, 0 calibration, 0 adjudications; detector-vs-human evaluation remains `not_run` in every stage artifact. All progress since Stage 7 is tooling (schema, blind UI, agreement/adjudication code), no labels |
+| Gains reproducible from repo alone | **Was false** (artifacts only in `%TEMP%`); fixed this stage: `tests/stage8_e1_recompute.py` + committed confirmation artifact (below) |
+
+## Confirmation-241 — the untouched partition, run once (S8)
+
+The Stage-7 confirmation partition (241 tracks, never used for any tuning)
+was evaluated exactly once with the official harness
+(`tests/stage7_benchmark.py --partition confirmation --confirm-holdout`,
+frozen production variants; output `evaluations/stage8-confirmation241.json`,
+marker `evaluations/stage7-confirmation-evaluated.marker` now present, so the
+guard refuses any second pass). Process note, for the record: the first
+attempt aborted on track 1 (no NumPy in the system Python; zero tracks
+scored, marker written by the harness removed before rerun). The successful
+run used a scratch venv built from the lock-pinned NumPy 2.5.5 wheel in
+`.release-cache` (SHA-256 `919eb420…` verified against `tools.lock.json`);
+wall time 496 s.
+
+BPM (store BPM ground truth; exact = rounds to same integer):
+
+- Production (pre-E1): **53.5%** (129/241)
+- With E1 post-hoc: **63.5%** (153/241); swapped 24, **gained 24, lost 0**;
+  paired-bootstrap 95% CI for the delta **[15, 33]** (excludes 0)
+- Primary-or-alt ceiling: 74.7%
+
+Key (frozen SHIP = HPCP+EDMA primary; exact/precision/coverage):
+
+| Variant | vs keys_txt (analyst) | vs store_meta (Beatport) |
+|---|---|---|
+| SHIP (production) | 27.4% / 36.7% / 74.7% | 16.6% / 22.2% / 74.7% |
+| KK fallback | 7.9% / 18.3% / 43.1% | 9.5% / 22.1% / 43.1% |
+| POOL_MEAN (working-tree exp.) | 24.9% / 36.6% / 68.0% | 14.9% / 21.9% / 68.0% |
+| POOL_MED (working-tree exp.) | 24.5% / 35.1% / 69.7% | 14.5% / 20.8% / 69.7% |
+
+Findings: (1) the shipped HPCP+EDMA choice is vindicated on a fresh partition
+(KK is far worse); (2) multi-stretch pooling is **worse than SHIP on both
+label tiers** — do not promote it (the GiantSteps holdout was already spent,
+so confirmation was the only clean arbiter, and it says no); (3) written key
+tags still disagree with the analyst tier roughly 2 times in 3 where answered
+(precision 36.7%), and the two label tiers disagree with each other on ~99%
+of tracks verbatim — real-world key accuracy remains label-tier-bound, not
+algorithm-bound, until humans annotate.
+
+## E1 decision: INTEGRATE (evidence-supported)
+
+Combined store-BPM evidence across four disjoint sets — tuning 22/0,
+dev 18/0, validation-230 27/0 (CI [18,37]), confirmation-241 24/0
+(CI [15,33]): **91 gained / 0 lost**, every CI excludes 0, mechanism narrow
+(aggregate `half-time` bucket only, prior-ratio ≥ 1.4, DnB sentinel protected),
+idempotent, refusal-preserving. Integrated minimally this stage:
+
+- `audio_core._tempo_prior` (existing) + new `E1_PRIOR_RATIO_MIN = 1.4` and
+  `_apply_e1_swap(detail)`; applied post-hoc in `bpm_from_segments()` and
+  `detect_bpm_detailed()` only. `_aggregate_windows` internals untouched.
+  `candidates`/`confidence`/`ambiguity` preserved exactly as in the frozen
+  experiment; `e1_applied`/`e1_original_bpm` markers added.
+- `bpm_experiment.py` retained unchanged as the frozen reference (header
+  updated only); still payload-excluded.
+- Equivalence proof (S8): integrated `_apply_e1_swap` matches frozen
+  `apply_e1` on all 241 confirmation-row details (0 mismatches) and on
+  synthetic edge cases (DnB 175/88 sentinel, double-time bucket, None BPMs,
+  idempotence).
+
+Residual, explicitly unclaimed: all gains are vs Beatport **store** BPM
+convention. Perceived-tempo effect in halftime-feel genres is unknown with
+0/200 human annotations; a genuine ≥ ~182 BPM primary inside the `half-time`
+bucket can still be wrongly swapped. All four store-BPM partitions are now
+spent — any further threshold tuning requires new labelled material (the
+200-track human pass first, or a fresh corpus).
+
+## Key detector status (no change this stage)
+
+Production since `9416491`: HPCP chroma (first stretch, first 60 s) scored
+against EDMA profiles with refusal gates (tonic margin 0.05, mode gap 0.015,
+min fit 0.45), Goertzel+KK fallback only when NumPy/HPCP unavailable; an HPCP
+refusal is final. Structural limits re-confirmed: first-stretch-only hearing
+(intro-heavy openings), ~25% refusal dominated by tonic margin (relative
+major/minor), no shipped tuning correction, entropy computed-not-gated,
+strictly major/minor output (modal material forced into the 24-key space).
+No key change is justified by this stage's evidence (see pooling verdict).
+
+## Annotation / Phase 4 state
+
+Still 0/200, 0 calibration, 0 adjudications — the binding constraint on every
+future accuracy claim. The prepared workflow is complete and needs only
+humans: serve `tests/` locally, open `tests/stage8_annotate.html` (blind,
+12-track calibration, `cannot_determine`/`atonal`/`ambiguous` are valid
+answers), export JSON per annotator, import/adjudicate via
+`tests/stage9_agreement.py` (agreement refuses below 10 paired tracks;
+original annotations always preserved). Ground truth must not be fabricated
+to fill it.
+
+## Regression status (S8, post-integration)
+
+- Full Python suite: **479 tests OK (20 skipped)** — identical pass profile
+  to pre-integration run; `test_bpm_e1_candidate` 35/35, `test_app` 106/106.
+- Standalone `tests/audit_bpm_key.py`: BPM 48/52, key 36/36 — unchanged.
+- No production file other than `audio_core.py` (E1 swap) and the
+  `bpm_experiment.py` header was modified. `helper.py` call site unchanged;
+  it consumes the swapped `detail['bpm']` transparently.
+
+## Modified files (this stage)
+
+- `app/helper/audio_core.py` — E1 integration (`_apply_e1_swap`, both wrappers).
+- `app/helper/bpm_experiment.py` — header note only (rule unchanged).
+- `tests/stage8_e1_recompute.py` (new) — repo-local E1 recomputation.
+- `evaluations/stage8-confirmation241.json` (new) — frozen confirmation output.
+- `evaluations/stage7-confirmation-evaluated.marker` (new) — harness guard.
+- `BPM_KEY_AUDIT.md` — this addendum.
+
+## Remaining weaknesses / next stage (evidence-supported only)
+
+1. **Human annotation is the critical path.** Until the 200-track blind pass
+   exists, key accuracy is tier-bound and E1's perceived-tempo sign is
+   unproven. Staff the prepared annotator workflow; do not fabricate labels.
+2. All store-BPM partitions (dev/validation/confirmation) and the GiantSteps
+   holdout are spent. Further BPM/key threshold work needs new labelled data;
+   re-tuning on these sets would invalidate every number above.
+3. Key: precision where answered (36.7% vs analyst tier) and first-stretch
+   hearing are the honest limits; pooling is rejected on confirmation
+   evidence — a pooling retry would need a fresh holdout and a reason the
+   confirmation regression would not recur.
+4. BPM residual risk: genuine fast primaries (≥ ~182 BPM) classified
+   `half-time` will be swapped upward; halftime-feel genres (DnB/halftime)
+   are the population to watch first once human labels exist.
+
+---
+
+# Stage 9 (human ground truth) addendum — 2026-12-10
+
+*Validation/evidence stage. No detector tuning, no fabricated labels, no
+commits. Naming note: an earlier, unrelated "Stage 9 addendum" (release
+readiness) exists above in this file; this addendum is the human-annotation
+stage and preserves that history unchanged.*
+
+## Starting state (verified, not assumed)
+
+- HEAD `9416491` (`feat(key): integrate HPCP+EDMA key detection…`) on `main`;
+  working tree carries the uncommitted Stage 6–8 changes (incl. E1 in
+  `audio_core.py`, `bpm_experiment.py`, stage6/7/8 benchmark+annotation
+  tooling) — nothing was discarded or reset.
+- Serena: the in-app MCP connector failed negotiation this session, but the
+  Serena server at `127.0.0.1:9121` is healthy and was used directly over
+  HTTP (project `BMD-main-final` active; Python LS symbol lookup for
+  `_apply_e1_swap` at `audio_core.py:352`; memory list/read verified). No
+  restart was needed. Context7/Sentry/GitHub MCP were not needed.
+- E1 recomputed independently from the frozen artifact
+  (`tests/stage8_e1_recompute.py evaluations/stage8-confirmation241.json`):
+  241 rows, 129 → 153 exact (53.5% → 63.5%), swapped 24, gained 24, lost 0,
+  bootstrap CI [15, 33] — matches the Stage 8 claims. Synthetic audit
+  (`tests/audit_bpm_key.py`): BPM 48/52, key 36/36, unchanged.
+- Annotation counts at stage start: **0/200 tracks, 0 records, 0 calibration,
+  0 adjudications** (`evaluations/stage9-annotation-progress.json`). A prior
+  Stage 9 attempt (`BMD_STAGE9_REPORT.md`, stage9-*.json snapshots) existed
+  but its "production diff empty / 426 tests" claims do not match the current
+  tree; see the verification addendum appended there.
+
+## What was missing (found by tracing data-prep → UI → agreement → adjudication)
+
+1. **No store-vs-perceived separation in the annotation record.** `primary_bpm`
+   conflated the two Stage 9 targets, so detector-vs-human evaluation could
+   not answer Phase 4. Fixed (optional, backward-compatible):
+   `bpm.store_convention_bpm` in the blind UI, schema
+   (`stage8-annotation-schema.json`), and guidelines §12
+   (`STAGE8_ANNOTATION_GUIDELINES.md`). Missing stays missing; never derived.
+2. **No adjudication code.** The UI panel saved adjudications, but nothing
+   validated them (existence of referenced originals, reasoning,
+   consensus/unresolved consistency) or summarised them reproducibly. Added
+   `tests/stage9_adjudication.py` (originals preserved by construction) +
+   adjudication schema; UI now records `unresolved` + `confidence`.
+3. **No detector-vs-human evaluation code.** `stage8_benchmark.evaluate_human`
+   was a pending-stub. Added `tests/stage9_human_evaluation.py`: resolves GT
+   (adjudicated > single > unanimous-within-2%; half/double splits excluded
+   as ambiguous, never folded), then scores BPM against perceived and
+   store-convention targets **separately** (exact, ±2%/±5%, half/double
+   errors, MAE/median, seeded bootstrap CI, coverage, by-genre) and key
+   (exact/pitch-class/mode, coverage, precision). Pending guard preserved.
+4. **stage9-*.json were hand-written snapshots.** Added
+   `tests/stage9_closeout.py` regenerating progress/agreement/adjudication/
+   detector-evaluation artifacts from annotation files (confirmation and
+   unknown tracks rejected via the sampling manifest). Regenerated with zero
+   inputs: semantics identical to the prior snapshots (0 records; agreement
+   `insufficient_paired_annotations`; evaluation `pending_human_annotations`;
+   additive keys only).
+5. **HTML defects:** Prev/Next in calibration mode bounded by the wrong list;
+   revisiting an annotated track showed blank defaults (risk of overwriting
+   with defaults); main entries have no `file` field (audio only loadable via
+   the file picker). Fixed all three (`<track_id>.mp3` fallback pinned against
+   the corpus manifest by test — 200/200 match).
+6. **Weak record validation:** BPM/confidence ranges, `saw_reference_labels`,
+   completed-record timestamps, and status enum now enforced in
+   `validate_record` (schema-aligned, backward-compatible).
+
+## Results
+
+- **Human annotations: still 0/200.** No annotators exist in this
+  environment and none were simulated. Calibration completions 0,
+  adjudications 0, inter-annotator agreement: not computable (0 paired
+  tracks; tooling correctly refuses below 10). Every human-dependent number
+  remains explicitly pending — this stage could not change that.
+- Detector-vs-human results: **none reported**, by design (no human labels).
+  The prior 219-track parallel-tier disagreement analysis (analyst-minor vs
+  store-major, one-directional) stands as documented in
+  `BMD_STAGE9_REPORT.md`; it is a label-convention question only the pending
+  human pass can adjudicate per track.
+- Tests (this stage): `test_stage9.py` 19 new units OK (validation,
+  adjudication preservation/consistency, GT resolution incl. half/double
+  non-folding, separate perceived/store metrics, refusal handling, closeout
+  zero-state, HTML/file-naming pins). Full Python suite: **498 OK
+  (15 skipped)** — the 479-run Stage 8 baseline plus the 19 new units;
+  skip-count delta is environment tooling (this venv has the pinned NumPy).
+  JS suite: 135/135 pass. Browser smoke (Playwright, local server): blind UI
+  loads, new store/adjudication fields render, session start works, no new
+  console errors (1 pre-existing favicon 404). Targeted Stage 8 suites
+  re-verified: test_stage8 15 OK, test_bpm_e1_candidate 35 OK,
+  test_agreement_pins 3 OK.
+- Production code changed by this stage: **none** (`audio_core.py` E1 and the
+  shipped key detector untouched; `_aggregate_windows` untouched;
+  `bpm_experiment.py` untouched). Confirmation partition (241) untouched;
+  no tuning against any spent partition.
+
+## Reproduction
+
+```
+python tests/stage9_closeout.py                                # zero-input pending artifacts
+python tests/stage9_closeout.py --annotations A.json B.json \
+    --adjudications adj.json --detector-rows <stage7-artifact.json>
+python tests/stage9_agreement.py --annotations A.json B.json \
+    --corpus-manifest evaluations/stage7-corpus-manifest.json --out report.json
+python tests/stage9_human_evaluation.py --detector-rows <artifact.json> \
+    --annotations A.json B.json --adjudications adj.json --out eval.json
+```
+
+## Remaining work (Stage 10 direction)
+
+1. **The human pass itself** (unchanged critical path): calibration (12
+   Tier-S) → two independent annotators × 200 → agreement report →
+   adjudication → tier qualification → detector-vs-human evaluation with the
+   tools above. Serve `tests/` locally and open `stage8_annotate.html`;
+   audio is `<track_id>.mp3` in the corpus dir or via the file picker.
+2. Only then: perceived-tempo sign of E1 (esp. DnB/halftime), key
+   tier-convention resolution, and any genre claims (current sampling has
+   15 genres × 6–17 tracks — thin cells; no per-genre claims until labelled).
+3. Known residuals carried over: modal coverage target unmet by source
+   labels (11 tracks vs ≥40); key precision is label-tier-bound; all store-BPM
+   partitions and the GiantSteps holdout remain spent.
+
+---
+
+# Stage 10 addendum — annotation execution preparation (2026-12-10)
+
+*Full report: `BMD_STAGE10_REPORT.md`. Execution plan:
+`evaluations/STAGE10_ANNOTATION_PLAN.md`. No detector tuning; no production
+code changed; no human annotations fabricated or simulated as data.*
+
+## Verified starting state
+
+- HEAD `9416491`; Stage 6–9 working tree preserved. Annotation exports
+  searched in repo/Downloads/`%TEMP%`: only synthetic smoke fixtures
+  (`smoke-annotator`/`smoke-B`/`adj-1`, earlier tooling tests) — not human
+  data, never counted. Progress at start: 0/200.
+- E1 intact and recomputed (129→153, 24/0, CI [15,33]); key detector untouched.
+- Serena used over HTTP MCP (initialize + initial_instructions + repl symbol
+  lookups: `detect_bpm_detailed` audio_core.py:788, `_apply_e1_swap` :352);
+  in-app connector unavailable. Playwright used for UI smoke.
+- Calibration audio exists only at `%TEMP%\bmd-stage6-corpus\s6-*.wav`
+  (outside repo) — coordinator prerequisite documented in the plan.
+
+## Added this stage (execution readiness, not algorithm work)
+
+- `evaluations/STAGE10_ANNOTATION_PLAN.md` — roles (annotator A/B +
+  adjudicator + coordinator), workload (~10–20 h/annotator over ~19.9 h of
+  audio + calibration), setup/launch steps, independence rules, backup cadence.
+- `tests/stage10_calibration.py` — objective gate for the 12 Tier-S tracks
+  (PASS: ≥11 completed, ≥10 BPM within 2%, ≥10 tonic, ≥9 mode). Known limit:
+  Tier-S answers have no store BPM / modal keys, so those judgements gate via
+  main-batch agreement instead.
+- `guideline_version` (`bmd-annotation-guidelines-v2`) stamped by the blind
+  UI on annotations and adjudications; schema + validation support;
+  backward-compatible. Guidelines header versioned; store-field cross-ref
+  corrected to §12.
+- `tests/stage10_ingest.py` — SHA-256-named, never-overwrite backups into
+  `evaluations/annotations-inbox/` + append-only ingest manifest; invalid
+  records counted, never edited; re-ingest idempotent.
+- Closeout progress: `tracks_requiring_adjudication` +
+  `tracks_fully_adjudicated` added (0/1/2+ counts retained).
+
+## Results — software vs human work (kept separate)
+
+- Software completed: above, plus a synthetic 12-track end-to-end dry run
+  (agreement `double` bands → adjudication → perceived/store metrics computed
+  separately) and a Playwright smoke (session start, calibration toggle,
+  resume-after-reload; no new console errors).
+- Human work completed: **none** — calibration 0/12 per annotator,
+  annotations 0/400 required records, adjudications 0.
+- Evaluation results available: **none vs human labels** (correctly gated:
+  agreement `insufficient_paired_annotations`, detector evaluation
+  `pending_human_annotations`). E1's perceived-tempo effect remains unproven;
+  the 219-track parallel-tier split remains unadjudicated.
+- Representativeness: genre cells 6–17 (DnB 14) → no genre claims; modal
+  flavour in the 200 = 2 tracks (corpus 11 vs ≥40 target) → modal evaluation
+  not supportable from this batch. Extension-batch path documented (339
+  unselected dev+validation tracks; original 200 preserved).
+
+## Regression status (Stage 10)
+
+- `test_stage10.py`: 11 new units OK (calibration gate, guideline version,
+  ingest backup/dedupe/invalid-counting, progress categories, synthetic E2E).
+- Full Python suite: **509 OK (15 skipped)** (Stage 9's 498 + 11).
+- JS suite: **135/135 pass**. Playwright annotation-UI smoke: pass.
+
+## Remaining (Stage 11 direction)
+
+Staff the human pass per the plan: coordinator setup → calibration PASS ×2 →
+batch-1/batch-2 independent annotation (400 records) → ingest → agreement →
+adjudication → separated detector-vs-human evaluation. No algorithm changes
+until adjudicated human evidence exists.
+
+---
+
+# Stage 11 addendum — persistent campaign workspace (2026-12-10)
+
+*Full report: `BMD_STAGE11_REPORT.md`. No detector tuning; no production code
+changed; no human annotations fabricated. Human count remains 0/200 — the
+campaign is staged and documented, not staffed.*
+
+## Persistent audio (the Stage 10 %TEMP% risk, closed)
+
+`tests/stage11_workspace.py` stages campaign audio to durable locations with
+SHA-256 verification at source, destination, and against the manifests
+(sources in `%TEMP%` read-only, never moved/deleted):
+
+- Calibration: 12/12 WAVs staged → `evaluations/annotation_campaign/calibration/`
+  (~8.5 MB, in repo); manifests 3/3 snapshotted → `annotation_campaign/manifests/`.
+- Main batch: 200/200 MP3s staged → `../annotation_campaign/audio/` (sibling of
+  the repo, deliberately not in git; 278 MB). Every staged file's hash equals
+  its sampling-manifest `audio_sha256`.
+- Second full run: 212/212 `verified` (idempotent; conflicts/corruption are
+  reported, never overwritten — unit-tested). Evidence:
+  `evaluations/annotation_campaign/reports/integrity-report.json`.
+
+## Campaign readiness (documented, not yet human-executed)
+
+- `evaluations/annotation_campaign/README.md`: roles/independence (A ≠ B ≠
+  adjudicator for own tracks; <3 people ⇒ no independence claims), separate
+  sessions, launch steps for the persistent workspace, calibration gate +
+  retest policy (one retest ≥7 days, both attempts preserved and flagged;
+  second FAIL = not qualified), pilot definition (first 10 batch-1 tracks:
+  103857, 997069, 6235742, 4299047, 868240, 2047805, 3139360, 5622199,
+  4510650, 4805277), stop/rollback procedure, ingest cadence.
+
+## Results separation
+
+- Software/workspace completed: above + Serena HTTP verification
+  (`detect_key_segments` lookup) + Playwright UI smoke pass.
+- Human work completed: **none** — calibration 0, pilot 0, main records 0/400,
+  adjudications 0, paired tracks 0.
+- Evaluation vs humans: still `pending_human_annotations` (agreement guard
+  active). No perceived/store/key human numbers claimed. Limitations carried
+  forward unchanged (219-track tier split; modal 2-in-200; genre cells 6–17).
+
+## Regression status (Stage 11)
+
+- `test_stage11.py`: 6 new units OK (staging/verify/missing/corrupt/conflict).
+- Full Python suite: **515 OK (15 skipped)** (Stage 10's 509 + 6).
+- JS suite: **135/135 pass**. Playwright smoke: pass.
+
+## Remaining (Stage 12 direction)
+
+Recruit coordinator + A + B + adjudicator; calibration PASS ×2; 10-track
+paired pilot with quality-reviewed agreement; then the 400-record campaign
+with per-session ingest. No algorithm changes until adjudicated human
+evidence exists.
+
+*Stage 11 re-issue verification (2026-12-10): workspace re-run 212/212
+`verified`; UI served from the persistent audio sibling dir (page + MP3
+HTTP 200, Playwright load OK); Serena references confirm
+`bpm_from_segments` → `helper.py:727`; targeted suites 6+11+19+15 OK;
+full Python **515 OK (15 skipped)**, JS 135/135. Human progress unchanged
+(0/200): Stage 11 status **BLOCKED on human availability** — see the
+re-issue addendum in `BMD_STAGE11_REPORT.md`. Stages 12–17 not begun.*
+
+---
+
+# Phase 12 addendum — evidence-first detection optimization (2026-12-10)
+
+*Full report: `BMD_PHASE12_REPORT.md`. No threshold tuning (all real-audio
+partitions spent; human labels 0/200); `_aggregate_windows`, E1, EDMA gates,
+and `bpm_experiment.py` untouched. No commits made (see report).*
+
+## Implemented (production, `audio_core.py` only)
+
+1. **Non-finite robustness (probe-evidenced bug fix).** One `Inf` sample
+   crashed BPM (`ZeroDivisionError` in aggregate cluster weight; helper's
+   blanket except would drop both tags) and `detect_bpm_detailed` crashed on
+   NumPy-array input (`if not samples`). Key fallback scored overflow garbage
+   into arbitrary keys. Fix: `_all_finite()` guard — `_detect_window` returns
+   `None` (window unreadable, others still count), `detect_key_segments`
+   drops non-finite segments (`None` if none remain), array-safe `len()`
+   guards. Refusal semantics preserved everywhere.
+2. **Camelot metadata (additive).** `camelot_key()` with canonical wheel
+   tables; emitted as extra `camelot` field beside unchanged
+   `TKEY`/`INITIALKEY` (ffmpeg path + WAV `TXXX` mirror). Strict parsing,
+   `None` on anything the detectors don't emit.
+
+## Investigated and rejected/deferred
+
+- BPM threshold/genre tuning: would tune on spent partitions or the
+  synthetic generator — rejected. E1 fast-primary (≥~182 BPM half-time
+  bucket) swap risk stands as documented.
+- Confidence recalibration: 52 synthetic cases + 0 human labels cannot
+  calibrate production confidence — deferred to human data.
+- Key pooling / first-stretch changes: pooling previously rejected on
+  confirmation evidence; not revisited without new legitimate evidence.
+- BPM+key fusion: audit case sets disjoint; only joined real rows are the
+  spent confirmation-241 — fitting there is forbidden tuning. Rejected.
+
+## Before/after
+
+- Synthetic audit: BPM 48/52, key 36/36 — **identical case-for-case**
+  (excluding `secs` timing). E1 recompute identical (129→153, 24/0, [15,33]).
+- Inf BPM: crash → clean refusal. Array BPM: crash → correct. Camelot: absent → additive.
+- Perf (60 s @8 kHz): BPM 0.284→0.270 s, key 0.232→0.249 s (noise; guard is free).
+
+## Regression status (Phase 12)
+
+- `test_phase12.py`: 13 new units OK. `test_bpm_e1_candidate` 35 OK,
+  `test_app` 106 OK.
+- Full Python suite: **528 OK (15 skipped)** (515 + 13). JS: **135/135 pass**.
+
+## Remaining
+
+Human labels (0/200) gate every real accuracy claim; confidence calibration,
+fusion, and key-hearing experiments become legitimate only against the
+adjudicated human set. Recommended Phase 13: staff the human campaign
+(Stage 11 plan), then evaluate — cleanup/modularization after evidence.
+
+---
+
+# Phase 13 addendum — measured cleanup, no behaviour change (2026-12-10)
+
+*Full report: `BMD_PHASE13_REPORT.md`. Phase 14 proposal appended to
+`ARCHITECTURE.md`. No detector thresholds/algorithms changed; no commits.*
+
+## Implemented
+
+1. **Compact decode storage.** `decode_mono`/`decode_window` now return
+   float32 `array('f')` (values identical to the old unpacked tuples):
+   30 s decode memory ~7.7 MB (tuple pointers + float objects) → 0.96 MB.
+   Array-safe `len()` guards in `decode_segments` (truthiness would have
+   raised on arrays — same bug class as Phase 12).
+2. **Faster finite scan.** `_all_finite` via `all(map(math.isfinite, ...))`:
+   24–29 ms → 6.6–7.1 ms per 60 s scan, semantics unchanged.
+3. **Dead import removed** (`decode_mono` in `helper.py`; zero references —
+   the documented re-export is only `SUPPORTED_FORMATS` for native_host).
+
+## Audited and deliberately kept
+
+- No dead production code (all candidates reference-checked via Serena/grep;
+  `detect_key`/`decode_window` have live test/audit consumers).
+- `_strip_url_queries` ×2 and EDMA profiles ×2: deliberate payload/research
+  isolation, test-pinned (`test_agreement_pins`), not deduped.
+- Research modules stay payload-excluded evidence, per `build_release.py`.
+- Ruff not run (not installed/pinned in this env) — recorded as debt.
+
+## Equivalence evidence
+
+- Synthetic audit: 48/52 BPM + 36/36 key, **identical to Phase 12**
+  case-for-case (excluding `secs`). Detector outputs identical on
+  array('f') vs tuple inputs. Perf: BPM/key 60 s timings unchanged (noise).
+- `test_phase13.py` 6 new OK; `test_phase12` 13 OK; `test_bpm_e1_candidate`
+  35 OK; `test_app` 106 OK. Full Python: **534 OK (15 skipped)**. JS: 135/135.
+
+## Remaining debt / Phase 14
+
+Payload-coupled duplication (accepted until packaging changes), incremental
+typing only, lint pinning, decode-conversion transient (measured negligible).
+Phase 14 proposal (in `ARCHITECTURE.md`): golden fixtures → facade →
+portable-subset JS prototype with parity measurement; native host stays
+authoritative for final tags.
+
+---
+
+# Phase 14 addendum — shared Audio Core foundation (2026-12-10)
+
+*Full report: `BMD_PHASE14_REPORT.md`. Native host remains authoritative;
+no runtime switching; no detector behaviour change. No commits made.*
+
+## Implemented
+
+1. **Golden fixtures (WP1).** 52 deterministic synthetic cases (21 BPM,
+   31 key) as 16-bit WAVs + `golden.json` recording generation truth and
+   established Python outputs on the exact decoded bytes. Generator:
+   `scripts/make_phase14_golden.py`; regeneration pinned byte-for-byte by
+   `test_phase14.py` (drift fails loudly; updates are explicit reviews).
+2. **Typed facade (WP2/WP3).** `audio_core.analyse_segments()` +
+   `TempoDetail`/`AnalysisResult` TypedDicts + `Segment` ownership/error
+   contracts; `helper.py` wired through it (same order/semantics). Existing
+   public APIs and detector internals untouched. Four `test_app` pipeline
+   tests re-pointed to the facade mock seam (assertions unchanged).
+3. **Portable JS prototype (WP4/WP5).** `tests/js/audio_core_portable.js`:
+   faithful single-window tempogram (full arbitration chain) + Goertzel/KK
+   key, incl. Python banker's rounding; zero deps, isolated, not wired into
+   the extension. Parity runner `scripts/audio_core_parity.js` →
+   `evaluations/audio-core-parity-report.json`.
+
+## Measured parity (synthetic golden set — not real-world accuracy)
+
+- BPM JS vs full Python pipeline: **21/21 exact**; vs generation truth 19/21
+  (both misses are Python's own deviations; JS reproduces Python).
+- Key JS vs Python fallback: **31/31**; vs Python production HPCP: 31/31;
+  vs generation: 31/31. Mean confidence diff (window vs aggregate): 0.0975.
+- JS latency: BPM 5.5 ms/case mean, key 22.3 ms/case mean (Node, this machine).
+- Documented divergences by design: no aggregation/E1/HPCP in JS; parity on
+  harder/real material unproven until human-labelled audio exists (0/200).
+
+## Regression status (Phase 14)
+
+- `test_phase14.py` 5 OK; JS `audio_core_portable.test.js` 6 OK (exact-count
+  parity pins — disagreements fail, never tolerance-widened).
+- Synthetic audit: 48/52 + 36/36, **identical to Phase 13** case-for-case.
+- Full Python: **539 OK (15 skipped)**. JS incl. new file: **141/141 pass**
+  (CI + DEVELOPMENT.md commands updated).
+
+## Remaining / Phase 15 direction
+
+Grow golden set with hard cases (tempo change/drift/modal) via the generator
+only; re-measure parity on real audio once human labels exist; no browser
+authority until multi-window/E1/HPCP parity is demonstrated. Docs/tooling
+consolidation (Phase 15 roadmap) can proceed on this stable contract.
+
+---
+
+# Phase 15 addendum — dataset verified, real-audio parity measured, humans still pending (2026-12-11)
+
+*Full report: `BMD_PHASE15_REPORT.md`. No detector changes; no commits.
+Human annotations verified fresh: still **0/200** (no inbox/exports anywhere).*
+
+## Dataset preparation (WP2)
+
+- Characterization generated/test-pinned (`scripts/phase15_dataset.py`):
+  200 tracks, 16 genres (6–17 each, DnB 14), store-BPM median 128
+  (bands <90:15, 90–119:20, 120–139:122, 140–174:40, ≥175:3; one `0`
+  missing-sentinel track), ~19.9 h audio; store families 194 major/6 minor
+  vs analyst 83/90/2-modal/25-other; modal-flavour tracks = 2.
+  Store/analyst labels are strata, not ground truth. Audio stays in the
+  persistent sibling dir (hash-verified 212/212), never committed.
+- Handbook consolidated (`annotation_campaign/HANDBOOK.md`): guidelines →
+  plan → onboarding → schema, calibration/pilot/main cadence, adjudication
+  steps, agreement/evaluation commands with denominators and guards.
+
+## Real-audio cross-runtime parity (WP6, labels not required)
+
+First 30 tracks through production decode+facade vs portable JS
+(`evaluations/real-audio-parity-report.json`, 0 decode failures):
+BPM JS-vs-production 24/30, JS-vs-Python-window 24/30, JS-vs-Python on
+identical 30 s input **28/30** — the 2 remaining are Python E1 swaps
+(280→140, 184→92; verified `e1_applied`) that JS deliberately omits;
+window-level port fidelity is exact on traced cases. Key JS-vs-fallback
+**30/30**; JS-vs-production 9/30 (HPCP refusal policy divergence, not port
+error). JS ~50 ms/track vs Python ~1705 ms/track (incl. decode). This is
+runtime agreement, **not** accuracy vs humans.
+
+## Evaluation status (WP5)
+
+Framework ready (perceived/store separate, ambiguous-split counted not
+folded, <10-paired guard); with 0 labels all outputs remain
+`pending_human_annotations`. No BPM/key accuracy, agreement, adjudication,
+or confidence-calibration result is claimed.
+
+## Regression status (Phase 15)
+
+- `test_phase15.py` 3 OK (characterization incl. zero-sentinel; committed
+  report regeneration pin; parity schema).
+- Full Python: **542 OK (15 skipped)**. JS: **141/141 pass**.
+- Serena HTTP used (facade consumer verified at `helper.py:729`).
+
+## Remaining
+
+Recruit annotators/adjudicator → calibration PASS ×2 → 10-track pilot →
+400-record campaign → adjudication → only then human-validated evaluation
+and any Phase 16 accuracy work.
+
+---
+
+# Phase 16 addendum — campaign activation prepared, humans still pending (2026-12-11)
+
+*Full report: `BMD_PHASE16_REPORT.md`. No detector changes; no commits.
+Human annotations re-verified: still **0/200** (no inbox/exports anywhere).*
+
+## Delivered
+
+- **Recruitment pack** (`evaluations/annotation_campaign/RECRUITMENT.md`):
+  coordinator brief, send-ready Annotator A/B briefs, adjudicator brief,
+  quality requirements, privacy/data handling (pseudonyms, identity map
+  outside repo, local-only audio), session checklists, progress reporting.
+  Recruitment itself is external — zero people recruited by the agent.
+- **Two-pass calibration (WP2 rule supersedes Stage 11 single-pass):**
+  `score_attempts()` in `stage10_calibration.py` scores each submitted file
+  as an independent attempt (never merged); qualified iff ≥2 PASS
+  (`--require-passes 2` default; thresholds unchanged; retest policy kept).
+  Handbook/README updated; interpretation + reveal-contamination caveat
+  recorded openly.
+- **WP5 investigations** (`scripts/phase16_investigations.py` →
+  `evaluations/phase16-investigations.json`) on the 30-track real parity set:
+  key HPCP-vs-Goertzel: both-refuse 4, prod-only 9, fallback-only 9,
+  both-answer 8 (agree 5/8); BPM production==window 29/30; E1 first-segment
+  recount: 2 swaps (997069 260→130, 297608 258→128). All descriptive —
+  no labels, no tuning, no promotion.
+
+## Ranked Phase 17 candidates (gate: adjudicated labels required)
+
+1. HPCP-refusal fallback policy (9/30 tracks currently get no key despite a
+   fallback answer) — test against adjudicated labels before any policy change.
+2. E1 perceived-tempo validation (DnB/halftime subset first).
+3. Key confidence calibration (labels required; synthetic fitting rejected).
+
+## Regression status (Phase 16)
+
+- `test_phase16.py` 7 OK (two-pass qualification incl. non-merging;
+  investigation aggregations). `test_stage10` 11 OK (scorer compatible).
+- Full Python: **549 OK (15 skipped)**. JS: **141/141 pass** (unchanged).
+
+## Remaining
+
+Send RECRUITMENT.md briefs → calibration ×2 annotators ×2 passes → pilot →
+400 records → adjudication → separated evaluation. Scientific validation
+remains blocked on humans; infrastructure is complete.
+
+---
+
+# Phase 17 addendum — HPCP refusal recovery quantified, humans still pending (2026-12-11)
+
+*Full report: `BMD_PHASE17_REPORT.md`. Experiments isolated; production
+refusal policy unchanged; no commits. Human annotations re-verified: 0/200.*
+
+## HPCP experiment (WP6, all 200 persistent tracks, reproducible)
+
+`scripts/phase17_hpcp_experiment.py` → `evaluations/phase17-hpcp-experiment.json`
+(refusal reasons by replicating `_score_key` gates with production internals;
+Serena-verified `_score_key` consumers: HPCP path + Goertzel fallback path).
+
+- Coverage: A (production) 143/200 = 71.5%; B (unconditional Goertzel
+  fallback) 170/200 = 85.0%; C (pre-registered gated fallback: tonic ≥0.10,
+  mode ≥0.03, fit ≥0.55) 158/200 = 79.0%. Constants pre-registered, not fitted.
+- Refusal attribution (57 HPCP refusals): tonic_margin 35, mode_margin 15,
+  min_fit 7. Fallback answers 27 of the 57; both-refuse 30.
+- Both-answer agreement not measurable in this run (fallback computed only on
+  refusals, by design); Phase 16's independent 30-track figure stands (5/8).
+- **No accuracy claim**: 0 human labels. Policy C promotes only if adjudicated
+  labels later show gated-fallback answers beat refusing.
+
+## E1 recount (WP7, descriptive)
+
+8 swaps on production detail over 200 tracks (997069 260→130, 297608 258→128,
+1342043, 4855328, 5831818, 299452, 1740984, 6227783); 0 are Drum & Bass.
+Perceived-tempo evaluation still requires human perceived labels.
+
+## Campaign activation (WP1)
+
+Coordinator handoff package added (`annotation_campaign/HANDOFF.md`):
+one-page external steps (people needed, briefs to send, setup, gate sequence
+calibration×2-passes → pilot → main → adjudication → evaluation, commands).
+Recruitment status: materials ready, **0 people recruited** — external blocker
+named, nothing fabricated, no messages claimed sent.
+
+## Regression status (Phase 17)
+
+- `test_phase17.py` 5 OK (refusal attribution vs production semantics,
+  Policy C constants, summarisation, committed-artifact schema A ≤ C ≤ B).
+- Full Python: **554 OK (15 skipped)**. JS: **141/141 pass** (unchanged).
+
+## Remaining (Phase 18 direction)
+
+Human coordinator sends RECRUITMENT.md briefs → calibration qualifications →
+pilot → 400 records → adjudication → score Policies A/B/C and E1 against
+adjudicated perceived/store/key labels. First production candidate remains
+gated fallback (Policy C shape) iff it beats refusal on adjudicated accuracy.
+
+---
+
+# Phase 18 addendum — full-pipeline parity achieved, production unchanged (2026-12-11)
+
+*Full report: `BMD_PHASE18_REPORT.md`. Contract + benchmark in
+`evaluations/phase18/`. Parity ≠ accuracy (0 human labels). No commits.*
+
+## Delivered
+
+- **Parity contract** (`parity-contract.md`): BPM 9 stages + key 5 stages
+  tagged [EXACT]/[NUMERIC]/[GAP]/[UNVALIDATED]; JS gaps named then closed below.
+- **JS BPM completed (WP2):** window slicing, faithful `_aggregate_windows`
+  port (valid + rescue paths, candidates/ambiguity/confidence_detail),
+  `_relationship`, `_confidence_label`, and E1 port. Golden full-pipeline
+  **21/21** vs Python; Python-recorded aggregation expectation reproduced.
+  (Review caught one fidelity bug pre-test: pre-gate `rival_ratio` vs
+  post-gate `alt_ratio` now both mirrored.)
+- **JS HPCP Policy A (WP3):** hand-written radix-2 FFT, symmetric Hann,
+  peak voting mirroring `_hpcp_chroma`; EDMA gates with refusal reasons.
+  Golden **31/31 vs Python production**; Goertzel golden 31/31 intact;
+  Policies B/C exist only as experimental options, never production-wired.
+- **200-track real-audio benchmark (WP4/WP5):** identical decoded input
+  (SHA-256 verified, 0 mismatches) → BPM **200/200**, key **200/200**
+  (57 production refusals reproduced), mismatch catalog **empty**, window
+  sections identical 200/200, confidence diffs <0.0001. Means/track:
+  decode (Py) 166.3 ms; BPM Py 250.6 ms vs JS 17.8 ms; key Py 391.6 ms vs
+  JS 52.8 ms (JS excludes decode by design, stated everywhere).
+- **Browser-native proposal (WP6):** `browser-native-architecture.md` —
+  worker model with transferable buffers, preview-only flag (default off),
+  versioned contract, capability detection, rollback, promotion criteria
+  requiring human-labelled evaluation on both runtimes.
+
+## Regression status (Phase 18)
+
+- `test_phase18.py` 3 OK; JS portable suite 10 tests OK.
+- Full Python: **557 OK (15 skipped)**. JS incl. new tests: **145/145 pass**.
+- Production behaviour changes: **none** (detectors/thresholds/policies intact).
+
+## Remaining / Phase 19 direction
+
+Browser decode path (codec/resample) is the next parity risk, unexercised
+here; human campaign remains the scientific blocker (0/200). Phase 19:
+staff annotators; then re-run this benchmark + human accuracy on both
+runtimes before any browser-authority discussion. Grow golden hard cases
+via the generator to hunt residual divergences.
+
+---
+
+# Phase 19 addendum — browser decode measured (diverges), Worker path works (2026-12-11)
+
+*Full report: `BMD_PHASE19_REPORT.md`. Artifacts in `evaluations/phase19/`.
+Parity ≠ accuracy (0 human labels). No production changes; no commits.*
+
+## Browser decode parity (WP1, Chromium vs ffmpeg, 30 tracks)
+
+30/30 decode+render succeed (mean decode 305 ms, render 10.6 ms); sample
+counts identical; PCM never identical — all 30 classified
+Channel/downmix differences (RMS rel diff 8–79%, content-dependent gain).
+Downstream JS window BPM on browser audio agrees with Python/ffmpeg in
+only **11/30** (16/30 vs production): downmix+resampler differences flip
+octave arbitrations and gated refusals. Browser decode is therefore NOT
+decision-equivalent today — preview-only until equivalence is engineered
+and re-measured. Corpus MP3s are 120 s previews (both decoders agree on
+the file; corpus duration metadata is full-track).
+
+## Worker + E2E (WP3/WP4)
+
+`audio_core_worker.js`: versioned contract, sequential jobs, cooperative
+cancellation (between BPM windows; HPCP pass atomic, documented), typed
+error codes; lifecycle-tested in Node (6 tests). Chromium E2E harness
+(off-by-default flag, verified gating): golden WAV → decode 80.1 ms →
+render 2.3 ms → Worker 70.5 ms → BPM 120 result. Extension/NativeLauncher
+untouched; rollback = uncheck flag.
+
+## Extended golden (WP5)
+
+52→64 cases (drift ✓120, change→140, competing→120, swing-hiphop→270
+recorded divergence, silence-intro ✓, transient ✓, 0.5 s→None; dorian→Dm/
+refuse, ambiguous→Am/refuse, weak/lowfreq→C via fallback only, modulation
+fallback-refuse/production-G). Old cases byte-identical; JS == Python on
+every case (pinned by existing golden suites).
+
+## Regression status (Phase 19)
+
+- `test_phase19.py` 4 OK; JS worker suite 6 OK; golden regeneration pin green.
+- Full Python: **561 OK (15 skipped)**. JS: **151/151 pass**.
+- Production behaviour changes: **none**.
+
+## Remaining / Phase 20 direction
+
+Decode equivalence (replicate ffmpeg downmix/resampler in JS, re-measure
+with the WP1 harness; acceptance ≫11/30 downstream agreement) is the
+browser blocker; human campaign (0/200) remains the scientific blocker.
+No browser authority until both move.
+
+---
+
+# Phase 20 addendum — decode equivalence achieved, preview integrated, truncation bug fixed (2026-12-11)
+
+*Full report: `BMD_PHASE20_REPORT.md`. Evidence in `evaluations/phase20/`.
+Parity ≠ accuracy (0 human labels). No commits.*
+
+## Root causes isolated (WP1)
+
+- **Decoder innocent:** Chromium vs ffmpeg stereo@48k — counts identical,
+  RMS ratio median 0.9999 (bytes differ at float-rounding level only).
+- **Downmix mode irrelevant downstream** (mean/sum/left all 24–28/30).
+- **Resampler is the flip driver:** Offline 24/30, linear 24/30,
+  windowed-sinc 28/30 on the aligned 30-track subset.
+- **Production truncation bug found & fixed:** `helper.command` capped
+  binary stdout at 1,600,000 B while `decode_mono` requests up to
+  120 s×8000×4 = 3.84 MB — short-track analysis silently heard the last
+  50 s, not the opening stretch (all 200 Phase 18 segments were exactly
+  400,000 samples; sample-exact match at +70 s offset). Cap now derived
+  from `DECODE_SECONDS*DECODE_RATE*4`; regression-tested. Phase 19's 11/30
+  conflated this span mismatch with decode differences; aligned plain
+  browser path is 24/30.
+
+## Selected approach (WP2/WP3)
+
+Deterministic JS preprocessing: mean downmix + **swr-matched polyphase
+resampler** (kernels system-identified from production ffmpeg impulse
+responses, `scripts/phase20_measure_swr.py` → `ffmpeg_resample_kernel.js`;
+not fitted to labels/tracks). Windowed-sinc alone measured 188/200 (94% —
+below gate) and was rejected; swr-match measured **30/30 subset window
+agreement, 198/200 BPM (99%) + 200/200 key** on the full corpus through
+different decoders. WASM FFmpeg evaluated-not-adopted (size/init/licensing);
+WebCodecs blocked (no browser MP3 demuxer). Remaining 2 BPM mismatches
+classified (1 BPM rounding boundary both-E1, 1 octave arbitration).
+
+## Integration (WP5/WP6, gates met)
+
+- Worker contract v3: raw channels+rate in, worker preprocesses
+  (swr-match @48k, sinc otherwise); v1/v2 still accepted. Lifecycle tests green.
+- Extension popup preview: off-by-default flag, labelled experimental,
+  core files in `app/extension/audio/`, Chromium-verified end-to-end
+  (120 BPM on golden WAV). NativeLauncher/Python path untouched;
+  rollback = uncheck flag. `check_extension.py` clean, popup tests pass.
+
+## Regression status (Phase 20)
+
+- `test_phase20.py` 4 OK (cap regression incl. full-stretch delivery,
+  benchmark gates ≥190 BPM/≥195 key from committed artifact).
+- Full Python: **565 OK (15 skipped)**. JS: **159/159 pass**.
+- Mid-phase failure (generated kernel CRLF vs LF-only payload gate)
+  diagnosed, fixed in generator, re-verified — recorded in report.
+- Production detector policies/thresholds unchanged; the only production
+  code change is the truncation-cap fix restoring documented decode span
+  (release-note worthy; golden/audit fixtures unaffected).
+
+## Remaining / Phase 21 direction
+
+Cross-browser decode spot-checks (only Chromium measured), non-48k source
+rates fall back to sinc, human campaign still 0/200 (scientific blocker).
+Phase 21: staff annotators; then score swr-match browser path vs Python vs
+humans before any authority discussion. Preview stays off by default.
+
+---
+
+# Phase 21 addendum — cross-browser measured, span migration quantified (2026-12-12)
+
+*Full report: `BMD_PHASE21_REPORT.md`. Artifacts in `evaluations/phase21/`.
+No detector/policy changes; no commits. Human labels still 0/200.*
+
+## Cross-browser (WP1, 30-track harness, three comparisons kept separate)
+
+- Chromium: decode 30/30; downstream window-BPM agree 24/30 vs Python.
+- Firefox 162: decode 30/30; agreement **28/30** (closer to ffmpeg decisions
+  on this subset — measured, not explained beyond decode/response diffs).
+- WebKit (Playwright build): **unavailable** — no `OfflineAudioContext`
+  (probe-verified); actual Safari untested, no Safari claim made.
+- Key cross-browser decisions were out of this harness's scope — stated.
+
+## Decode-span migration (WP2, 200 tracks, span-only simulation)
+
+Old tail-span vs corrected opening span, detector code identical:
+BPM changed **49/200**, key changed **93/200**, E1 flips **19**;
+BPM refusals gained 4 / lost 0; key refusals gained 32 / lost 28.
+All 200 tracks span-affected. No unexpected regressions (every delta
+traces to span). Whether opening-span analysis is more *accurate* is
+exactly what pending human labels must answer — not claimed here.
+
+## Release & preview safety (WP3), campaign readiness (WP4)
+
+- CHANGELOG Unreleased documents the truncation fix, expected tag churn
+  (49/93/19), no-threshold-change statement, and pending validation;
+  preview entry added. Version headings untouched.
+- Preview verified: default off (pinned by test), labelled experimental,
+  cannot write tags (text-only result path), uncheck restores disabled
+  state, worker errors surface honestly. Native workflows intact.
+- Campaign: readiness/checklist/status-template docs added; materials
+  verified executable by a coordinator alone. Recruitment itself still
+  requires a human to send briefs — 0 recruited, 0 records, accurately reported.
+
+## Regression status (Phase 21)
+
+- `test_phase21.py` 4 OK (span counts pin, cross-browser matrix pin incl.
+  WebKit blocker, extension-copy drift byte-equality, preview default-off pin).
+- Full Python: **569 OK (15 skipped)**. JS: **159/159 pass**.
+- Golden 64 cases untouched (no new fixtures warranted this phase:
+  cross-browser findings are engine measurements, span effects already
+  covered by the migration report).
+
+## Remaining / Phase 22 direction
+
+(1) Human coordinator sends briefs (standing blocker); (2) Safari/Firefox
+hardware spot-checks reusing the WP1 harness; (3) with labels, score
+span-fix impact and browser-path accuracy before any distribution step.
+Readiness stays split: internal dev ready, preview ready as-is,
+broader distribution NOT yet, human evaluation blocked.
+
+---
+
+# Phase 22 addendum — activation package + dry run proven, recruitment still external (2026-12-12)
+
+*Full report: `BMD_PHASE22_REPORT.md`. Artifacts in `evaluations/phase22/`.
+No production policy changes; no commits. Human labels still 0/200.*
+
+## Delivered
+
+- **Coordinator package** (`coordinator-package.md`): purpose/commitment,
+  A/B/adjudicator roles, calibration + pilot gates, main campaign, privacy,
+  delivery/integrity, exact commands, escalation — executable without repo
+  knowledge. **Recruitment messages** copy-ready (A, B, adjudicator);
+  **status**: Prepared ✅ / Sent 0 / Responses 0 / Interested 0 /
+  Confirmed 0 / Active 0 / Qualified 0 — nothing sent, nobody claimed.
+- **Workflow dry run (WP2, synthetic, %TEMP%-isolated):** A PASS×2 qualified;
+  B FAIL→PASS→PASS qualified (retest preserved, attempts never merged);
+  pilot records validate + ingest with dedupe; agreement `ok`;
+  adjudication resolved+unresolved preserved; synthetic evaluation computes.
+  **Contamination guard verified:** real progress file byte-identical,
+  repo inbox still absent — synthetic data cannot masquerade as progress.
+- **Browser availability (WP3):** Chromium ✅, Firefox ✅ (decode harness),
+  Playwright WebKit ⚠️ blocked (no OfflineAudioContext, probe-verified —
+  engine proxy only), Safari ❌ untested (no macOS host; instructions ready).
+- **Span-accuracy preparation (WP4):** paired dataset
+  (`span-paired-results.json`: hashes, span defs, historical/corrected arms,
+  human arm null-pending) + pre-registered scoring plan (perceived/store
+  separate, refusals as coverage, paired span comparison). No accuracy yet.
+- **Release gate (WP5):** five separate verdicts — internal dev ✅,
+  internal preview ✅ (off-by-default, labelled, rollback-tested),
+  controlled external testing ⚠️ conditional, broader distribution ❌,
+  human evaluation ❌ blocked. Preview safety checklist all verified.
+- **Resources (WP6):** Chromium heap 3.7→80.7 MB across a 120 s decode+
+  analyse probe (upper bound; preview transfers buffers out); lifecycle/
+  cancellation tested; background-tab and >10 min files unmeasured — recorded.
+
+## Regression status (Phase 22)
+
+- `test_phase22.py` 4 OK (dry-run artifact + contamination guard, real
+  progress still zero, paired-dataset shape, WebKit honesty pin).
+- Full Python: **573 OK (15 skipped)**. JS: **159/159 pass**.
+
+## Remaining / Phase 23 direction
+
+Human coordinator sends briefs (standing blocker) → calibration → pilot →
+400 records → adjudication → span/policy accuracy scoring. Safari/Firefox
+hardware spot-checks per `browser-test-instructions.md`. No distribution
+step until human-labelled evidence exists.

@@ -54,7 +54,8 @@ PAYLOAD = [('app/extension', 'extension'), ('app/helper', 'helper'), ('app/insta
 NOT_INSTALLED = ('app/installer/launcher/',)
 # Stage 5/6 research modules (BPM_KEY_AUDIT.md): measured, kept in the tree with their
 # experiments as evidence, but production never imports them, so they are not installed.
-RESEARCH_ONLY = ('app/helper/beat_tracker.py', 'app/helper/timbre.py', 'app/helper/key_experiment.py')
+RESEARCH_ONLY = ('app/helper/beat_tracker.py', 'app/helper/timbre.py', 'app/helper/key_experiment.py',
+                 'app/helper/bpm_experiment.py')
 # Windows PowerShell 5.1 reads a script without byte-order mark as ANSI text: these must be ASCII.
 SCRIPTS = ('Setup.ps1', 'app/Uninstall.ps1')
 FORBIDDEN_SUFFIXES = {'.exe', '.dll', '.pyd', '.pyc', '.so', '.msi', '.obj', '.o', '.lib', '.res', '.pdb'}

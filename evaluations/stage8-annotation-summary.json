@@ -1,0 +1,11 @@
+{
+ "tracks_selected": 200,
+ "unique_tracks_annotated": 0,
+ "with_one_annotator": 0,
+ "with_two_or_more_annotators": 0,
+ "adjudicated": 0,
+ "unresolved": 0,
+ "unusable_audio": 0,
+ "status": "pending_human_annotators",
+ "note": "Zero human annotations exist. Infrastructure (schema, guidelines, blind tool, quality analytics) is complete and verified; empirical agreement and human-ground-truth detector evaluation remain outstanding pending human participation. No labels were fabricated."
+}

@@ -323,6 +323,117 @@ class NetworkFallbackTests(unittest.TestCase):
                           attempts=2, delay=0)
 
 
+class DisplayUrlTests(unittest.TestCase):
+    """Installer log/progress lines carry scheme+host+basename only, never a query (F-04)."""
+
+    SIGNED = 'https://user:pass@cdn.example.com/a/b/tool.zip?sig=SECRET#frag'
+
+    def assert_clean(self, text):
+        self.assertNotIn('SECRET', text)
+        self.assertNotIn('?', text)
+        self.assertNotIn('user:pass', text)
+
+    def test_display_url(self):
+        self.assertEqual(ic.display_url(self.SIGNED), 'https://cdn.example.com/tool.zip')
+        self.assertEqual(ic.display_url('https://cdn.example.com:8443/tool.zip?x=1'),
+                         'https://cdn.example.com:8443/tool.zip')
+        self.assertEqual(ic.display_url('bundle:ffmpeg.zip'), 'bundle:ffmpeg.zip')
+        self.assertEqual(ic.display_url('https://cdn.example.com?x=1'), 'https://cdn.example.com')
+
+    def test_fetch_failure_message_is_stripped(self):
+        def dead(request, timeout=0):
+            raise urllib.error.URLError(OSError('connection refused'))
+        with self.assertRaises(ic.InstallError) as caught:
+            ic.fetch_text(self.SIGNED, dead, attempts=1, delay=0)
+        self.assert_clean(str(caught.exception))
+        self.assertIn('cdn.example.com/tool.zip', str(caught.exception))
+
+    def test_tls_fallback_log_line_is_stripped(self):
+        request = urllib.request.Request(self.SIGNED)
+        out = io.StringIO()
+        with mock.patch('urllib.request.urlopen', side_effect=urllib.error.URLError(
+                ssl.SSLCertVerificationError(1, 'unable to get issuer certificate'))), \
+                mock.patch.object(ic, 'powershell_open', return_value=object()), \
+                mock.patch.object(ic, 'on_windows', return_value=True), \
+                contextlib.redirect_stdout(out):
+            ic.default_opener(request)
+        self.assert_clean(out.getvalue())
+        self.assertIn('cdn.example.com/tool.zip', out.getvalue())
+
+    def test_progress_events_and_checksum_message_are_stripped(self):
+        tmp = tmpdir()
+        self.addCleanup(lambda: shutil.rmtree(tmp, ignore_errors=True))
+        data = b'payload' * 100
+        counter = {'n': 0}
+
+        def opener(request, timeout=0):
+            counter['n'] += 1
+            folder = tmp / ('resp%d' % counter['n'])
+            folder.mkdir()
+            copy = folder / 'download.bin'
+            copy.write_bytes(data)
+            return ic._FileResponse(copy, folder)
+
+        progress = tmp / 'progress.jsonl'
+        ic.download_verified(self.SIGNED, tmp / 'out.zip', sha(data), opener=opener,
+                             control=ic.Control(progress, throttle=0))
+        events = [json.loads(line) for line in progress.read_text(encoding='utf-8').splitlines()]
+        urls = [e['url'] for e in events if 'url' in e]
+        self.assertTrue(urls)
+        for url in urls:
+            self.assertEqual(url, 'https://cdn.example.com/tool.zip')
+            self.assert_clean(url)
+        with self.assertRaises(ic.InstallError) as caught:
+            ic.download_verified(self.SIGNED, tmp / 'out2.zip', sha(b'genuine'), opener=opener)
+        self.assertIn('Checksum mismatch', str(caught.exception))
+        self.assert_clean(str(caught.exception))
+
+    def test_fetch_failure_scrubs_signed_url_from_opener_error(self):
+        def dead(request, timeout=0):
+            raise urllib.error.URLError(OSError(f'cannot fetch {self.SIGNED}'))
+        with self.assertRaises(ic.InstallError) as caught:
+            ic.fetch_text('https://example.com/SHA?sig=SECRET', dead, attempts=1, delay=0)
+        text = str(caught.exception)
+        self.assertIn('Could not download', text)
+        self.assertIn('cannot fetch', text)
+        self.assertIn('cdn.example.com/a/b/tool.zip', text)
+        self.assert_clean(text)
+
+    def test_download_failure_scrubs_signed_url_from_opener_error(self):
+        tmp = tmpdir()
+        self.addCleanup(lambda: shutil.rmtree(tmp, ignore_errors=True))
+
+        def dead(request, timeout=0):
+            raise urllib.error.URLError(OSError(f'cannot fetch {self.SIGNED}'))
+        with self.assertRaises(ic.InstallError) as caught:
+            ic.download_verified(self.SIGNED, tmp / 'o.zip', 'a' * 64, opener=dead, attempts=1, delay=0)
+        text = str(caught.exception)
+        self.assertIn('Download failed', text)
+        self.assertIn('cdn.example.com/a/b/tool.zip', text)
+        self.assert_clean(text)
+
+    def test_powershell_failure_reason_is_scrubbed(self):
+        failing = subprocess.CompletedProcess([], 1, '', f'Invoke-WebRequest failed for {self.SIGNED}')
+        with mock.patch('subprocess.run', return_value=failing):
+            with self.assertRaises(urllib.error.URLError) as caught:
+                ic.powershell_open(urllib.request.Request('https://example.com/x.zip'))
+        text = str(caught.exception)
+        self.assertIn('Windows could not fetch', text)
+        self.assertIn('cdn.example.com/a/b/tool.zip', text)
+        self.assert_clean(text)
+
+    def test_strip_url_queries_covers_scheme_relative_and_file_urls(self):
+        self.assertEqual(ic._strip_url_queries('//cdn.example.com/v?sig=SECRET'), '//cdn.example.com/v')
+        self.assertEqual(ic._strip_url_queries('open file:///C:/tmp/a.wav?sig=SECRET'),
+                         'open file:///C:/tmp/a.wav')
+        self.assertEqual(ic._strip_url_queries('plain prose? yes // no'), 'plain prose? yes // no')
+
+    def test_non_https_refusal_is_stripped(self):
+        with self.assertRaises(ic.InstallError) as caught:
+            ic.download_verified('http://user:pass@example.com/x.exe?sig=SECRET', Path('x'), 'a' * 64)
+        self.assert_clean(str(caught.exception))
+
+
 class InstallBase(unittest.TestCase):
     def setUp(self):
         self.tmp = tmpdir()
@@ -393,14 +504,14 @@ class HostRoundTripTests(unittest.TestCase):
     def test_the_real_native_host_answers_a_health_request(self):
         host = ROOT / 'app' / 'helper' / 'native_host.py'
         data = ic.native_roundtrip([sys.executable, str(host)], env=self.env)
-        self.assertEqual(data['version'], '2.7.0')
+        self.assertEqual(data['version'], '2.7.1')
         self.assertTrue((self.tmp / 'data' / 'queue.sqlite3').exists())
 
     def test_a_launcher_that_only_forwards_input_when_stdin_closes_is_detected(self):
         # Reproduces the real bug: requests sat in a 4 KB buffer until the browser closed stdin.
         command = script(self.tmp, 'buffered.py', REPLY_PRELUDE + """
 sys.stdin.buffer.read()            # waits for EOF before doing anything
-reply({'id': 1, 'ok': True, 'data': {'version': '2.7.0'}})
+reply({'id': 1, 'ok': True, 'data': {'version': '2.7.1'}})
 """)
         with self.assertRaisesRegex(ic.InstallError, 'stayed open'):
             ic.native_roundtrip(command, env=self.env, timeout=1)
@@ -566,7 +677,7 @@ class BusyFolderTests(InstallBase):
 
         def fake(command, env=None, **kw):
             seen['env'] = env
-            return {'version': '2.7.0', 'output': 'x'}
+            return {'version': '2.7.1', 'output': 'x'}
 
         with mock.patch.object(ic, 'native_roundtrip', fake):
             ic.default_host_check(self.layout)
@@ -587,7 +698,7 @@ class HelperStaysOutOfSetupsWayTests(unittest.TestCase):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def runs(self, env=None):
-        return ic.native_roundtrip(self.host, env=env or self.env, timeout=30)['version'] == '2.7.0'
+        return ic.native_roundtrip(self.host, env=env or self.env, timeout=30)['version'] == '2.7.1'
 
     def test_pid_alive_never_signals_and_handles_nonsense(self):
         self.assertTrue(ic.bmdfs.pid_alive(os.getpid()))
@@ -628,7 +739,7 @@ class InstallTests(InstallBase):
         self.assertEqual(self.leftovers(), [])
         self.assertFalse(self.layout.downloads.exists())
         saved = json.loads(self.layout.manifest.read_text())
-        self.assertEqual(saved['version'], '2.7.0')
+        self.assertEqual(saved['version'], '2.7.1')
         owned = {c['name']: c for c in saved['components']}
         self.assertTrue(all(c['owned'] for c in owned.values()))
         self.assertEqual({k: v['verified_by'] for k, v in owned.items()},
@@ -806,7 +917,7 @@ class InstallTests(InstallBase):
                 self.install()
         self.layout.lockfile.unlink(missing_ok=True)
         self.assertEqual(ic.recover_interrupted(self.layout, self.registry), 'finished')
-        self.assertEqual(json.loads(self.layout.manifest.read_text())['version'], '2.7.0')
+        self.assertEqual(json.loads(self.layout.manifest.read_text())['version'], '2.7.1')
         self.assertEqual(self.leftovers(), [])
 
     def test_bad_download_checksum_aborts_without_touching_the_old_app(self):

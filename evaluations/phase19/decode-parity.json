@@ -1,0 +1,1065 @@
+{
+ "generated_by": "scripts/phase19_decode_analysis.py",
+ "note": "Browser Web Audio decode (Chromium) vs production ffmpeg decode. PCM identity is not expected; downstream decision impact is recorded per track.",
+ "n_tracks": 30,
+ "classifications": {
+  "Channel/downmix differences": 30
+ },
+ "downstream_bpm_agree_window": 11,
+ "downstream_bpm_compared": 30,
+ "downstream_bpm_agree_production": 16,
+ "mean_decode_ms": 305.1,
+ "mean_render_ms": 10.6,
+ "rows": [
+  {
+   "track_id": "103857",
+   "genre": "Breaks",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.4963",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.2572031780380268,
+    "peak": 1.1157374382019043,
+    "sha256_f32": "fa0e524c2d709991fa3606e3e80779a475dd80231996f2fb36fd50e9289e102c"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.51058665,
+    "peak": 1.46724916,
+    "sha256_f32": "4bf80eea97bc05667a889ee399b6f235fa7952305ee2e252293d162258ab1ecd"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.496259,
+   "js_window30_bpm": null,
+   "python_window_bpm": null,
+   "python_first30_window_bpm": null,
+   "python_production_bpm": null,
+   "downstream_bpm_agree_window": true,
+   "downstream_bpm_agree_production": true,
+   "fetch_ms": 2.5,
+   "decode_ms": 324.9,
+   "render_ms": 11.1
+  },
+  {
+   "track_id": "997069",
+   "genre": "Breaks",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.5832",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.1638642192782004,
+    "peak": 0.900225043296814,
+    "sha256_f32": "94afd64fb02f08abf4603f01e2637ae704648e25ee450605e4b443cfcf7805c2"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.39314216,
+    "peak": 1.56428146,
+    "sha256_f32": "4f8ac8c0074895041f0285de78395e9821ab6edaf43e2b3400b72be7b90c9da8"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.583193,
+   "js_window30_bpm": null,
+   "python_window_bpm": 130,
+   "python_first30_window_bpm": 260,
+   "python_production_bpm": 130,
+   "downstream_bpm_agree_window": false,
+   "downstream_bpm_agree_production": false,
+   "fetch_ms": 2.7,
+   "decode_ms": 348,
+   "render_ms": 11.8
+  },
+  {
+   "track_id": "6235742",
+   "genre": "Breaks",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.3517",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.1901888117183157,
+    "peak": 1.0089542865753174,
+    "sha256_f32": "f1c959dcd04c13c231e787f0fa36a345fa627064983f01876e4773ed0b8741b8"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.29335749,
+    "peak": 1.4322536,
+    "sha256_f32": "2e7d3d919df87bb034ca04fcbf5c41362ae1ac158914e278ae87386bb2bebc12"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.351682,
+   "js_window30_bpm": 280,
+   "python_window_bpm": 280,
+   "python_first30_window_bpm": 280,
+   "python_production_bpm": 280,
+   "downstream_bpm_agree_window": true,
+   "downstream_bpm_agree_production": true,
+   "fetch_ms": 2.5,
+   "decode_ms": 329.4,
+   "render_ms": 11.4
+  },
+  {
+   "track_id": "4299047",
+   "genre": "Deep House",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.2418",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.24485698244295848,
+    "peak": 0.9431425333023071,
+    "sha256_f32": "96a48f2ca1a2d3b4b6d46c5e98c60b1efa9d570a39fed1664bcca942118407ef"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.32295808,
+    "peak": 1.36957026,
+    "sha256_f32": "bb4099d882acf30db9351008df766bde20c9e3ddeb15659595562b8929067077"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.24183,
+   "js_window30_bpm": 125,
+   "python_window_bpm": 125,
+   "python_first30_window_bpm": 125,
+   "python_production_bpm": 125,
+   "downstream_bpm_agree_window": true,
+   "downstream_bpm_agree_production": true,
+   "fetch_ms": 2.8,
+   "decode_ms": 318.3,
+   "render_ms": 10.6
+  },
+  {
+   "track_id": "868240",
+   "genre": "Deep House",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.1204",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.2656574905203381,
+    "peak": 0.9856609106063843,
+    "sha256_f32": "143eb032adadb40309e99a420bbda493ecae0537c837981084d77548f8dff793"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.302004,
+    "peak": 1.34058309,
+    "sha256_f32": "c80e9fddbcba1d36230982964ba60652646127c2118c949f802fa184e19f19ae"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.120351,
+   "js_window30_bpm": 115,
+   "python_window_bpm": 115,
+   "python_first30_window_bpm": 116,
+   "python_production_bpm": 115,
+   "downstream_bpm_agree_window": false,
+   "downstream_bpm_agree_production": true,
+   "fetch_ms": 2.9,
+   "decode_ms": 317.4,
+   "render_ms": 11.6
+  },
+  {
+   "track_id": "2047805",
+   "genre": "Drum & Bass",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.2797",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.2843466223131862,
+    "peak": 1.1050012111663818,
+    "sha256_f32": "ddc6c28c4d40cadde292909b0af919b4ce33d0102371c9972267b1bf4bc87f5f"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.39475501,
+    "peak": 1.56570089,
+    "sha256_f32": "548c05dd2b7d9f3d7c43041567f80a8fae8a0f0ed123192bb423066270c4acb0"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.279688,
+   "js_window30_bpm": 89,
+   "python_window_bpm": 89,
+   "python_first30_window_bpm": null,
+   "python_production_bpm": 89,
+   "downstream_bpm_agree_window": false,
+   "downstream_bpm_agree_production": true,
+   "fetch_ms": 2.2,
+   "decode_ms": 335.2,
+   "render_ms": 10.9
+  },
+  {
+   "track_id": "3139360",
+   "genre": "Drum & Bass",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.2511",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.3291322681316142,
+    "peak": 1.1369521617889404,
+    "sha256_f32": "4f6cec34d1bb1713bf145c7a5c1e7feb91670fe844e5efffdd82d31e496c246d"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.43946785,
+    "peak": 1.75087357,
+    "sha256_f32": "43d736e03c7a2313b73482b5d741ab74ebe9e0fc02940af91c9c201b54a8d4a4"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.251066,
+   "js_window30_bpm": 172,
+   "python_window_bpm": 172,
+   "python_first30_window_bpm": 86,
+   "python_production_bpm": 172,
+   "downstream_bpm_agree_window": false,
+   "downstream_bpm_agree_production": true,
+   "fetch_ms": 2.5,
+   "decode_ms": 320.8,
+   "render_ms": 11.4
+  },
+  {
+   "track_id": "5622199",
+   "genre": "Drum & Bass",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.5399",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.3136511254493009,
+    "peak": 1.104032039642334,
+    "sha256_f32": "2dbb9a5b518f5b833af4242d7512a2d29cd0d47d5db5617f621e19cf2e2d512f"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.68171746,
+    "peak": 1.86085379,
+    "sha256_f32": "4c199d0cc829d59a11fd91d16499e8bcb2cd0cfa504456aae9482725e62cebf0"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.53991,
+   "js_window30_bpm": 218,
+   "python_window_bpm": 130,
+   "python_first30_window_bpm": 130,
+   "python_production_bpm": 130,
+   "downstream_bpm_agree_window": false,
+   "downstream_bpm_agree_production": false,
+   "fetch_ms": 2.7,
+   "decode_ms": 335.9,
+   "render_ms": 11.6
+  },
+  {
+   "track_id": "4510650",
+   "genre": "Dubstep",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.3740",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.26766765887102034,
+    "peak": 0.9899497628211975,
+    "sha256_f32": "d8e11946dd9f66528988e8da8122d288598e3dc3bfe9f00e5a7da94eb35a295e"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.42760979,
+    "peak": 1.4503057,
+    "sha256_f32": "3dfa5048f66d60a036edb966e5b1ba7baacc67ef99061f38112999c99576265d"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.374038,
+   "js_window30_bpm": 146,
+   "python_window_bpm": 146,
+   "python_first30_window_bpm": 205,
+   "python_production_bpm": 146,
+   "downstream_bpm_agree_window": false,
+   "downstream_bpm_agree_production": true,
+   "fetch_ms": 27.5,
+   "decode_ms": 311.5,
+   "render_ms": 11.1
+  },
+  {
+   "track_id": "4805277",
+   "genre": "Dubstep",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.3002",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.33080651937122674,
+    "peak": 1.0174094438552856,
+    "sha256_f32": "ec86e2eeb607e241d74c3a313f300ff3b217d7c5660ca69dcdf79d60fb30f116"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.47274638,
+    "peak": 1.46910739,
+    "sha256_f32": "e8426c35a39aaa8c201b79f61f0df4c25a98660033f7785374b3a9c312e36848"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.300245,
+   "js_window30_bpm": null,
+   "python_window_bpm": 140,
+   "python_first30_window_bpm": 140,
+   "python_production_bpm": 140,
+   "downstream_bpm_agree_window": false,
+   "downstream_bpm_agree_production": false,
+   "fetch_ms": 2.4,
+   "decode_ms": 310.3,
+   "render_ms": 10.7
+  },
+  {
+   "track_id": "5330075",
+   "genre": "Dubstep",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.3682",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.2582631526907648,
+    "peak": 0.9484490752220154,
+    "sha256_f32": "30342e1ba3d55da800674b46d0a2ac18325b8092c5ac599d0a5dc9ca672052d4"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.40874286,
+    "peak": 1.42966878,
+    "sha256_f32": "a368f513246d6ce1d19803a30fca1394b53d3c35e3158acc2454f3b5aefe66c1"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.368153,
+   "js_window30_bpm": 70,
+   "python_window_bpm": 140,
+   "python_first30_window_bpm": 140,
+   "python_production_bpm": 140,
+   "downstream_bpm_agree_window": false,
+   "downstream_bpm_agree_production": false,
+   "fetch_ms": 2.9,
+   "decode_ms": 308.2,
+   "render_ms": 10.6
+  },
+  {
+   "track_id": "691843",
+   "genre": "Electro House",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.7259",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.1177024148549567,
+    "peak": 0.8117366433143616,
+    "sha256_f32": "954d49aa0ad936fb9ff7b5bbeef6350efd8854826a05c9e3d7bc93286467b32d"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.42933834,
+    "peak": 1.49009824,
+    "sha256_f32": "dde17f75856cc940ca49afc8e8a686a9f703955bae9816e541a5106f3fc76fc0"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.725852,
+   "js_window30_bpm": 256,
+   "python_window_bpm": 128,
+   "python_first30_window_bpm": 128,
+   "python_production_bpm": 128,
+   "downstream_bpm_agree_window": false,
+   "downstream_bpm_agree_production": false,
+   "fetch_ms": 12.6,
+   "decode_ms": 292.4,
+   "render_ms": 10.6
+  },
+  {
+   "track_id": "700076",
+   "genre": "Electro House",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.0780",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.43764461778339087,
+    "peak": 1.2865896224975586,
+    "sha256_f32": "afef6a89b0255e00a5d670d583dfbd226e54a203fcda434aa158244556f05ddc"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.47466492,
+    "peak": 1.91159654,
+    "sha256_f32": "12bd2a06a6e34a4e6a7ea425a12815a28a1149665605eecc68be0eabeb7e06ce"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.077992,
+   "js_window30_bpm": 128,
+   "python_window_bpm": 128,
+   "python_first30_window_bpm": 128,
+   "python_production_bpm": 128,
+   "downstream_bpm_agree_window": true,
+   "downstream_bpm_agree_production": true,
+   "fetch_ms": 5,
+   "decode_ms": 295.1,
+   "render_ms": 10.3
+  },
+  {
+   "track_id": "297129",
+   "genre": "Electronica / Downtempo",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.4072",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.14522670544322935,
+    "peak": 0.9611181020736694,
+    "sha256_f32": "dc61b4ddd91c66c85492d430446d8cc1b7219f2a1795c2c05c67cc1e99def57c"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.24500427,
+    "peak": 1.33600938,
+    "sha256_f32": "588c926b39fe91a802b110c912b5430597fcb1e485ead8ad4008d8ce2694e4ad"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.407248,
+   "js_window30_bpm": 92,
+   "python_window_bpm": 184,
+   "python_first30_window_bpm": 184,
+   "python_production_bpm": 184,
+   "downstream_bpm_agree_window": false,
+   "downstream_bpm_agree_production": false,
+   "fetch_ms": 3.8,
+   "decode_ms": 291.8,
+   "render_ms": 11.3
+  },
+  {
+   "track_id": "299298",
+   "genre": "Electronica / Downtempo",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.3964",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.16544991343532886,
+    "peak": 1.010500192642212,
+    "sha256_f32": "e9bf151b9933421e99955723344d983866caa49835427632847211173a2263b5"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.27409676,
+    "peak": 1.44581163,
+    "sha256_f32": "0e779af3125e28faccd50bb2939cdecac3928daf23c343b81f2c11325efaea0f"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.396381,
+   "js_window30_bpm": 272,
+   "python_window_bpm": 272,
+   "python_first30_window_bpm": 272,
+   "python_production_bpm": 272,
+   "downstream_bpm_agree_window": true,
+   "downstream_bpm_agree_production": true,
+   "fetch_ms": 13.3,
+   "decode_ms": 325.4,
+   "render_ms": 10.2
+  },
+  {
+   "track_id": "3948315",
+   "genre": "Electronica / Downtempo",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.2573",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.30352551007421963,
+    "peak": 0.9790278673171997,
+    "sha256_f32": "0bfa8468496bff40aea131bb2521dcf58c2dc611c495bd0ccc0778c453e54a1a"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.40867028,
+    "peak": 1.44152558,
+    "sha256_f32": "f1ed67ae7ec016cae1877aabbefb285931a150143102829962bb432af9cacb63"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.257285,
+   "js_window30_bpm": null,
+   "python_window_bpm": 264,
+   "python_first30_window_bpm": 264,
+   "python_production_bpm": 264,
+   "downstream_bpm_agree_window": false,
+   "downstream_bpm_agree_production": false,
+   "fetch_ms": 2.3,
+   "decode_ms": 288.5,
+   "render_ms": 10.3
+  },
+  {
+   "track_id": "297608",
+   "genre": "Funky / Groove / Jackin' House",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.1340",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.2871971921594031,
+    "peak": 0.9917883276939392,
+    "sha256_f32": "8b44a822fbd64f60bf36bb2c7227357628cd08e2136bd9bdd3d57e54e1519ab6"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.33163608,
+    "peak": 1.46467233,
+    "sha256_f32": "4c9226e14d7edfb566ac2d5a1075575dbeb4b5f7f61440edc2d184ba9aa4b27c"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.133999,
+   "js_window30_bpm": 129,
+   "python_window_bpm": 128,
+   "python_first30_window_bpm": null,
+   "python_production_bpm": 128,
+   "downstream_bpm_agree_window": false,
+   "downstream_bpm_agree_production": false,
+   "fetch_ms": 4.3,
+   "decode_ms": 299.7,
+   "render_ms": 10.4
+  },
+  {
+   "track_id": "299453",
+   "genre": "Funky / Groove / Jackin' House",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.2670",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.2684512347690147,
+    "peak": 1.091442346572876,
+    "sha256_f32": "2fd758087e872ae38f49508375acd80123e03766d54bcfe04b6f05d88ed6a25a"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.36623751,
+    "peak": 1.60099411,
+    "sha256_f32": "699d1c802ef9fd15ffa4fa2d2278c0ae9d44a69c6f7e9a9f79c914126c67b512"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.267002,
+   "js_window30_bpm": 129,
+   "python_window_bpm": 129,
+   "python_first30_window_bpm": 129,
+   "python_production_bpm": 129,
+   "downstream_bpm_agree_window": true,
+   "downstream_bpm_agree_production": true,
+   "fetch_ms": 13.8,
+   "decode_ms": 296,
+   "render_ms": 10.3
+  },
+  {
+   "track_id": "410637",
+   "genre": "Hard Dance",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.7943",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.0959787768080414,
+    "peak": 0.8576186299324036,
+    "sha256_f32": "6fe5d4c9de312f0fb21e1fe27fe0c06eb8095b280528a69a411d0ffa263bd98c"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.4666001,
+    "peak": 1.39070487,
+    "sha256_f32": "fe7a1c3f51aa0fb4a76d5e1db789a0df8acefc9514d8ee1d812dc7f04651b0d9"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.794302,
+   "js_window30_bpm": null,
+   "python_window_bpm": 144,
+   "python_first30_window_bpm": 144,
+   "python_production_bpm": 144,
+   "downstream_bpm_agree_window": false,
+   "downstream_bpm_agree_production": false,
+   "fetch_ms": 3.3,
+   "decode_ms": 292.7,
+   "render_ms": 9.8
+  },
+  {
+   "track_id": "4887623",
+   "genre": "Hard Dance",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.2969",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.3201121372555942,
+    "peak": 1.1016149520874023,
+    "sha256_f32": "a998a101b04e963cda90e742af136dfed62866006ce5923e83fa1573b69c9c66"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.45528333,
+    "peak": 1.54214168,
+    "sha256_f32": "f1f1f89dfc0cbcc3924194444ff2ee217bbff604f6a4c1d83cb57a183473005e"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.296895,
+   "js_window30_bpm": 140,
+   "python_window_bpm": 140,
+   "python_first30_window_bpm": 140,
+   "python_production_bpm": 140,
+   "downstream_bpm_agree_window": true,
+   "downstream_bpm_agree_production": true,
+   "fetch_ms": 4,
+   "decode_ms": 291,
+   "render_ms": 10.6
+  },
+  {
+   "track_id": "5060362",
+   "genre": "Hard Dance",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.3615",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.29970779530338604,
+    "peak": 0.996273398399353,
+    "sha256_f32": "65f045d220d3588300afae462a83b607c6dd4e25fac4ab9c6e30221ad1c6da89"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.46937274,
+    "peak": 1.41074204,
+    "sha256_f32": "5092c3b97070eab6fad6f26ff9d3acb778f241fb92e4f30d3cdc34d3e0679144"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.361472,
+   "js_window30_bpm": null,
+   "python_window_bpm": 150,
+   "python_first30_window_bpm": 150,
+   "python_production_bpm": 150,
+   "downstream_bpm_agree_window": false,
+   "downstream_bpm_agree_production": false,
+   "fetch_ms": 12.5,
+   "decode_ms": 291,
+   "render_ms": 10.4
+  },
+  {
+   "track_id": "4164104",
+   "genre": "Hip-Hop / R&B",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.1845",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.184793230711896,
+    "peak": 1.0009002685546875,
+    "sha256_f32": "f1758bd89ba8051c9aa84303ddb88a85177eab5ee917ad3f12437c23645384df"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.22661302,
+    "peak": 1.32492542,
+    "sha256_f32": "3017434766883fb193c345bfb013bbc25b4ff406d853fdadf1c13b4418c5a069"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.184543,
+   "js_window30_bpm": 99,
+   "python_window_bpm": 99,
+   "python_first30_window_bpm": 99,
+   "python_production_bpm": 99,
+   "downstream_bpm_agree_window": true,
+   "downstream_bpm_agree_production": true,
+   "fetch_ms": 4.6,
+   "decode_ms": 294.8,
+   "render_ms": 10
+  },
+  {
+   "track_id": "4906181",
+   "genre": "Hip-Hop / R&B",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.3224",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.2107468579290144,
+    "peak": 0.962764322757721,
+    "sha256_f32": "4082f5edafa25bb537d08d5cb8b700a162c38c8bde7315335381c7a959d79e02"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.31104239,
+    "peak": 1.3698535,
+    "sha256_f32": "edde855300a8a3dfa802a1f9198d52f240227ee8b51a38879268ae1151aeb297"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.32245,
+   "js_window30_bpm": 180,
+   "python_window_bpm": 180,
+   "python_first30_window_bpm": 90,
+   "python_production_bpm": 180,
+   "downstream_bpm_agree_window": false,
+   "downstream_bpm_agree_production": true,
+   "fetch_ms": 3.6,
+   "decode_ms": 291.9,
+   "render_ms": 10.7
+  },
+  {
+   "track_id": "489613",
+   "genre": "Hip-Hop / R&B",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.2157",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.28390782549336047,
+    "peak": 0.9862787127494812,
+    "sha256_f32": "8c7d8710b38161416ab37e739b029b8f33138935e0654216aa008b780721a96c"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.36198946,
+    "peak": 1.44494462,
+    "sha256_f32": "2d7ed78a66f555fc3d73d554ce55624cd7d3d8a70f0a643c14fa401dc5306d54"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.215701,
+   "js_window30_bpm": null,
+   "python_window_bpm": 106,
+   "python_first30_window_bpm": 106,
+   "python_production_bpm": 106,
+   "downstream_bpm_agree_window": false,
+   "downstream_bpm_agree_production": false,
+   "fetch_ms": 12.2,
+   "decode_ms": 289.8,
+   "render_ms": 10.3
+  },
+  {
+   "track_id": "30278",
+   "genre": "House",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.5629",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.17365740692354162,
+    "peak": 1.0893886089324951,
+    "sha256_f32": "585a11190785d2890f07d8ff4bfe63d40bad5195ea8da15050fb74c8282ee1a9"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.39729426,
+    "peak": 1.66947424,
+    "sha256_f32": "5c4b0122cf6cbf222bcc477700e906e3fd152fdfbed5bd8c92ea9d881d98c6b1"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.5629,
+   "js_window30_bpm": 63,
+   "python_window_bpm": 79,
+   "python_first30_window_bpm": 79,
+   "python_production_bpm": 79,
+   "downstream_bpm_agree_window": false,
+   "downstream_bpm_agree_production": false,
+   "fetch_ms": 2.9,
+   "decode_ms": 295.8,
+   "render_ms": 10
+  },
+  {
+   "track_id": "190288",
+   "genre": "House",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.2417",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.26428440890608773,
+    "peak": 0.9756678342819214,
+    "sha256_f32": "5b503ab9e735f26a85166d596002d0cf81d6fa7a1e27bf8e5c47ccee7ad18779"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.34851537,
+    "peak": 1.40892315,
+    "sha256_f32": "a4aa2063f5417ea6f8f1ab20cfcf7d868d75f0b786cf1e4777ca543a030ccb70"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.241685,
+   "js_window30_bpm": 125,
+   "python_window_bpm": 125,
+   "python_first30_window_bpm": 125,
+   "python_production_bpm": 125,
+   "downstream_bpm_agree_window": true,
+   "downstream_bpm_agree_production": true,
+   "fetch_ms": 2.3,
+   "decode_ms": 291.1,
+   "render_ms": 10.2
+  },
+  {
+   "track_id": "3857465",
+   "genre": "Minimal / Deep Tech",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.4328",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.3415124099329367,
+    "peak": 1.0476330518722534,
+    "sha256_f32": "4a584af607cc28c599953efe968d52383d0959933f345532ce5c19daaa6146c4"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.6020541,
+    "peak": 1.89257443,
+    "sha256_f32": "f392f3042c1ee936d4a65a1c3fa67cfd6d4bb6e2d957fd62c19fd6c756b79513"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.432755,
+   "js_window30_bpm": 128,
+   "python_window_bpm": 128,
+   "python_first30_window_bpm": 128,
+   "python_production_bpm": 128,
+   "downstream_bpm_agree_window": true,
+   "downstream_bpm_agree_production": true,
+   "fetch_ms": 12.1,
+   "decode_ms": 293.5,
+   "render_ms": 10
+  },
+  {
+   "track_id": "1896153",
+   "genre": "Minimal / Deep Tech",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.3103",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.3844832592954168,
+    "peak": 1.0109634399414062,
+    "sha256_f32": "10f52b634efc8d090bc532beb75199501b234a1f6e30cf73688ec48dde01f62f"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.55744563,
+    "peak": 1.56353712,
+    "sha256_f32": "f020e3ae0805b1caa416fa5f515daabc2860b9b9bf98be8d75c7028073644f05"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.310277,
+   "js_window30_bpm": 128,
+   "python_window_bpm": 256,
+   "python_first30_window_bpm": 256,
+   "python_production_bpm": 256,
+   "downstream_bpm_agree_window": false,
+   "downstream_bpm_agree_production": false,
+   "fetch_ms": 2.7,
+   "decode_ms": 288.9,
+   "render_ms": 9.7
+  },
+  {
+   "track_id": "297280",
+   "genre": "Minimal / Deep Tech",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.3822",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.2205918056820323,
+    "peak": 0.9577107429504395,
+    "sha256_f32": "104a155cbff0f0330b729422c20e39d5e62b366c29bede755efdfb79069eb79a"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.35705016,
+    "peak": 1.44313788,
+    "sha256_f32": "8a03041566f6d31da5389ce7dbb7e5693cfbc90b8f695f03e03cf62e30939048"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.382183,
+   "js_window30_bpm": null,
+   "python_window_bpm": 125,
+   "python_first30_window_bpm": 125,
+   "python_production_bpm": 125,
+   "downstream_bpm_agree_window": false,
+   "downstream_bpm_agree_production": false,
+   "fetch_ms": 4,
+   "decode_ms": 293.2,
+   "render_ms": 10.5
+  },
+  {
+   "track_id": "299832",
+   "genre": "Progressive House",
+   "classification": "Channel/downmix differences",
+   "detail": "first-segment RMS relative diff 0.2871",
+   "browser_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "browser_first_segment": {
+    "n": 400000,
+    "rms": 0.2677482455555809,
+    "peak": 1.0148952007293701,
+    "sha256_f32": "517f97c8cf95760a1d507aecbb4ac5ece1e70bd6b3a299ae1fb41f907188006b"
+   },
+   "python_first_segment": {
+    "n": 400000,
+    "rms": 0.37558449,
+    "peak": 1.44677198,
+    "sha256_f32": "fdf967b95ac82c5475e478c455b454101191e03db9d3f88f5c3bbc9022758af8"
+   },
+   "n_diff": 0,
+   "rms_rel_diff": 0.287116,
+   "js_window30_bpm": 120,
+   "python_window_bpm": 120,
+   "python_first30_window_bpm": 120,
+   "python_production_bpm": 120,
+   "downstream_bpm_agree_window": true,
+   "downstream_bpm_agree_production": true,
+   "fetch_ms": 4.8,
+   "decode_ms": 290.7,
+   "render_ms": 10.2
+  }
+ ]
+}

@@ -251,18 +251,10 @@ def classify_tuned(segments, profiles='kk'):
     return result
 
 
-def hpcp_chroma(segments, tuning_cents=0.0, max_peaks=60, harmonics=4):
-    """Experiment E chroma: spectral peaks folded to pitch classes (numpy STFT).
-
-    Simplified Essentia-style HPCP: per frame, the strongest spectral peaks vote
-    for their pitch class (fractional split between neighbouring semitones) at
-    their first `harmonics` partials with 1/h decay; frames are L1-normalized
-    and mean-pooled. `tuning_cents` (estimated separately) recentres the mapping.
-    """
-    np = _numpy()
-    samples = next((s for _, s in segments if s), None)
+def _hpcp_stretch_chroma(samples, np, tuning_cents=0.0, max_peaks=60, harmonics=4, min_freq=20.0):
+    """One stretch's pooled HPCP chroma (12-bin, L1-normalized) or None."""
     if not samples:
-        return []
+        return None
     x = np.asarray(samples[:DECODE_RATE * 60], dtype=np.float64)
     frame, hop = 4096, 2048
     window = np.hanning(frame)
@@ -274,7 +266,7 @@ def hpcp_chroma(segments, tuning_cents=0.0, max_peaks=60, harmonics=4):
             continue
         peaks = [i for i in range(1, len(spec) - 1)
                  if spec[i] > spec[i - 1] and spec[i] >= spec[i + 1]]
-        peaks = [i for i in peaks if 20.0 <= i * DECODE_RATE / frame <= 3500.0]
+        peaks = [i for i in peaks if min_freq <= i * DECODE_RATE / frame <= 3500.0]
         peaks.sort(key=lambda i: spec[i], reverse=True)
         acc = np.zeros(12)
         for i in peaks[:max_peaks]:
@@ -296,10 +288,64 @@ def hpcp_chroma(segments, tuning_cents=0.0, max_peaks=60, harmonics=4):
             chroma += acc / total
             frames += 1
     if not frames:
-        return []
+        return None
     chroma /= frames
     total = chroma.sum() or 1.0
-    return [[float(v / total) for v in chroma]]
+    return [float(v / total) for v in chroma]
+
+
+def hpcp_chroma(segments, tuning_cents=0.0, max_peaks=60, harmonics=4):
+    """Experiment E chroma: spectral peaks folded to pitch classes (numpy STFT).
+
+    Simplified Essentia-style HPCP: per frame, the strongest spectral peaks vote
+    for their pitch class (fractional split between neighbouring semitones) at
+    their first `harmonics` partials with 1/h decay; frames are L1-normalized
+    and mean-pooled. `tuning_cents` (estimated separately) recentres the mapping.
+    First stretch only (Stage-2 validated configuration).
+    """
+    np = _numpy()
+    samples = next((s for _, s in segments if s), None)
+    chroma = _hpcp_stretch_chroma(samples, np, tuning_cents, max_peaks, harmonics)
+    return [chroma] if chroma else []
+
+
+def hpcp_chroma_pooled(segments, aggregate='mean', min_freq=20.0):
+    """Stage 5 R2/R5: per-stretch HPCP chromas aggregated across every stretch.
+
+    aggregate: 'mean' (frame-weighted by stretch chroma mean), 'median' (per-bin
+    median across stretches — robust to one unrepresentative stretch), or 'first'
+    (production-equivalent control). min_freq raises the peak floor (R5 probe:
+    excludes sub-bass fundamentals below 60 Hz).
+    """
+    np = _numpy()
+    chromas = []
+    for _, samples in segments:
+        chroma = _hpcp_stretch_chroma(samples, np, 0.0, 60, 4, min_freq)
+        if chroma:
+            chromas.append(chroma)
+    if not chromas:
+        return []
+    if aggregate == 'first':
+        pooled = chromas[0]
+    elif aggregate == 'median':
+        pooled = [float(np.median([c[k] for c in chromas])) for k in range(12)]
+    elif aggregate == 'mean':
+        pooled = [float(np.mean([c[k] for c in chromas])) for k in range(12)]
+    else:
+        raise ValueError(f'unknown aggregate {aggregate!r}')
+    total = sum(pooled) or 1.0
+    return [[v / total for v in pooled]]
+
+
+def classify_hpcp_pooled(segments, profiles='edma', aggregate='mean', min_freq=20.0):
+    """Stage 5: pooled-HPCP classification with pooled scorer/gates + entropy."""
+    chromas = hpcp_chroma_pooled(segments, aggregate, min_freq)
+    result = score_chromas(chromas, profiles) if chromas else {
+        'key': None, 'scores': {}, 'tonic_margin': 0.0, 'mode_gap': 0.0, 'winner_fit': 0.0}
+    if chromas:
+        pooled = chromas[0]
+        result['hpcp_entropy'] = round(-sum(p * math.log2(p) for p in pooled if p > 0), 4)
+    return result
 
 
 def classify_hpcp(segments, profiles='kk', use_tuning=True):

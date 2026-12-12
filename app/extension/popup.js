@@ -272,3 +272,65 @@ for (const button of document.querySelectorAll('.tab')) button.addEventListener(
   el('checkHost').click();
   createPoller(refreshQueue, 2000, document);
 })().catch(error => setText('trackStatus', 'Startup failed: ' + error.message));
+
+// Phase 20: opt-in browser-native preview (off by default, never authoritative).
+// Runs the portable JS Audio Core in a Worker on a user-picked local file and
+// labels the result as a preview; the Python helper's tags are unaffected.
+// Every DOM access is guarded so test stubs without these elements stay inert.
+(function initBrowserPreview() {
+  const flag = el('browserPreview');
+  const controls = el('browserPreviewControls');
+  const fileInput = el('browserPreviewFile');
+  const runBtn = el('browserPreviewRun');
+  const out = el('browserPreviewResult');
+  if (!flag || !controls || !fileInput || !runBtn || !out) return;
+  const show = (text) => { out.textContent = text; };
+  const sync = () => {
+    controls.hidden = !flag.checked;
+    runBtn.disabled = !(flag.checked && fileInput.files && fileInput.files.length);
+  };
+  flag.addEventListener('change', () => {
+    sync();
+    try { chrome.storage.local.set({browserPreview: flag.checked}); } catch (e) { /* storage unavailable: flag still applies this session */ }
+  });
+  fileInput.addEventListener('change', sync);
+  try {
+    chrome.storage.local.get(['browserPreview'], (saved) => {
+      if (saved && saved.browserPreview) { flag.checked = true; sync(); }
+    });
+  } catch (e) { /* default off */ }
+  runBtn.addEventListener('click', async () => {
+    if (!flag.checked || !fileInput.files || !fileInput.files[0]) return;
+    runBtn.disabled = true;
+    show('Browser preview: decoding…');
+    let worker = null;
+    try {
+      const file = fileInput.files[0];
+      const buf = await file.arrayBuffer();
+      const ctx = new OfflineAudioContext(1, 1, 48000);
+      const decoded = await ctx.decodeAudioData(buf.slice(0));
+      const channels = [];
+      for (let c = 0; c < decoded.numberOfChannels; c++) channels.push(decoded.getChannelData(c).slice());
+      show('Browser preview: analysing in Worker…');
+      worker = new Worker(chrome.runtime.getURL('audio/audio_core_worker.js'));
+      const msg = await new Promise((resolve, reject) => {
+        worker.onmessage = (e) => resolve(e.data);
+        worker.onerror = (e) => reject(new Error(e.message || 'worker error'));
+        worker.postMessage({
+          type: 'analyse', jobId: 'popup-preview', contractVersion: 3,
+          sampleRate: decoded.sampleRate, channels,
+        }, channels.map((c) => c.buffer));
+      });
+      if (msg.type !== 'result') throw new Error((msg.code || 'error') + ': ' + (msg.message || ''));
+      const t = msg.result.tempo;
+      const bpmText = t.bpm === null ? 'no tempo found' : `${t.bpm} BPM`;
+      const keyText = msg.result.key ? ` · key ${msg.result.key}` : ' · key unclear';
+      show(`Browser preview (experimental, not written to file): ${bpmText}${keyText}`);
+    } catch (error) {
+      show('Browser preview failed: ' + (error && error.message ? error.message : error));
+    } finally {
+      if (worker) worker.terminate();
+      sync();
+    }
+  });
+})();

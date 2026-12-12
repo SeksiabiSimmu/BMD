@@ -1,0 +1,163 @@
+{
+ "n_tracks": 780,
+ "taxonomy": {
+  "parallel": 219,
+  "other": 115,
+  "unknown_label": 281,
+  "agree": 79,
+  "fifth": 19,
+  "relative": 49,
+  "modal_vs_mm": 11,
+  "semitone": 7
+ },
+ "enharmonic_spelling_only": 71,
+ "examples": {
+  "parallel": [
+   {
+    "track_id": "100066",
+    "keys_txt": "D minor",
+    "store_meta": "D maj"
+   },
+   {
+    "track_id": "1034722",
+    "keys_txt": "C minor",
+    "store_meta": "C maj"
+   },
+   {
+    "track_id": "1163534",
+    "keys_txt": "D minor",
+    "store_meta": "D maj"
+   }
+  ],
+  "other": [
+   {
+    "track_id": "1017875",
+    "keys_txt": "F# minor",
+    "store_meta": "E maj"
+   },
+   {
+    "track_id": "10359",
+    "keys_txt": "D minor",
+    "store_meta": "A maj"
+   },
+   {
+    "track_id": "11077",
+    "keys_txt": "G minor",
+    "store_meta": "C maj"
+   }
+  ],
+  "unknown_label": [
+   {
+    "track_id": "1019403",
+    "keys_txt": "G# minor",
+    "store_meta": "A♯ min"
+   },
+   {
+    "track_id": "1038248",
+    "keys_txt": "D# minor",
+    "store_meta": "D♯ maj"
+   },
+   {
+    "track_id": "1051007",
+    "keys_txt": "G# minor",
+    "store_meta": "C♯ maj"
+   }
+  ],
+  "agree": [
+   {
+    "track_id": "103857",
+    "keys_txt": "E major",
+    "store_meta": "E maj"
+   },
+   {
+    "track_id": "1072514",
+    "keys_txt": "D major",
+    "store_meta": "D maj"
+   },
+   {
+    "track_id": "1152770",
+    "keys_txt": "D major",
+    "store_meta": "D maj"
+   }
+  ],
+  "fifth": [
+   {
+    "track_id": "1115626",
+    "keys_txt": "G major",
+    "store_meta": "D maj"
+   },
+   {
+    "track_id": "125918",
+    "keys_txt": "G major",
+    "store_meta": "D maj"
+   },
+   {
+    "track_id": "1758691",
+    "keys_txt": "D major",
+    "store_meta": "A maj"
+   }
+  ],
+  "relative": [
+   {
+    "track_id": "11194",
+    "keys_txt": "D minor",
+    "store_meta": "F maj"
+   },
+   {
+    "track_id": "119077",
+    "keys_txt": "C# minor | E major",
+    "store_meta": "E maj"
+   },
+   {
+    "track_id": "1270235",
+    "keys_txt": "G# minor",
+    "store_meta": "B maj"
+   }
+  ],
+  "modal_vs_mm": [
+   {
+    "track_id": "1262462",
+    "keys_txt": "C minor phrygian",
+    "store_meta": "A maj"
+   },
+   {
+    "track_id": "1290726",
+    "keys_txt": "B major phrygian-major",
+    "store_meta": "B maj"
+   },
+   {
+    "track_id": "297071",
+    "keys_txt": "G# major mixolydian-b6",
+    "store_meta": "E maj"
+   }
+  ],
+  "semitone": [
+   {
+    "track_id": "297271",
+    "keys_txt": "G# major",
+    "store_meta": "A maj"
+   },
+   {
+    "track_id": "298015",
+    "keys_txt": "G# major | G# minor",
+    "store_meta": "A maj"
+   },
+   {
+    "track_id": "3360682",
+    "keys_txt": "F# major",
+    "store_meta": "G maj"
+   }
+  ]
+ },
+ "note": "keys_txt and store_meta disagree verbatim on ~99% of tracks; pc+family agreement after normalization is the 'agree' count above. Both tiers preserved; neither selected by score.",
+ "human_tier": {
+  "tracks": 0,
+  "status": "pending_human_annotators",
+  "note": "No human labels collected in Stage 9 (no annotators available in this environment). Tier qualification remains pending; do not merge tiers."
+ },
+ "parallel_direction": {
+  "keys_txt_minor_store_major": 219,
+  "keys_txt_major_store_minor": 0,
+  "note": "All 219 parallel disagreements run the same direction (analyst=minor vs store=major, same tonic) - systematic convention difference, investigated in BMD_STAGE9_REPORT.md."
+ }
+}

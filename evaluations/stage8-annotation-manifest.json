@@ -1,0 +1,2613 @@
+{
+ "schema": "stage8-annotation-manifest-v1",
+ "n_tracks": 200,
+ "partitions": {
+  "dev": 104,
+  "validation": 96,
+  "confirmation": 0
+ },
+ "human_annotations_collected": 0,
+ "status": "awaiting_human_annotators",
+ "entries": [
+  {
+   "track_id": "103857",
+   "audio_sha256": "094638d7e5ac381dfb6b744ea305a56217b3140f3d6c3b6ae0aba2451679ab10",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Breaks",
+   "duration_s": 461.1,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "997069",
+   "audio_sha256": "4764a78ac153f8e8960af290344bb373bce99f827c7fc486a2a54475a7c96c03",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Breaks",
+   "duration_s": 459.3,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "6235742",
+   "audio_sha256": "be7b4439fa0fd2a04dffc9a5fe041cf9e343f4e7f8573e65d5b896a69c546d3c",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Breaks",
+   "duration_s": 425.1,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "4299047",
+   "audio_sha256": "35cb0f885310aec2399bde992c32ba503f8bee63a484bc8ffb798a51717dfd02",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Deep House",
+   "duration_s": 340.3,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "868240",
+   "audio_sha256": "773dbba9f98cec95e1c41241db72438430e2f0582f9330553912256e6709b266",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Deep House",
+   "duration_s": 401.4,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "2047805",
+   "audio_sha256": "8bb2bebd1b25aad0306b5a737efd53d1424ef966a0f0f1c221b1f73bc26fcf19",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Drum & Bass",
+   "duration_s": 329.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "3139360",
+   "audio_sha256": "bf2b3eaf85e593e659a638ea938a1e9f6bcbdd8008b2bf7299492f253279a859",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Drum & Bass",
+   "duration_s": 343.5,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "5622199",
+   "audio_sha256": "b8d62e24e6c9fe7eb7fd242b1d615bb249154743676b6471e411e49e7480b77d",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Drum & Bass",
+   "duration_s": 303.3,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "4510650",
+   "audio_sha256": "a6f5a6dfc24a698898495b0ee2d0ee5f4f80d6bc059d026aad5d61c50ffe734f",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Dubstep",
+   "duration_s": 253.3,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "4805277",
+   "audio_sha256": "697f74c0d510a7cfe1d350a38fd7e13bb140c63b37c703944826372d18d388e9",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Dubstep",
+   "duration_s": 301.7,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "5330075",
+   "audio_sha256": "323dd068bc44a0f1acd4a9cc3a42a19e152dea4f67281c5b90dc6358daf13458",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Dubstep",
+   "duration_s": 207.5,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "691843",
+   "audio_sha256": "9a7d280845bfeaefb4b990893965f41677b971d767ebb076453adb2da201fc17",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Electro House",
+   "duration_s": 432.7,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "700076",
+   "audio_sha256": "d4722f1cb5bc73f0b985b0d98e3c4071eacfc9a6a71a92c3ef8774a249b487d3",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Electro House",
+   "duration_s": 0.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "297129",
+   "audio_sha256": "3325adc45ecf9e8ffff7531137b7744805c3f469037e0b9adb5024333752e94b",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Electronica / Downtempo",
+   "duration_s": 420.1,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "299298",
+   "audio_sha256": "3d5a8c598ba8c3bb42abe5ef3c8596af333d831f6276ebad39aad633f6b43fc1",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Electronica / Downtempo",
+   "duration_s": 387.7,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "3948315",
+   "audio_sha256": "ab3f953879d6d241c46fda3e792f48c0a325a8ebccbcae7a080948b132e72098",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Electronica / Downtempo",
+   "duration_s": 312.8,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "297608",
+   "audio_sha256": "a58f7db1f5e410dfe0f980d75f3bcae0fd79c81c2683b86cdca62c1c9e333178",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Funky / Groove / Jackin' House",
+   "duration_s": 391.4,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "299453",
+   "audio_sha256": "b8fd9ea80a5ae093b0e3fb5c957b4d9269fcd1c484cf485dbb2da34ce20efdd6",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Funky / Groove / Jackin' House",
+   "duration_s": 491.6,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "410637",
+   "audio_sha256": "bdbfd2877b175d774e231616a25058b37d460eac6290925c32a12ef6a51fd1a6",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Hard Dance",
+   "duration_s": 316.3,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "4887623",
+   "audio_sha256": "d902178a95ce412a2a6274b7616165c35f00666c1628e6065c07e87e1f0b91eb",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Hard Dance",
+   "duration_s": 299.3,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "5060362",
+   "audio_sha256": "b39b873c09b5f8c8dcf52bfb932f239e7756112c5813ceeb344ccc2c06c62948",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Hard Dance",
+   "duration_s": 289.7,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "4164104",
+   "audio_sha256": "e17f6ae7d98a3c93e764c46905e494019f068f083f78f3617bba60879df26564",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Hip-Hop / R&B",
+   "duration_s": 181.2,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "4906181",
+   "audio_sha256": "a0f7c78b227660d4bf56808b904b6ba0d297bdc85c54e9c8a97a9dc0875f2f26",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Hip-Hop / R&B",
+   "duration_s": 0.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "489613",
+   "audio_sha256": "8306312f62e221ec3466be172af176837c006ee6e6afa97c0ec7adcdca96c24a",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Hip-Hop / R&B",
+   "duration_s": 176.5,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "30278",
+   "audio_sha256": "b76572cfe7e6e3e02bee977bc9097b060848c1238b9abee3a854ea09e66c32b4",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "House",
+   "duration_s": 369.6,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "190288",
+   "audio_sha256": "efb65ef712ab280d944b2a050f00db28215fdbf5b19021ea8ec3a1b97d6b3caa",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "House",
+   "duration_s": 405.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "3857465",
+   "audio_sha256": "de3ce1793743173eabb473b11903d6a2646167c38fa34dd418fda50b6fb61c91",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Minimal / Deep Tech",
+   "duration_s": 393.7,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1896153",
+   "audio_sha256": "9a5148e128afc03a8ea06b10a24072015ab49da4f3562686251b9af3855ed57d",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Minimal / Deep Tech",
+   "duration_s": 279.5,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "297280",
+   "audio_sha256": "fea0df9aedd927afcf00b4054b2211bfb1a81f07ef6270391ef25b62e4a2a498",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Minimal / Deep Tech",
+   "duration_s": 369.5,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "299832",
+   "audio_sha256": "eb357fd8e8ca2e0d18a7a6a1ee8dd1ec2751d9fb6c8d116fa9f9ffcddc0f1e1b",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Progressive House",
+   "duration_s": 216.6,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "4793409",
+   "audio_sha256": "d97873b7c2636891da2ce9b52724477bebadec8423629c07d63ce5542a3f67d4",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Progressive House",
+   "duration_s": 396.9,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1857841",
+   "audio_sha256": "fa2cf8293c2d7198784fe5503c8effe0c3834da97b3bc37730bc07a414be39fb",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Psy-Trance",
+   "duration_s": 418.4,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "471711",
+   "audio_sha256": "fdc08a86e27c2e40664aea8e039084ed47332c8001b7e947bf7e4526af572d27",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Psy-Trance",
+   "duration_s": 436.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "3023456",
+   "audio_sha256": "32e9cb8bb621208578c3ba8a6d578c0155e6ee893741f20946c0b80733467316",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Psy-Trance",
+   "duration_s": 447.7,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "3303218",
+   "audio_sha256": "322df826a39c2f556a0b26e254d13bd29942304ffd37a1a14008fab371814296",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Tech House",
+   "duration_s": 425.4,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "909102",
+   "audio_sha256": "089f23353514940a4ebc097538e93a53ce182fd252cc45e641fbec78ff8f07ba",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Tech House",
+   "duration_s": 300.7,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1435514",
+   "audio_sha256": "69753bee3c297ff5753ea2acc69b05bdac37c413d49261aa57584148e3d20e9d",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Tech House",
+   "duration_s": 4669.6,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "299063",
+   "audio_sha256": "b1ce75a8fee604d5a93ebfd8707709f69b8f57909f277ac8bf7ba7de25a89c25",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Techno",
+   "duration_s": 487.5,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "299968",
+   "audio_sha256": "80db926d0deecc156c92ffa08685692bab823df636abaf2c8372cec21645f766",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Techno",
+   "duration_s": 226.4,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "297541",
+   "audio_sha256": "38b92c66277ddd29fe6bb723991dae529af8bd085857864b3d558f92e13e24b3",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Techno",
+   "duration_s": 478.4,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "37779",
+   "audio_sha256": "7cf286b37f1151ad0012abaafdcc8c15eb1f946243e46a2b330b0d1890dae91b",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Trance",
+   "duration_s": 0.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "297161",
+   "audio_sha256": "d17202bcb53d95bf45ce82af34c402b432b32952f7da1b00e3d896d35cb30de1",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Trance",
+   "duration_s": 520.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "2664585",
+   "audio_sha256": "a60b73ecc5e4a0d5dac002d322d62a069fb6c53ef23663959f1913d1066d8f84",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Breaks",
+   "duration_s": 0.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "4907717",
+   "audio_sha256": "6dab6209dc7593ea2a0303035ba097321b6d3c05597091085fc65a156080eecd",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Breaks",
+   "duration_s": 273.6,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "108844",
+   "audio_sha256": "a0864cee09a35b3da3dcf723a80145d5c64f7574a45a89bc1819166ab96556ee",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Breaks",
+   "duration_s": 358.9,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "3783446",
+   "audio_sha256": "980ac4223616156c2999383ab6dcb58c64d703ddac086b0334ad105fc7e57ab4",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Deep House",
+   "duration_s": 0.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1681314",
+   "audio_sha256": "cd68d486eed9c01474f09bbd471fc3e7026e240d1f14ee75a082bcb4b2c5f082",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Deep House",
+   "duration_s": 373.7,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1868905",
+   "audio_sha256": "e9fc6b05777413d715fc9cbe9a92a40072c089b2c97c2fc8dcceb0f2433d7db2",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Drum & Bass",
+   "duration_s": 392.6,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "4944953",
+   "audio_sha256": "9749e62824f460db66b1fdf5fdb198be0a77b68a0eab315f0b6bb20880e4f58f",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Drum & Bass",
+   "duration_s": 309.9,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "3968158",
+   "audio_sha256": "d060ed0f785237beca14945d52fb047697170dc457a3707445b24b79a44157e1",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Drum & Bass",
+   "duration_s": 396.2,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1446566",
+   "audio_sha256": "d1b125f84113136c466e9c39c04cf72396dd585de5c9f2bf0f81290818ca8dc3",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Dubstep",
+   "duration_s": 346.3,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "3766235",
+   "audio_sha256": "596821cc82779b3e9f2d46014a5c9a02f82688bc77057b9459605b7727c4a326",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Dubstep",
+   "duration_s": 310.7,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "5124113",
+   "audio_sha256": "b5176a09366799fee8222f3a65aa5d039b4147c4a6932735dcdb48623fa9271d",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Dubstep",
+   "duration_s": 187.6,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1795965",
+   "audio_sha256": "ca754cf6d319b220ce2126f6cb2444a578503c1197415d91a0d19f6a91058283",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Electro House",
+   "duration_s": 427.1,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "255895",
+   "audio_sha256": "ba2b89b536b0c08fff3b2dda7a7711660b7054086b86a37684d235fe46fd75a8",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Electro House",
+   "duration_s": 439.4,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "189045",
+   "audio_sha256": "7220e8024f5d1a450b8e55098c12f4b295c5983897145ec041b07163cfcde741",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Electronica / Downtempo",
+   "duration_s": 340.4,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "299492",
+   "audio_sha256": "0ebf8a50e9512a3ee2a2819ee7b619d2fd21834b5726436302a826a259b7d557",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Electronica / Downtempo",
+   "duration_s": 323.6,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "3558946",
+   "audio_sha256": "2b361fc4e01941686f9948e8387d8742043de3557dcb9016b2ce14b31a93a34c",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Electronica / Downtempo",
+   "duration_s": 289.5,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "5287841",
+   "audio_sha256": "2bf7a890f6779c2bddb5b820f2b6e0fd88a5a3fa033305f760e7c219ab8441fb",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Funky / Groove / Jackin' House",
+   "duration_s": 441.3,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "316031",
+   "audio_sha256": "e0fa855b866527b024a7b5f81f063823c6ac74fbe2abc04f504c87826aa221f4",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Funky / Groove / Jackin' House",
+   "duration_s": 375.1,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1342043",
+   "audio_sha256": "bd617260d818b978332c221bb347231335a43fada11f3a860f53ba098b51c52b",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Hard Dance",
+   "duration_s": 412.8,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1716212",
+   "audio_sha256": "55a679e932088cd4ab3d58aca71d1505f7dfd549ee9c3fd9b91d6c5f002cf978",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Hard Dance",
+   "duration_s": 417.2,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "180779",
+   "audio_sha256": "5c536326feac06fe395ccdc46b2f1f4a4dafe865ec9f2f0429abc65a6530557b",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Hard Dance",
+   "duration_s": 229.6,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "4590691",
+   "audio_sha256": "ab2df631ef82bfc090d48d22188cd1fea9bfb25d19fd0c07892ce3275340e9b1",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Hip-Hop / R&B",
+   "duration_s": 205.9,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "4855328",
+   "audio_sha256": "58a25c3f5035849bd57c255fb657317e63160919d45aeecd056a40551f6ec96d",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Hip-Hop / R&B",
+   "duration_s": 264.3,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "654335",
+   "audio_sha256": "5f0fa439c12563e8d177af9ddbbfdf7fe0928043a48f3f3f7fcb7a342f2f8c37",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Hip-Hop / R&B",
+   "duration_s": 362.8,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "299870",
+   "audio_sha256": "b7daf8e83d9abcd4bce4c52e3708815872281d0f88d97cd874916795b6432d43",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "House",
+   "duration_s": 409.3,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "299761",
+   "audio_sha256": "ede19b7358246a92bc94f19ec0d273cbff71cb30c7ebed15c82db82dcfc45c6c",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "House",
+   "duration_s": 367.2,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "299995",
+   "audio_sha256": "89fca5647da35d8f49aacb3bd53ee79173e7a0e0d5c8ee7c5a229dd055a50a81",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Minimal / Deep Tech",
+   "duration_s": 347.9,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "3581368",
+   "audio_sha256": "bd8a877374095707c0657f97ba4c17bc7e853f997cbb8bf2a435aa5938ff019a",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Minimal / Deep Tech",
+   "duration_s": 424.9,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "923844",
+   "audio_sha256": "43a9c03938692db5a256ec88323ca8543ab2f6f229edc4a24b4105a67b168669",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Minimal / Deep Tech",
+   "duration_s": 0.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "5359592",
+   "audio_sha256": "8a38dfb25fd68ad244fe68418c7001c2e3ec73674f50292286b7f4ad1749ae67",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Progressive House",
+   "duration_s": 305.6,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "74680",
+   "audio_sha256": "6d738cb5f2a53a2d444dc21dc4b93ee586cf020f505568b66398999de5490fc2",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Progressive House",
+   "duration_s": 518.9,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1474885",
+   "audio_sha256": "1c282aeb4bc80da1ed8d7f91a43b6724732791269784a16f666df17fdc8f3ee7",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Psy-Trance",
+   "duration_s": 439.4,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "4089252",
+   "audio_sha256": "d56fa72885c755d83a79c40ac9a3d22ce612f28436777e662a297b62857c4174",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Psy-Trance",
+   "duration_s": 469.4,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1541713",
+   "audio_sha256": "231aca1ac39658cdb730851316693558d10e5607673794c5f35ae98ae032b2a2",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Psy-Trance",
+   "duration_s": 423.3,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "49721",
+   "audio_sha256": "f9bdd875bdef75ed7fb67a8891803d2df77f918454c6dab4451e087688b35d73",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Tech House",
+   "duration_s": 362.4,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "297501",
+   "audio_sha256": "9e9481dc5c078403dbb3e189374e2538f7d3ff9695ea31c6de5b7671998a3bee",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Tech House",
+   "duration_s": 444.1,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1461499",
+   "audio_sha256": "5d489c50d761bd3265a33f063c95899d324ea5a4e0533624683312972e0975c6",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Tech House",
+   "duration_s": 388.6,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "6379893",
+   "audio_sha256": "0e693375049cb259fbdfcc490cee532b431afe68a8262e1a9f3647306295a651",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Techno",
+   "duration_s": 465.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1460099",
+   "audio_sha256": "89d887a86d3848a6079a16575dd7419c12e4229c131c0157277c12dde2bebad7",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Techno",
+   "duration_s": 373.6,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "5841117",
+   "audio_sha256": "096114cc820ab08671b29aaf97cfd1f13ceddc836e76925ef3ac0183c69a45dd",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Techno",
+   "duration_s": 404.2,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "616415",
+   "audio_sha256": "9dcacc4c9de9cf3285bd6006c1b22923d5d480b408605409de1af79554d8d521",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Trance",
+   "duration_s": 215.5,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "5554987",
+   "audio_sha256": "66ad239c45ee0a345dcf541703dae237d6c05535b88c384b6b87bff87b8aab7a",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Trance",
+   "duration_s": 282.6,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "6105589",
+   "audio_sha256": "c6584bc1d9c23a31f35d79247a994e2a293e13ec91a170fd736bfb3e09ed3f6c",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Breaks",
+   "duration_s": 149.6,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "299887",
+   "audio_sha256": "1e6fc78e150b8dcd3fed2ad08a1479d9f44407652bb5654a95e66ed69e6c9fd9",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Breaks",
+   "duration_s": 341.5,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "5653983",
+   "audio_sha256": "72cd224a43327b315527d293901862f7251c6de8d1688e04239471668a1c9553",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Deep House",
+   "duration_s": 472.2,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "734930",
+   "audio_sha256": "83fcaf515343576966dbcfc46abb6ba198343fa4691ab70d3b200b15f75b5027",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Deep House",
+   "duration_s": 311.6,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "2090586",
+   "audio_sha256": "b0f9d747dee0b3deccb52540a25d562a0d6dbdd574befc97adadfacf350faf7b",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Drum & Bass",
+   "duration_s": 326.5,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "940966",
+   "audio_sha256": "79f207fc261d1b9949f6c20285d7112a391e14b4db5572c8d2d4640241b97cc0",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Drum & Bass",
+   "duration_s": 407.9,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "4411864",
+   "audio_sha256": "0492c5872ddc48a884b42763ce68e3207ccd07aa39abe26deeb93524dffa7c30",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Dubstep",
+   "duration_s": 342.9,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "4741346",
+   "audio_sha256": "0de4ec46142a4f9fb194ff563c941b8916f6baa61e1bb5ccf7a6bcb07e6c2001",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Dubstep",
+   "duration_s": 0.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "299073",
+   "audio_sha256": "6ecb6f6c4762faa6a33233ad3b1cb0ef345ab11eba414a0790d6adb548a67b22",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Electro House",
+   "duration_s": 390.5,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "3801208",
+   "audio_sha256": "5d48a1100e324044be3eb69bc4d6fd61f1719d329c9ce39a6bc99bd39981dae1",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Electro House",
+   "duration_s": 296.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "4222236",
+   "audio_sha256": "2a1ba3f70940f4cd5e3738de8da4ab9dd64386a9d81bdbaac310f6dc8ec401af",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Electronica / Downtempo",
+   "duration_s": 169.5,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "297188",
+   "audio_sha256": "254c272186f5d0a5a0a6c4bcf183df9daa672865931459df0c590e44ddf8fc15",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Electronica / Downtempo",
+   "duration_s": 285.1,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "3727019",
+   "audio_sha256": "01227d7cb06bf6c1a352710f41e447df41f41490502d03a93979952d5615b984",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Electronica / Downtempo",
+   "duration_s": 587.2,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "299454",
+   "audio_sha256": "f015902698c13ccc3740812e5a61730d403ee6e5920a164ce62c6840e21d33c2",
+   "original_partition": "validation",
+   "batch": "batch-1",
+   "genre": "Funky / Groove / Jackin' House",
+   "duration_s": 244.6,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1622037",
+   "audio_sha256": "c63b5097310694a31fb453d790b39f3f04fda1ab5c08d6c9908b1c9b432f9bcc",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Hard Dance",
+   "duration_s": 418.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "298015",
+   "audio_sha256": "f087fd0237ca24918d1c81827886b190ffe6bb3f866f2fcb53ac2558ddf546d9",
+   "original_partition": "dev",
+   "batch": "batch-1",
+   "genre": "Hard Dance",
+   "duration_s": 428.3,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "3520807",
+   "audio_sha256": "50686d1af88bd068974831e1190a65a8e835b2f119af109612d40948554fa861",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Hip-Hop / R&B",
+   "duration_s": 239.3,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1362355",
+   "audio_sha256": "87ec139a7ba64bffb30f5757fe3b98a9c46ce5c9b632e22395973d2c7df8008d",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Hip-Hop / R&B",
+   "duration_s": 239.7,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "5123514",
+   "audio_sha256": "a88aadcf51741f166a97d0eddf73747caeda40389e9c25d585acc7725c6a1346",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "House",
+   "duration_s": 361.2,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "297319",
+   "audio_sha256": "42f091fd17b4e5a6a76d9136fcd8dddab0f5bf8493f80cbab83f130dae4de48d",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "House",
+   "duration_s": 410.3,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "299862",
+   "audio_sha256": "85d5b48a2e9213ba2752b70ada1678d248a40420dc0be931c7fe03be2a8ee5a7",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Minimal / Deep Tech",
+   "duration_s": 465.3,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "33583",
+   "audio_sha256": "bb8c73c262e48c98d17d791fd84f5d34c0766a22681908f313c5e4f631d7fd0c",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Minimal / Deep Tech",
+   "duration_s": 450.9,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "299890",
+   "audio_sha256": "3a49d0262fa3a214c3670f61c058839e5479bed9d59b4145dce8d030d01e20cb",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Minimal / Deep Tech",
+   "duration_s": 442.9,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "299834",
+   "audio_sha256": "6b66d3319a804cd38187db9272495b9913fca094589f596e7381dab469c9b0c0",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Progressive House",
+   "duration_s": 600.3,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "335862",
+   "audio_sha256": "9430999586d99338e38938d8010f9f64238a4ad21d142ea4f275c5f0a82330fa",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Progressive House",
+   "duration_s": 514.4,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "4376323",
+   "audio_sha256": "57ec8484f23cf9d052a53346c47cba98d23fa623441ad20c6e5606bcde72940c",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Psy-Trance",
+   "duration_s": 459.1,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "3098555",
+   "audio_sha256": "dac9f0fb9fe0a3981bf3853d0a19cb02a18827a9d2866f0c7e381962090dcb42",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Psy-Trance",
+   "duration_s": 550.2,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "297071",
+   "audio_sha256": "24c0214106d80d6a27132a9768e0efec3824f3046b7c28375ba9368f52fb955e",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Tech House",
+   "duration_s": 361.9,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "4767556",
+   "audio_sha256": "bfac68f4ab7fc99cac625dfadc2a132cd8ea067efa11630b1e18fa968ffe1970",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Tech House",
+   "duration_s": 434.3,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "297658",
+   "audio_sha256": "62c3d08d793d72e28e4463533a8aa98fb4816836c8ae41957888456db1d7d45b",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Techno",
+   "duration_s": 469.1,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "5495991",
+   "audio_sha256": "f39a34b51410549978e47c2e662c09e077f20fe1373c26ce83e3ab42affdeae3",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Techno",
+   "duration_s": 285.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "298984",
+   "audio_sha256": "57955ae3a78b6f9797a830f7cd1387de02b4aef5ab7b2dcf82e4ed6d6dd58430",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Trance",
+   "duration_s": 491.1,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "297604",
+   "audio_sha256": "9f8ace9031e8c3e79b22f2ead33d1caee7301a5b882336db4429a27e3bccbb9a",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Trance",
+   "duration_s": 458.8,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "144851",
+   "audio_sha256": "31a32d799db2411f0a0b847b4849bdb8ea495c94e66956b72292861e9956253c",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Breaks",
+   "duration_s": 349.2,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "5903646",
+   "audio_sha256": "9dabd23ac63526614683c6ed75a25fc975611cec3ebeb503fa21123569622516",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Breaks",
+   "duration_s": 338.8,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "5831818",
+   "audio_sha256": "195a2e95c476ad403731b2234001d24546dec6a8e285d368c3557d20c3788401",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Deep House",
+   "duration_s": 455.1,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "3905287",
+   "audio_sha256": "7c63420638f9e94a519e435c64729926c3033225e1a44771b4df0cb6e61b0a43",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Deep House",
+   "duration_s": 346.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "203541",
+   "audio_sha256": "eb57ccabde7d2f1fb372756aea543bd88133bb6bb49c2ebb3f6f519f03f9558f",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Drum & Bass",
+   "duration_s": 382.8,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "3527620",
+   "audio_sha256": "08013de7ccff324aa7f5185a058a59740eb86aacb3a5f42de2fc2361fd85cfa0",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Drum & Bass",
+   "duration_s": 404.7,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "987207",
+   "audio_sha256": "ef760d091e63219e98c4c8b4d4bba1fc37076bf632df4cc6180d321027419c50",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Dubstep",
+   "duration_s": 304.1,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "687544",
+   "audio_sha256": "5e114b22fd8f662b87580f9adcdca9f11196f1e7f952484edca4154fbea50564",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Dubstep",
+   "duration_s": 0.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "4943671",
+   "audio_sha256": "398c6a72d276acb2fabe65d59142f0393ba298638134f5d14275332e730795d6",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Electro House",
+   "duration_s": 313.1,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "5955816",
+   "audio_sha256": "9061984473d890b93fdbfe14cfd7cb55536f01b2a1b3ffaf88a6e98a8004fda6",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Electro House",
+   "duration_s": 288.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "4664095",
+   "audio_sha256": "b3f00945917300de49818e7fee7dbb3e5ae7ac9fb5a17411d0b32484ceb57799",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Electronica / Downtempo",
+   "duration_s": 0.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "297409",
+   "audio_sha256": "d04267b76588567200236a1317a84ddaa81af9d9790eeffe2874e0f4293f40f6",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Electronica / Downtempo",
+   "duration_s": 326.7,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "299452",
+   "audio_sha256": "1903d4b94e1921fe31ab1f1d91954c0cdad0a43aec997c9c67a56f3b05fcb4d2",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Funky / Groove / Jackin' House",
+   "duration_s": 271.1,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1783835",
+   "audio_sha256": "d4c9b511a26cbd86364c0b690f00ce687979a06c27854e97f9aa904684770384",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Hard Dance",
+   "duration_s": 311.1,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1093726",
+   "audio_sha256": "c5b55d227c82141bf759be64bef48c4edda93ad1c5486d0c01125d6c6d6270f9",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Hard Dance",
+   "duration_s": 455.8,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1338256",
+   "audio_sha256": "1e739e2f82e7e05b01cd25e4bd006ed086151199f31fbd66178f1698c3d65c99",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Hip-Hop / R&B",
+   "duration_s": 304.4,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "638337",
+   "audio_sha256": "979ac9065e6dbe4a39f8586f7207e9678ec67c99ce602a78ecbc400d85ac9baf",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Hip-Hop / R&B",
+   "duration_s": 282.7,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "4134179",
+   "audio_sha256": "c0121e734cce08dfad2f45f90dafef237320db3e5f00b2f7534f643a95a64099",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "House",
+   "duration_s": 334.4,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "298847",
+   "audio_sha256": "87a266599bbc9878286763772aed99d6dcffb7d64db65e8d48ca7999721ab3d8",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "House",
+   "duration_s": 425.5,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "3360682",
+   "audio_sha256": "9888ec26891f982ebe7f89462b84b6f0ef4fd9f65185c1f1826edf87afc6a661",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Minimal / Deep Tech",
+   "duration_s": 375.1,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "5234073",
+   "audio_sha256": "a36b1db61a7f5a20a078a4ea16fc46d9d5186ab549813a0bcc3244d2d848284f",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Minimal / Deep Tech",
+   "duration_s": 410.3,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "4372159",
+   "audio_sha256": "5e91ba29f571519187e583260e7b326b6de412c1932544c09b461c81bd4ea956",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Minimal / Deep Tech",
+   "duration_s": 499.2,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1115626",
+   "audio_sha256": "717d99cae7393097ff050f937b8bcda5bb06ba9ce7161c4847664e175fe6ebae",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Progressive House",
+   "duration_s": 439.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "755905",
+   "audio_sha256": "0228e3f9f0e3250f7be92476c643ab63830f9f040f69c0752d44bc2c3a81727e",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Progressive House",
+   "duration_s": 428.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "297271",
+   "audio_sha256": "67c88b708d61cea9dd708e5b27eacad0204984a36e7e76515520bfd1381999e0",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Psy-Trance",
+   "duration_s": 433.2,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "6320574",
+   "audio_sha256": "7614125d4ddf23151edf6d8cd9545058cbeec921d600486a0adbf96417ae608d",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Psy-Trance",
+   "duration_s": 460.2,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "6087559",
+   "audio_sha256": "9d04953ff878ae6dbfd1a98357b4e20c86e79ef9b2627ca0e38caca2c5bb0ed4",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Tech House",
+   "duration_s": 312.2,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "299810",
+   "audio_sha256": "3be0d888d763f124dbaa37e4a239e50aceadb5b899e7c16b13951d1f821be1ae",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Tech House",
+   "duration_s": 443.1,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "331595",
+   "audio_sha256": "117ad0ab15e8eaa6cf2bf4ab9fb993b1ff2d1158d16a896d29def62b300b97b5",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Techno",
+   "duration_s": 451.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "51936",
+   "audio_sha256": "72d02769c5443eb3574d97aa4472a1cd4bfde25a9b58d1be2ddb9b78954abf73",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Techno",
+   "duration_s": 678.9,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "4878879",
+   "audio_sha256": "8d3f9a867e9dcf76ed534b00185a07e0af41c00c79fd8ece925dc5060ba37110",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Trance",
+   "duration_s": 252.2,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "14344",
+   "audio_sha256": "43f4ac72c714866bade052539bb3fa833357bd0650115aa25ab6108ea38294d2",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Trance",
+   "duration_s": 500.6,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "328299",
+   "audio_sha256": "8b2374a21a420d546ca25058f0f06ee0d331e1380e393bc34ce405e98d06c1bb",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Breaks",
+   "duration_s": 495.3,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "298430",
+   "audio_sha256": "11fe905ec21f5fea220a0a96096a99be26d5ec8aa7f8285bff22a3ca44a03796",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Breaks",
+   "duration_s": 250.5,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "482720",
+   "audio_sha256": "ed6edcf01ffa819ffefceb6c7d123659e00a066de81dd5cdd237736c2f4f411c",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Deep House",
+   "duration_s": 151.3,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "3994605",
+   "audio_sha256": "077ec2e4cae4ac4bebef8f5ef6aa10f369fea77cf43e33f54a70a6c76cf0c3a0",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Deep House",
+   "duration_s": 448.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "4631771",
+   "audio_sha256": "54d07b84f7099663c2a3ec9f2fae418fbc81674749b89d7b6296343b99d0345b",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Drum & Bass",
+   "duration_s": 295.2,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "299497",
+   "audio_sha256": "249981c6b184a52c1fa3c10ee04f7812c70cebc8ad39eb92581b56c85da9e429",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Drum & Bass",
+   "duration_s": 353.9,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "3272193",
+   "audio_sha256": "587f1a7cef1ebcd0a1525c2c433c502ded9d63c33a23c2216609f426f94879bc",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Dubstep",
+   "duration_s": 238.8,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "2022073",
+   "audio_sha256": "a249218f825f7229a8379b82f8a4c2861513d1269170856f4f3be2d072f1995a",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Dubstep",
+   "duration_s": 0.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "793946",
+   "audio_sha256": "10be2c9a416e8c50974b4d3aa8cb57bfd2bc50efc83109c044bd34e1ff753567",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Electro House",
+   "duration_s": 408.2,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "5996975",
+   "audio_sha256": "f372b44470db790cccfe45f0ed884b8e730b4d7d44e4bd27f88b319def070a06",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Electro House",
+   "duration_s": 255.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "299450",
+   "audio_sha256": "b0887018a129205cf43d05939db2fdb8af91f3d2802dcbce89a4cf43d0d2bcbe",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Electronica / Downtempo",
+   "duration_s": 240.4,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "297696",
+   "audio_sha256": "553017601ef0e8b18d19836946bf1e33547f83adab6e34b8cdcdd9e4dec2c3de",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Electronica / Downtempo",
+   "duration_s": 352.1,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "2028917",
+   "audio_sha256": "d3ef477d3ae8b555dbbb1c3e30b6a55adf868ab8a4bdbf30eee6baa9185ed037",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Hard Dance",
+   "duration_s": 0.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "297993",
+   "audio_sha256": "3cbee739f449505fb9b0c00171a3375ab3e6dc905e744b1da3335e01d3f9a818",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Hard Dance",
+   "duration_s": 342.3,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "501476",
+   "audio_sha256": "b0d8f6d5b1e84ca37e18a84cc7ddb5018ad01b23428e32e66cc6ddbe8292691b",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Hip-Hop / R&B",
+   "duration_s": 223.2,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "3445831",
+   "audio_sha256": "0e9cf4ade164ec4e469499d5308e9587f946e1ae7004c788cc06bf540aa9c6e4",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Hip-Hop / R&B",
+   "duration_s": 177.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "6147973",
+   "audio_sha256": "bb20fa28419c1f3b1e40fa6f64e0ca2950a177d68f8f99fceeca03f7698d9724",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "House",
+   "duration_s": 373.1,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "273553",
+   "audio_sha256": "10e9899dfac2138d5415328ee000b1e8bbdeebb8274e4e580c13b38607b933f0",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "House",
+   "duration_s": 213.9,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "3207588",
+   "audio_sha256": "ead1ccf85d4bdec2d4957a8f8576a10fbe612d3a356c9266aa307d39b797049b",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Minimal / Deep Tech",
+   "duration_s": 440.8,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "5876668",
+   "audio_sha256": "6d5f0825860509587f2070fa41fd554e46d4979927dde0839e6841eb7bac0250",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Minimal / Deep Tech",
+   "duration_s": 0.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "4770235",
+   "audio_sha256": "e0bbdd5167b9621d1e9c4830bd08979d5c7506917f583e55b515095d60c3367b",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Minimal / Deep Tech",
+   "duration_s": 380.7,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1072514",
+   "audio_sha256": "9411869d65c5436c8a4a6bebbd2fdcb6cfa57a91b9b2ae2db57ec233b4ac2a9e",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Progressive House",
+   "duration_s": 385.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "297378",
+   "audio_sha256": "2a0fae2aa3670ef904d7ecec2b2737a3e9ee341ca9dfbcbb8600cad686d01e15",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Progressive House",
+   "duration_s": 424.1,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1758691",
+   "audio_sha256": "71a4def00b5f7ffaa7c3468f801630c9e654ccbaa8917100d232cac4ede85a15",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Psy-Trance",
+   "duration_s": 398.9,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "3027735",
+   "audio_sha256": "b9cef93720325312c27bb8a53110b712bfcd638ce1c4b69978d704e4b42071cd",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Psy-Trance",
+   "duration_s": 368.7,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "3655850",
+   "audio_sha256": "e9c31c74cc5a251b32836b3e7fdbfe020091eeece6f312d259b9ed5957a3f68d",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Tech House",
+   "duration_s": 537.2,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "299754",
+   "audio_sha256": "716092a6437a5066c42b621dfdca4a2b4496127b96ad1357efe44a51341e7602",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Tech House",
+   "duration_s": 375.2,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "299970",
+   "audio_sha256": "0221cf86d1ec0b9b3e47dd31aa4ee3f38da5b895fe77e645b656add09df3c095",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Techno",
+   "duration_s": 185.8,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "297535",
+   "audio_sha256": "c7ff124eb65d40b9958f14247ad5b137b165927c1bef659e7e3e4fe67a74343f",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Techno",
+   "duration_s": 418.9,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "298914",
+   "audio_sha256": "2ead3524da000e38e3f175f35403be72671a9ef16e39234cc7d14ddc7c1f7e64",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Trance",
+   "duration_s": 232.8,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1051007",
+   "audio_sha256": "5e5613a198fdd8a36d231e30a0bf5e2a16f90d125f2874a0a211bae09ec15bf9",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Trance",
+   "duration_s": 495.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1958231",
+   "audio_sha256": "28141ea7cf8460936138e201ba5e99bbc7fe39f429666b29954f1f99076350b0",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Breaks",
+   "duration_s": 353.3,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "5886473",
+   "audio_sha256": "3a23782c8a6520768b7ee771debae0adb9778041b3e4b408f36478bb23f6c6b4",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Deep House",
+   "duration_s": 0.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1740984",
+   "audio_sha256": "16fc08382744e71d0517cff20669010c22ddc485d42f70c9565abb3e405978f0",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Deep House",
+   "duration_s": 0.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "4149415",
+   "audio_sha256": "e77752efe283381cab365efab0ffb17a433c6e5bb62adbc4d4abb7e18d6287f0",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Drum & Bass",
+   "duration_s": 346.5,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "3937649",
+   "audio_sha256": "57e4c7d4fe527a24503c3231351fc28d622697f79b7f8571acbb88f5a249bfa8",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Drum & Bass",
+   "duration_s": 358.6,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1320423",
+   "audio_sha256": "5e69e3fe7279f3f43836fc9b24255d439ce08c44ed96e884411bdbe20c96c54f",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Dubstep",
+   "duration_s": 235.2,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "299807",
+   "audio_sha256": "7187b88269cafb0a989352e23798a11c2f5b6ca8d387030938f69b7f8b93d91e",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Electro House",
+   "duration_s": 214.5,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "297721",
+   "audio_sha256": "439f3e5e1cd46f14bd10f5d3fdea585edd80555a94dce84733957b4a72a4a570",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Electro House",
+   "duration_s": 350.5,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1974069",
+   "audio_sha256": "529e2fd229fa6a6fb5b395b24873d205add56f07578d1747b3ed41b5b5f3e783",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Electronica / Downtempo",
+   "duration_s": 325.4,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "298007",
+   "audio_sha256": "65dfd11563f664ffd251bea894e70937a5ac423c4854fa8646330b4667541296",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Electronica / Downtempo",
+   "duration_s": 234.2,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "836000",
+   "audio_sha256": "78f885d016aaa308031af990ea9ecc1b8a3ed5f9ed6391235ec4b40bd1276546",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Hard Dance",
+   "duration_s": 201.7,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "298129",
+   "audio_sha256": "bfe8fc68425a4f8c0c0eb1e6c34acb678a49a47969820daecf657fa60ff44476",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Hard Dance",
+   "duration_s": 438.1,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "218890",
+   "audio_sha256": "c4ad341494a322adb55af3de2df0d68f4f6eb414fdfddb33d6762088e560f2cd",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Hip-Hop / R&B",
+   "duration_s": 218.2,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "401815",
+   "audio_sha256": "80082b2aaef2b113261a55fec7152c772ca64efeda0a4ac4fe649d1bd3b61ea9",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Hip-Hop / R&B",
+   "duration_s": 189.1,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "1456345",
+   "audio_sha256": "53a574fac795c72578af3122a12f900f839ae05ee312f7f6f4c1854b18b3266a",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "House",
+   "duration_s": 362.3,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "446875",
+   "audio_sha256": "87f297245612689513924022a71c780a861ebf3afd72cbc05824f31d58da69e8",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "House",
+   "duration_s": 468.9,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "3408131",
+   "audio_sha256": "ee0658affe37138d44cbdd5cdba6fb01df5b02006fbd006907d931822c0adc22",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Minimal / Deep Tech",
+   "duration_s": 420.9,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "6161061",
+   "audio_sha256": "387908e293206606cf7bad1c212b199b7506097166558d4249ef9e477dceb570",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Minimal / Deep Tech",
+   "duration_s": 386.3,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "6227783",
+   "audio_sha256": "da3938f457c7cf8d71988a7767544bebee1ab97493507f41d908a608e3ec46b4",
+   "original_partition": "validation",
+   "batch": "batch-2",
+   "genre": "Progressive House",
+   "duration_s": 487.5,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "track_id": "754389",
+   "audio_sha256": "683ad2de61be5bf56893828535bd712b92f56fb99bda1f88db20d84eccdd3795",
+   "original_partition": "dev",
+   "batch": "batch-2",
+   "genre": "Progressive House",
+   "duration_s": 211.0,
+   "sampling_reason": "stratified round-robin over (genre x mode-family), seed 20261209, first 200 dealt",
+   "annotator_slots": [
+    "A",
+    "B"
+   ]
+  }
+ ]
+}

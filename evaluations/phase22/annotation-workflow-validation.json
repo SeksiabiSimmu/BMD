@@ -1,0 +1,65 @@
+{
+ "generated_by": "scripts/phase22_dryrun.py",
+ "label": "SYNTHETIC DRY RUN — test data only, NOT human annotations or campaign progress",
+ "steps": {
+  "calibration": {
+   "dryrun-A": {
+    "passes": 2,
+    "qualified": true,
+    "attempt_statuses": [
+     "PASS",
+     "PASS"
+    ]
+   },
+   "dryrun-B": {
+    "passes": 2,
+    "qualified": true,
+    "attempt_statuses": [
+     "FAIL",
+     "PASS",
+     "PASS"
+    ]
+   }
+  },
+  "pilot_records_validated": 20,
+  "ingest": [
+   {
+    "file": "dryrun-A-main.json",
+    "outcome": "imported",
+    "reingest": "duplicate_backup",
+    "valid": 10,
+    "invalid": 0
+   },
+   {
+    "file": "dryrun-B-main.json",
+    "outcome": "imported",
+    "reingest": "duplicate_backup",
+    "valid": 10,
+    "invalid": 0
+   }
+  ],
+  "inbox_manifest_entries": 2,
+  "agreement_status": "ok",
+  "agreement_bpm_bands": {
+   "double": 1,
+   "exact": 9
+  },
+  "progress": {
+   "tracks_with_two_or_more_annotators": 10,
+   "tracks_requiring_adjudication": 0,
+   "tracks_fully_adjudicated": 1,
+   "adjudications_completed": 2
+  },
+  "synthetic_evaluation": {
+   "status": "evaluated",
+   "perceived_exact_rate": 1.0,
+   "key_exact_rate": 1.0
+  },
+  "contamination_guard": {
+   "progress_file_byte_identical": true,
+   "repo_inbox_still_absent": true,
+   "synthetic_marker": "SYNTHETIC-DRYRUN",
+   "work_dir": "C:\\Users\\Simon\\AppData\\Local\\Temp\\bmd-phase22-dryrun"
+  }
+ }
+}

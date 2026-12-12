@@ -1,0 +1,24 @@
+{
+  "corpus_tracks": 780,
+  "partitions": {"dev": 309, "validation": 230, "confirmation": 241},
+  "label_tiers": {
+    "key_keys_txt": {"tracks": 780, "provenance": "Beatport EDM Key Dataset keys/*.txt (analyst pitch-class annotations shipped with the dataset, Zenodo 1101082, CC-BY-SA-4.0 declared)"},
+    "key_store_meta": {"tracks": 780, "provenance": "Beatport store 'key' field from original_metadata.zip (commercial metadata)"},
+    "key_agreement_keys_txt_vs_store": {"agree": 8, "disagree": 772, "note": "The two sources almost never agree verbatim; both preserved per track, evaluated separately, never merged."},
+    "bpm_store_meta": {"tracks": 780, "provenance": "Beatport store 'bpm' field (commercial tier; human tempo annotations exist only for disjoint GiantSteps-Tempo ids, audio not held)"},
+    "human": {"tracks": 0, "note": "No human annotations collected this stage; tool + schema ready (tests/stage7_annotate.html, evaluations/stage7-annotation-schema.json). Inter-annotator agreement: not yet computable."}
+  },
+  "mode_families_keys_txt": {"minor": 511, "major": 218, "other_or_unknown": 51},
+  "genre_cells_ge_40": ["Drum & Bass (41)", "Techno (51)", "House family (Electro/Tech/Deep/Progressive/Funky)", "EDM umbrella (multiple)"],
+  "modal_tracks": {"count": 11, "note": "Flavour labels in keys_txt (phrygian 2, mixolydian 5+1, dorian 1, lydian 1, phrygian-major 1); the >=40 modal target is NOT met by this source — documented gap."},
+  "dev_partition_baseline": {
+    "n": 309,
+    "key_vs_keys_txt": {"SHIP": {"exact": 0.252, "precision": 0.338, "coverage": 0.748},
+                        "KK": {"exact": 0.146, "precision": 0.313, "coverage": 0.466},
+                        "POOL_MEAN": {"exact": 0.256, "precision": 0.346, "coverage": 0.738},
+                        "POOL_MED": {"exact": 0.246, "precision": 0.338, "coverage": 0.728}},
+    "key_vs_store_meta": {"SHIP": {"exact": 0.204, "precision": 0.273, "coverage": 0.748}},
+    "bpm_vs_store_meta": {"primary_exact": 0.628, "primary_or_alternative": 0.793},
+    "wall_s": 592.2
+  }
+}

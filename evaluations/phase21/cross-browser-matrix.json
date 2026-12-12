@@ -1,0 +1,43 @@
+{
+ "generated_by": "scripts/phase21_crossbrowser.py",
+ "engines": {
+  "chromium": {
+   "status": "ok",
+   "version": "159.0.8154.6",
+   "rows": 30,
+   "decode_success": 30,
+   "sample_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "downstream_bpm30_agree_python_window": 24,
+   "downstream_bpm_agree_production": 18,
+   "compared": 30,
+   "mean_decode_ms": 317.9,
+   "mean_render_ms": 11.6
+  },
+  "firefox": {
+   "status": "ok",
+   "version": "162.0",
+   "rows": 30,
+   "decode_success": 30,
+   "sample_decoded": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_s": 120,
+    "frames": 5760000
+   },
+   "downstream_bpm30_agree_python_window": 28,
+   "downstream_bpm_agree_production": 21,
+   "compared": 30,
+   "mean_decode_ms": 304.4,
+   "mean_render_ms": 16.8
+  },
+  "webkit": {
+   "status": "unavailable",
+   "detail": "page.waitForFunction: Timeout 240000ms exceeded."
+  }
+ }
+}

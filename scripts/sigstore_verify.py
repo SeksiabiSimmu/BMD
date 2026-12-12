@@ -22,6 +22,7 @@ import sys
 import tempfile
 import urllib.request
 from pathlib import Path
+from urllib.parse import urlsplit
 
 USER_AGENT = 'BraveMusicDownloader-LockRefresh'
 # https://www.python.org/downloads/metadata/sigstore (read 2026-11-27): version line -> (identity, issuer)
@@ -53,7 +54,19 @@ def signer(version):
     return SIGNERS[line]
 
 
+def _check_fetch_url(url):
+    """Only python.org over HTTPS may be fetched: the URLs here are built from the
+    operator's own version argument and the pinned lock, and anything else (plain
+    HTTP, another host, credentials, a non-standard port) is a mistake or an attack
+    on the machine running the lock refresh, never a legitimate source."""
+    parts = urlsplit(url)
+    if parts.scheme != 'https' or parts.hostname not in ('www.python.org', 'python.org') \
+            or parts.port not in (None, 443) or parts.username or parts.password:
+        raise VerifyError(f'Refusing to fetch from {url!r}: only https://www.python.org URLs are fetched')
+
+
 def fetch(url, target):
+    _check_fetch_url(url)
     if not target.is_file():
         request = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
         with urllib.request.urlopen(request, timeout=300) as response, target.open('wb') as out:
