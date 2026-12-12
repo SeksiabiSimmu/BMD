@@ -10,12 +10,12 @@ not closure.
 | ID | Condition | Status | Blocks candidate prep? | Blocks publication? | Owner action? |
 |---|---|---|---|---|---|
 | RC-01 | Clean-VM real-installer validation (GUI + silent, shortcuts, ARP, registry) | **BLOCKED** | No | **Yes** | Provide/approve disposable Windows |
-| RC-02 | GitHub CI green on pushed candidate commit (incl. full tier) | **EXTERNAL ACTION REQUIRED** | No | **Yes** | Commit + push, watch CI |
+| RC-02 | GitHub CI green on pushed candidate commit (incl. full tier) | **VERIFIED CLOSED** (2026-12-13) | No | No | None — run 49037472718 green (see log) |
 | RC-03 | MR-1 harness containment (Start Menu sentinel) | **VERIFIED CLOSED** | No | No | None (re-verify if harness changes) |
 | RC-04 | MR-2 accidental-run disposition acknowledged | **VERIFIED CLOSED** (2026-12-13, questionnaire-recorded) | No | No | None — acknowledgement recorded (provenance in MR-2 doc) |
 | RC-05 | FFmpeg GPLv3 source-offer legal confirmation | **LEGAL REVIEW REQUIRED** | No | **Yes** | Maintainer/legal decision with particulars |
 | RC-06 | Code-signing decision recorded (signed vs accepted-unsigned) | **VERIFIED CLOSED** — Option B (2026-12-13, questionnaire-recorded) | No | No | None — unsigned explicitly accepted (provenance in signing doc) |
-| RC-07 | Dispatch head-of-line cancellation latency | **ACCEPTED RISK** | No | No (acknowledge at publication) | Acknowledge residual; schedule Phase 6 fix |
+| RC-07 | Dispatch head-of-line cancellation latency | **ACCEPTED RISK — ACKNOWLEDGED** (2026-12-13) | No | No | None — acknowledged by owner 2026-12-13 (see log); fix remains a named future item |
 
 ## RC-01 — Clean-VM real-installer validation
 
@@ -102,7 +102,8 @@ not closure.
   is now mandatory in the roundtrip procedure).
 - **Recommended owner action:** acknowledge this disposition for the record.
   **Not a functional release blocker** beyond the acknowledgement itself.
-- **Status:** OWNER ACKNOWLEDGEMENT REQUIRED (do not infer it).
+- **Status:** VERIFIED CLOSED (2026-12-13; owner acknowledgement recorded in
+  `MR-2_OWNER_ACKNOWLEDGEMENT.md` — see log row for RC-04).
 
 ## RC-05 — FFmpeg GPLv3 legal confirmation
 
@@ -158,11 +159,13 @@ not closure.
   the worst case; ~1–2 s behind deep diagnostics in practice.
 - **Release impact:** none blocking for 2.7.2; disclosed in release notes.
 - **Owner acceptance requirement:** owner acknowledgement requested at
-  publication time (dashboard Q6); not yet given.
+  publication time (dashboard Q6). **Given 2026-12-13** (final-publication
+  questionnaire: "Acknowledge RC-07 now"), superseding the Phase 7
+  "Do not acknowledge" selection recorded earlier the same day — see log.
 - **Future remediation (named Phase 6 item, not ambient debt):** reader
   thread + bounded dispatch queue, or dispatch long methods on worker
   threads with a write lock — only with the NM test matrix extended first.
-- **Status:** ACCEPTED RISK.
+- **Status:** ACCEPTED RISK — ACKNOWLEDGED by owner 2026-12-13 (see log).
 
 ## Status change log
 
@@ -187,4 +190,15 @@ that re-verification.
 | 2026-12-13 | RC-06 | DECISION REQUIRED → VERIFIED CLOSED (Option B) | Owner decision recorded in `CODE_SIGNING_OWNER_DECISION.md` (Option B unsigned accepted, 2026-12-13) | Explicit owner acceptance of unsigned distribution; artifacts remain unsigned with existing disclosures | Owner (recorded) |
 | 2026-12-13 | RC-02 | EXTERNAL ACTION REQUIRED → EXTERNAL ACTION REQUIRED (evidence updated) | CI run 49034448536 on `f0ee945`: fast/security/CodeQL pass, standard fails on the deno assertion (test contract bug, fixed locally in Phase 5.2A, awaiting commit authorization) | Status unchanged; fix verified locally, push not yet authorized for the fix commit | Agent |
 | 2026-12-13 | RC-05 | LEGAL REVIEW REQUIRED → LEGAL REVIEW REQUIRED (evidence updated) | Owner indicated confirmation exists but reviewer identity/date/scope/conclusion not present in any project document (brief §Phase 5.2A status) | Cannot record closure without the confirmation particulars | Agent |
-| 2026-12-13 | RC-01 | BLOCKED → BLOCKED (evidence updated) | No disposable-environment access details present in tree or supplied materials; no VM/.wsb reference found | Still needs owner-provided environment | Agent |
+| 2026-12-13 | RC-01 | BLOCKED → BLOCKED (evidence updated) | No disposable-environment access details present in tree or supplied materials; the only `.wsb` in evidence is the Phase 36 draft at `evaluations/release/phase36-evidence/bmd-sandbox.wsb`, which requires the admin-enabled Sandbox feature + reboot and maps a currently-empty `dist-rc` — unusable as-is (corrected wording per Phase 6 review) | Still needs owner-provided environment | Agent |
+| 2026-12-13 | RC-02 | EXTERNAL ACTION REQUIRED → **VERIFIED CLOSED** | Fix commit `0c30333` pushed with owner authorization; run **49037472718** on that sha completed passing — per-job HTML evidence (fast/standard/security/full each "completed successfully", control-validated against failed run 49034448536) + CodeQL success observed live + workflow badge "passing". Unauthenticated API was rate-limited (403) throughout; web-interface evidence per brief §4 used instead | Owner commit+push done; independent Phase 6 review concurred | Agent + release-engineer review |
+| 2026-12-13 | RC-07 | ACCEPTED RISK → ACCEPTED RISK (clarified) | Register/dashboard wording aligned: acknowledgement is required before publication (publication-gating), the fix itself is a named Phase 6 item; acknowledgement not yet given | Owner acknowledgement at publication | Agent |
+| 2026-12-13 | RC-02 | VERIFIED CLOSED → VERIFIED CLOSED (re-verified, Phase 7) | Fresh unauthenticated API fetch in Phase 7: run 49037472718 `status:completed, conclusion:success` on `0c30333`; jobs fast/standard/security/full success; CodeQL success. Independent Phase 7 release-engineer review recomputed the same | No contradictory evidence; closure stands on API evidence (stronger than Phase 6 web evidence) | Agent + release-engineer review |
+| 2026-12-13 | RC-01 | BLOCKED → BLOCKED (owner authorization recorded, execution sequenced) | Phase 7 live questionnaire: owner selected "Authorize Sandbox + reboot". Fresh host inventory (Phase 7 + independent review): non-admin, `WindowsSandbox.exe`/`vmcompute` absent, no Hyper-V/VirtualBox/VMware; feature state unverifiable without elevation; only `.wsb` is the Phase 36 draft mapping empty `dist-rc`. No feature enabled, no reboot, no validation executed in Phase 7 | Authorization does not create the environment or evidence; execution sequenced after RC-05/RC-07 because legal-directed offer-text changes could alter payload bytes and force re-validation (see Phase 7 report) | Owner (recorded live session) + Agent |
+| 2026-12-13 | RC-05 | LEGAL REVIEW REQUIRED → LEGAL REVIEW REQUIRED (Phase 7) | Phase 7 live questionnaire: owner selected "I'll supply particulars" but supplied no reviewer identity/date/scope/conclusion text with that selection; full-tree search in Phase 7 found no particulars (all 6 checklist boxes in the brief remain unchecked) | Selection without particulars is not confirmation evidence; cannot record closure | Owner (recorded live session) + Agent |
+| 2026-12-13 | RC-07 | ACCEPTED RISK → ACCEPTED RISK (Phase 7, explicitly not acknowledged) | Phase 7 live questionnaire: owner selected "Do not acknowledge" for the head-of-line cancellation-latency risk. No acknowledgement exists in any document | Acknowledgement absent by explicit owner choice; publication remains gated | Owner (recorded live session) |
+| 2026-12-13 | — | Version target corrected (Phase 7) | Phase 7 brief titled the release "2.7.1", but `v2.7.1` is already published (annotated tag `e5f8a5f…` → `0ed142c…`, release assets present, `/releases/latest` = v2.7.1, `/releases/tags/v2.7.2` = 404) and the tree/`VERSION`/candidate/`RELEASE_NOTES.md` are **2.7.2**. Owner selected "Publish 2.7.2 not 2.7.1" | Intended target if gates close is **2.7.2 / v2.7.2**; no tag or release was created in Phase 7 | Owner (recorded live session) + Agent |
+| 2026-12-13 | RC-07 | ACCEPTED RISK (explicitly not acknowledged) → **ACCEPTED RISK — ACKNOWLEDGED** | Final-publication questionnaire: owner selected "Acknowledge RC-07 now" after the risk was presented (16 ms idle vs 1,625 ms behind deep diagnostics; worst case ~120 s behind a hung preview; bounded, no data risk, DB-authoritative cancel). This supersedes the Phase 7 "Do not acknowledge" selection recorded earlier the same day (row above, retained for provenance) | Explicit owner acknowledgement recorded; threaded-dispatch fix remains a named future remediation, not a publication prerequisite | Owner (recorded live session) + Agent |
+| 2026-12-13 | RC-05 | LEGAL REVIEW REQUIRED → LEGAL REVIEW REQUIRED (publication deferred) | Final-publication questionnaire: owner selected "Defer release until legal review supplies particulars". No particulars (reviewer/authority/date/scope/§6 subsection/conclusion) were supplied; all 6 brief checklist boxes remain unchecked. No legal conclusion asserted; no owner override recorded | 2.7.2 publication remains gated on RC-05 particulars; sequencing: particulars (and any directed offer-text changes) before clean-tree rebuild and RC-01 execution | Owner (recorded live session) + Agent |
+| 2026-12-13 | RC-01 | BLOCKED (authorization recorded, execution sequenced) → BLOCKED (sequence re-authorized, execution deferred) | Final-publication questionnaire: owner re-authorized the post-rebuild sequence (elevated Sandbox enable + one reboot + `CLEAN-WINDOWS-EXECUTION-PACKAGE.md` on final bytes). Execution deferred until RC-05 closes and a clean-tree 2.7.2 rebuild exists, per Phase 7 reviewer sequencing; this session is non-admin and no feature was enabled and no reboot performed | Authorization recorded; RC-01 evidence can only be produced on final post-rebuild bytes | Owner (recorded live session) + Agent |
+| 2026-12-13 | — | No 2.7.2 publication (final-publication session) | Mimosa L3 Git gate verified absent (plugin removed in Phase 33, absence re-verified Phase 34 and again this session: no plugin cache entry, no config keys, no git hooks) — ordinary commit used, no bypass. Phase 6/7 docs committed for a clean tree (this commit). `v2.7.2` NOT tagged or published: RC-05 deferred and RC-01 unexecuted block it; in-repo `dist/` remains the stale published 2.7.1 set and must never ship as 2.7.2 | Resume at RC-05 particulars → clean-tree rebuild → RC-01 execution → security re-review → publish v2.7.2 | Agent |

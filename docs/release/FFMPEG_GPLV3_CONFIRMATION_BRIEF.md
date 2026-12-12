@@ -117,3 +117,29 @@ mechanism (and any text/bundling changes it directs), attached to the
 release record. Until then RC-05 stays LEGAL REVIEW REQUIRED and
 publication-blocking. No binary, build, or offer wording was changed in
 Phase 5.1 to manufacture resolution.
+
+## Legal review checklist (Phase 6, for the confirming reviewer)
+
+To close RC-05, record each item explicitly (reviewer name/authority, date):
+
+- [ ] Distribution model confirmed against reality: online installer
+      downloads the hash-pinned Gyan zip verbatim at install time; BMD
+      links nothing and modifies nothing.
+- [ ] Conveyance characterization decided (who conveys what, when) and the
+      GPLv3 §6 subsection relied upon named (candidate: §6(d)).
+- [ ] Corresponding Source completeness confirmed for this binary,
+      including bundled GPL libraries (libx264/libx265/libvpx/libmp3lame/
+      libopenjpeg per the builder README) and any Gyan-specific changes
+      beyond upstream commit `74e4393595` — or the specific additional
+      sources identified.
+- [ ] Source-access mechanism confirmed: commit URL + ffmpeg.org + Gyan
+      release page reachable at no charge; availability-duration obligation
+      accepted by a named party.
+- [ ] Offer wording approved as-is, or required edits listed (no-charge
+      statement, validity/contact, subsection-specific language).
+- [ ] Conclusion recorded verbatim: approved mechanism / changes required /
+      not approved — with any conditions attached.
+
+Until every box is evidenced, RC-05 remains **LEGAL REVIEW REQUIRED** and
+publication-blocking. This checklist is an engineering evidence index, not
+legal advice.

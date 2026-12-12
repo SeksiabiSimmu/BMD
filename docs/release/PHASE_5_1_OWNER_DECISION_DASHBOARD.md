@@ -7,8 +7,8 @@ items remain genuinely open.
 
 ## A. Current candidate status
 
-- Version **2.7.2** (committed `f0ee945` on `main`; Phase 5.2A fix awaiting
-  commit authorization — see register RC-02 log).
+- Version **2.7.2** (committed `f0ee945` + fix `0c30333` on `main`, pushed;
+  CI run 49037472718 passing — see register RC-02 log).
 - Candidate (outside the repo, preserved): `C:\Users\Simon\AppData\Local\Temp\bmd-p5-candidate\`
   — `run1`/`run2` byte-identical, manifest `RELEASE-CANDIDATE-MANIFEST.json`.
   - Setup.exe 352,550 B · `2cef82549edb20bb3b0844073f381d60938ee3e528219e0b77bc5f3912ad38ea`
@@ -38,14 +38,21 @@ items remain genuinely open.
    CLOSED in the register, pending Phase 5.2A independent review.
 4. **Clean Windows (RC-01):** Is an approved disposable Windows environment
    available? (`CLEAN-WINDOWS-EXECUTION-PACKAGE.md` is ready to execute
-   verbatim.) → currently **BLOCKED**.
+   verbatim.) → Owner indicated availability (2026-12-13) but no access
+   mechanism/details are in evidence; Phase 6 host inventory found no
+   Sandbox/VirtualBox/VMware/Hyper-V VM reachable from this session →
+   remains **BLOCKED** until access is provided.
 5. **CI (RC-02):** When will you authorize the candidate commit and push?
    (`GITHUB_CI_OWNER_EXECUTION.md` — steps, required green checks, evidence
-   to capture.) → currently **EXTERNAL ACTION REQUIRED**.
+   to capture.) → **Done 2026-12-13**: candidate committed (`f0ee945`) and
+   fix committed (`0c30333`), both pushed; run 49037472718 completed
+   passing (badge + per-job web evidence) — see register log.
 6. **RC-07:** Owner acknowledgement is requested for the accepted
    head-of-line cancellation-latency risk at publication time
    (register RC-07; disclosed in release notes). Has it been given?
-   → currently **ACCEPTED RISK**, acknowledgement outstanding.
+   → **Recorded 2026-12-13: ACCEPTED RISK — ACKNOWLEDGED** by the owner
+   (final-publication questionnaire, superseding the Phase 7
+   "Do not acknowledge" selection earlier the same day; see register log).
 
 ## C. External actions (cannot be performed by the coding agent)
 
@@ -56,21 +63,22 @@ itself. No agent action in Phase 5.1 performed any of these.
 
 ## D. Phase 6 prerequisites (publication gate)
 
-All of: RC-01 executed with evidence · RC-02 green on the exact pushed
-commit (incl. full tier) — the Phase 5.2A test fix is verified locally and
-awaits commit/push authorization · RC-05 confirmed with recorded
-particulars · RC-07 risk acknowledged (publication-gating acknowledgement;
+All of: RC-01 executed with evidence · RC-05 confirmed with recorded
+particulars · RC-07 risk acknowledged (acknowledgement gates publication;
 the fix itself is a named Phase 6 item, not a publication prerequisite) ·
 clean-tree rebuild with regenerated checksums/manifest (never the stale
 in-repo `dist/`, never the dirty-tree diagnostic candidate in Temp).
-(RC-04 and RC-06 closed 2026-12-13 — see register log.)
+(RC-02 closed 2026-12-13 on run 49037472718 evidence; RC-04 and RC-06
+closed 2026-12-13 by owner decision — see register log.)
 
 ## E. Current recommendation
 
-**CONDITIONS STILL OPEN — PHASE 6 NOT READY**
+**D. BLOCKED — PHASE 6 PUBLICATION NOT READY** (Phase 6 gate review,
+2026-12-13)
 
-RC-03 is verified closed, RC-04 and RC-06 were closed by owner decision on
-2026-12-13 (see register log), and everything locally closable is evidenced,
-but RC-01, RC-02 and RC-05 each block publication and none can be closed by
-engineering alone. Phase 6 (publication execution) should begin only when
-the remaining §B items are resolved and the §C actions supplied.
+RC-03, RC-02, RC-04 and RC-06 are verified closed and everything locally
+closable is evidenced, but RC-01 (clean-Windows execution environment
+unavailable — a technical requirement, not a formality) and RC-05 (legal
+particulars absent) block publication. Phase 6 (publication execution)
+should begin only when RC-01 is executed with evidence and RC-05 is
+confirmed with recorded particulars.
