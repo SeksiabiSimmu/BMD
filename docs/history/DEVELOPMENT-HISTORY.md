@@ -536,16 +536,20 @@ reports now live under `docs/history/` — see
   (loopback-HTTP test carve-out in `check_url`) still present by
   design (production lock is HTTPS + hash-pinned) and recorded again
   in Phase 35's security table; #9 (permissive-tool license texts not
-  bundled; only FFmpeg GPL text is) remains open as an opportunistic
-  item — see `SECURITY.md`.
+  bundled; only FFmpeg GPL text is) was addressed in Phase 2: setup now
+  ships `THIRD-PARTY-NOTICES.txt` and `FFmpeg-SOURCE-OFFER.txt` under
+  `tools/licenses/` — see `SECURITY.md` and
+  `docs/release/PHASE_2_REMEDIATION_REPORT.md` (FFmpeg conveyance/source
+  sufficiency remains flagged there for maintainer/legal confirmation).
 
 ### Current release documentation (verified 2026-12-12)
 
-- Tree version is **2.7.1** (`VERSION`, builder version gate in
+- Tree version is **2.7.2** (`VERSION`, builder version gate in
   `scripts/build_release.py` — see `DEVELOPMENT.md`).
-- The **published download remains 2.7.0** until the maintainer
-  publishes 2.7.1 (root `README.md` states this explicitly; Phase 35
-  records the 2.7.1 commit as local-only, no push/tag/release made).
+- **2.7.1 was published on 2026-12-12** (tag `v2.7.1` → `0ed142c`; it does not
+  contain the shadow-host button fix committed later that day). 2.7.2 was
+  prepared afterwards (Phase 2 remediation) and is not published yet; the
+  root `README.md` download links pin the 2.7.2 candidate.
 - `evaluations/release/artifact-manifest.json` and
   `evaluations/release/dist-rc/SHA256SUMS.txt` agree with each other
   and with the dist-rc files for the 2.7.1 candidate (online/offline

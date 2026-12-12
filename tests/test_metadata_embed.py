@@ -6,7 +6,6 @@ list). Verification here never trusts the writer: tags are read back with ffprob
 JSON output (and mutagen when available), i.e. how other software sees the files.
 """
 import json
-import os
 import shutil
 import struct
 import subprocess

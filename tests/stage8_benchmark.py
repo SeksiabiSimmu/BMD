@@ -12,7 +12,6 @@ import hashlib
 import json
 import pathlib
 import sys
-from collections import Counter
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tests'))

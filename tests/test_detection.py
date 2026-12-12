@@ -1,7 +1,6 @@
 """Detector unit tests extracted from test_app.py (Stage 4 split): structured
 tempo results and key detection over synthetic signals. Pure audio_core calls;
 no ffmpeg, store, or helper engine involved."""
-import json
 import struct
 import unittest
 

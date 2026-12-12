@@ -6,12 +6,15 @@ Schema history
 """
 import base64
 import json
+import logging
 import re
 import sqlite3
 import threading
 import time
 import uuid
 from pathlib import Path
+
+LOG = logging.getLogger('bmd.store')
 
 SCHEMA_VERSION = 1
 STATES = {'queued', 'running', 'done', 'error', 'canceled'}
@@ -20,7 +23,9 @@ JOB_ID = re.compile(r'^[0-9a-f]{32}$')
 MAX_HISTORY = 5000
 # Single source for the optional enqueue defaults (enqueue() signature below and
 # native_host's dispatch both read this table; metadata/normalize stay required).
-JOB_OPTION_DEFAULTS = {'musicbrainz': True, 'artwork': True, 'organize': True, 'trim_start': False}
+# musicbrainz defaults off (opt-in): jobs queued without an explicit value never
+# contact MusicBrainz; an explicit stored/sent value is preserved as-is.
+JOB_OPTION_DEFAULTS = {'musicbrainz': False, 'artwork': True, 'organize': True, 'trim_start': False}
 
 
 def _rank(state):
@@ -32,18 +37,113 @@ def _order(state, created):
     return created if _rank(state) < 2 else -created
 
 
+def _unreadable_placeholder(ident, video_id='', created=0.0, updated=0.0):
+    return {'id': ident, 'video_id': video_id, 'state': 'error', 'stage': 'error',
+            'percent': None, 'created': created, 'updated': updated, 'url': '', 'title': '',
+            'metadata': True, 'normalize': False, 'musicbrainz': False, 'artwork': True,
+            'organize': True, 'trim_start': False, 'format': 'wav', 'attempts': 0,
+            'message': 'Stored job data was unreadable',
+            'last_error': 'Stored job data was unreadable'}
+
+
+def _try_loads(packed):
+    """Payload parse that never crashes the store (review L6): deeply nested or
+    malformed JSON yields None; callers substitute _unreadable_placeholder."""
+    try:
+        job = json.loads(packed)
+    except (ValueError, RecursionError):
+        return None
+    return job if isinstance(job, dict) else None
+
+
+def _is_corruption(exc):
+    """True for 'the file is not a readable database', False for transient errors
+    (locked/busy) that must never trigger quarantine."""
+    message = str(exc).lower()
+    if 'locked' in message or 'busy' in message:
+        return False
+    return any(token in message for token in ('not a database', 'malformed', 'encrypted'))
+
+
 class Store:
     def __init__(self, path):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.lock = threading.RLock()
+        self.backup_path = None
+        self.quarantined_path = None
         self.conn = sqlite3.connect(str(self.path), check_same_thread=False, timeout=10)
+        try:
+            self._apply_pragmas()
+            self._check_readable()
+        except sqlite3.DatabaseError as exc:
+            if not _is_corruption(exc):
+                self.conn.close()
+                raise
+            self._quarantine(exc)
+            self.conn = self._connect()
+        try:
+            self._migrate()
+            self.recovered = self.recover_interrupted()
+        except BaseException:
+            self.conn.close()   # never leak a half-open connection (Phase 3)
+            raise
+
+    def _apply_pragmas(self):
         self.conn.execute('PRAGMA busy_timeout=10000')
         self.conn.execute('PRAGMA journal_mode=WAL')
         self.conn.execute('PRAGMA synchronous=FULL')
-        self.backup_path = None
-        self._migrate()
-        self.recovered = self.recover_interrupted()
+
+    def _connect(self):
+        conn = sqlite3.connect(str(self.path), check_same_thread=False, timeout=10)
+        conn.execute('PRAGMA busy_timeout=10000')
+        conn.execute('PRAGMA journal_mode=WAL')
+        conn.execute('PRAGMA synchronous=FULL')
+        return conn
+
+    def _check_readable(self):
+        """Fail fast on a corrupt file (quick_check), so quarantine can rebuild fresh
+        instead of the host dying on first use. Healthy databases answer one 'ok' row;
+        page-level corruption reports extra rows whose first is a banner, so ALL rows
+        are checked (review M1) and any deviation is classified as corruption here."""
+        rows = [r[0] for r in self.conn.execute('PRAGMA quick_check').fetchall()]
+        if not rows or any(row != 'ok' for row in rows):
+            bad = next((row for row in rows if row != 'ok'), 'no result')
+            raise sqlite3.DatabaseError(f'malformed database (integrity check): {bad}')
+
+    def _quarantine(self, cause):
+        """Preserve an unreadable database (and its WAL sidecars) under a
+        .corrupt-<timestamp> name and start fresh. Bytes are never deleted:
+        the quarantined file remains for manual recovery, and the library
+        index rebuilds from the music folder on the next reconcile pass.
+        Sidecars move first and the main file last, so a failed rename rolls
+        the partial move back instead of splitting the triple (review L3)."""
+        self.conn.close()
+        stamp = time.strftime('%Y%m%d-%H%M%S')
+        base = self.path.with_name(f'{self.path.name}.corrupt-{stamp}')
+        candidate, counter = base, 0
+        while candidate.exists():
+            counter += 1
+            candidate = self.path.with_name(f'{base.name}-{counter}')
+        moved = []
+        try:
+            for suffix in ('-wal', '-shm', ''):
+                source = Path(str(self.path) + suffix)
+                if source.exists():
+                    target = Path(str(candidate) + suffix)
+                    source.replace(target)
+                    moved.append((target, source))
+        except OSError as exc:
+            for target, source in reversed(moved):
+                try:
+                    target.replace(source)
+                except OSError:
+                    pass
+            LOG.error('Queue database was unreadable (%s) but could not be quarantined cleanly (%s); '
+                      'leaving it in place', cause, exc)
+            raise
+        self.quarantined_path = candidate
+        LOG.error('Queue database was unreadable (%s); quarantined to %s and rebuilt fresh', cause, candidate)
 
     # -- schema ---------------------------------------------------------
     def _migrate(self):
@@ -85,16 +185,26 @@ class Store:
             # redone instead of trusted.
             if not backup.exists() or not _backup_ok(backup):
                 tmp_backup = backup.with_name(backup.name + '.tmp')
-                target = sqlite3.connect(str(tmp_backup))
                 try:
-                    c.backup(target)
-                finally:
-                    target.close()
-                if _backup_ok(tmp_backup):
-                    tmp_backup.replace(backup)
-                    self.backup_path = backup
-                else:
+                    target = sqlite3.connect(str(tmp_backup))
+                    try:
+                        c.backup(target)
+                    finally:
+                        target.close()
+                    verified = _backup_ok(tmp_backup)
+                    if verified:
+                        tmp_backup.replace(backup)
+                        self.backup_path = backup
+                except (sqlite3.Error, OSError) as exc:
                     tmp_backup.unlink(missing_ok=True)
+                    raise RuntimeError(
+                        'Queue database backup could not be verified; refusing to migrate '
+                        f'the only copy ({exc}). Free space or fix the backup path, then retry.') from exc
+                if not verified:
+                    tmp_backup.unlink(missing_ok=True)
+                    raise RuntimeError(
+                        'Queue database backup could not be verified; refusing to migrate '
+                        'the only copy. Free space or fix the backup path, then retry.')
         c.execute('BEGIN IMMEDIATE')
         try:
             c.execute('''CREATE TABLE IF NOT EXISTS jobs (
@@ -134,9 +244,16 @@ class Store:
         """Jobs left 'running' by a crash or power loss go back to the queue."""
         recovered = []
         with self.lock:
-            rows = self.conn.execute("SELECT id, payload FROM jobs WHERE state='running'").fetchall()
-            for ident, packed in rows:
-                job = json.loads(packed)
+            rows = self.conn.execute(
+                "SELECT id, video_id, created, updated, payload FROM jobs WHERE state='running'").fetchall()
+            for ident, video_id, created, updated, packed in rows:
+                job = _try_loads(packed)
+                if job is None:
+                    # One unreadable row must not poison startup for every other job:
+                    # preserve it as a visible error placeholder (Phase 3).
+                    LOG.error('Job %s payload is unreadable; preserving it as an error placeholder', ident)
+                    self._write_locked(_unreadable_placeholder(ident, video_id, created, updated))
+                    continue
                 job.update(state='queued', stage='queued', percent=0,
                            message='Resumed after helper restart')
                 self._write_locked(job)
@@ -172,7 +289,9 @@ class Store:
     def get(self, ident):
         with self.lock:
             row = self.conn.execute('SELECT payload FROM jobs WHERE id=?', (ident,)).fetchone()
-            return json.loads(row[0]) if row else None
+            if not row:
+                return None
+            return _try_loads(row[0]) or _unreadable_placeholder(ident)
 
     def counts(self):
         with self.lock:
@@ -226,19 +345,27 @@ class Store:
         more = len(rows) > limit
         rows = rows[:limit]
         next_cursor = self._encode_cursor(*rows[-1][:3]) if more and rows else None
-        return [json.loads(r[3]) for r in rows], next_cursor
+        return [(_try_loads(r[3]) or _unreadable_placeholder(r[2])) for r in rows], next_cursor
 
     def next_queued(self):
         with self.lock:
-            row = self.conn.execute(
-                "SELECT payload FROM jobs WHERE state='queued' ORDER BY ord, id LIMIT 1").fetchone()
-            if not row:
-                return None
-            job = json.loads(row[0])
-            job.update(state='running', stage='preparing', message='Starting job…', percent=0)
-            self._write_locked(job)
+            rows = self.conn.execute(
+                "SELECT id, video_id, created, updated, payload FROM jobs "
+                "WHERE state='queued' ORDER BY ord, id").fetchall()
+            for ident, video_id, created, updated, packed in rows:
+                job = _try_loads(packed)
+                if job is None:
+                    # Unreadable queued row: persist its placeholder and move on to the
+                    # next job instead of crashing the worker loop forever (review L6).
+                    LOG.error('Queued job %s payload is unreadable; preserving it as an error placeholder', ident)
+                    self._write_locked(_unreadable_placeholder(ident, video_id, created, updated))
+                    continue
+                job.update(state='running', stage='preparing', message='Starting job…', percent=0)
+                self._write_locked(job)
+                self.conn.commit()
+                return job
             self.conn.commit()
-            return job
+            return None
 
     def update(self, ident, **values):
         with self.lock:

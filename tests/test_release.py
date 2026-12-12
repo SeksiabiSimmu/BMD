@@ -48,10 +48,15 @@ def copy_source(dest):
 
 def source_of(source, name):
     """The file in `source` that was packed into the archive entry `name` (build_release.PAYLOAD)."""
+    # Exact single-file destinations win over directory prefixes: LICENSE is packed both
+    # as `LICENSE` and as `extension/LICENSE`, and the directory rule would otherwise
+    # resolve the latter to the (nonexistent) app/extension/LICENSE.
     for src, dest in br.PAYLOAD:
         base = source / src
         if base.is_file() and name == dest:
             return base
+    for src, dest in br.PAYLOAD:
+        base = source / src
         if not base.is_file() and name.startswith(dest + '/'):
             return base / name[len(dest) + 1:]
     raise AssertionError('no payload item packs ' + name)
@@ -111,10 +116,19 @@ class ReleaseBuildTests(unittest.TestCase):
         cls.tmp = tmpdir()
         cls.out = cls.tmp / 'dist'
         cls.src = copy_source(cls.tmp / 'src')
+        # Containment (Phase 5 review M-1): Layout derives its Start Menu folder from the
+        # ambient APPDATA; pin it to the temp root so the e2e uninstall leg can never
+        # delete the developer's real shortcuts folder.
+        cls._saved_appdata = os.environ.get('APPDATA')
+        os.environ['APPDATA'] = str(cls.tmp / 'Roaming')
         assert br.main(['--source', str(cls.src), '--out', str(cls.out), '--zig', ZIG]) == 0
 
     @classmethod
     def tearDownClass(cls):
+        if cls._saved_appdata is None:
+            os.environ.pop('APPDATA', None)
+        else:
+            os.environ['APPDATA'] = cls._saved_appdata
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def installer(self, folder=None):
@@ -183,7 +197,7 @@ class ReleaseBuildTests(unittest.TestCase):
         for required in ic.REQUIRED_PAYLOAD:
             self.assertIn(required, names)
         self.assertEqual(sorted({name.split('/')[0] for name in names}),
-                         ['LICENSE', 'README.md', 'Uninstall.ps1', 'bridge', 'extension', 'helper', 'installer', 'tools.lock.json'])
+                         ['LICENSE', 'README.md', 'Uninstall.ps1', 'bridge', 'extension', 'helper', 'installer', 'tools', 'tools.lock.json'])
         self.assertFalse([n for n in names if n.startswith(('tests', 'scripts', 'docs', 'bench', 'installer/launcher/'))],
                          'the setup program\'s own sources are compiled in, not installed')
         self.assertIn('bridge/setup.ico', names)
@@ -198,7 +212,7 @@ class ReleaseBuildTests(unittest.TestCase):
         """The archive an extension store takes, or a user unpacks to load the extension by hand."""
         name = br.EXTENSION_ZIP.format(version=VERSION)
         folder = self.src / 'app' / 'extension'
-        expected = sorted(p.relative_to(folder).as_posix() for p in folder.rglob('*') if p.is_file())
+        expected = sorted([p.relative_to(folder).as_posix() for p in folder.rglob('*') if p.is_file()] + ['LICENSE'])
         with zipfile.ZipFile(self.out / name) as bundle, zipfile.ZipFile(io.BytesIO(pc.entry_data(self.out / br.ONLINE, pc.by_name(pc.read(self.out / br.ONLINE))['Application.zip']))) as payload:
             self.assertIsNone(bundle.testzip())
             self.assertEqual(bundle.namelist(), expected)
@@ -366,6 +380,15 @@ class ReleaseGateTests(unittest.TestCase):
     def write_json(self, rel, value):
         (self.src / rel).write_bytes(json.dumps(value, indent=2).encode('utf-8'))
 
+    def test_source_commit_identifies_the_tree(self):
+        # Phase 2: release.json records the source commit (and dirtiness) of the build.
+        sha, dirty = br.source_commit(ROOT)
+        self.assertEqual(len(sha), 40)
+        int(sha, 16)                                   # a full hex commit id, not a placeholder
+        self.assertIsInstance(dirty, bool)
+        self.assertEqual(br.source_commit(self.src), ('unknown', False),
+                         'a tree without .git reports unknown honestly, never a guessed sha')
+
     def test_clean_tree_passes_every_gate(self):
         self.assertEqual(br.check_versions(self.src), VERSION)
         self.assertEqual(br.check_identity(self.src), EXT_ID)
@@ -393,6 +416,17 @@ class ReleaseGateTests(unittest.TestCase):
         # The version gate reads Uninstall.ps1 (its header states the version), so a
         # missing file is reported there before the payload collection runs.
         self.assertIn('app/Uninstall.ps1: cannot be read', self.gate())
+
+    def test_blocks_a_missing_license_document(self):
+        # Phase 2: third-party notices are gated payload, not convention. Dropping a
+        # notices entry from PAYLOAD (as a careless edit might) must fail the gate.
+        from unittest.mock import patch
+        for dropped in ('tools/licenses/THIRD-PARTY-NOTICES.txt', 'tools/licenses/FFmpeg-SOURCE-OFFER.txt',
+                        'extension/LICENSE'):
+            with self.subTest(missing=dropped):
+                trimmed = [item for item in br.PAYLOAD if item[1] != dropped]
+                with patch.object(br, 'PAYLOAD', trimmed):
+                    self.assertIn(dropped, self.gate())
 
     def test_every_version_statement_is_checked(self):
         cases = [('extension manifest', 'app/extension/manifest.json', f'"version": "{VERSION}"', '"version": "0.0.1"'),
@@ -456,6 +490,30 @@ class ReleaseGateTests(unittest.TestCase):
             self.assertIn(f"'setup program numerics': '{stem}.{int(patch) + 8}'", self.gate())
             path = self.src / 'app/installer/launcher/setup_version.h'
             path.write_bytes((ROOT / 'app/installer/launcher/setup_version.h').read_bytes())
+
+    def test_header_and_readme_url_version_statements_are_checked(self):
+        # Phase 2: header copies and the README download URLs pin the version too; a bump
+        # that moves only the canonical literals must fail, not pass silently.
+        for label, rel, needle in [
+                ('helper header', 'app/helper/helper.py', f'Brave Music Downloader {VERSION}:'),
+                ('native host header', 'app/helper/native_host.py', f'Brave Music Downloader {VERSION}:'),
+                ('installer header', 'app/installer/installer_core.py', f'Brave Music Downloader {VERSION}:'),
+                ('Setup.ps1 header', 'Setup.ps1', f'# Brave Music Downloader {VERSION} - setup script')]:
+            with self.subTest(statement=label):
+                path = self.src / rel
+                text = path.read_text(encoding='utf-8')
+                self.assertIn(needle, text)
+                path.write_bytes(text.replace(needle, needle.replace(VERSION, '0.0.1'), 1).replace('\r\n', '\n').encode('utf-8'))
+                self.assertIn(f"'{label}': '0.0.1'", self.gate())
+                path.write_bytes((ROOT / rel).read_bytes())
+        with self.subTest(statement='README release URLs'):
+            path = self.src / 'README.md'
+            text = path.read_text(encoding='utf-8')
+            needle = f'releases/download/v{VERSION}/'
+            self.assertIn(needle, text)
+            path.write_bytes(text.replace(needle, 'releases/download/v0.0.1/', 1).replace('\r\n', '\n').encode('utf-8'))
+            self.assertIn("README release URLs pin ['0.0.1']", self.gate())
+            path.write_bytes((ROOT / 'README.md').read_bytes())
 
     def test_ffmpeg_kernel_and_readme_tool_versions_track_the_lock(self):
         # The generated resampler kernel records the encoder it was measured with, and
@@ -585,8 +643,10 @@ class ExtensionArchiveTests(unittest.TestCase):
     def test_holds_the_extension_and_nothing_else(self):
         folder = self.src / 'app' / 'extension'
         files = sorted((p for p in folder.rglob('*') if p.is_file()), key=lambda p: p.relative_to(folder).as_posix())
-        self.assertEqual([name for name, _ in self.entries], [p.relative_to(folder).as_posix() for p in files])
-        self.assertEqual([path for _, path in self.entries], files)
+        # Phase 2: BMD's MIT LICENSE rides at the archive root next to manifest.json.
+        expected = [('LICENSE', self.src / 'LICENSE')] + [(p.relative_to(folder).as_posix(), p) for p in files]
+        expected.sort(key=lambda item: item[0])
+        self.assertEqual(self.entries, expected)
         self.assertTrue(all(not name.startswith(br.EXTENSION_PREFIX) for name, _ in self.entries))
         good = self.archive('good.zip', self.entries)
         self.assertEqual(br.extension_problems(good, self.entries, VERSION), [])
@@ -602,8 +662,9 @@ class ExtensionArchiveTests(unittest.TestCase):
     def test_names_what_is_wrong_with_a_broken_archive(self):
         without = self.archive('without.zip', self.entries[1:])
         problems = br.extension_problems(without, self.entries, VERSION)
-        self.assertEqual(len(problems), 1, problems)
+        self.assertEqual(len(problems), 2, problems)   # entries[0] is LICENSE: list mismatch + missing notice
         self.assertTrue(problems[0].startswith('the archive holds ['), problems)
+        self.assertIn('LICENSE', problems[1])
         changed = self.tmp / 'changed.js'
         changed.write_bytes(b'something else')
         name, path = self.entries[0]
@@ -673,15 +734,30 @@ class SourceContractTests(unittest.TestCase):
         # background's constructible worst case) so a dead background cannot
         # leave the button stuck on "Queuing…". Watch/Shorts unchanged.
         # (34 files / 548806 raw bytes; extension zip 72954 bytes).
+        # Re-frozen 2026-12-12 for Phase 2 licensing: +3 payload files (THIRD-PARTY-NOTICES.txt
+        # and FFmpeg-SOURCE-OFFER.txt under tools/licenses/, LICENSE inside the extension
+        # archive); raw +10622 bytes is the notices text.
+        # (37 files / 560805 raw bytes; extension zip 73767 bytes). The last 1377 raw
+        # bytes are the Phase 2 security-review hardening in helper.tool()/taskkill.
+        # Re-frozen 2026-12-12 for Phase 3: +19508 raw bytes are the demonstrated-defect
+        # fixes (cancel-wedge, DB quarantine, cache integrity, committed-path recovery,
+        # NM pipe/recursion hardening, installer transaction consistency).
+        # (37 files / 580313 raw bytes; extension zip 73767 bytes).
+        # Re-frozen again for the security-review fixes (page-corruption quarantine
+        # classification, payload-load guards, journal validation): +5029 raw bytes.
+        # (37 files / 585342 raw bytes; extension zip 73767 bytes).
+        # Journal-value validation by manifest filename instead of install-root
+        # containment (legacy outside-root registrations must still restore): +132.
+        # (37 files / 585474 raw bytes; extension zip 73767 bytes).
         tmp = tmpdir()
         try:
             src = copy_source(tmp / 'src')
             entries = br.collect(src)
-            self.assertEqual(len(entries), 34)
-            self.assertLessEqual(sum(path.stat().st_size for _name, path in entries), 548806)
+            self.assertEqual(len(entries), 37)
+            self.assertLessEqual(sum(path.stat().st_size for _name, path in entries), 585474)
             extension = br.extension_archive(entries)
-            self.assertEqual(len(extension), 19)
-            self.assertLessEqual(len(br.zip_bytes_of(extension)), 72954)
+            self.assertEqual(len(extension), 20)
+            self.assertLessEqual(len(br.zip_bytes_of(extension)), 73767)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

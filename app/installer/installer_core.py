@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Brave Music Downloader 2.7.1: installer / uninstaller engine (stdlib only).
+"""Brave Music Downloader 2.7.2: installer / uninstaller engine (stdlib only).
 
 The native launcher only unpacks the bootstrap files and starts PowerShell; Setup.ps1 only
 bootstraps a verified portable Python and then runs this file. All risky logic (downloads,
@@ -49,7 +49,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'helper'))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bmdfs  # noqa: E402
 
-VERSION = '2.7.1'
+VERSION = '2.7.2'
 HOST_NAME = 'com.bravemusic.downloader'
 EXTENSION_NAME = 'Brave Music Downloader'
 # 2.3.0 and earlier shipped the extension as "Brave Music Downloader (WAV)". An upgrade
@@ -58,9 +58,15 @@ LEGACY_EXTENSION_NAMES = {'Brave Music Downloader (WAV)'}
 APP_ENTRIES = ('extension', 'helper', 'bridge', 'installer', 'python', 'tools',
                'README.md', 'Uninstall.ps1', 'tools.lock.json', 'LICENSE')
 TOOL_FILES = ('yt-dlp.exe', 'deno.exe', 'ffmpeg.exe', 'ffprobe.exe')
+# License documents setup installs under tools/licenses/: the FFmpeg picks plus the
+# payload-borne consolidated notices (Phase 2). Named explicitly so uninstall removes
+# exactly the license files this app installed and nothing else in that folder.
+LICENSE_FILES = ('FFmpeg-LICENSE.txt', 'FFmpeg-README.txt', 'THIRD-PARTY-NOTICES.txt',
+                 'FFmpeg-SOURCE-OFFER.txt')
 REQUIRED_PAYLOAD = ('extension/manifest.json', 'helper/native_host.py', 'helper/helper.py',
                     'helper/bmdfs.py', 'bridge/NativeLauncher.cs', 'installer/installer_core.py',
-                    'installer/payload_container.py', 'README.md', 'Uninstall.ps1', 'tools.lock.json')
+                    'installer/payload_container.py', 'README.md', 'Uninstall.ps1', 'tools.lock.json',
+                    'tools/licenses/THIRD-PARTY-NOTICES.txt', 'tools/licenses/FFmpeg-SOURCE-OFFER.txt')
 BROWSER_KEYS = {
     'Chrome': 'Software\\Google\\Chrome\\NativeMessagingHosts\\' + HOST_NAME,
     'Brave': 'Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\' + HOST_NAME,
@@ -297,10 +303,19 @@ class InstallLock:
                 return self
             except FileExistsError:
                 try:
-                    pid = int(self.path.read_text().strip() or 0)
+                    raw = self.path.read_text().strip()
+                    pid = int(raw or 0)
                 except (OSError, ValueError):
-                    pid = 0
+                    raw, pid = '', 0
+                try:
+                    age = time.time() - self.path.stat().st_mtime
+                except OSError:
+                    age = 999999
                 if pid and _pid_alive(pid):
+                    raise SetupAlreadyRunning('Another Brave Music Downloader setup is already running.') from None
+                if not raw and age < 10:
+                    # Empty and just-created: a live creator in the open->write window.
+                    # Never steal its lock (Phase 3 race fix); retrying setup is safe.
                     raise SetupAlreadyRunning('Another Brave Music Downloader setup is already running.') from None
                 try:
                     self.path.unlink()
@@ -309,8 +324,11 @@ class InstallLock:
         raise InstallError('Could not take the installer lock.')
 
     def __exit__(self, *exc):
+        # Only ever remove our own lock (review L8): if a successor took over after a
+        # stale-takeover, its lock file now names its pid and must survive our exit.
         try:
-            self.path.unlink()
+            if self.path.read_text().strip() == str(os.getpid()):
+                self.path.unlink()
         except OSError:
             pass
 
@@ -485,7 +503,7 @@ def fetch_text(url, opener=default_opener, attempts=3, delay=1.0):
                 return response.read(1024 * 1024).decode('utf-8', 'replace')
         except urllib.error.HTTPError as exc:
             last = exc
-            if 400 <= exc.code < 500:
+            if 400 <= exc.code < 500 and exc.code != 429:   # 429 is transient rate-limiting: retry it
                 break
         except (urllib.error.URLError, OSError, http.client.HTTPException) as exc:
             last = exc
@@ -575,7 +593,7 @@ def download_verified(url, destination, expected, opener=default_opener, attempt
                     break
                 partial.unlink(missing_ok=True)
                 continue
-            if 400 <= exc.code < 500:
+            if 400 <= exc.code < 500 and exc.code != 429:   # 429 rate-limiting is transient: retry it
                 break
             if attempt < attempts:            # no pause after the last try: nothing follows it
                 time.sleep(delay * attempt)
@@ -790,16 +808,65 @@ def _remove_quiet(path, boundary):
         log(f'  (could not remove {path}: {exc})')
 
 
+# Registry keys a journal may legitimately name: the native-host registrations and the
+# Programs-and-Features entry. Anything else in a tampered journal is refused (Phase 3).
+_REGISTRY_ALLOWLIST = frozenset(BROWSER_KEYS.values()) | {ARP_KEY}
+
+
+def _journal_dir_ok(layout, raw, prefixes):
+    """A journal-named directory is only ever a staging/old sibling of the live app
+    inside the install root (review L2): never the app folder itself, never outside,
+    never an arbitrary name a tampered journal might point cleanup at."""
+    if not raw:
+        return None
+    path = Path(str(raw))
+    if path.name == layout.app.name or not path.name.startswith(prefixes):
+        return None
+    try:
+        bmdfs.require_within(path, layout.root)
+    except bmdfs.BoundaryError:
+        return None
+    return path
+
+
+def _journal_value_ok(layout, key, value):
+    """Restored registry values are validated, not just keys (review L2): a native-host
+    previous value must be None or a path naming the native-host manifest file (any
+    root - a legacy install may legitimately have registered from another location);
+    an ARP previous-values dict must be str->str."""
+    if key in BROWSER_KEYS.values():
+        return value is None or (isinstance(value, str)
+                                 and Path(value).name == layout.native_manifest.name)
+    return value is None or (isinstance(value, dict)
+                             and all(isinstance(k, str) and isinstance(v, str) for k, v in value.items()))
+
+
 def rollback(layout, registry, journal, reason='Rolling back the interrupted installation…'):
     """Undo a half-finished install using only the journal and what is on disk."""
+    if journal.get('state') == 'committed':
+        # The install already passed its commit point: finishing cleanup is the only
+        # consistent move. Reverting the registry here would leave the NEW app live
+        # with OLD registrations (Phase 3 reliability finding).
+        log('Installation already committed; finishing cleanup instead of rolling back…')
+        finish_committed(layout, journal)
+        return
     log(reason)
     for entry in reversed(journal.get('registry', [])):
+        if not isinstance(entry, dict) or entry.get('key') not in _REGISTRY_ALLOWLIST:
+            log(f'  (refusing malformed or unallowlisted journal registry entry: {entry!r})')
+            continue
         if 'values' in entry:                      # a key with named values (Programs and Features entry)
             previous = entry.get('previous_values')
+            if not _journal_value_ok(layout, entry['key'], previous):
+                log(f'  (refusing journal values for {entry["key"]}: outside the expected shape)')
+                continue
             if previous is None:
                 registry.delete(entry['key'])
             else:
                 registry.set_values(entry['key'], previous)
+            continue
+        if not _journal_value_ok(layout, entry['key'], entry.get('previous')):
+            log(f'  (refusing journal previous value for {entry["key"]}: outside the install root)')
             continue
         current = registry.get(entry['key'])
         if entry.get('previous') is None:
@@ -807,23 +874,20 @@ def rollback(layout, registry, journal, reason='Rolling back the interrupted ins
                 registry.delete(entry['key'])
         else:
             registry.set(entry['key'], entry['previous'])
-    old = Path(journal['old']) if journal.get('old') else None
+    old = _journal_dir_ok(layout, journal.get('old'), ('app.old-',))
     if journal.get('state') in ('swapping', 'swapped', 'registered'):
         if journal.get('had_previous'):
-            if old and old.exists():
-                try:
-                    bmdfs.require_within(old, layout.root)   # the journal is on-disk input: never rename from outside the install root
-                except bmdfs.BoundaryError:
-                    log(f'  (refusing to restore a previous app folder outside the install root: {old})')
-                else:
-                    if layout.app.exists():
-                        _remove_quiet(layout.app, layout.root)
-                    os.rename(old, layout.app)
+            if journal.get('old') and old is None:
+                log(f'  (refusing to restore a previous app folder outside the expected shape: {journal.get("old")})')
+            elif old is not None and old.exists():
+                if layout.app.exists():
+                    _remove_quiet(layout.app, layout.root)
+                os.rename(old, layout.app)
         elif layout.app.exists():
             _remove_quiet(layout.app, layout.root)
-    for leftover in (journal.get('staging'),):
-        if leftover and Path(leftover).exists():
-            _remove_quiet(leftover, layout.root)
+    staging = _journal_dir_ok(layout, journal.get('staging'), ('app.staging-',))
+    if staging is not None and staging.exists():
+        _remove_quiet(staging, layout.root)
     layout.pending.unlink(missing_ok=True)
     layout.journal.unlink(missing_ok=True)
 
@@ -831,8 +895,11 @@ def rollback(layout, registry, journal, reason='Rolling back the interrupted ins
 def finish_committed(layout, journal):
     if layout.pending.exists():
         os.replace(layout.pending, layout.manifest)
-    for leftover in (journal.get('old'), journal.get('staging')):
-        if leftover and Path(leftover).exists():
+    for raw, prefixes in ((journal.get('old'), ('app.old-',)), (journal.get('staging'), ('app.staging-',))):
+        leftover = _journal_dir_ok(layout, raw, prefixes)
+        if raw and leftover is None:
+            log(f'  (refusing journal cleanup path outside the expected shape: {raw})')
+        elif leftover is not None and leftover.exists():
             _remove_quiet(leftover, layout.root)
     layout.journal.unlink(missing_ok=True)
 
@@ -1360,7 +1427,8 @@ def install_components(layout, staging, lock, opener, allow_unverified, python_z
         if reuse_system and name != 'python':
             found = shutil.which(name)
             if found:
-                log(f'Using existing {name}: {found} (not owned by this app)')
+                log(f'WARNING: using existing {name}: {found} (explicit --reuse-system; '
+                    'not verified against the pin and not owned by this app)')
                 records.append({'name': name, 'owned': False, 'source': 'system', 'path': found})
                 continue
         # Resolve the expected hash first; reuse needs it even before downloading.
@@ -1548,6 +1616,15 @@ def _uninstall(layout, registry, remove_history, dry_run):
         for path in tool_files:
             if os.path.lexists(path):
                 acts.do(f'tool {path.name}', lambda p=path: bmdfs.safe_unlink(p, app))
+        for lic_name in LICENSE_FILES:
+            lic = app / 'tools' / 'licenses' / lic_name
+            if os.path.lexists(lic):
+                acts.do(f'tool license {lic_name}', lambda p=lic: bmdfs.safe_unlink(p, app))
+        if (app / 'tools' / 'licenses').is_dir() and not dry_run:
+            try:
+                os.rmdir(app / 'tools' / 'licenses')
+            except OSError:
+                acts.kept.append('tools/licenses folder (contains files this app did not install)')
         if (app / 'tools').is_dir():
             if not dry_run:
                 try:

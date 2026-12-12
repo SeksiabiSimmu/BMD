@@ -5,7 +5,6 @@ The script asserts at the end that the real campaign state is byte-identical
 (no inbox created, progress file unchanged) — synthetic submissions can never
 masquerade as human progress. Output: evaluations/phase22/annotation-workflow-validation.json
 """
-import hashlib
 import json
 import pathlib
 import sys

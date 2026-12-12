@@ -16,13 +16,11 @@ from pathlib import Path
 from unittest import mock
 
 from support import ROOT, tmpdir
-from installer_support import (EXT_ID, InstallBase, REPLY_PRELUDE, fake_components, fake_pe,
-                                 make_payload, script, sha, tree_snapshot)
+from installer_support import (EXT_ID, InstallBase, REPLY_PRELUDE, script)
 
 import bmdfs
 import installer_core as ic
 import native_host
-import payload_container as pc
 import paths
 
 TOOLS = ('/yt-dlp.exe', '/deno.zip', '/ffmpeg.zip', '/py.zip')
@@ -42,6 +40,19 @@ class VersionCompareTests(unittest.TestCase):
     def test_something_unparsable_never_counts_as_newer(self):
         self.assertEqual(ic.compare_versions('legacy', '2.5.0'), -1)
         self.assertEqual(ic.compare_versions('2.5.0', 'nonsense'), 1)
+
+    def test_helper_and_installer_implementations_agree_everywhere(self):
+        # Phase 2: the update check (helper) and the downgrade guard (installer) carry
+        # copies of the same ordering; this corpus pins them to identical behaviour.
+        import helper
+        corpus = ['2.7.2', 'v2.7.1', '2.7.1', '2.7', '2.10.0', '2.9.9', '10.0.0', '2.7.1-beta.2',
+                  '2.7.1-beta.1', '2.7.1+build5', '2.7.1-rc', '3.0.0', 'legacy', '', '0.0.1']
+        for a in corpus:
+            for b in corpus:
+                self.assertEqual(helper.compare_versions(a, b), ic.compare_versions(a, b),
+                                   f'helper/installer disagree on {a!r} vs {b!r}')
+                self.assertEqual(helper._version_newer(a, b), ic.compare_versions(a, b) > 0,
+                                   f'_version_newer disagrees on {a!r} vs {b!r}')
 
 
 class FlowBase(InstallBase):
@@ -191,7 +202,6 @@ class ProgressAndCancelTests(FlowBase):
 
     def test_cancel_before_the_swap_restores_the_previous_installation(self):
         self.install()
-        before = self.snapshot()
         (self.layout.app / 'tools' / 'deno.exe').unlink()
         cancel = self.tmp / 'cancel.flag'
         with self.assertRaises(ic.SetupCancelled) as caught:
@@ -413,8 +423,16 @@ class DiagnoseTests(FlowBase):
 class ExtensionContactTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tmpdir()
+        # Containment (Phase 5 review M-1): Layout's Start Menu folder comes from the
+        # ambient APPDATA; the uninstall test below must never reach the real one.
+        self._saved_appdata = os.environ.get('APPDATA')
+        os.environ['APPDATA'] = str(self.tmp / 'Roaming')
 
     def tearDown(self):
+        if self._saved_appdata is None:
+            os.environ.pop('APPDATA', None)
+        else:
+            os.environ['APPDATA'] = self._saved_appdata
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def test_without_a_marker_the_extension_counts_as_not_connected(self):

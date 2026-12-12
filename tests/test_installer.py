@@ -7,7 +7,6 @@ import ssl
 import stat
 import subprocess
 import sys
-import textwrap
 import time
 import unittest
 import urllib.error
@@ -17,8 +16,7 @@ from pathlib import Path
 from unittest import mock
 
 from support import ROOT, make_link, tmpdir
-from installer_support import (EXT_ID, InstallBase, REPLY_PRELUDE, Server, fake_components,
-                                 make_payload, script, sha, tree_snapshot, zip_bytes)
+from installer_support import (EXT_ID, InstallBase, REPLY_PRELUDE, Server, make_payload, script, sha, tree_snapshot, zip_bytes)
 
 import bmdfs
 import installer_core as ic
@@ -113,7 +111,8 @@ class FsSafetyTests(unittest.TestCase):
 
     def test_commit_new_file_never_overwrites(self):
         src, dst = self.box / 's.tmp', self.box / 'd.wav'
-        src.write_bytes(b'new'); dst.write_bytes(b'user')
+        src.write_bytes(b'new')
+        dst.write_bytes(b'user')
         with self.assertRaises(FileExistsError):
             bmdfs.commit_new_file(src, dst)
         self.assertEqual(dst.read_bytes(), b'user')
@@ -185,6 +184,22 @@ class DownloadTests(unittest.TestCase):
         ic.download_verified(self.server.base + '/f', dest, sha(data), delay=0.01)
         self.assertEqual(sha(dest.read_bytes()), sha(data))
         self.assertEqual(self.server.hits.count('/f'), 2)
+
+    def test_429_is_retried_until_the_download_succeeds(self):
+        # Phase 3: rate-limiting is transient - the bounded retry budget applies.
+        data = os.urandom(100000)
+        sequence = iter([(429, b''), (429, b''), (200, data)])
+        self.server.routes['/f'] = lambda: next(sequence)
+        dest = self.tmp / 'd' / 'f.bin'
+        ic.download_verified(self.server.base + '/f', dest, sha(data), delay=0.01)
+        self.assertEqual(dest.read_bytes(), data)
+        self.assertEqual(self.server.hits.count('/f'), 3)
+
+    def test_persistent_429_fails_after_the_attempt_budget(self):
+        self.server.routes['/f'] = lambda: (429, b'rate limited')
+        with self.assertRaisesRegex(ic.InstallError, 'Download failed'):
+            ic.download_verified(self.server.base + '/f', self.tmp / 'f.bin', sha(b'x'), delay=0.01)
+        self.assertEqual(self.server.hits.count('/f'), 3, 'bounded retries, then a clear failure')
 
     def test_refuses_plain_http_to_the_internet_and_404(self):
         with self.assertRaisesRegex(ic.InstallError, 'non-HTTPS'):
@@ -504,14 +519,14 @@ class HostRoundTripTests(unittest.TestCase):
     def test_the_real_native_host_answers_a_health_request(self):
         host = ROOT / 'app' / 'helper' / 'native_host.py'
         data = ic.native_roundtrip([sys.executable, str(host)], env=self.env)
-        self.assertEqual(data['version'], '2.7.1')
+        self.assertEqual(data['version'], '2.7.2')
         self.assertTrue((self.tmp / 'data' / 'queue.sqlite3').exists())
 
     def test_a_launcher_that_only_forwards_input_when_stdin_closes_is_detected(self):
         # Reproduces the real bug: requests sat in a 4 KB buffer until the browser closed stdin.
         command = script(self.tmp, 'buffered.py', REPLY_PRELUDE + """
 sys.stdin.buffer.read()            # waits for EOF before doing anything
-reply({'id': 1, 'ok': True, 'data': {'version': '2.7.1'}})
+reply({'id': 1, 'ok': True, 'data': {'version': '2.7.2'}})
 """)
         with self.assertRaisesRegex(ic.InstallError, 'stayed open'):
             ic.native_roundtrip(command, env=self.env, timeout=1)
@@ -580,8 +595,8 @@ class HostCheckInstallTests(InstallBase):
         with mock.patch.dict(os.environ, env):
             broken = ic.hostcheck(self.layout, self.registry)
             self.assertFalse(broken['ok'])
-            self.assertTrue(any(l.startswith('FAIL launcher exists') for l in broken['lines']))
-            self.assertTrue(any(l.startswith('FAIL helper answers') for l in broken['lines']))
+            self.assertTrue(any(line.startswith('FAIL launcher exists') for line in broken['lines']))
+            self.assertTrue(any(line.startswith('FAIL helper answers') for line in broken['lines']))
             self.make_launcher()
             good = ic.hostcheck(self.layout, self.registry)
             self.assertTrue(good['ok'], good['lines'])
@@ -591,9 +606,9 @@ class HostCheckInstallTests(InstallBase):
             self.layout.native_manifest.write_text(json.dumps(wrong))
             self.registry.set(ic.BROWSER_KEYS['Brave'], r'C:\somewhere\else.json')
             report = ic.hostcheck(self.layout, self.registry)
-        failing = [l for l in report['lines'] if l.startswith('FAIL')]
-        self.assertTrue(any('manifest allows this extension' in l and EXT_ID in l for l in failing), failing)
-        self.assertTrue(any('Brave registration' in l and 'somewhere' in l for l in failing), failing)
+        failing = [line for line in report['lines'] if line.startswith('FAIL')]
+        self.assertTrue(any('manifest allows this extension' in line and EXT_ID in line for line in failing), failing)
+        self.assertTrue(any('Brave registration' in line and 'somewhere' in line for line in failing), failing)
 
     def test_hostcheck_short_circuits_when_a_helper_holds_the_singleton_lock(self):
         # Phase 6: a running browser helper holds native-host.lock, so a spawned probe host
@@ -606,7 +621,9 @@ class HostCheckInstallTests(InstallBase):
         lock_path = self.layout.data_dir / 'native-host.lock'
         lock_path.parent.mkdir(parents=True, exist_ok=True)
         held = open(lock_path, 'a+b')
-        held.write(b'0'); held.flush(); held.seek(0)
+        held.write(b'0')
+        held.flush()
+        held.seek(0)
         if os.name == 'nt':
             import msvcrt
             msvcrt.locking(held.fileno(), msvcrt.LK_NBLCK, 1)
@@ -622,7 +639,7 @@ class HostCheckInstallTests(InstallBase):
             held.close()
         self.assertLess(elapsed, 5, f'hostcheck took {elapsed:.1f}s despite the held lock')
         self.assertTrue(report['ok'], report['lines'])
-        self.assertTrue(any('already running' in l for l in report['lines']), report['lines'])
+        self.assertTrue(any('already running' in line for line in report['lines']), report['lines'])
         self.assertEqual(len(report['lines']), 8)
 
 
@@ -707,7 +724,7 @@ class BusyFolderTests(InstallBase):
 
         def fake(command, env=None, **kw):
             seen['env'] = env
-            return {'version': '2.7.1', 'output': 'x'}
+            return {'version': '2.7.2', 'output': 'x'}
 
         with mock.patch.object(ic, 'native_roundtrip', fake):
             ic.default_host_check(self.layout)
@@ -728,12 +745,21 @@ class HelperStaysOutOfSetupsWayTests(unittest.TestCase):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def runs(self, env=None):
-        return ic.native_roundtrip(self.host, env=env or self.env, timeout=30)['version'] == '2.7.1'
+        return ic.native_roundtrip(self.host, env=env or self.env, timeout=30)['version'] == '2.7.2'
 
     def test_pid_alive_never_signals_and_handles_nonsense(self):
         self.assertTrue(ic.bmdfs.pid_alive(os.getpid()))
         for pid in (0, -5, 99999999):
             self.assertFalse(ic.bmdfs.pid_alive(pid))
+
+    def test_helper_declines_under_a_long_running_live_setup(self):
+        # Phase 3: the busy window covers slow multi-hour installs (was 30 min), so a
+        # lock whose pid is alive is honored well past the old expiry.
+        self.lock.write_text(str(os.getpid()))
+        old = time.time() - 2700                                                      # 45 minutes in
+        os.utime(self.lock, (old, old))
+        run = subprocess.run(self.host, env=self.env, input=b'', capture_output=True, timeout=30)
+        self.assertEqual(run.returncode, 3)
 
     def test_helper_declines_while_a_live_setup_holds_the_lock(self):
         self.lock.write_text(str(os.getpid()))
@@ -750,7 +776,7 @@ class HelperStaysOutOfSetupsWayTests(unittest.TestCase):
         self.lock.write_text('not a pid')
         self.assertTrue(self.runs())
         self.lock.write_text(str(os.getpid()))
-        old = time.time() - 7200                                                      # abandoned lock
+        old = time.time() - 20000                                                     # abandoned lock (>4h window)
         os.utime(self.lock, (old, old))
         self.assertTrue(self.runs())
         self.lock.unlink()
@@ -759,7 +785,7 @@ class HelperStaysOutOfSetupsWayTests(unittest.TestCase):
 
 class InstallTests(InstallBase):
     def test_fresh_install_records_ownership_and_registers_host(self):
-        manifest = self.install()
+        self.install()
         app = self.layout.app
         for rel in ('extension/manifest.json', 'tools/yt-dlp.exe', 'tools/deno.exe', 'tools/ffmpeg.exe',
                     'tools/ffprobe.exe', 'python/python.exe', 'bridge/host-paths.txt',
@@ -769,7 +795,7 @@ class InstallTests(InstallBase):
         self.assertEqual(self.leftovers(), [])
         self.assertFalse(self.layout.downloads.exists())
         saved = json.loads(self.layout.manifest.read_text())
-        self.assertEqual(saved['version'], '2.7.1')
+        self.assertEqual(saved['version'], '2.7.2')
         owned = {c['name']: c for c in saved['components']}
         self.assertTrue(all(c['owned'] for c in owned.values()))
         self.assertEqual({k: v['verified_by'] for k, v in owned.items()},
@@ -834,7 +860,7 @@ class InstallTests(InstallBase):
     def test_smart_update_repairs_a_component_whose_hash_changed(self):
         """If a tool's pinned sha256 changed in the lock, the previous component is re-downloaded
         (repaired) instead of reused. A tool whose file went missing is also repaired."""
-        first = self.install()
+        self.install()
         # Rewrite the prior manifest so yt-dlp's recorded hash no longer matches the lock.
         manifest = json.loads(self.layout.manifest.read_text())
         for comp in manifest['components']:
@@ -916,7 +942,7 @@ class InstallTests(InstallBase):
                 self.make_old_app()
                 ic.bmdfs.write_json_atomic(self.layout.manifest, {'product': 'BraveMusicDownloader', 'version': 'old'})
                 before = self.snapshot()
-                prev = r'C:\old\manifest.json'
+                prev = r'C:\old\com.bravemusic.downloader.json'
                 self.registry.set(ic.BROWSER_KEYS['Brave'], prev)
 
                 def boom():
@@ -964,8 +990,6 @@ class InstallTests(InstallBase):
 
     def test_crash_after_commit_point_rolls_forward(self):
         self.make_old_app()
-        real = ic.finish_committed
-
         def crash_in_finish(*a, **k):
             raise ic.SimulatedCrash()
 
@@ -974,7 +998,7 @@ class InstallTests(InstallBase):
                 self.install()
         self.layout.lockfile.unlink(missing_ok=True)
         self.assertEqual(ic.recover_interrupted(self.layout, self.registry), 'finished')
-        self.assertEqual(json.loads(self.layout.manifest.read_text())['version'], '2.7.1')
+        self.assertEqual(json.loads(self.layout.manifest.read_text())['version'], '2.7.2')
         self.assertEqual(self.leftovers(), [])
 
     def test_bad_download_checksum_aborts_without_touching_the_old_app(self):
@@ -1348,6 +1372,83 @@ class LauncherFallbackTests(unittest.TestCase):
         self.assertNotIn("o'brien", script)
         self.assertEqual(seen['kw']['env']['BMD_LAUNCHER_SOURCE'], str(source))
         self.assertEqual(seen['kw']['env']['BMD_LAUNCHER_DEST'], str(dest))
+
+
+class InstallLockRaceTests(unittest.TestCase):
+    """Phase 3: the lock creator's empty-file window must never be stolen."""
+
+    def setUp(self):
+        self.tmp = tmpdir()
+        self.layout = ic.Layout(self.tmp / 'Local' / 'BMD', self.tmp / 'Roaming' / 'BMD', self.tmp / 'Music')
+        self.layout.lockfile.parent.mkdir(parents=True, exist_ok=True)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_empty_fresh_lock_is_not_stolen(self):
+        self.layout.lockfile.write_text('')
+        with self.assertRaises(ic.SetupAlreadyRunning):
+            with ic.InstallLock(self.layout):
+                pass
+
+    def test_empty_stale_lock_is_taken_over(self):
+        self.layout.lockfile.write_text('')
+        old = time.time() - 3600
+        os.utime(self.layout.lockfile, (old, old))
+        with ic.InstallLock(self.layout):
+            self.assertEqual(self.layout.lockfile.read_text().strip(), str(os.getpid()))
+
+
+class InstallerRecoveryTests(InstallBase):
+    def test_rollback_refuses_evil_previous_values_and_nondict_entries(self):
+        key = ic.BROWSER_KEYS['Brave']
+        self.registry.set(key, 'current-value')
+        journal = {'state': 'staging', 'registry': [
+            'garbage-entry',
+            {'key': key, 'previous': r'C:\evil\manifest.json', 'new': 'x'},
+            {'key': key, 'previous': str(self.layout.native_manifest), 'new': 'y'}]}
+        ic.rollback(self.layout, self.registry, journal)   # must not raise
+        self.assertEqual(self.registry.get(key), str(self.layout.native_manifest),
+                         'only the in-root previous value was restored; the evil one was refused')
+
+    def test_finish_committed_refuses_a_journal_pointing_at_the_live_app(self):
+        self.layout.app.mkdir(parents=True)
+        (self.layout.app / 'marker').write_text('live')
+        journal = {'state': 'committed', 'old': str(self.layout.app), 'staging': None}
+        ic.finish_committed(self.layout, journal)
+        self.assertEqual((self.layout.app / 'marker').read_text(), 'live')
+
+    def test_install_lock_exit_never_removes_a_successors_lock(self):
+        import types
+        lock_path = self.tmp / 'race' / '.install.lock'
+        lock_path.parent.mkdir(parents=True)
+        lock = ic.InstallLock(types.SimpleNamespace(lockfile=lock_path))
+        lock.__enter__()
+        lock_path.write_text('999999')   # a successor took over after a stale-takeover
+        lock.__exit__(None, None, None)
+        self.assertTrue(lock_path.exists())
+        self.assertEqual(lock_path.read_text().strip(), '999999')
+    """Phase 3: post-commit consistency + journal registry allowlist."""
+
+    def test_rollback_of_a_committed_journal_finishes_without_reverting_registry(self):
+        key = ic.BROWSER_KEYS['Brave']
+        self.registry.set(key, 'new-value')
+        old = self.layout.root / 'app.old-test'
+        old.mkdir(parents=True)
+        (old / 'marker').write_text('old')
+        journal = {'state': 'committed', 'old': str(old), 'staging': None,
+                   'registry': [{'key': key, 'previous': 'old-value', 'new': 'new-value'}]}
+        ic.rollback(self.layout, self.registry, journal)
+        self.assertEqual(self.registry.get(key), 'new-value',
+                         'a committed install must never have its registry reverted under the new app')
+        self.assertFalse(old.exists(), 'post-commit cleanup finished')
+
+    def test_rollback_refuses_journal_keys_outside_the_allowlist(self):
+        evil = r'Software\EvilKey'
+        self.registry.set(evil, 'x')
+        journal = {'state': 'staging', 'registry': [{'key': evil, 'previous': None, 'new': 'x'}]}
+        ic.rollback(self.layout, self.registry, journal)
+        self.assertEqual(self.registry.get(evil), 'x', 'a tampered journal must not delete arbitrary keys')
 
 
 if __name__ == '__main__':

@@ -112,7 +112,9 @@ def main():
                 assert read_frame(proc.stdout).get('ok')
                 times.append((time.perf_counter() - start) * 1000)
             finally:
-                proc.kill(); proc.wait(timeout=10); logf.close()
+                proc.kill()
+                proc.wait(timeout=10)
+                logf.close()
         results['host_spawn_health_ms'] = round(statistics.median(times))
 
         # Idle CPU over 5 s with the request stream open.
@@ -126,7 +128,9 @@ def main():
             time.sleep(5)
             results['host_idle_cpu_pct_of_one_core'] = round((host_cpu_seconds(proc.pid) - cpu0) / 5 * 100, 3)
         finally:
-            proc.kill(); proc.wait(timeout=10); logf.close()
+            proc.kill()
+            proc.wait(timeout=10)
+            logf.close()
 
         # SQLite queue operations at a realistic history size.
         import store as store_mod

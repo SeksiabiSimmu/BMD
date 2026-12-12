@@ -25,7 +25,7 @@ import bmdfs
 
 MUSICBRAINZ = 'https://musicbrainz.org/ws/2/recording/'
 CAA = 'https://coverartarchive.org'
-USER_AGENT = 'BraveMusicDownloader/2.7.1 ({}; https://github.com/SeksiabiSimmu/BMD)'
+USER_AGENT = 'BraveMusicDownloader/2.7.2 ({}; https://github.com/SeksiabiSimmu/BMD)'
 UUID = re.compile(r'^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$')
 # YouTube names its automatic artist channels "Rick Astley - Topic" and label channels "... - VEVO".
 _CHANNEL_SUFFIX = re.compile(r'\s*[-\u2013\u2014]\s*(topic|vevo|official(?:\s+(?:artist|channel|music|audio|video))?)\s*$', re.I)
@@ -136,12 +136,15 @@ class _HttpsOnly(HTTPRedirectHandler):
         host = (url.hostname or '').lower()
         archive = host == 'archive.org' or host.endswith('.archive.org')
         if not (host in ('musicbrainz.org', 'coverartarchive.org') or archive) \
-                or url.port not in (None, 443, 80) or url.username or url.password:
+                or url.username or url.password:
             raise ValueError('Unexpected HTTP redirect target')
-        if archive and url.scheme == 'http':
+        if archive and url.scheme == 'http' and url.port in (None, 80):
             # The CAA still documents some HTTP archive.org redirects; upgrade, never send over HTTP.
             newurl = urlunsplit(('https', url.hostname, url.path, url.query, url.fragment))
-        elif url.scheme != 'https':
+        elif url.scheme != 'https' or url.port not in (None, 443):
+            # Phase 3: port 80 is no longer accepted on an HTTPS URL (it was, by
+            # accident, in the shared allowlist); only the archive http->https
+            # upgrade above may start from port 80.
             raise ValueError('Unexpected HTTP redirect scheme')
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 

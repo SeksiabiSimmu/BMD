@@ -229,6 +229,27 @@ test('both pages load common.js, then poller.js, then their own script', () => {
   assert.equal(/connectNative|runtime\.onMessage/.test(text), false, 'only the service worker talks to the helper');
 });
 
+test('musicbrainz is opt-in: shared default off, pages do not hardcode it on, stored values win', () => {
+  assert.equal(common.OPTION_DEFAULTS.musicbrainz, false, 'a fresh profile must not query MusicBrainz');
+  for (const html of ['popup.html', 'dashboard.html']) {
+    const line = read(html).split('\n').find((l) => l.includes('id="musicbrainz"'));
+    assert.ok(line && !line.includes('checked'), `${html} leaves the musicbrainz checkbox at its (off) HTML default`);
+  }
+  // An explicitly stored preference is applied over the default, never reset by it.
+  const els = {};
+  for (const name of common.OPTION_DEFAULTS ? Object.keys(common.OPTION_DEFAULTS) : []) els[name] = makeElement('input');
+  els.format = makeElement('select');
+  const previous = global.document;
+  global.document = { getElementById: (name) => els[name] };
+  try {
+    els.musicbrainz.checked = false;
+    common.applySettings({ musicbrainz: true });
+    assert.equal(els.musicbrainz.checked, true, 'a stored explicit opt-in is preserved');
+    common.applySettings({});
+    assert.equal(els.musicbrainz.checked, true, 'a load with no stored value does not touch the control');
+  } finally { global.document = previous; }
+});
+
 test('focusKept restores focus only to the element that had it', () => {
   const el = makeElement('button');
   const other = makeElement('button');

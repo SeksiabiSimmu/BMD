@@ -293,9 +293,9 @@ test('diagnostics reports a missing required tool as a problem to repair', async
 
 test('an enabled update check shows the available release with verification guidance (Stage F)', async () => {
   const h = harness({ storage: { checkForUpdates: true }, rpc: (m) => {
-    if (m === 'updatecheck') return { ok: true, data: { enabled: true, state: 'available', latest: '9.9.9', url: 'https://example.invalid/releases/v9.9.9', current: '2.7.1' } };
+    if (m === 'updatecheck') return { ok: true, data: { enabled: true, state: 'available', latest: '9.9.9', url: 'https://example.invalid/releases/v9.9.9', current: '2.7.2' } };
     if (m === 'diagnostics') return { ok: true, data: diagnosticsReport() };
-    if (m === 'health') return { ok: true, data: { version: '2.7.1', protocol: 1, transport: 'nativeMessaging', output: '' } };
+    if (m === 'health') return { ok: true, data: { version: '2.7.2', protocol: 1, transport: 'nativeMessaging', output: '' } };
     return { ok: true, data: { jobs: [], counts: {} } };
   } });
   await h.flush(); await h.flush(); await h.flush();

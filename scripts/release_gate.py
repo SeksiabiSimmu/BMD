@@ -74,7 +74,7 @@ def static_gates():
 def git_state():
     branch = run_cmd(['git', 'branch', '--show-current']).stdout.strip()
     head = run_cmd(['git', 'log', '--oneline', '-1']).stdout.strip()
-    dirty = [l for l in run_cmd(['git', 'status', '--short']).stdout.splitlines() if l.strip()]
+    dirty = [line for line in run_cmd(['git', 'status', '--short']).stdout.splitlines() if line.strip()]
     if dirty:
         report('FAIL', 'git state', f'branch {branch}, HEAD {head[:60]}, {len(dirty)} uncommitted paths — '
                                     'release requires a clean, committed tree')
@@ -133,12 +133,13 @@ def secret_scan():
 
 
 def test_suites():
+    # JavaScript suites are discovered by glob (Phase 2): a hardcoded list silently
+    # stops covering new suites, which is how three audio suites fell out earlier.
+    js_suites = sorted(str(p.relative_to(ROOT)) for p in (ROOT / 'tests' / 'js').glob('*.test.js'))
     for label, argv in (
         ('python standard suites', [sys.executable, '-m', 'unittest', 'test_app', 'test_installer',
                                     'test_setup_flow', 'test_manage', 'test_metadata_embed']),
-        ('javascript suites', ['node', '--test', 'tests/js/popup.test.js', 'tests/js/dashboard.test.js',
-                               'tests/js/background.test.js', 'tests/js/content.test.js',
-                               'tests/js/shared.test.js', 'tests/js/poller.test.js']),
+        (f'javascript suites ({len(js_suites)} discovered)', ['node', '--test', *js_suites]),
     ):
         if label.startswith('javascript') and not shutil.which('node'):
             report('BLOCKED', label, 'node not on PATH')

@@ -10,7 +10,6 @@ Metrical weights are ablated/tuned on this synthetic suite ONLY; the 100-track r
 Run:  python tests/beat_experiment.py [--real]
 """
 import argparse
-import math
 import random
 import statistics
 import sys

@@ -1,0 +1,17 @@
+# Phase 2: Dependabot watches the two pin surfaces that exist in this repo.
+# Application runtime tools are pinned by SHA-256 in tools.lock.json and are
+# refreshed deliberately via scripts/refresh_tool_lock.py - Dependabot must not
+# touch those. Dev/test Python deps live in requirements-dev.txt; CI actions are
+# SHA-pinned in the workflows and bumped by hand after review.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5

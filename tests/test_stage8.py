@@ -3,7 +3,7 @@ import json
 import pathlib
 import unittest
 
-from support import annotation_record, tmpdir
+from support import annotation_record
 
 import stage8_annotation_quality as q
 import stage8_benchmark as bench

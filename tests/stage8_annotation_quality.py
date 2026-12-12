@@ -8,7 +8,6 @@ paired data instead of producing misleading numbers. CLI:
 """
 import argparse
 import json
-import math
 import pathlib
 from collections import Counter, defaultdict
 

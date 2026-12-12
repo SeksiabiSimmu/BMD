@@ -1,0 +1,7 @@
+# Development/test dependencies only - never shipped in the application payload
+# (the shipped helper is stdlib-only plus the SHA-256-pinned tools in tools.lock.json).
+# Single source of truth for CI installs and Dependabot bumps (Phase 2).
+numpy==2.5.5
+mutagen==1.48.1
+playwright==1.66.0
+ruff==0.17.7

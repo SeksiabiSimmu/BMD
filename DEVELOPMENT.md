@@ -47,9 +47,12 @@ Research harnesses (`tests/beat_experiment.py`, `tests/flux_experiment.py`,
 `tests/timbre_experiment.py`) are runnable evidence for `BPM_KEY_AUDIT.md`, not
 test suites; they are not picked up by unittest discovery.
 
-Manual gates (not run in CI, not version-pinned): `ruff check app scripts tests`
-(config: `ruff.toml`) and `gitleaks detect` (config: `.gitleaks.toml`). Run them
-before pushing; CI installs neither tool.
+CI-enforced gates (Phase 2): `ruff check app scripts tests` blocks in the fast job
+(Ruff pinned in `requirements-dev.txt`, config `ruff.toml`; frozen evidence harnesses
+carry reasoned per-file ignores there), and gitleaks blocks in the `security` job
+(hash-pinned binary, config `.gitleaks.toml`); pip-audit over the dev dependencies is
+advisory in the same job. Run `ruff check app scripts tests` and `gitleaks detect`
+locally before pushing too.
 
 ## Build
 

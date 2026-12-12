@@ -17,3 +17,18 @@ target-version = "py312"
 [lint]
 select = ["E4", "E7", "E9", "F"]
 ignore = []
+
+# Phase 2 suppression, with reason: the files below are one-off measurement/evidence
+# harnesses (Phase 15-22 experiment runners and stage5-11 corpus/agreement scripts).
+# They are frozen records of how published measurements were produced - not shipped,
+# not unittest suites - so their historical style (semicolons, lambda assignments,
+# unused measurement variables) is preserved byte-for-byte rather than restyled.
+[lint.per-file-ignores]
+"scripts/phase19_decode_analysis.py" = ["F841"]
+"scripts/phase20_bench_analysis.py" = ["E731"]
+"scripts/phase21_span_audit.py" = ["E402"]
+"scripts/phase22_dryrun.py" = ["F841"]
+"tests/audit_bpm_key.py" = ["E731"]
+"tests/stage6_corpus.py" = ["F841", "E702"]
+"tests/stage9_agreement.py" = ["F841"]
+"tests/stage9_closeout.py" = ["F841"]

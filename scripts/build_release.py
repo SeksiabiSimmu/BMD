@@ -48,7 +48,10 @@ PAYLOAD = [('app/extension', 'extension'), ('app/helper', 'helper'), ('app/insta
            ('app/installer/launcher/setup.ico', 'bridge/setup.ico'),
            ('app/bridge/NativeLauncher.cs', 'bridge/NativeLauncher.cs'), ('app/README.md', 'README.md'),
            ('app/Uninstall.ps1', 'Uninstall.ps1'), ('tools.lock.json', 'tools.lock.json'),
-           ('LICENSE', 'LICENSE')]               # MIT: the notice travels with every distribution
+           ('LICENSE', 'LICENSE'),               # MIT: the notice travels with every distribution
+           ('LICENSE', 'extension/LICENSE'),      # ... including the standalone extension archive
+           ('THIRD-PARTY-NOTICES.txt', 'tools/licenses/THIRD-PARTY-NOTICES.txt'),
+           ('FFmpeg-SOURCE-OFFER.txt', 'tools/licenses/FFmpeg-SOURCE-OFFER.txt')]
 # The setup program's own sources are compiled into the exe; they are not installed.
 NOT_INSTALLED = ('app/installer/launcher/',)
 # Stage 5/6 research modules (BPM_KEY_AUDIT.md): measured, kept in the tree with their
@@ -86,6 +89,22 @@ class ReleaseError(Exception):
 
 def sha256(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def source_commit(source):
+    """(HEAD sha or 'unknown', dirty?) for the artifact manifest (Phase 2): a build must
+    say which commit it came from, and whether its tree was clean when it ran."""
+    try:
+        head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=source,
+                              capture_output=True, text=True, timeout=10)
+        sha = head.stdout.strip()
+        if head.returncode or len(sha) != 40:
+            return 'unknown', False
+        status = subprocess.run(['git', 'status', '--porcelain'], cwd=source,
+                                capture_output=True, text=True, timeout=10)
+        return sha, bool(status.stdout.strip())
+    except (OSError, subprocess.TimeoutExpired):
+        return 'unknown', False
 
 
 def clean_old_outputs(out, version):
@@ -165,7 +184,13 @@ def check_versions(source):
             ('root README', 'README.md', r'This tree is version (\d+\.\d+\.\d+)'),
             ('metadata user-agent', 'app/helper/music_metadata.py', r'BraveMusicDownloader/(\d+\.\d+\.\d+) \('),
             ('release notes', 'RELEASE_NOTES.md', r'# Brave Music Downloader (\d+\.\d+\.\d+) —'),
-            ('uninstaller', 'app/Uninstall.ps1', r'# Brave Music Downloader (\d+\.\d+\.\d+) uninstaller')]:
+            ('uninstaller', 'app/Uninstall.ps1', r'# Brave Music Downloader (\d+\.\d+\.\d+) uninstaller'),
+            # Header copies of the version (Phase 2): a bump that only moves the canonical
+            # literals above would otherwise pass with stale user-visible headers.
+            ('helper header', 'app/helper/helper.py', r'Brave Music Downloader (\d+\.\d+\.\d+):'),
+            ('native host header', 'app/helper/native_host.py', r'Brave Music Downloader (\d+\.\d+\.\d+):'),
+            ('installer header', 'app/installer/installer_core.py', r'Brave Music Downloader (\d+\.\d+\.\d+):'),
+            ('Setup.ps1 header', 'Setup.ps1', r'# Brave Music Downloader (\d+\.\d+\.\d+) - setup script')]:
         match = re.search(pattern, text_of(source, rel), re.M)
         found[label] = match.group(1) if match else None
     numerics = re.search(r'#define SETUP_VER_MAJOR (\d+)\s+#define SETUP_VER_MINOR (\d+)\s+#define SETUP_VER_PATCH (\d+)',
@@ -174,6 +199,12 @@ def check_versions(source):
     wrong = {k: v for k, v in found.items() if v != version}
     if wrong:
         raise ReleaseError(f'Version mismatch against VERSION={version}: {wrong}')
+    # Every release download/tag URL in the root README must pin this version (Phase 2):
+    # a bump that forgets the prominent download links must not pass silently.
+    stale_urls = sorted({v for v in re.findall(r'releases/(?:download|tag)/v(\d+\.\d+\.\d+)',
+                                                text_of(source, 'README.md')) if v != version})
+    if stale_urls:
+        raise ReleaseError(f'README release URLs pin {stale_urls}, VERSION is {version}')
     # Tool versions are stated in two more places and must track tools.lock.json:
     # the generated resampler kernel records the encoder it was measured with, and
     # the shipped README lists the pinned tool versions for the user.
@@ -266,6 +297,14 @@ def check_content(entries, source):
     for rel in SCRIPTS:
         if not (source / rel).read_bytes().isascii():
             raise ReleaseError(f'{rel}: must be ASCII only; Windows PowerShell 5.1 would read other characters wrong')
+    # Third-party license distribution is gated, not conventional (Phase 2): the consolidated
+    # notices and the FFmpeg corresponding-source directions must ride in tools/licenses/,
+    # and BMD's own MIT LICENSE must be inside the extension archive's payload tree.
+    packed = {name for name, _path in entries}
+    for required in ('tools/licenses/THIRD-PARTY-NOTICES.txt', 'tools/licenses/FFmpeg-SOURCE-OFFER.txt',
+                     'extension/LICENSE'):
+        if required not in packed:
+            raise ReleaseError(f'{required}: required license document missing from the payload')
 
 
 def extension_archive(entries):
@@ -295,6 +334,8 @@ def extension_problems(data, entries, version):
                 found = None
             if found != version:
                 problems.append(f'manifest.json says version {found}')
+            if 'LICENSE' not in bundle.namelist():
+                problems.append('LICENSE: the MIT notice is missing from the extension archive')
     except zipfile.BadZipFile as exc:
         problems.append(str(exc))
     return problems
@@ -429,7 +470,9 @@ def main(argv=None):
     except ReleaseError as exc:
         print('RELEASE BLOCKED: ' + str(exc), file=sys.stderr)
         return 2
+    commit, dirty = source_commit(source)
     facts = {'version': version, 'extension_id': ext_id, 'tools': lock_summary,
+             'source_commit': commit, 'source_dirty': dirty,
              'release_gate': 'pinned' if args.require_pinned else 'development (tools not fully pinned)'}
     if args.gate_only:
         print(f"release gates pass: version {version}, extension {ext_id}, "

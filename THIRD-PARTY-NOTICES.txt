@@ -1,0 +1,82 @@
+Brave Music Downloader - third-party notices
+============================================
+
+Brave Music Downloader itself is MIT-licensed; its LICENSE travels with every
+distribution (application root, and the standalone extension archive).
+
+The online setup downloads the pinned runtime components below at install time
+(exact versions and SHA-256 pins: tools.lock.json). License texts that setup
+installs verbatim are identified by their installed location; shorter license
+texts are reproduced in full in this file.
+
+1. Python 3.12.10 (embeddable package) - PSF License Agreement
+   Copyright (c) Python Software Foundation and contributors.
+   Full text installed by setup at: python/LICENSE.txt
+
+2. NumPy 2.5.5 (wheel) - BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0
+   Copyright (c) 2005-2025, NumPy Developers.
+   The wheel's per-component license texts are installed verbatim under:
+   python/Lib/site-packages/numpy-2.5.5.dist-info/licenses/
+
+3. yt-dlp 2026.11.23 - The Unlicense
+   Full text:
+
+   This is free and unencumbered software released into the public domain.
+
+   Anyone is free to copy, modify, publish, use, compile, sell, or
+   distribute this software, either in source code form or as a compiled
+   binary, for any purpose, commercial or non-commercial, and by any
+   means.
+
+   In jurisdictions that recognize copyright laws, the author or authors
+   of this software dedicate any and all copyright interest in the
+   software to the public domain. We make this dedication for the benefit
+   of the public at large and to the detriment of our heirs and
+   successors. We intend this dedication to be an overt act of
+   relinquishment in perpetuity of all present and future rights to this
+   software under copyright law.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+   IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+   OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+   ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+   OTHER DEALINGS IN THE SOFTWARE.
+
+   For more information, please refer to <http://unlicense.org/>
+
+4. Deno 2.9.8 - MIT License
+   Full text:
+
+   MIT License
+
+   Copyright 2018-2026 the Deno authors
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy of
+   this software and associated documentation files (the "Software"), to deal in
+   the Software without restriction, including without limitation the rights to
+   use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+   the Software, and to permit persons to whom the Software is furnished to do so,
+   subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+   FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+   COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+5. FFmpeg 9.1 essentials build (Gyan) - GNU GPL version 3
+   ffmpeg.exe and ffprobe.exe are unmodified upstream builds fetched verbatim
+   by setup (SHA-256 pinned in tools.lock.json).
+   Full GPLv3 text installed by setup at: tools/licenses/FFmpeg-LICENSE.txt
+   Build identification and configuration published by the builder:
+   tools/licenses/FFmpeg-README.txt
+   Corresponding-source directions: tools/licenses/FFmpeg-SOURCE-OFFER.txt
+
+Not distributed at runtime (build/test only, not installed by setup):
+Zig 0.14.1 (compiles the setup program), mutagen and Playwright (test suites).

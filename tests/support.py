@@ -1,9 +1,10 @@
 """Shared fixtures: a fake yt-dlp that really produces audio via the real ffmpeg.
 
 The fake has to be launchable the way the helper launches tools: on POSIX a shebang script named
-`yt-dlp`; on Windows `helper.tool()` falls back to `shutil.which('yt-dlp')`, which honors PATHEXT,
-so the fake is a `yt-dlp.bat` shim next to a plain `yt-dlp.py` (CreateProcess runs batch files
-through cmd.exe; the folder is put on PATH so `which` finds the shim).
+`yt-dlp`; on Windows a `yt-dlp.bat` shim next to a plain `yt-dlp.py` (CreateProcess runs batch
+files through cmd.exe). Since Phase 2 `helper.tool()` is fail-closed and never searches PATH for
+pinned tools, the fakes live in the tools folder itself, which is also where `make_tools` links
+the real ffmpeg/ffprobe the pipeline stages need.
 """
 import contextlib
 import hashlib
@@ -23,6 +24,16 @@ sys.path.insert(0, str(ROOT / 'app' / 'installer'))
 # The suites serve fake tools from a loopback HTTP server; production setup
 # never sets this, and installer_core.check_url refuses loopback HTTP without it.
 os.environ.setdefault('BMD_ALLOW_LOOPBACK_HTTP', '1')
+
+# Containment (Phase 5.1 review F-2): pin APPDATA to a throwaway root for the whole
+# suite process. Layout derives its Start Menu folder from APPDATA at construction;
+# with the ambient (real) APPDATA, any future Layout+uninstall test could delete the
+# developer's real shortcuts. Per-class pins remain as defense in depth; this makes
+# the safe state the default. (Models the ambient Start Menu sentinel-verified in
+# Phases 4-5: real profile byte-identical across full-discover runs.)
+_APPDATA_ROOT = Path(tempfile.mkdtemp(prefix='bmd-test-appdata-')) / 'Roaming'
+_APPDATA_ROOT.mkdir(parents=True, exist_ok=True)
+os.environ['APPDATA'] = str(_APPDATA_ROOT)
 
 ON_WINDOWS = os.name == 'nt'
 
@@ -52,6 +63,14 @@ with open(state / 'calls.log', 'a') as log:
     log.write(json.dumps({'part_existed': any(work.glob('*.part')), 'continue': '--continue' in args}) + '\n')
 if mode == 'unavailable':
     print('ERROR: [youtube] %s: Video unavailable' % vid); sys.exit(1)
+if mode.startswith('http_'):
+    # Phase 3 failure injection: http_403 / http_404 / http_429 / http_500.
+    print('ERROR: unable to download video data: HTTP Error %s' % mode[5:]); sys.exit(1)
+if mode == 'disconnect':
+    # Server drops mid-transfer every attempt: a .part is left, never a complete source.
+    (work / 'source.m4a.part').write_bytes(b'x' * 4096)
+    print('[download]  40.0% of 3.00MiB', flush=True)
+    print('ERROR: Connection reset by peer'); sys.exit(1)
 if mode == 'sleep':
     for i in range(300):
         print('[download]  %d.0%% of 3.00MiB' % (i % 90), flush=True); time.sleep(.1)
@@ -92,9 +111,9 @@ def make_launchable_tool(folder, body, name='yt-dlp'):
     """Write `body` (python code, no shebang) as a tool the helper can launch.
 
     POSIX: a shebang script named `<name>` (helper.tool() finds it in tools_dir). Windows:
-    `<name>.py` plus a `<name>.bat` shim — helper.tool() falls back to shutil.which(), which
-    honors PATHEXT, and CreateProcess runs batch files through cmd.exe, which passes the exit
-    code of the interpreter on. The folder joins PATH so `which` finds the shim.
+    `<name>.py` plus a `<name>.bat` shim inside the tools folder — helper.tool() accepts the
+    .bat form there, and CreateProcess runs batch files through cmd.exe, which passes the exit
+    code of the interpreter on.
     """
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
@@ -103,7 +122,6 @@ def make_launchable_tool(folder, body, name='yt-dlp'):
         shim = ('@echo off\r\n@"' + sys.executable + '" "%~dp0' + name + '.py" %*\r\n'
                 '@exit /b %ERRORLEVEL%\r\n')
         fake_tool_file(folder, name).write_text(shim, encoding='utf-8')
-        os.environ['PATH'] = str(folder) + os.pathsep + os.environ.get('PATH', '')
     else:
         script = folder / name
         script.write_text('#!' + sys.executable + '\n' + body, encoding='utf-8')
@@ -117,6 +135,16 @@ def make_tools(folder, mode='ok'):
     (state / 'mode').write_text(mode)
     os.environ['FAKE_STATE'] = str(state)
     make_launchable_tool(folder, FAKE_YTDLP_CODE)
+    # helper.tool() no longer falls back to PATH (Phase 2 fail-closed), so the real
+    # ffmpeg/ffprobe the pipeline stages call must live in the tools folder too.
+    # A copy, never a hardlink: some suites overwrite the folder's ffmpeg.exe in place
+    # with stand-in bytes, and a link would corrupt the shared binary for every suite.
+    media_tools_on_path()
+    for tool_name in ('ffmpeg', 'ffprobe'):
+        found = shutil.which(tool_name)
+        dest = folder / (tool_name + '.exe' if ON_WINDOWS else tool_name)
+        if found and not dest.exists():
+            shutil.copy2(found, dest)
     return state
 
 

@@ -1,4 +1,4 @@
-"""Brave Music Downloader 2.7.1: audio queue and processing engine (WAV / FLAC / MP3).
+"""Brave Music Downloader 2.7.2: audio queue and processing engine (WAV / FLAC / MP3).
 
 Runs inside the native-messaging host (stdlib only). There is no network server.
 Use only with content you are authorized to save.
@@ -35,16 +35,16 @@ import paths
 from audio_core import (analyse_segments, audio_filters, decode_segments,
                          encode_command, probe_source, DECODE_RATE, DECODE_SECONDS,
                          metadata_from_info, format_spec, SUPPORTED_FORMATS, embed_wav_metadata)  # noqa: F401  (native_host reads core.SUPPORTED_FORMATS)
+from music_metadata import fetch_cover, match_track
+from store import JOB_ID, Store
 
 # Binary stdout cap for decode windows: a full decode_mono stretch is
 # DECODE_SECONDS of 8 kHz f32le mono. (Phase 20 find: the previous fixed
 # 1,600,000-byte cap assumed 50 s and tail-truncated 120 s decodes to their
 # last 50 s, silently analysing the file tail instead of the opening stretch.)
 _BINARY_TAIL_BYTES = DECODE_SECONDS * DECODE_RATE * 4
-from music_metadata import fetch_cover, match_track
-from store import JOB_ID, Store
 
-VERSION = '2.7.1'
+VERSION = '2.7.2'
 OUTPUT = paths.OUTPUT
 JOB_CACHE = paths.JOB_CACHE
 MB_CACHE = paths.MB_CACHE
@@ -71,6 +71,7 @@ PERMANENT_HINTS = (
     'video unavailable', 'private video', 'this video is not available', 'members-only',
     'sign in to confirm', 'age-restricted', 'copyright', 'has been removed', 'no longer available',
     'unsupported url', 'not enough disk space', 'is not a valid url', 'not found. reinstall',
+    'http error 404',   # Phase 3: a 404 from the watch page is gone for good; fail fast
 )
 
 LOG = logging.getLogger('bmd')
@@ -89,6 +90,7 @@ CANCEL_EVENTS = {}
 # The watchdog (Stage C) kills only a subprocess whose job has gone silent
 # longer than any legitimate subprocess timeout (max 1200 s, encode).
 HEARTBEATS = {}
+_WATCHDOG_WARNED = {'job': None, 'at': 0.0}
 WATCHDOG_STALE_SECONDS = 1250
 WORKER_STATE = {'current': None}
 WORKER_STOP = threading.Event()
@@ -107,14 +109,19 @@ class MissingTool(PermanentError):
     pass
 
 
-def configure(output=None, job_cache=None, mb_cache=None, tools_dir=None, manifest=None):
-    """Redirect locations (tests, VMs). Call before the worker starts."""
-    global OUTPUT, JOB_CACHE, MB_CACHE, TOOLS_DIR, MANIFEST_PATH
+def configure(output=None, job_cache=None, mb_cache=None, tools_dir=None, manifest=None,
+              allow_shims=False):
+    """Redirect locations (tests, VMs). Call before the worker starts. allow_shims enables
+    .bat fake tools in TOOLS_DIR and is for the test harness only (default off)."""
+    global OUTPUT, JOB_CACHE, MB_CACHE, TOOLS_DIR, MANIFEST_PATH, ALLOW_TOOL_SHIMS
     OUTPUT = Path(output) if output else OUTPUT
     JOB_CACHE = Path(job_cache) if job_cache else JOB_CACHE
     MB_CACHE = Path(mb_cache) if mb_cache else MB_CACHE
     TOOLS_DIR = Path(tools_dir) if tools_dir else TOOLS_DIR
     MANIFEST_PATH = Path(manifest) if manifest else MANIFEST_PATH
+    ALLOW_TOOL_SHIMS = bool(allow_shims)
+    _SYSTEM_TOOL_WARNED.clear()
+    _TOOL_HASH_CACHE.clear()
 
 
 def setup_logging(folder=None):
@@ -187,9 +194,19 @@ def canonical_playlist(raw):
 
 def safe_part(value, maxlen=76):
     value = re.sub(r'[<>:"/\\|?*\x00-\x1f]', ' ', str(value or '')).strip(' .')
-    value = re.sub(r'\s+', ' ', value)[:maxlen].rstrip(' .') or 'Untitled'
+    value = re.sub(r'\s+', ' ', value)
+    # Truncate by UTF-16 code units (Phase 3): Windows path limits count units, and an
+    # astral character is two - char-count truncation could still overflow MAX_PATH.
+    units, kept = 0, []
+    for char in value:
+        width = 2 if ord(char) > 0xFFFF else 1
+        if units + width > maxlen:
+            break
+        kept.append(char)
+        units += width
+    value = ''.join(kept).rstrip(' .') or 'Untitled'
     reserved = {'CON', 'PRN', 'AUX', 'NUL', *(f'COM{i}' for i in range(1, 10)), *(f'LPT{i}' for i in range(1, 10))}
-    return '_' + value if value.split('.')[0].upper() in reserved else value
+    return '_' + value if value.split('.')[0].strip().upper() in reserved else value
 
 
 def clean_title(title, video_id):
@@ -228,19 +245,96 @@ def exe_name(name):
     return name + '.exe' if os.name == 'nt' else name
 
 
+_SYSTEM_TOOL_WARNED = set()
+_TOOL_HASH_CACHE = {}
+
+
+def _verify_recorded_hash(name, resolved):
+    """Fail closed on a tampered app-managed tool (Phase 3): when the install manifest
+    records a per-file hash for this path, the bytes must match before execution.
+    Cached by (path, size, mtime) so repeat jobs do not re-hash ffmpeg every time;
+    a tampered file changes size or mtime and is re-verified. No record (dev/test
+    installs, legacy manifests) keeps the existence-only behavior."""
+    summary = manifest_summary()
+    if not summary['present']:
+        return
+    recorded = {}
+    for comp in summary['components'].values():
+        if isinstance(comp.get('file_sha256'), dict):
+            recorded.update(comp['file_sha256'])
+    try:
+        rel = Path(resolved).relative_to(Path(TOOLS_DIR).parent).as_posix()
+    except ValueError:
+        return
+    expected = recorded.get(rel)
+    if not expected:
+        return
+    try:
+        stat = Path(resolved).stat()
+    except OSError:
+        raise MissingTool(f'{name} failed its integrity check (stat failed). '
+                          'Reinstall Brave Music Downloader (setup repairs missing tools).') from None
+    # Cache key includes the expected hash and a timestamp: a same-size patch with a
+    # restored mtime is re-verified once the entry ages past 30 s (review L1). The
+    # residual window is a same-user tamperer racing the hash-then-exec gap - accepted.
+    key = (str(resolved), stat.st_size, stat.st_mtime_ns, expected)
+    cached_at = _TOOL_HASH_CACHE.get(key)
+    if cached_at is not None and time.monotonic() - cached_at < 30:
+        return
+    if file_sha256(resolved) != expected:
+        LOG.error('Tool %s failed its recorded integrity check; refusing to run it', name)
+        raise MissingTool(f'{name} failed its integrity check (hash mismatch). '
+                          'Reinstall Brave Music Downloader (setup repairs missing tools).')
+    _TOOL_HASH_CACHE[key] = time.monotonic()
+# Test doubles only: suites install .bat shims as fake tools. Production never sets
+# this, so a stray .bat in TOOLS_DIR is ignored rather than executed via cmd.exe.
+ALLOW_TOOL_SHIMS = False
+
+
+def _recorded_system_path(name, recorded):
+    """The manifest-recorded --reuse-system path for `name`, shape-validated, or None.
+    Absolute local `<name>.exe` only: relative, UNC, wrong-basename or script paths in a
+    tampered manifest resolve to nothing (MissingTool), never to execution."""
+    if recorded.get('source') != 'system':
+        return None
+    raw = str(recorded.get('path') or '')
+    candidate = Path(raw)
+    if not candidate.is_absolute() or raw.startswith('\\\\'):
+        return None
+    if candidate.name.lower() != exe_name(name).lower():
+        return None
+    if os.name == 'nt' and candidate.suffix.lower() != '.exe':
+        return None
+    return candidate if candidate.is_file() else None
+
+
 def tool(name):
-    """App-private copy first, then PATH. Never guesses."""
-    local = TOOLS_DIR / exe_name(name)
-    if local.is_file():
-        return str(local)
-    found = shutil.which(name)
-    if found:
-        return found
+    """Resolve a pinned tool fail-closed (Phase 2): the app-managed copy in TOOLS_DIR,
+    or the exact system path the installer recorded for an explicit --reuse-system
+    install. Never a bare PATH lookup: a missing pinned binary is a repairable error,
+    not a silent downgrade to whatever PATH resolves."""
+    candidates = [TOOLS_DIR / exe_name(name)]
+    if os.name == 'nt' and ALLOW_TOOL_SHIMS:
+        candidates.append(TOOLS_DIR / (name + '.bat'))
+    for candidate in candidates:
+        if candidate.is_file():
+            _verify_recorded_hash(name, candidate)
+            return str(candidate)
+    recorded_path = _recorded_system_path(name, manifest_summary()['components'].get(name, {}))
+    if recorded_path is not None:
+        if name not in _SYSTEM_TOOL_WARNED:
+            _SYSTEM_TOOL_WARNED.add(name)
+            LOG.warning('%s is not app-managed: using the system binary recorded at install time (%s)',
+                        name, recorded_path)
+        return str(recorded_path)
     raise MissingTool(f'{name} not found. Reinstall Brave Music Downloader (setup repairs missing tools).')
 
 
 def tool_env():
-    env = dict(os.environ)
+    # Scrub PYTHON* inheritance (Phase 3): a stray PYTHONPATH/PYTHONHOME in the browser's
+    # environment must not shadow modules inside the embedded python or the tools.
+    env = {key: value for key, value in os.environ.items()
+           if not key.upper().startswith('PYTHON')}
     env['PATH'] = str(TOOLS_DIR) + os.pathsep + env.get('PATH', '')
     env['PYTHONUTF8'] = '1'
     return env
@@ -251,6 +345,24 @@ def _flags():
 
 
 # ------------------------------------------------------------- library ----
+def _looks_like_audio(path):
+    """Container magic check (Phase 3): a truncated/garbage file that merely shares a
+    library path must not be accepted as the completed download."""
+    try:
+        with open(path, 'rb') as fh:
+            head = fh.read(12)
+    except OSError:
+        return False
+    suffix = path.suffix.lower()
+    if suffix == '.wav':
+        return head[:4] == b'RIFF' and head[8:12] == b'WAVE'
+    if suffix == '.flac':
+        return head[:4] == b'fLaC'
+    if suffix == '.mp3':
+        return head[:3] == b'ID3' or (len(head) >= 2 and head[0] == 0xFF and head[1] & 0xE0 == 0xE0)
+    return len(head) >= 4
+
+
 def find_existing(video_id):
     path = STORE.library_get(video_id)
     if path:
@@ -387,8 +499,8 @@ def sweep_cache(now=None):
             except OSError:
                 drop = False
         else:
-            drop = (state[0] in ('done', 'canceled')
-                    or (state[0] == 'error' and now - state[1] > ERROR_CACHE_DAYS * 86400))
+            drop = (state[0] == 'done'
+                    or (state[0] in ('error', 'canceled') and now - state[1] > ERROR_CACHE_DAYS * 86400))
         if drop and WORKER_STATE['current'] != folder.name:
             if purge_cache(folder.name):
                 removed.append(folder.name)
@@ -524,8 +636,9 @@ def check_canceled(job_id):
 def request_cancel(job_id):
     """Signal cancellation in-memory (called by dispatch alongside STORE.cancel).
     An entry created here for a job that never reaches process_job stays in the
-    map (bounded by the number of queued-then-canceled jobs; same-user local
-    state only)."""
+    map until that job next runs or is retried (bounded by the number of
+    queued-then-canceled jobs; same-user local state only); process_job entry
+    and clear_cancel() drop such stale signals (Phase 3)."""
     with ACTIVE_LOCK:
         CANCEL_EVENTS.setdefault(job_id, threading.Event()).set()
 
@@ -558,11 +671,22 @@ def watchdog_tick():
     kill as a failure and the normal retry path takes over."""
     current = WORKER_STATE.get('current')
     if not current:
+        _WATCHDOG_WARNED.update(job=None, at=0.0)
         return False
     with ACTIVE_LOCK:
         last = HEARTBEATS.get(current)
         proc = ACTIVE.get(current)
-    if last is None or time.monotonic() - last <= WATCHDOG_STALE_SECONDS or proc is None:
+    if last is None or time.monotonic() - last <= WATCHDOG_STALE_SECONDS:
+        return False
+    if proc is None:
+        # No live subprocess to kill: the worker thread itself is wedged in a
+        # pure-Python stage (analysis/embed stamp no heartbeat). Threads cannot be
+        # killed safely, so surface it loudly once per stuck stretch (Phase 3);
+        # the cure is a helper restart, which recovery then resumes from.
+        if _WATCHDOG_WARNED.get('job') != current or _WATCHDOG_WARNED.get('at') != last:
+            _WATCHDOG_WARNED.update(job=current, at=last)
+            LOG.error('Watchdog: job %s appears stuck (silent for over %ss with no live '
+                      'subprocess); restart the helper if it stays wedged', current, WATCHDOG_STALE_SECONDS)
         return False
     LOG.error('Watchdog: job %s silent for over %ss with a live subprocess; killing it', current, WATCHDOG_STALE_SECONDS)
     kill_process(proc)
@@ -580,11 +704,28 @@ def watchdog_loop():
             LOG.exception('Watchdog tick failed')
 
 
+def _taskkill_path():
+    """taskkill.exe by absolute path, so PATH cannot redirect it (mirrors the
+    installer's powershell_path() discipline). The literal C:\\Windows candidate is
+    tried first; environment roots are only fallbacks, and only when the binary
+    actually exists there - a poisoned SystemRoot cannot redirect execution."""
+    candidates = []
+    for root in (r'C:\Windows', os.environ.get('SystemRoot'), os.environ.get('WINDIR')):
+        if root:
+            candidate = Path(root) / 'System32' / 'taskkill.exe'
+            if candidate not in candidates:
+                candidates.append(candidate)
+    for candidate in candidates:
+        if candidate.is_file():
+            return str(candidate)
+    return str(candidates[0])
+
+
 def kill_process(proc):
     if proc.poll() is None:
         try:
             if os.name == 'nt':
-                subprocess.run(['taskkill', '/PID', str(proc.pid), '/T', '/F'],
+                subprocess.run([_taskkill_path(), '/PID', str(proc.pid), '/T', '/F'],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=8)
             else:
                 proc.kill()
@@ -711,6 +852,15 @@ def _source_files(folder):
             and p.suffix.lower() not in SOURCE_SKIP]
 
 
+def _unlink_in_workdir(workdir, name):
+    path = workdir / name
+    try:
+        if path.exists() or path.is_symlink():
+            bmdfs.safe_unlink(path, workdir)
+    except (OSError, bmdfs.BoundaryError):
+        LOG.warning('Could not remove stale cache file %s', path)
+
+
 def finalize_download(workdir):
     info_path = workdir / 'source.info.json'
     if not info_path.is_file():
@@ -724,35 +874,52 @@ def finalize_download(workdir):
         if len(named) == 1:
             for stale in inputs:
                 if stale != named[0]:
-                    stale.unlink(missing_ok=True)
+                    _unlink_in_workdir(workdir, stale.name)
             inputs = named
+        else:
+            # Ambiguous sources with no trusted marker (crash between yt-dlp writing a
+            # renamed source and the marker): every retry would re-raise the same error
+            # forever. Purge the job-owned cache sources and fail transiently so the
+            # retry loop re-downloads cleanly instead of wedging (Phase 3).
+            for stale in inputs:
+                _unlink_in_workdir(workdir, stale.name)
+            _unlink_in_workdir(workdir, 'download.json')
+            raise RuntimeError('Ambiguous cached download sources were cleared; retrying re-downloads the track')
     if len(inputs) != 1:
         raise RuntimeError('Expected one downloaded audio source')
     source = inputs[0]
     bmdfs.write_json_atomic(workdir / 'download.json',
-                            {'source': source.name, 'size': source.stat().st_size, 'info': info_path.name})
+                            {'source': source.name, 'size': source.stat().st_size,
+                             'sha256': file_sha256(source), 'info': info_path.name})
     try:
         return source, json.loads(info_path.read_text(encoding='utf-8'))
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, UnicodeDecodeError, RecursionError):
         # Corrupt metadata must not pin the job in a permanent-error loop: clear the
         # marker + info so the retry re-downloads fresh instead.
-        (workdir / 'download.json').unlink(missing_ok=True)
-        info_path.unlink(missing_ok=True)
+        _unlink_in_workdir(workdir, 'download.json')
+        _unlink_in_workdir(workdir, 'source.info.json')
         raise RuntimeError('yt-dlp produced unreadable track metadata (cleared the cached download; retrying re-downloads it)')
 
 
 def cached_download(workdir):
-    """Return (source, info) when a previous attempt finished downloading."""
+    """Return (source, info) when a previous attempt finished downloading.
+
+    The marker's SHA-256 must match the cached bytes (Phase 3): size-only trust let
+    same-size corruption replay deterministically until the 7-day sweep. A legacy
+    marker without a hash is a miss (one clean re-download rebuilds it)."""
     marker = bmdfs.read_json(workdir / 'download.json')
     if not isinstance(marker, dict):
         return None, None
     # Marker names are basenames only: a tampered marker must not escape the job dir.
     source = workdir / Path(str(marker.get('source', ''))).name
     info_path = workdir / Path(str(marker.get('info', ''))).name
+    expected = marker.get('sha256')
     try:
-        if source.is_file() and info_path.is_file() and source.stat().st_size == marker.get('size'):
+        if source.is_file() and info_path.is_file() and isinstance(expected, str) and expected \
+                and source.stat().st_size == marker.get('size') \
+                and file_sha256(source) == expected:
             return source, json.loads(info_path.read_text(encoding='utf-8'))
-    except (OSError, ValueError):
+    except (OSError, ValueError, RecursionError):
         pass
     return None, None
 
@@ -877,19 +1044,75 @@ def check_free_space(folder):
         raise PermanentError('Not enough disk space (400 MB free needed).')
 
 
+def _probe_valid_audio(path):
+    """ffprobe authority for 'is this a playable audio file' (magic + positive duration)."""
+    if not _looks_like_audio(path):
+        return False
+    try:
+        run = subprocess.run([tool('ffprobe'), '-v', 'error', '-show_entries', 'format=duration',
+                              '-of', 'json', str(path)], capture_output=True, text=True,
+                             timeout=60, creationflags=_flags())
+        return run.returncode == 0 and float(json.loads(run.stdout)['format']['duration']) > 0
+    except Exception:
+        return False
+
+
 def _mark_done_existing(ident, existing):
+    """Declare the job done from an already-downloaded file, validating it first
+    (Phase 3): a truncated/garbage library file must not turn new jobs into instant
+    successes. ffprobe duration is the authority; any doubt → forget the index
+    entry and let the caller download for real (the garbage file is never touched).
+    Returns True when the job was finished here."""
+    valid = _probe_valid_audio(existing)
+    if not valid:
+        job = STORE.get(ident)
+        if job is not None:
+            STORE.library_forget(job['video_id'])
+        return False
     STORE.update(ident, state='done', stage='done', percent=100, filename=existing.name,
                  folder=str(existing.parent), message='Already downloaded; existing file preserved.')
+    return True
+
+
+def _finish_recovered_commit(ident, job, video_id):
+    """A previous attempt made it past the file commit but crashed/disk-failed before
+    commit_done wrote the index (Phase 3). The committed path was recorded right after
+    the atomic file commit; if that exact file is still there, finish the bookkeeping
+    instead of re-encoding into a `(2)` duplicate. Shape-checked: inside OUTPUT,
+    recorded size, audio magic. Returns True when the job was finished here."""
+    raw = job.get('committed_path')
+    if not raw:
+        return False
+    destination = Path(str(raw))
+    try:
+        if not destination.is_file() or destination.stat().st_size != job.get('committed_size'):
+            return False
+    except OSError:
+        return False
+    if not bmdfs.is_within(destination, OUTPUT) or not _probe_valid_audio(destination):
+        return False
+    STORE.commit_done(ident,
+                      dict(state='done', stage='done', percent=100,
+                           message='Download completed; recovered after an interruption',
+                           filename=destination.name, folder=str(destination.parent),
+                           artist=job.get('artist') or 'Unknown artist',
+                           album=job.get('album') or 'Singles',
+                           metadata_match=job.get('metadata_match') or 'disabled',
+                           artwork_source=job.get('artwork_source') or 'none',
+                           size_bytes=destination.stat().st_size),
+                      library=(video_id, destination, destination.stat().st_size))
+    return True
 
 
 def run_download(job):
     ident, url, video_id = job['id'], job['url'], job['video_id']
+    if _finish_recovered_commit(ident, job, video_id):
+        return
     STORE.update(ident, stage='preparing', percent=1, message='Checking tools…')
     for name in ('yt-dlp', 'ffmpeg', 'ffprobe'):
         tool(name)
     existing = find_existing(video_id)
-    if existing:
-        _mark_done_existing(ident, existing)
+    if existing and _mark_done_existing(ident, existing):
         return
     check_free_space(OUTPUT)
     work = job_cache_dir(ident)
@@ -915,7 +1138,7 @@ def run_download(job):
     tags['trim_leading_silence'] = trim
     match = {'status': 'disabled', 'confidence': 0, 'recording_id': '', 'release_id': '',
              'reason': 'Metadata matching off'}
-    if job['metadata'] and job.get('musicbrainz', True):
+    if job['metadata'] and job.get('musicbrainz', False):
         STORE.update(ident, stage='matching', percent=73, message='Checking MusicBrainz for accurate tags…')
         tags, match = match_track(tags, MB_CACHE)
     STORE.update(ident, metadata_match=match['status'], artist=tags.get('artist') or 'Unknown artist', album=tags.get('album', ''))
@@ -932,6 +1155,7 @@ def run_download(job):
     check_canceled(ident)
     # Tempo and key are measured from one decoded stretch of the audio; MusicBrainz holds neither.
     bpm, key, bpm_alt, bpm_contested = None, None, None, False
+    analysis_error = None
     if job['metadata']:
         STORE.update(ident, stage='beatdetect', percent=82, message='Detecting tempo and key…')
         try:
@@ -951,7 +1175,11 @@ def run_download(job):
                 key = analysis['key']
         except Canceled:
             raise
-        except Exception:               # tempo/key are best-effort; never let them stop a download
+        except Exception as exc:        # tempo/key are best-effort; never let them stop a download
+            LOG.exception('Tempo/key analysis failed; continuing without BPM/key tags')
+            # Recorded on the job (Phase 3): "no tempo found" and "analysis broke" must
+            # be distinguishable without reading the helper log.
+            analysis_error = ('Tempo/key analysis failed: ' + _strip_url_queries(str(exc)).strip())[:300]
             bpm, key, bpm_alt, bpm_contested = None, None, None, False
         if bpm:
             tags['bpm'] = bpm
@@ -963,6 +1191,17 @@ def run_download(job):
     spec = format_spec(fmt)
     tempout = outdir / ('.processing-' + ident + '.' + spec['ext'])
     tempcover = outdir / ('.processing-' + ident + '.cover.jpg')
+    # Claim both temp paths exclusively before ffmpeg/write_bytes touch them (Phase 3):
+    # a pre-planted symlink at the predictable name (job ids are visible in the queue UI)
+    # must fail closed, never be followed. Our own crashed attempt's regular-file
+    # leftover is unlinked first and recreated - retries keep working.
+    for temp in (tempout, tempcover):
+        if temp.exists() or temp.is_symlink():
+            if bmdfs.is_link(temp):
+                raise RuntimeError(f'Refusing to use a pre-existing link as a temporary file: {temp.name}')
+            bmdfs.safe_unlink(temp, OUTPUT)
+        fd = os.open(temp, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        os.close(fd)
     try:
         # Fetch the cover BEFORE encoding so it can be embedded into every format; the temporary
         # JPEG is deleted after the cover is inside the audio file. No sidecar is ever written.
@@ -1034,8 +1273,7 @@ def run_download(job):
         with STORE.lock:
             check_canceled(ident)
             existing = find_existing(video_id)
-            if existing:
-                _mark_done_existing(ident, existing)
+            if existing and _mark_done_existing(ident, existing):
                 return
             if destination.exists():
                 # A different video already owns this clean filename: keep both files.
@@ -1050,6 +1288,11 @@ def run_download(job):
             else:
                 raise RuntimeError('Could not allocate a free destination filename')
             size = destination.stat().st_size
+            # Record the commit immediately (still under STORE.lock): if the process
+            # dies or commit_done fails next, _finish_recovered_commit completes the
+            # bookkeeping on retry instead of producing a `(2)` duplicate (Phase 3).
+            # The residual window is the milliseconds before this write.
+            STORE.update(ident, committed_path=str(destination), committed_size=size)
             message = _done_message(fmt, job['metadata'], match, bpm, key,
                                     alt_bpm=bpm_alt if bpm_contested else None,
                                     contested=bpm_contested)
@@ -1061,11 +1304,15 @@ def run_download(job):
                                    artist=tags.get('artist') or 'Unknown artist',
                                    album=tags.get('album') or 'Singles', metadata_match=match['status'],
                                    artwork_source=artwork_source, size_bytes=size,
-                                   **({'metadata_error': metadata_error} if metadata_error else {})),
+                                   **({'metadata_error': metadata_error} if metadata_error else {}),
+                                   **({'analysis_error': analysis_error} if analysis_error else {})),
                               library=(video_id, destination, size))
     finally:
         for temp in (tempout, tempcover):
-            temp.unlink(missing_ok=True)
+            try:
+                bmdfs.safe_unlink(temp, OUTPUT)
+            except (OSError, bmdfs.BoundaryError):
+                pass
 
 
 # --------------------------------------------------------------- worker ----
@@ -1091,14 +1338,29 @@ def _sleep_unless_canceled(ident, seconds):
         time.sleep(min(.25, max(0, deadline - time.monotonic())))
 
 
+def clear_cancel(job_id):
+    """Drop any in-memory cancel signal/heartbeat for a job (used on retry)."""
+    with ACTIVE_LOCK:
+        CANCEL_EVENTS.pop(job_id, None)
+        HEARTBEATS.pop(job_id, None)
+
+
 def process_job(ident):
     """Run one job to a final state, retrying transient failures."""
-    with ACTIVE_LOCK:      # register this run's cancel signal without discarding one already set:
-        # request_cancel may have created and set the event just before we got here (the job was
-        # canceled while queued); overwriting it would lose that cancel, and check_canceled_fast
-        # would then consult only the fresh unset event. A stale event from an earlier run cannot
-        # exist: the finally below pops it when a run ends.
-        CANCEL_EVENTS.setdefault(ident, threading.Event())
+    entry_job = STORE.get(ident)
+    with ACTIVE_LOCK:
+        # Register this run's cancel signal. A pre-existing SET event whose DB state is
+        # not 'canceled' is stale: cancel-while-queued left it set (that run never
+        # happened, so the finally never popped it), and a later retry reset the DB to
+        # queued - the DB is authoritative, so the stale signal must not wedge the
+        # retried run in 'running' (Phase 3 HIGH). A set event with DB state 'canceled'
+        # is a live cancel and is preserved; the loop below breaks on it immediately.
+        event = CANCEL_EVENTS.get(ident)
+        if event is not None and event.is_set() and (entry_job is None or entry_job['state'] != 'canceled'):
+            CANCEL_EVENTS.pop(ident, None)
+            event = None
+        if event is None:
+            CANCEL_EVENTS[ident] = threading.Event()
         HEARTBEATS[ident] = time.monotonic()
     try:
         for attempt in range(1, MAX_ATTEMPTS + 1):
@@ -1131,8 +1393,15 @@ def process_job(ident):
             CANCEL_EVENTS.pop(ident, None)
             HEARTBEATS.pop(ident, None)
         state = (STORE.get(ident) or {}).get('state')
-        if state in ('done', 'canceled'):
-            purge_cache(ident)           # failed jobs keep their cache so Retry resumes
+        if state == 'running':
+            # No terminal state was reached (Canceled break): requeue instead of
+            # wedging in 'running' inside a live process (Phase 3).
+            STORE.update(ident, state='queued', stage='queued', percent=0,
+                         message='Interrupted; queued to run again')
+            WAKE.set()
+            state = 'queued'
+        if state == 'done':
+            purge_cache(ident)           # canceled/error jobs keep their cache so Retry resumes
 
 
 def worker_loop():
@@ -1241,11 +1510,21 @@ def diagnostics(deep=False):
     for name in ('yt-dlp', 'ffmpeg', 'ffprobe', 'deno'):
         try:
             path = tool(name)
-        except MissingTool:
-            tools[name] = {'installed': False, 'version': '', 'path': '', 'source': 'missing', 'owned': False}
-            # Deno is degraded-tier (YouTube JS challenge solver only), not a hard requirement.
-            issues.append(f'{name} is missing (optional: YouTube challenge solver)' if name == 'deno'
-                          else f'{name} is missing')
+        except MissingTool as exc:
+            if 'integrity check' in str(exc):
+                # Present but tampered/corrupt: tool() refused it fail-closed (Phase 3).
+                # Surface it as an integrity failure, not a plain missing binary.
+                entry = summary['components'].get(name, {})
+                tools[name] = {'installed': False, 'version': '', 'path': '', 'source': 'app',
+                               'owned': bool(entry.get('owned')), 'verified_by': entry.get('verified_by', ''),
+                               'hash_matches_install': False}
+                issues.append(f'{name} failed its integrity check (hash mismatch); '
+                              'run Repair to restore the pinned tool')
+            else:
+                tools[name] = {'installed': False, 'version': '', 'path': '', 'source': 'missing', 'owned': False}
+                # Deno is degraded-tier (YouTube JS challenge solver only), not a hard requirement.
+                issues.append(f'{name} is missing (optional: YouTube challenge solver)' if name == 'deno'
+                              else f'{name} is missing')
             continue
         ok, version = _tool_version(path, name)
         entry = summary['components'].get(name, {})
@@ -1260,8 +1539,13 @@ def diagnostics(deep=False):
                 rel = None
             recorded = recorded_by_rel.get(rel) if rel else None
             info['hash_matches_install'] = (file_sha256(path) == recorded) if recorded else None   # None = unknown
+            if info['hash_matches_install'] is False:
+                issues.append(f'{name} failed its integrity check (hash mismatch); run Repair to restore the pinned tool')
         if not ok:
             issues.append(f'{name} could not run')
+        if info['source'] == 'system':
+            issues.append(f'{name} is a system binary recorded at install time (--reuse-system), '
+                          'not app-managed or hash-verified')
         tools[name] = info
     free = None
     try:
@@ -1277,6 +1561,8 @@ def diagnostics(deep=False):
         issues.append(f"queue database integrity check reported {database.get('integrity')!r} — "
                       'your history and downloads are untouched; run Repair to rebuild the index data')
         requirements_ok = False
+    elif any(t.get('hash_matches_install') is False for t in tools.values()):
+        requirements_ok = False   # a tampered/corrupt tool must not read as "all required detected"
     else:
         requirements_ok = all(t['installed'] for n, t in tools.items() if n != 'deno')
     return {'app_version': VERSION, 'python': sys.version.split()[0], 'tools': tools,
@@ -1323,18 +1609,42 @@ def _fetch_latest_release():
         return json.loads(data)
 
 
-def _version_newer(latest, current):
-    def parts(value):
-        main = str(value).lstrip('v').split('-')[0]
-        return [int(piece) if piece.isdigit() else 0 for piece in main.split('.')]
+def version_key(text):
+    """'2.10.0' -> ((2, 10, 0), ''); '2.5.0-beta.1' -> ((2, 5, 0), 'beta.1'); unparsable -> ((), text).
 
-    left, right = parts(latest), parts(current)
-    width = max(len(left), len(right))
-    left += [0] * (width - len(left))
-    right += [0] * (width - len(right))
-    if left != right:
-        return left > right
-    return '-' not in str(latest) and '-' in str(current)   # bare release outranks its prereleases
+    Kept identical to installer_core.version_key: the update check here and the
+    installer's downgrade guard must never disagree about which version is newer
+    (pinned by an agreement test over both implementations)."""
+    text = str(text or '').strip()
+    match = re.match(r'^v?(\d+(?:\.\d+)*)(?:[-+._\s](.*))?$', text, re.I)
+    if not match:
+        return (), text.lower()
+    numbers = tuple(int(part) for part in match.group(1).split('.'))
+    return numbers, (match.group(2) or '').strip().lower()
+
+
+def compare_versions(a, b):
+    """-1, 0 or 1. Numeric part first (2.10 > 2.9); with equal numbers a release sorts after its
+    pre-releases (2.5.0 > 2.5.0-beta); an unparsable version never counts as newer.
+    Kept identical to installer_core.compare_versions (see version_key)."""
+    a_numbers, a_suffix = version_key(a)
+    b_numbers, b_suffix = version_key(b)
+    width = max(len(a_numbers), len(b_numbers))
+    a_padded = a_numbers + (0,) * (width - len(a_numbers))
+    b_padded = b_numbers + (0,) * (width - len(b_numbers))
+    if not a_padded or not b_padded:
+        return 0 if str(a).strip() == str(b).strip() else (1 if not b_padded else -1)
+    if a_padded != b_padded:
+        return 1 if a_padded > b_padded else -1
+    if a_suffix == b_suffix:
+        return 0
+    if not a_suffix or not b_suffix:
+        return 1 if not a_suffix else -1
+    return 1 if a_suffix > b_suffix else -1
+
+
+def _version_newer(latest, current):
+    return compare_versions(latest, current) > 0
 
 
 def _release_page_url(html_url, latest):
@@ -1371,7 +1681,10 @@ def check_for_update(enabled, fetch=None):
                   'latest': latest or None,
                   'url': _release_page_url(release.get('html_url', ''), latest) if latest else None,
                   'current': VERSION}
-    except Exception:
+    except Exception as exc:
+        # Exception type only (Phase 3): the fetch error text can carry URLs/paths and
+        # has no diagnostic value beyond what state='error' already says.
+        LOG.warning('Update check failed (%s); reporting state=error', type(exc).__name__)
         result = {'enabled': True, 'state': 'error', 'latest': None, 'url': None, 'current': VERSION}
     _UPDATE_CACHE.update(at=now, value=result)
     return result

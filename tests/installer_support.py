@@ -1,6 +1,7 @@
 """Fixtures for installer tests: fake payload, fake tool archives, local HTTP server."""
 import http.server
 import io
+import os
 import shutil
 import socketserver
 import struct
@@ -71,6 +72,8 @@ def make_payload(folder, extra=None, drop=()):
              'bridge/NativeLauncher.cs': '// launcher', 'installer/installer_core.py': '#core',
              'installer/payload_container.py': '#container',
              'README.md': 'readme', 'Uninstall.ps1': '# un', 'tools.lock.json': '{}',
+             'tools/licenses/THIRD-PARTY-NOTICES.txt': 'third-party notices (fake payload fixture)',
+             'tools/licenses/FFmpeg-SOURCE-OFFER.txt': 'source offer (fake payload fixture)',
              'LICENSE': 'MIT License (fake payload fixture)'}
     files.update(extra or {})
     for name in drop:
@@ -93,6 +96,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if body is None:
             self.send_error(404)
             return
+        if callable(body):
+            # Sequence routes (Phase 3 failure injection): each hit calls the route,
+            # which returns bytes (200) or a (status, bytes) tuple.
+            produced = body()
+            if isinstance(produced, tuple):
+                status, body = produced
+                if status >= 400:
+                    self.send_error(status)
+                    return
+            else:
+                body = produced
         start = 0
         header = self.headers.get('Range')
         if header and header.startswith('bytes='):
@@ -170,6 +184,11 @@ class InstallBase(unittest.TestCase):
         self.tmp = tmpdir()
         self.server = Server()
         self.lock = fake_components(self.server)
+        # Containment (Phase 4 review MR-1): Layout derives its Start Menu folder from
+        # the ambient APPDATA; point it at the temp root so engine uninstall in tests
+        # can never touch the developer's real Start Menu.
+        self._saved_appdata = os.environ.get('APPDATA')
+        os.environ['APPDATA'] = str(self.tmp / 'Roaming')
         self.layout = ic.Layout(self.tmp / 'Local' / 'BMD', self.tmp / 'Roaming' / 'BMD', self.tmp / 'Music')
         self.registry = ic.FakeRegistry()
         self.payload = make_payload(self.tmp)
@@ -180,6 +199,10 @@ class InstallBase(unittest.TestCase):
 
     def tearDown(self):
         self.server.close()
+        if self._saved_appdata is None:
+            os.environ.pop('APPDATA', None)
+        else:
+            os.environ['APPDATA'] = self._saved_appdata
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def install(self, **kw):

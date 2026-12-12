@@ -1,4 +1,4 @@
-# Brave Music Downloader 2.7.1 - setup script.
+# Brave Music Downloader 2.7.2 - setup script.
 #
 # The setup program (BraveMusicDownloader-Setup.exe) unpacks this file, the application archive and,
 # when present, a Python archive into a private temporary folder and starts Windows
@@ -38,7 +38,7 @@ param(
     [switch]$AllowUnverified
 )
 
-$script:Version = '2.7.1'
+$script:Version = '2.7.2'
 $script:ExtensionId = 'lliokngbogdlnnjffdfgdjabpmjpobab'
 $script:StartMenuFolder = 'Brave Music Downloader'
 $script:LogFile = ''          # set by Invoke-Main; the engine gets a copy through --log-file
@@ -375,19 +375,20 @@ function Get-PythonVerification {
 }
 
 # A working Python for the engine, in `<work folder>\python`.
-#   Install and Repair need the archive as well (the engine installs it): the bundled one, else a
-#   verified download. Uninstall, Diagnose and Manage only need an interpreter: the installed copy
-#   (no download), else the bundled one, else a verified download.
+#   Install and Repair need the archive as well (the engine installs it): a verified download
+#   (the bundled archive existed only in the retired offline builds).
+#   Uninstall, Diagnose and Manage only need an interpreter: the installed copy
+#   (no download), else a verified download.
 # Returns @{ Exe; Zip; Source; Verified; Entry }.
 # The installation manager runs several operations in one work folder, so this is called again
 # and again. What an earlier operation provided is reused when it serves this one (the file
 # python.source says where the folder came from), and replaced cleanly otherwise. A folder is
 # never copied onto an existing one: PowerShell nests it (work\python\python) and refuses as
 # soon as that exists - which ended every re-check after an install on a real PC.
-# The offline installer's Python archive lies in this folder too: the setup program unpacks it
-# under its entry name, `python`, which is a file exactly where the interpreter folder would go.
-# It is never removed here (the engine installs from it, and every later operation of the run
-# checks it again); the interpreter then takes a folder of another name.
+# Retained layout guard: the retired offline installer unpacked its Python archive under
+# its entry name, `python`, a file exactly where the interpreter folder would go. Such a
+# file is never removed here (the engine installs from it, and every later operation of the
+# run checks it again); the interpreter then takes a folder of another name.
 # .NET's own unzip instead of Expand-Archive: it needs no module (Microsoft.PowerShell.Archive
 # refused to load on a PowerShell without culture data), and the same calls exist in 5.1 and 7.
 # Existing files are overwritten, as Expand-Archive -Force does.
@@ -1317,7 +1318,7 @@ function Confirm-Uninstall([string]$Version) {
 
 # The manager loop: assess, show the component table, run the chosen operation, assess again.
 # Read-only until the user picks an action; the window stays open for repeated operations.
-# What an operation ended with - "Updated 2.7.0 -> 2.7.1." and the steps in Brave, or the reason
+# What an operation ended with - "Updated 2.7.1 -> 2.7.2." and the steps in Brave, or the reason
 # it failed - is the headline and the note above the fresh status, until the next re-check.
 # (The note used to be dropped when the status arrived: after a successful install nothing said
 # what to do in Brave, after a failed one nothing said why.)

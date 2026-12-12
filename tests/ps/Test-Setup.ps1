@@ -59,6 +59,12 @@ $onWindows = $env:OS -eq 'Windows_NT'
 $scratch = if ($env:BMD_TEST_TMP) { $env:BMD_TEST_TMP } else {
     Join-Path ([System.IO.Path]::GetTempPath()) ('bmd-ps-tests-' + [guid]::NewGuid().ToString('N')) }
 New-Item -ItemType Directory -Force -Path $scratch | Out-Null
+# Containment (Phase 4 review MR-1): Get-InstallOutcome creates real Start Menu shortcuts
+# under %APPDATA% in this (in-process) harness. Point APPDATA at scratch for the whole
+# harness process so no case can write into the developer's real profile; entry-point
+# cases pass their own scrubbed environments and are unaffected.
+$env:APPDATA = Join-Path $scratch 'APPDATA'
+New-Item -ItemType Directory -Force -Path $env:APPDATA | Out-Null
 Write-Output ("host|" + $PSVersionTable.PSVersion + "|" + [System.Environment]::OSVersion + "|" + $Repo)
 
 . (Join-Path $Repo 'Setup.ps1')
@@ -1013,12 +1019,12 @@ Check 'window-close-and-button' {
 Check 'window-result' {
     $controls = New-FakeControls
     $script:FolderToCopy = ''; $script:BrowserToOpen = ''
-    $setup = @{ Outcome = @{ Kind = 'Installed'; Lines = @('Brave Music Downloader 2.7.1 is installed.', 'Finish in Brave:') }
+    $setup = @{ Outcome = @{ Kind = 'Installed'; Lines = @('Brave Music Downloader 2.7.2 is installed.', 'Finish in Brave:') }
                 ExtensionFolder = 'C:\Apps\extension'; Browser = 'C:\Brave\brave.exe' }
     Set-ResultControls -Setup $setup -Controls $controls
     Assert-Same 'Collapsed' $controls.ProgressPanel.Visibility ''
     Assert-Same 'Visible' $controls.Details.Visibility ''
-    Assert-Same "Brave Music Downloader 2.7.1 is installed.`r`nFinish in Brave:" $controls.Details.Text ''
+    Assert-Same "Brave Music Downloader 2.7.2 is installed.`r`nFinish in Brave:" $controls.Details.Text ''
     Assert-Same 'Visible' $controls.Secondary.Visibility 'the copy button appears after an install'
     Assert-Same 'C:\Apps\extension' $script:FolderToCopy ''
     Assert-Same 'Open Brave and close' $controls.Primary.Content ''
@@ -1244,7 +1250,7 @@ Check 'engine-run-real' {
                                                                 '--registry', 'fake') -Report { param($event) } -Pump { }
         Assert-Same 1 $run.Code 'nothing is installed: the diagnosis ends with exit code 1'
         Assert ($run.Result.result.checks.Count -gt 5) 'the report lists the checks'
-        Assert-Same ('Diagnosing Brave Music Downloader 2.7.1 (' + $root + ')') `
+        Assert-Same ('Diagnosing Brave Music Downloader 2.7.2 (' + $root + ')') `
                     (@(Get-Content -LiteralPath $log | Where-Object { $_ -like 'Diagnosing*' })[0]) 'the engine wrote into the setup log'
         Assert (@(Get-Content -LiteralPath $log | Where-Object { $_ -like 'FAIL installation record*' }).Count -eq 1) 'with its findings'
         $run = Invoke-EngineRun -Setup $context -Arguments @($core, 'uninstall', '--root', $root, '--data-dir', (Join-Path $folder 'data'),
@@ -1270,7 +1276,7 @@ Check 'manage-status-engine-repair' {
         New-Item -ItemType Directory -Force -Path (Join-Parts $app $rel) | Out-Null
     }
     [System.IO.File]::WriteAllText((Join-Parts $app @('extension', 'manifest.json')),
-        '{"name": "Brave Music Downloader", "version": "2.7.1"}')
+        '{"name": "Brave Music Downloader", "version": "2.7.2"}')
     foreach ($rel in @('helper\native_host.py', 'helper\helper.py', 'helper\bmdfs.py',
                        'installer\installer_core.py', 'installer\payload_container.py',
                        'bridge\NativeLauncher.cs', 'README.md', 'tools.lock.json')) {
@@ -1449,7 +1455,7 @@ Check 'work-diagnose' {
     $report = Join-Path $context.Root 'diagnosis.txt'
     Assert ($line -like ('*--json-report *diagnosis.json --log-file ' + $report)) 'the engine writes the text report itself'
     $header = @(Get-Content -LiteralPath $report)
-    Assert ($header[0] -like 'Brave Music Downloader 2.7.1 - diagnosis report, ????-??-?? ??:??:??') ('what setup knows goes in front; was: ' + $header[0])
+    Assert ($header[0] -like 'Brave Music Downloader 2.7.2 - diagnosis report, ????-??-?? ??:??:??') ('what setup knows goes in front; was: ' + $header[0])
     Assert-Same 'Setup mode: Gui; Brave: C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe' $header[1] ''
     $factsFile = $calls[0][$calls[0].IndexOf('--extra-json') + 1]
     $facts = Read-JsonFile $factsFile
@@ -1533,13 +1539,13 @@ Check 'manage-nothing-installed' {
 
 Check 'manage-renders-table' {
     # The renderer: markers per state, the headline first, the recommendation last.
-    $report = @{ headline = 'Brave Music Downloader 2.7.1 is installed and working.'; overall = 'ok'; components = @(
+    $report = @{ headline = 'Brave Music Downloader 2.7.2 is installed and working.'; overall = 'ok'; components = @(
         @{ id = 'a'; label = 'Brave browser'; state = 'ok'; detail = 'C:\Brave\brave.exe'; version = '' },
         @{ id = 'b'; label = 'yt-dlp'; state = 'missing'; detail = 'missing: tools\yt-dlp.exe'; version = '' },
         @{ id = 'c'; label = 'Browser extension'; state = 'warn'; detail = 'never contacted'; version = '' },
         @{ id = 'd'; label = 'Version'; state = 'na'; detail = 'nothing to compare'; version = '' }) }
     $lines = ConvertTo-ManageLines $report
-    Assert-Same 'Brave Music Downloader 2.7.1 is installed and working.' $lines[0] 'the headline first'
+    Assert-Same 'Brave Music Downloader 2.7.2 is installed and working.' $lines[0] 'the headline first'
     $text = (@($lines) -join "`n")
     Assert ($text -match 'ok +Brave browser') 'the ok marker'
     Assert ($text -match 'MISSING yt-dlp') 'the missing marker'
@@ -1568,9 +1574,9 @@ Check 'manager-window-renders' {
     }
     Assert ($null -ne $controls.ManagerPanel) 'the manager panel exists in the XAML'
     $report = [pscustomobject]@{
-        version = '2.7.1'; installed_version = '2.6.1'; overall = 'update'; update_available = $true
+        version = '2.7.2'; installed_version = '2.6.1'; overall = 'update'; update_available = $true
         legacy = $false; interrupted = $false
-        headline = 'Brave Music Downloader 2.6.1 is installed; this setup contains 2.7.1.'
+        headline = 'Brave Music Downloader 2.6.1 is installed; this setup contains 2.7.2.'
         root = 'C:\Apps'; components = @(
             [pscustomobject]@{ id = 'record'; label = 'Installation record'; state = 'ok'; detail = 'x'; version = '2.5.0' },
             [pscustomobject]@{ id = 'brave'; label = 'Brave browser'; state = 'ok'; detail = 'C:\Brave\brave.exe'; version = '' },
@@ -1636,7 +1642,7 @@ Check 'entry-uninstall-nothing' {
     Assert-Same 9 $run.Code "exit code; output: $($run.Out) error: $($run.Error)"
     Assert ($run.Out -like '*nothing to remove*') 'the console says so'
     $text = Get-Content -LiteralPath (Join-Parts $environment['LOCALAPPDATA'] @('BraveMusicDownloader', 'Install.log')) -Raw
-    Assert ($text -match 'Brave Music Downloader v2.7.1 - setup \(Console mode, Uninstall\)') 'the log names version, mode and action'
+    Assert ($text -match 'Brave Music Downloader v2.7.2 - setup \(Console mode, Uninstall\)') 'the log names version, mode and action'
     Assert ($text -match 'Nothing is installed') 'and the reason'
     Assert ($text -match 'Exit code 9') 'and the exit code'
     # Silent: the same decision, without a word.

@@ -1,4 +1,4 @@
-"""Brave Music Downloader 2.7.1: native-messaging stdio host.
+"""Brave Music Downloader 2.7.2: native-messaging stdio host.
 
 Launched by the Windows native launcher. Stdout carries ONLY little-endian
 length-prefixed JSON messages; everything else goes to stderr.
@@ -43,7 +43,10 @@ class BadMessage(Exception):
 def read_exact(stream, count):
     chunks = []
     while count:
-        chunk = stream.read(count)
+        try:
+            chunk = stream.read(count)
+        except OSError:
+            return None   # pipe reset mid-frame reads as EOF (Phase 3): clean disconnect
         if not chunk:
             return None
         chunks.append(chunk)
@@ -63,7 +66,9 @@ def read_packet(stream):
         raise ProtocolError('Truncated native message')
     try:
         return json.loads(data.decode('utf-8'))
-    except (UnicodeDecodeError, ValueError):
+    except (UnicodeDecodeError, ValueError, RecursionError):
+        # RecursionError: a deeply nested frame (e.g. 10^5 '[') must be a bad message,
+        # not a dead host (security review L1, Phase 3).
         raise BadMessage('Malformed JSON') from None
 
 
@@ -179,6 +184,7 @@ def dispatch(method, params):
                 if core.WORKER_STATE['current'] == job_id:
                     raise ValueError('Download still stopping; retry afterward')
                 job = core.STORE.retry(job_id, find_existing=core.find_existing)
+            core.clear_cancel(job_id)   # a pre-retry cancel signal must not wedge this run
             core.WAKE.set()
         return {'job': job}
     if method == 'clear':
@@ -270,7 +276,10 @@ def run(input_stream, output_stream, contact=False):
         try:
             packet = read_packet(input_stream)
         except BadMessage as error:
-            write_packet(output_stream, {'id': None, 'ok': False, 'error': str(error)})
+            try:
+                write_packet(output_stream, {'id': None, 'ok': False, 'error': str(error)})
+            except OSError:
+                return   # peer gone mid-reply: clean disconnect, same as the main path
             continue
         except ProtocolError as error:
             core.LOG.warning('Native protocol error: %s', error)
@@ -297,14 +306,23 @@ def run(input_stream, output_stream, contact=False):
             mark_contact(packet.get('method'))
         try:
             write_packet(output_stream, answer)
+        except (BrokenPipeError, OSError):
+            # The browser went away mid-reply: a routine disconnect, not a host failure.
+            # End cleanly (exit 0) instead of dying with a traceback (reliability M).
+            core.LOG.warning('Native pipe closed while replying to %s; ending session',
+                             packet.get('method') if isinstance(packet, dict) else '?')
+            return
         except ValueError:
             # The reply itself exceeds the 1 MiB frame cap (write_packet encodes first, so nothing
             # partial reached the pipe). Answer that one request with a small error instead of
             # letting the exception kill the host and every request still queued behind it.
             core.LOG.error('Native reply for %s too large to send; answering with an error',
                            packet.get('method') if isinstance(packet, dict) else '?')
-            write_packet(output_stream, {'id': identifier if isinstance(identifier, int) else None,
-                                         'ok': False, 'error': 'Native reply too large to send.'})
+            try:
+                write_packet(output_stream, {'id': identifier if isinstance(identifier, int) else None,
+                                             'ok': False, 'error': 'Native reply too large to send.'})
+            except OSError:
+                return
 
 
 def installer_busy():
@@ -318,7 +336,11 @@ def installer_busy():
     lock = paths.INSTALL_ROOT / '.install.lock'
     try:
         pid = int(lock.read_text().strip() or 0)
-        return time.time() - lock.stat().st_mtime < 1800 and bmdfs.pid_alive(pid)
+        # Phase 3: window widened from 30 min to 4 h - a slow-network install downloads
+        # for longer than that, and a respawned helper mid-swap can hold app files open.
+        # A dead pid still reads as not-busy immediately; the bound only limits how long
+        # a reused pid can false-positive (until the lock file is next cleaned up).
+        return time.time() - lock.stat().st_mtime < 14400 and bmdfs.pid_alive(pid)
     except (OSError, ValueError):
         return False
 

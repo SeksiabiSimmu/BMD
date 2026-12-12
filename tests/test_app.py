@@ -69,7 +69,8 @@ class Base(unittest.TestCase):
         self.out, self.cache, self.tools = self.tmp / 'Music', self.tmp / 'cache' / 'jobs', self.tmp / 'tools'
         self.state = make_tools(self.tools)
         helper.configure(output=self.out, job_cache=self.cache, mb_cache=self.tmp / 'cache' / 'mb',
-                         tools_dir=self.tools, manifest=self.tmp / 'install-manifest.json')
+                         tools_dir=self.tools, manifest=self.tmp / 'install-manifest.json',
+                         allow_shims=True)
         helper.MIN_FREE_BYTES = 1
         helper.RETRY_DELAYS = (0.05, 0.05)
         self.out.mkdir()
@@ -87,6 +88,172 @@ class Base(unittest.TestCase):
         r = self.store.enqueue([{'id': vid, 'title': 'T'}], opts.pop('metadata'), opts.pop('normalize'),
                                find_existing=helper.find_existing, **opts)
         return r['added'][0]
+
+
+class MusicBrainzOptInTests(Base):
+    """Phase 2 privacy: MusicBrainz lookup is opt-in. No title/artist leaves the machine
+    unless the user explicitly enabled it; explicit choices already stored stay stored."""
+
+    def _payload(self, ident, store=None):
+        conn = (store or self.store).conn
+        row = conn.execute('SELECT payload FROM jobs WHERE id = ?', (ident,)).fetchone()
+        return json.loads(row[0])
+
+    def test_store_enqueue_default_is_opt_in(self):
+        self.assertIs(store_mod.JOB_OPTION_DEFAULTS['musicbrainz'], False)
+        r = self.store.enqueue([{'id': 'OP000000001', 'title': 'T'}], True, False,
+                               find_existing=helper.find_existing)
+        self.assertIs(self._payload(r['added'][0])['musicbrainz'], False)
+
+    def test_explicit_opt_in_is_persisted_and_survives_reopen(self):
+        ident = self.enqueue(vid='OP000000002', musicbrainz=True)
+        self.assertIs(self._payload(ident)['musicbrainz'], True)
+        reopened = helper.open_store(self.tmp / 'queue.sqlite3')
+        try:
+            self.assertIs(self._payload(ident, reopened)['musicbrainz'], True,
+                          'reopening the store must not rewrite an explicit preference')
+        finally:
+            reopened.close()
+
+    def test_explicit_opt_out_is_persisted(self):
+        ident = self.enqueue(vid='OP000000003', musicbrainz=False)
+        self.assertIs(self._payload(ident)['musicbrainz'], False)
+
+    @unittest.skipUnless(HAS_FFMPEG, 'ffmpeg/ffprobe not available')
+    def test_disabled_musicbrainz_never_calls_the_matcher(self):
+        calls = []
+        def fake_match(tags, cache):
+            calls.append(tags)
+            return tags, {'status': 'matched', 'confidence': 1, 'recording_id': 'x',
+                          'release_id': 'y', 'reason': 'test'}
+        with mock.patch.object(helper, 'match_track', fake_match):
+            ident = self.enqueue(vid='OP000000004', musicbrainz=False)
+            helper.process_job(ident)
+        job = self.store.get(ident)
+        self.assertEqual(job['state'], 'done', job['message'])
+        self.assertEqual(calls, [], 'no MusicBrainz lookup may happen while the option is off')
+        self.assertEqual(job['metadata_match'], 'disabled')
+
+    @unittest.skipUnless(HAS_FFMPEG, 'ffmpeg/ffprobe not available')
+    def test_enabled_musicbrainz_still_matches(self):
+        def fake_match(tags, cache):
+            return tags, {'status': 'matched', 'confidence': 1, 'recording_id': 'x',
+                          'release_id': 'y', 'reason': 'test'}
+        with mock.patch.object(helper, 'match_track', fake_match):
+            ident = self.enqueue(vid='OP000000005', musicbrainz=True)
+            helper.process_job(ident)
+        job = self.store.get(ident)
+        self.assertEqual(job['state'], 'done', job['message'])
+        self.assertEqual(job['metadata_match'], 'matched')
+
+
+class ToolResolutionTests(Base):
+    """Phase 2 fail-closed tool resolution: pinned tools come from the app tools folder
+    or the exact path recorded for an explicit --reuse-system install — never PATH."""
+
+    def _path_stub(self, name):
+        folder = self.tmp / 'path-stubs'
+        folder.mkdir(exist_ok=True)
+        stub = folder / (name + '.exe' if os.name == 'nt' else name)
+        stub.write_bytes(b'not a real tool')
+        return folder, stub
+
+    def test_tools_dir_copy_wins_over_path_stub(self):
+        folder, _stub = self._path_stub('ffmpeg')
+        with mock.patch.dict(os.environ, {'PATH': str(folder) + os.pathsep + os.environ.get('PATH', '')}):
+            resolved = Path(helper.tool('ffmpeg'))
+        self.assertEqual(resolved.parent, self.tools)
+        self.assertTrue(resolved.is_file())
+
+    def test_missing_pinned_tool_fails_closed_despite_path_stub(self):
+        for name in ('ffmpeg', 'ffprobe', 'deno'):
+            local = self.tools / (name + '.exe' if os.name == 'nt' else name)
+            if local.exists():
+                local.unlink()
+        folder, _stub = self._path_stub('ffprobe')
+        folder2, _stub2 = self._path_stub('deno')
+        path = str(folder) + os.pathsep + str(folder2) + os.pathsep + os.environ.get('PATH', '')
+        with mock.patch.dict(os.environ, {'PATH': path}):
+            for name in ('ffprobe', 'deno'):
+                with self.assertRaises(helper.MissingTool, msg=name):
+                    helper.tool(name)
+
+    def test_manifest_recorded_system_tool_is_used_without_path_lookup(self):
+        folder, stub = self._path_stub('deno')
+        manifest = {'version': '0.0.0-test', 'components': [
+            {'name': 'deno', 'owned': False, 'source': 'system', 'path': str(stub)}]}
+        (self.tmp / 'install-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+        with mock.patch.dict(os.environ, {'PATH': str(self.tmp / 'empty-bin')}):
+            self.assertEqual(helper.tool('deno'), str(stub))
+
+    def test_poisoned_recorded_system_paths_are_rejected(self):
+        # Security review LOW-1: the recorded path must be an absolute local <name>.exe.
+        _folder, stub = self._path_stub('deno')
+        wrong_name = self.tmp / 'ffmpeg.exe'
+        wrong_name.write_bytes(b'x')
+        script = self.tmp / 'deno.bat'
+        script.write_bytes(b'x')
+        for bad in ('deno.exe', '\\\\evil.example\\share\\deno.exe', str(wrong_name), str(script)):
+            manifest = {'version': '0.0.0-test', 'components': [
+                {'name': 'deno', 'owned': False, 'source': 'system', 'path': bad}]}
+            (self.tmp / 'install-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+            with self.assertRaises(helper.MissingTool, msg=bad):
+                helper.tool('deno')
+
+    @unittest.skipUnless(os.name == 'nt', 'batch shims are a Windows fake-tool form')
+    def test_bat_shim_requires_the_test_only_allow_shims_flag(self):
+        # Security review LOW-2: with shims off (production default) a .bat-only tools
+        # folder does not resolve; Base enables the flag for the harness's own fakes.
+        self.assertTrue(helper.ALLOW_TOOL_SHIMS)
+        helper.ALLOW_TOOL_SHIMS = False
+        try:
+            with self.assertRaises(helper.MissingTool):
+                helper.tool('yt-dlp')
+        finally:
+            helper.ALLOW_TOOL_SHIMS = True
+
+    def test_poisoned_systemroot_does_not_redirect_taskkill(self):
+        with mock.patch.dict(os.environ, {'SystemRoot': r'C:\nonexistent-root-xyz', 'WINDIR': ''}):
+            resolved = Path(helper._taskkill_path())
+        self.assertEqual(resolved, Path(r'C:\Windows\System32\taskkill.exe'))
+
+    def test_diagnostics_surfaces_a_recorded_system_tool_as_unmanaged(self):
+        _folder, stub = self._path_stub('deno')
+        manifest = {'version': '0.0.0-test', 'components': [
+            {'name': 'deno', 'owned': False, 'source': 'system', 'path': str(stub)}]}
+        (self.tmp / 'install-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+        report = helper.diagnostics()
+        self.assertEqual(report['tools']['deno']['source'], 'system')
+        self.assertTrue(any('deno is a system binary' in issue for issue in report['issues']),
+                        report['issues'])
+
+    def test_taskkill_resolves_to_the_absolute_system32_path(self):
+        resolved = Path(helper._taskkill_path())
+        self.assertTrue(resolved.is_absolute())
+        self.assertEqual(resolved.name, 'taskkill.exe')
+        self.assertEqual(resolved.parent.name, 'System32')
+
+    def test_update_check_failure_is_logged_not_silent(self):
+        helper._UPDATE_CACHE.update(at=0.0, value=None)
+        def boom():
+            raise RuntimeError('network down (test stub)')
+        with self.assertLogs('bmd', 'WARNING') as logs:
+            result = helper.check_for_update(True, fetch=boom)
+        self.assertEqual(result['state'], 'error')
+        self.assertTrue(any('Update check failed' in line for line in logs.output))
+
+    @unittest.skipUnless(HAS_FFMPEG, 'ffmpeg/ffprobe not available')
+    def test_tempo_key_analysis_failure_is_logged_and_download_still_succeeds(self):
+        def boom(*args, **kw):
+            raise RuntimeError('decode exploded (test stub)')
+        with mock.patch.object(helper, 'decode_segments', boom):
+            with self.assertLogs('bmd', 'ERROR') as logs:
+                ident = self.enqueue(vid='OP000000006', metadata=True)
+                helper.process_job(ident)
+        job = self.store.get(ident)
+        self.assertEqual(job['state'], 'done', job['message'])
+        self.assertNotIn('bpm', job.get('tags') or {})
+        self.assertTrue(any('Tempo/key analysis failed' in line for line in logs.output))
 
 
 class JsonFileTests(unittest.TestCase):
@@ -345,7 +512,8 @@ class StoreTests(Base):
                        title='old %d' % i, stage=state, percent=5, message='m')
             c.execute('INSERT INTO jobs VALUES (?,?,?,?,?,?)', (ident, job['video_id'], state, 100.0 + i,
                                                                 100.0 + i, json.dumps(job)))
-        c.commit(); c.close()
+        c.commit()
+        c.close()
         s = store_mod.Store(path)
         try:
             self.assertEqual(s.info()['schema'], 1)
@@ -778,7 +946,9 @@ class PipelineTests(Base):
         self.assertIsNotNone(proc.poll())
         self.assertEqual(self.store.get(ident)['state'], 'canceled')
         self.assertNotIn(ident, helper.ACTIVE)
-        self.assertFalse((self.cache / ident).exists())
+        # Phase 3: a canceled job keeps its cache so Retry resumes the download
+        # (the module contract); sweep_cache reaps it by age like error caches.
+        self.assertTrue((self.cache / ident).is_dir())
 
     def test_cancel_signal_short_circuits_the_hot_loop_check(self):
         # Stage 4: request_cancel sets the in-memory event process_job registered,
@@ -804,16 +974,16 @@ class PipelineTests(Base):
         # Regression: process_job used to overwrite CANCEL_EVENTS[ident] with a fresh unset event,
         # discarding a cancel that request_cancel had already created and set while the job was
         # queued; check_canceled_fast then consulted only the fresh event and never the DB.
+        # Phase 3: dispatch pairs STORE.cancel with request_cancel, so the DB state is the
+        # authority - a pre-registered cancel on a DB-canceled job ends it canceled without
+        # running, and the event is cleaned up (no stale signal survives into a retry).
         ident = self.enqueue()
+        self.store.cancel(ident)
         helper.request_cancel(ident)
-        seen = []
+        calls = []
 
         def run_download(job):
-            try:
-                helper.check_canceled_fast(ident)
-            except helper.Canceled:
-                seen.append(True)
-                raise
+            calls.append(job['id'])
 
         original = helper.run_download
         helper.run_download = run_download
@@ -821,7 +991,9 @@ class PipelineTests(Base):
             helper.process_job(ident)
         finally:
             helper.run_download = original
-        self.assertEqual(seen, [True], 'the pre-registration cancel survived process_job registering its event')
+        self.assertEqual(calls, [], 'a job canceled before registration must not run')
+        self.assertEqual(self.store.get(ident)['state'], 'canceled')
+        self.assertNotIn(ident, helper.CANCEL_EVENTS)
 
     def test_existing_destination_is_never_overwritten(self):
         ident = self.enqueue()
@@ -1115,7 +1287,8 @@ class UrlRedactionPersistenceTests(Base):
         (work / 'source.info.json').write_text(
             json.dumps({'id': VID, 'title': 'T', 'uploader': 'A', 'duration': 3}), encoding='utf-8')
         (work / 'download.json').write_text(
-            json.dumps({'source': 'source.m4a', 'size': 100, 'info': 'source.info.json'}), encoding='utf-8')
+            json.dumps({'source': 'source.m4a', 'size': 100, 'info': 'source.info.json',
+                        'sha256': helper.file_sha256(work / 'source.m4a')}), encoding='utf-8')
 
         def fake_command(job_id, args, timeout=900, binary=False):
             if any('sample_rate' in str(arg) for arg in args):
@@ -1367,7 +1540,7 @@ class StoreConcurrencyTests(Base):
         import random
         import store as store_mod
         store_mod.MAX_HISTORY = 10 ** 9
-        errors, stop = [], threading.Event()
+        errors = []
 
         def worker(seed):
             rng = random.Random(seed)
@@ -1547,14 +1720,17 @@ class MaintenanceTests(Base):
         wav = album / f'Song [{VID}].wav'
         wav.write_bytes(b'R' * 500)
         stale, fresh = album / '.processing-old.wav', album / '.processing-new.wav'
-        stale.write_bytes(b'x'); fresh.write_bytes(b'x')
+        stale.write_bytes(b'x')
+        fresh.write_bytes(b'x')
         os.utime(stale, (time.time() - 7200,) * 2)
         user_file = album / 'notes.txt'
         user_file.write_text('mine')
         summary = helper.reconcile_library()
         self.assertEqual(summary['indexed'], 1)
         self.assertEqual(summary['stale_temp_removed'], 1)
-        self.assertFalse(stale.exists()); self.assertTrue(fresh.exists()); self.assertTrue(user_file.exists())
+        self.assertFalse(stale.exists())
+        self.assertTrue(fresh.exists())
+        self.assertTrue(user_file.exists())
         self.assertEqual(helper.find_existing(VID), wav)
         wav.unlink()
         self.assertIsNone(helper.find_existing(VID))
@@ -1607,7 +1783,7 @@ class NativeHostTests(Base):
                                 'format': 'wav', 'metadata': True, 'normalize': False,
                                 'items': [{'id': 'v%010d' % i, 'title': 't'} for i in range(5)]}},
                             {'id': 3, 'method': 'jobs', 'params': {'limit': 2}})
-        self.assertEqual(replies[0]['data']['version'], '2.7.1')
+        self.assertEqual(replies[0]['data']['version'], '2.7.2')
         self.assertIn('pagination', replies[0]['data']['features'])
         self.assertEqual(len(replies[1]['data']['added']), 5)
         page = replies[2]['data']
@@ -1638,8 +1814,11 @@ class NativeHostTests(Base):
                             {'id': True, 'method': 'health'}, {'id': 6, 'method': 'cancel', 'params': {'id': '../x'}},
                             raw=junk + frame({'id': 7, 'method': 'health'}))
         self.assertTrue(replies[0]['ok'])
-        self.assertFalse(replies[1]['ok']); self.assertFalse(replies[2]['ok']); self.assertFalse(replies[3]['ok'])
-        self.assertFalse(replies[4]['ok']); self.assertFalse(replies[5]['ok'])
+        self.assertFalse(replies[1]['ok'])
+        self.assertFalse(replies[2]['ok'])
+        self.assertFalse(replies[3]['ok'])
+        self.assertFalse(replies[4]['ok'])
+        self.assertFalse(replies[5]['ok'])
         self.assertEqual(replies[6], {'id': None, 'ok': False, 'error': 'Malformed JSON'})
         self.assertEqual(replies[7]['id'], 7)
 
@@ -1737,11 +1916,11 @@ class DeepHashTests(Base):
         self.manifest()                                                   # no per-file hash recorded: unknown, not "mismatch"
         self.assertIsNone(helper.diagnostics(deep=True)['tools']['ffmpeg']['hash_matches_install'])
         self.assertNotIn('hash_matches_install', helper.diagnostics(deep=False)['tools']['ffmpeg'])
-        self.big.unlink()                                                 # falls back to a system ffmpeg: never hashed
+        self.big.unlink()                                                 # Phase 2: fail-closed, no PATH fallback
         report = helper.diagnostics(deep=True)
-        if shutil.which('ffmpeg'):
-            self.assertEqual(report['tools']['ffmpeg']['source'], 'system')
-            self.assertNotIn('hash_matches_install', report['tools']['ffmpeg'])
+        self.assertEqual(report['tools']['ffmpeg']['source'], 'missing',
+                         'a pinned tool missing from the app folder is missing, not silently taken from PATH')
+        self.assertNotIn('hash_matches_install', report['tools']['ffmpeg'])
 
 
 class DiagnosticsTests(Base):
@@ -1816,7 +1995,11 @@ class DiagnosticsTests(Base):
         report = helper.diagnostics()
         self.assertEqual(report['tools']['yt-dlp']['source'], 'app')
         self.assertTrue(report['tools']['yt-dlp']['owned'])
-        self.assertEqual(report['tools']['ffmpeg']['source'], 'system')
+        # Phase 2: make_tools links/copies the real ffmpeg into the app tools folder, so it
+        # reports as app-managed (owned stays False: the test manifest lists no ffmpeg entry).
+        # Without a local ffmpeg binary it reports missing — never 'system' via PATH.
+        ffmpeg_local = (self.tools / ('ffmpeg.exe' if os.name == 'nt' else 'ffmpeg')).is_file()
+        self.assertEqual(report['tools']['ffmpeg']['source'], 'app' if ffmpeg_local else 'missing')
         self.assertFalse(report['tools']['ffmpeg']['owned'])
         if not shutil.which('deno'):
             self.assertEqual(report['tools']['deno']['source'], 'missing')
@@ -1868,7 +2051,6 @@ class AuditRegressionTests(Base):
         # adding up to 1s latency per queued job despite WAKE.set().
         from unittest import mock
         done_at = []
-        orig_process = helper.process_job
 
         def quick_process(ident):
             done_at.append(time.monotonic())
@@ -2075,4 +2257,520 @@ class AuditRegressionTests(Base):
             [(0.0, window(90, True, 3.0)), (30.0, window(150, True, 3.0)),
              (60.0, window(190, True, 3.0)), (90.0, window(70, True, 3.0))])
         self.assertIsNone(scattered['bpm'], scattered)
+
+
+class ResilienceTests(Base):
+    """Phase 3 failure-injection: demonstrated defects get a failing-first test here."""
+
+    def test_cancel_while_queued_then_retry_completes_not_wedges(self):
+        # The dispatch sequence for cancel-while-queued: DB cancel + in-memory signal,
+        # job never runs. Retry must not inherit the stale signal (HIGH wedge).
+        ident = self.enqueue(vid='RS000000001')
+        self.store.cancel(ident)
+        helper.request_cancel(ident)
+        self.store.retry(ident, find_existing=helper.find_existing)
+        helper.process_job(ident)
+        job = self.store.get(ident)
+        self.assertEqual(job['state'], 'done', job['message'])
+
+    def test_canceled_job_keeps_its_cache_for_resume(self):
+        set_mode(self.state, 'sleep')
+        ident = self.enqueue(vid='RS000000002')
+        worker = threading.Thread(target=helper.process_job, args=(ident,))
+        worker.start()
+        deadline = time.time() + 10
+        while time.time() < deadline and ident not in helper.ACTIVE:
+            time.sleep(.05)
+        self.store.cancel(ident)
+        helper.request_cancel(ident)
+        helper.kill_process(helper.ACTIVE[ident])
+        worker.join(15)
+        self.assertFalse(worker.is_alive())
+        self.assertTrue((self.cache / ident).is_dir(), 'canceled jobs keep their cache so Retry resumes (module contract)')
+
+    def test_corrupt_main_database_is_quarantined_and_rebuilt(self):
+        path = self.tmp / 'corrupt' / 'queue.sqlite3'
+        path.parent.mkdir(parents=True)
+        garbage = b'this is not a sqlite database at all' * 64
+        path.write_bytes(garbage)
+        (path.parent / 'queue.sqlite3-wal').write_bytes(b'wal-garbage')
+        reopened = store_mod.Store(path)
+        try:
+            self.assertEqual(reopened.page(limit=5), ([], None))
+            quarantined = list(path.parent.glob('queue.sqlite3.corrupt-*'))
+            self.assertEqual(len(quarantined), 1, list(path.parent.iterdir()))
+            self.assertEqual(quarantined[0].read_bytes(), garbage, 'the corrupt bytes are preserved, never deleted')
+        finally:
+            reopened.conn.close()
+
+    def test_migration_refuses_without_a_verified_backup(self):
+        path = self.tmp / 'v0' / 'queue.sqlite3'
+        path.parent.mkdir(parents=True)
+        conn = sqlite3.connect(str(path))
+        conn.execute('CREATE TABLE jobs (id TEXT PRIMARY KEY, video_id TEXT, state TEXT, created REAL, updated REAL, payload TEXT)')
+        conn.commit()
+        conn.close()
+        (path.parent / 'queue.sqlite3.pre-2.3.bak').mkdir()   # backup target unusable
+        with self.assertRaises(RuntimeError) as caught:
+            store_mod.Store(path)
+        self.assertIn('backup', str(caught.exception).lower())
+        probe = sqlite3.connect(str(path))
+        try:
+            self.assertEqual(probe.execute('PRAGMA user_version').fetchone()[0], 0,
+                             'the un-backuped database must be untouched')
+        finally:
+            probe.close()
+
+    def test_cached_download_rejects_same_size_corruption(self):
+        work = self.tmp / 'work'
+        work.mkdir()
+        (work / 'source.m4a').write_bytes(b'A' * 1000)
+        (work / 'source.info.json').write_text('{}')
+        bmdfs.write_json_atomic(work / 'download.json',
+                                {'source': 'source.m4a', 'size': 1000, 'info': 'source.info.json',
+                                 'sha256': helper.file_sha256(work / 'source.m4a')})
+        (work / 'source.m4a').write_bytes(b'B' * 1000)   # same size, different bytes
+        self.assertEqual(helper.cached_download(work), (None, None))
+
+    def test_two_sources_without_a_marker_are_cleared_for_redownload(self):
+        work = self.tmp / 'work'
+        work.mkdir()
+        (work / 'source.m4a').write_bytes(b'a' * 100)
+        (work / 'source.webm').write_bytes(b'b' * 100)
+        (work / 'source.info.json').write_text('{"id": "x"}')
+        with self.assertRaises(RuntimeError) as caught:
+            helper.finalize_download(work)
+        self.assertIn('cleared', str(caught.exception))
+        self.assertFalse((work / 'source.m4a').exists())
+        self.assertFalse((work / 'source.webm').exists())
+
+    def test_nested_json_frame_is_a_bad_message_not_a_crash(self):
+        hostile = b'[' * 100_000 + b']' * 100_000
+        data = struct.pack('<I', len(hostile)) + hostile + frame({'id': 7, 'method': 'health'})
+        out = io.BytesIO()
+        native_host.run(io.BytesIO(data), out)   # must not raise
+        replies = read_frames(out.getvalue())
+        self.assertEqual(replies[0]['error'], 'Malformed JSON')
+        self.assertEqual(replies[1]['id'], 7)
+        self.assertTrue(replies[1]['ok'])
+
+    def test_broken_pipe_on_reply_ends_the_host_cleanly(self):
+        class BrokenPipe(io.BytesIO):
+            def write(self, data):
+                raise BrokenPipeError('pipe gone')
+        native_host.run(io.BytesIO(frame({'id': 1, 'method': 'health'})), BrokenPipe())   # must not raise
+
+    def test_partial_frame_then_eof_ends_cleanly_with_no_reply(self):
+        out = io.BytesIO()
+        native_host.run(io.BytesIO(b'\x05\x00'), out)
+        self.assertEqual(out.getvalue(), b'')
+
+    def test_update_check_failure_log_omits_exception_text(self):
+        helper._UPDATE_CACHE.update(at=0.0, value=None)
+        def boom():
+            raise RuntimeError('SENTINEL-SECRET-XYZ')
+        with self.assertLogs('bmd', 'WARNING') as logs:
+            result = helper.check_for_update(True, fetch=boom)
+        self.assertEqual(result['state'], 'error')
+        self.assertNotIn('SENTINEL-SECRET-XYZ', '\n'.join(logs.output))
+
+    def test_mark_done_existing_rejects_a_truncated_non_audio_file(self):
+        # find_existing stays a cheap index lookup (library scans rely on it for
+        # placeholder-indexed files); the done-from-existing path validates instead.
+        folder = self.out / 'Artist' / 'Album'
+        folder.mkdir(parents=True)
+        fake = folder / 'Song.wav'
+        fake.write_bytes(b'X' * 200)
+        ident = self.enqueue(vid='RS000000007')
+        self.store.library_put('RS000000007', fake, 200)
+        self.assertFalse(helper._mark_done_existing(ident, fake))
+        self.assertIsNone(self.store.library_get('RS000000007'), 'the bogus index entry is forgotten')
+        self.assertEqual(self.store.get(ident)['state'], 'queued', 'the job was not declared done')
+
+    @unittest.skipUnless(HAS_FFMPEG, 'ffmpeg/ffprobe not available')
+    def test_mark_done_existing_accepts_a_real_audio_file(self):
+        folder = self.out / 'Artist' / 'Album'
+        folder.mkdir(parents=True)
+        real, _payload = make_wav(folder / 'Real.wav')
+        ident = self.enqueue(vid='RS000000008')
+        self.store.library_put('RS000000008', real, real.stat().st_size)
+        self.assertTrue(helper._mark_done_existing(ident, real))
+        self.assertEqual(self.store.get(ident)['state'], 'done')
+
+    def test_watchdog_logs_a_stuck_worker_with_no_live_process(self):
+        ident = 's' * 32
+        saved = (helper.WORKER_STATE.get('current'), dict(helper.HEARTBEATS))
+        helper.WORKER_STATE['current'] = ident
+        helper.HEARTBEATS[ident] = time.monotonic() - 2000
+        try:
+            with self.assertLogs('bmd', 'ERROR') as logs:
+                self.assertFalse(helper.watchdog_tick())
+            self.assertTrue(any('stuck' in line.lower() for line in logs.output), logs.output)
+        finally:
+            helper.WORKER_STATE['current'] = saved[0]
+            helper.HEARTBEATS.clear()
+            helper.HEARTBEATS.update(saved[1])
+
+    def test_tool_env_scrubs_python_path_injection_vars(self):
+        with mock.patch.dict(os.environ, {'PYTHONPATH': r'C:\evil', 'PYTHONHOME': r'C:\evil',
+                                          'PYTHONUSERBASE': r'C:\evil', 'PYTHONSTARTUP': r'C:\evil\x.py'}):
+            env = helper.tool_env()
+        for name in ('PYTHONPATH', 'PYTHONHOME', 'PYTHONUSERBASE', 'PYTHONSTARTUP'):
+            self.assertNotIn(name, env)
+        self.assertEqual(env['PYTHONUTF8'], '1')
+
+    @unittest.skipUnless(os.name == 'nt', 'Windows system directory')
+    def test_taskkill_prefers_the_real_windows_dir_over_env_root(self):
+        fake_root = self.tmp / 'fake-windows'
+        (fake_root / 'System32').mkdir(parents=True)
+        (fake_root / 'System32' / 'taskkill.exe').write_bytes(b'fake')
+        with mock.patch.dict(os.environ, {'SystemRoot': str(fake_root), 'WINDIR': ''}):
+            self.assertEqual(Path(helper._taskkill_path()), Path(r'C:\Windows\System32\taskkill.exe'))
+
+    def _manifest_with_wrong_ffmpeg_hash(self):
+        bmdfs.write_json_atomic(self.tmp / 'install-manifest.json', {
+            'version': helper.VERSION, 'components': [
+                {'name': 'ffmpeg', 'owned': True, 'file_sha256': {'tools/ffmpeg.exe': '0' * 64}}]})
+
+    def test_tool_hash_mismatch_fails_closed(self):
+        self._manifest_with_wrong_ffmpeg_hash()
+        with self.assertRaises(helper.MissingTool):
+            helper.tool('ffmpeg')
+
+    def test_diagnostics_requirements_ok_false_on_hash_mismatch(self):
+        self._manifest_with_wrong_ffmpeg_hash()
+        report = helper.diagnostics(deep=True)
+        self.assertIs(report['tools']['ffmpeg']['hash_matches_install'], False)
+        self.assertFalse(report['requirements_ok'])
+        self.assertTrue(any('integrity' in issue.lower() for issue in report['issues']), report['issues'])
+
+    @unittest.skipUnless(HAS_FFMPEG, 'ffmpeg/ffprobe not available')
+    def test_commit_done_failure_recovers_without_a_duplicate_file(self):
+        real_commit = self.store.commit_done
+        calls = []
+        def flaky(*args, **kwargs):
+            calls.append(1)
+            if len(calls) == 1:
+                raise sqlite3.OperationalError('database or disk is full')
+            return real_commit(*args, **kwargs)
+        with mock.patch.object(self.store, 'commit_done', flaky):
+            ident = self.enqueue(vid='RS000000003')
+            helper.process_job(ident)
+        job = self.store.get(ident)
+        self.assertEqual(job['state'], 'done', job['message'])
+        wavs = list(self.out.rglob('*.wav'))
+        self.assertEqual(len(wavs), 1, wavs)
+
+    def test_safe_part_reserved_name_with_space_and_utf16_budget(self):
+        self.assertTrue(helper.safe_part('CON .txt').startswith('_'))
+        self.assertTrue(helper.safe_part('aux .flac').startswith('_'))
+        bounded = helper.safe_part('🎵' * 90, 90)
+        self.assertLessEqual(len(bounded.encode('utf-16-le')) // 2, 90)
+        self.assertTrue(bounded)
+
+    def test_https_only_redirect_handler_port_matrix(self):
+        import urllib.request
+        import music_metadata
+        handler = music_metadata._HttpsOnly()
+        req = urllib.request.Request('https://coverartarchive.org/')
+        for bad in ('https://musicbrainz.org:80/x', 'http://musicbrainz.org/x',
+                    'https://evil.example/x', 'https://archive.org:80/x',
+                    'https://user:pw@musicbrainz.org/x'):
+            with self.assertRaises(ValueError, msg=bad):
+                handler.redirect_request(req, None, 302, {}, {}, bad)
+        upgraded = handler.redirect_request(req, None, 302, {}, {}, 'http://ia801409.archive.org/x/y.jpg')
+        self.assertTrue(upgraded.full_url.startswith('https://ia801409.archive.org/'), upgraded.full_url)
+
+    @unittest.skipUnless(HAS_FFMPEG, 'ffmpeg/ffprobe not available')
+    def test_planted_link_at_the_temp_output_path_fails_closed(self):
+        ident = self.enqueue(vid='RS000000009')
+        outdir = self.out / 'Test Artist' / 'Singles'
+        outdir.mkdir(parents=True)
+        victim_dir = self.tmp / 'victim'
+        victim_dir.mkdir()
+        victim = victim_dir / 'precious.txt'
+        victim.write_bytes(b'keep me')
+        make_link(victim_dir, outdir / ('.processing-' + ident + '.wav'))
+        helper.process_job(ident)
+        job = self.store.get(ident)
+        self.assertEqual(job['state'], 'error', job['message'])
+        self.assertEqual(victim.read_bytes(), b'keep me')
+
+    @unittest.skipUnless(HAS_FFMPEG, 'ffmpeg/ffprobe not available')
+    def test_http_error_modes_classify_and_leave_no_output(self):
+        # Phase 3 failure injection: 403/429 are transient (bounded retries, then a
+        # clear error, no completed file); 404 is permanent (one attempt).
+        for mode, attempts in (('http_403', 3), ('http_429', 3), ('http_500', 3), ('http_404', 1)):
+            with self.subTest(mode=mode):
+                set_mode(self.state, mode)
+                ident = self.enqueue(vid='RS0000000' + mode[5:])
+                helper.process_job(ident)
+                job = self.store.get(ident)
+                self.assertEqual(job['state'], 'error', (mode, job['message']))
+                self.assertEqual(job['attempts'], attempts, (mode, job['message']))
+                self.assertEqual(list(self.out.rglob('*.wav')), [], mode)
+
+    @unittest.skipUnless(HAS_FFMPEG, 'ffmpeg/ffprobe not available')
+    def test_disconnect_leaves_only_a_partial_cache(self):
+        set_mode(self.state, 'disconnect')
+        ident = self.enqueue(vid='RS000000020')
+        helper.process_job(ident)
+        self.assertEqual(self.store.get(ident)['state'], 'error')
+        self.assertEqual(list(self.out.rglob('*.wav')), [], 'a partial download is never a completed file')
+        self.assertTrue((self.cache / ident / 'source.m4a.part').exists(), 'the partial stays resumable in cache')
+
+    def test_v0_migration_crash_rolls_back_and_next_open_migrates(self):
+        path = self.tmp / 'v0kill' / 'queue.sqlite3'
+        path.parent.mkdir(parents=True)
+        conn = sqlite3.connect(str(path))
+        conn.execute('CREATE TABLE jobs (id TEXT PRIMARY KEY, video_id TEXT, state TEXT, created REAL, updated REAL, payload TEXT)')
+        for i in (1, 2):
+            ident = '%032x' % i
+            conn.execute('INSERT INTO jobs VALUES (?,?,?,?,?,?)',
+                         (ident, 'RS00000003%d' % i, 'done', 100.0 + i, 100.0 + i,
+                          json.dumps({'id': ident, 'video_id': 'RS00000003%d' % i, 'state': 'done'})))
+        conn.commit()
+        conn.close()
+        with mock.patch.object(store_mod.Store, '_ensure_library_schema',
+                               side_effect=RuntimeError('power loss mid-migration')):
+            with self.assertRaises(RuntimeError):
+                store_mod.Store(path)
+        probe = sqlite3.connect(str(path))
+        try:
+            self.assertEqual(probe.execute('PRAGMA user_version').fetchone()[0], 0,
+                             'a killed migration leaves the v0 database untouched')
+            self.assertEqual(probe.execute('SELECT COUNT(*) FROM jobs').fetchone()[0], 2)
+        finally:
+            probe.close()
+        reopened = store_mod.Store(path)
+        try:
+            self.assertEqual(reopened.conn.execute('PRAGMA user_version').fetchone()[0], store_mod.SCHEMA_VERSION)
+            self.assertEqual(len(reopened.page(limit=10)[0]), 2, 'history survived the interrupted migration')
+        finally:
+            reopened.conn.close()
+
+    @unittest.skipUnless(HAS_FFMPEG, 'ffmpeg/ffprobe not available')
+    def test_cancel_during_finalize_recovers_without_a_duplicate(self):
+        real_commit = self.store.commit_done
+        state = {'cancelled': False}
+        def cancelling_commit(ident, values, library=None):
+            if not state['cancelled']:
+                state['cancelled'] = True
+                self.store.cancel(ident)          # user cancels at the last instant
+                helper.request_cancel(ident)
+            return real_commit(ident, values, library)
+        with mock.patch.object(self.store, 'commit_done', cancelling_commit):
+            ident = self.enqueue(vid='RS000000021')
+            helper.process_job(ident)
+        job = self.store.get(ident)
+        self.assertEqual(job['state'], 'canceled')
+        self.assertEqual(len(list(self.out.rglob('*.wav'))), 1, 'the committed file is intact')
+        self.store.retry(ident, find_existing=helper.find_existing)
+        helper.clear_cancel(ident)
+        helper.process_job(ident)
+        job = self.store.get(ident)
+        self.assertEqual(job['state'], 'done', job['message'])
+        self.assertEqual(len(list(self.out.rglob('*.wav'))), 1, 'recovery finished the same file, no duplicate')
+
+    @unittest.skipUnless(HAS_FFMPEG, 'ffmpeg/ffprobe not available')
+    def test_two_videos_with_the_same_title_keep_both_files(self):
+        for vid in ('RS000000022', 'RS000000023'):
+            ident = self.enqueue(vid=vid)
+            helper.process_job(ident)
+            self.assertEqual(self.store.get(ident)['state'], 'done')
+        wavs = sorted(self.out.rglob('*.wav'))
+        self.assertEqual(len(wavs), 2, wavs)
+        paths = {helper.find_existing(v).name for v in ('RS000000022', 'RS000000023')}
+        self.assertEqual(len(paths), 2, paths)
+
+    def test_musicbrainz_dns_failure_degrades_to_unavailable(self):
+        import socket
+        import music_metadata
+        with mock.patch.object(music_metadata, '_musicbrainz_request',
+                               side_effect=socket.gaierror('name resolution failed')):
+            _updated, info = music_metadata.match_track({'title': 'Blue in Green', 'artist': 'Miles Davis'},
+                                                        self.tmp / 'mbcache')
+        self.assertEqual(info['status'], 'unavailable')
+
+    @unittest.skipUnless(HAS_FFMPEG, 'ffmpeg/ffprobe not available')
+    def test_host_killed_mid_download_recovers_on_restart(self):
+        # Real subprocess: enqueue under the sleeping fake, hard-kill the host process
+        # tree, restart it, and require the job to finish exactly once (Phase 3 §5/§15).
+        app_tools = self.tmp / 'hostapp' / 'tools'
+        (self.tmp / 'hostapp').mkdir(parents=True)
+        state = make_tools(app_tools, mode='sleep')
+        env = dict(os.environ)
+        env.update({'BMD_APP_ROOT': str(self.tmp / 'hostapp'), 'BMD_DATA_DIR': str(self.tmp / 'hostdata'),
+                    'BMD_OUTPUT': str(self.tmp / 'hostmusic'), 'BMD_INSTALL_ROOT': str(self.tmp / 'hostinstall'),
+                    'PYTHONUTF8': '1', 'PYTHONDONTWRITEBYTECODE': '1', 'FAKE_STATE': str(state)})
+        # The subprocess runs production defaults (batch shims gated off); the test-only
+        # shim flag is injected into this throwaway interpreter via sitecustomize.
+        shim_dir = self.tmp / 'shimdir'
+        shim_dir.mkdir()
+        helper_dir = Path(__file__).resolve().parent.parent / 'app' / 'helper'
+        (shim_dir / 'sitecustomize.py').write_text(
+            f'import sys; sys.path.insert(0, {str(helper_dir)!r})\n'
+            'import helper as _h; _h.ALLOW_TOOL_SHIMS = True\n', encoding='utf-8')
+        env['PYTHONPATH'] = str(shim_dir)
+        host_script = Path(__file__).resolve().parent.parent / 'app' / 'helper' / 'native_host.py'
+
+        def spawn():
+            return subprocess.Popen([sys.executable, str(host_script)], stdin=subprocess.PIPE,
+                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, cwd=str(self.tmp))
+
+        def rpc(proc, mid, method, params):
+            payload = json.dumps({'id': mid, 'method': method, 'params': params}).encode()
+            proc.stdin.write(struct.pack('<I', len(payload)) + payload)
+            proc.stdin.flush()
+            header = proc.stdout.read(4)
+            (size,) = struct.unpack('<I', header)
+            return json.loads(proc.stdout.read(size))
+
+        def job_of(proc, mid):
+            jobs = rpc(proc, mid, 'jobs', {})['data']['jobs']
+            return jobs[0] if jobs else None
+
+        proc = spawn()
+        try:
+            reply = rpc(proc, 1, 'enqueue', {'items': [{'id': 'RS000000024', 'title': 'T'}],
+                                             'metadata': True, 'normalize': False, 'format': 'wav'})
+            self.assertTrue(reply['ok'], reply)
+            deadline = time.time() + 20
+            while time.time() < deadline:
+                job = job_of(proc, 2)
+                if job and job['state'] == 'running':
+                    break
+                time.sleep(.2)
+            else:
+                self.fail('job never reached running in the spawned host')
+            helper.kill_process(proc)   # hard kill of the whole tree, mid-download
+            proc.wait(timeout=10)
+            set_mode(state, 'ok')
+            proc = spawn()
+            deadline = time.time() + 60
+            final = None
+            while time.time() < deadline:
+                final = job_of(proc, 3)
+                if final and final['state'] in ('done', 'error', 'canceled'):
+                    break
+                time.sleep(.3)
+            self.assertIsNotNone(final)
+            self.assertEqual(final['state'], 'done', final['message'])
+        finally:
+            if proc.poll() is None:
+                helper.kill_process(proc)
+                proc.wait(timeout=10)
+        wavs = list((self.tmp / 'hostmusic').rglob('*.wav'))
+        self.assertEqual(len(wavs), 1, wavs)
+
+    def test_page_level_corruption_is_quarantined_and_rebuilt(self):
+        # Review M1: a valid-header DB with corrupt interior pages must quarantine too,
+        # not just garbage files (quick_check reports many rows; check them all).
+        path = self.tmp / 'bitrot' / 'queue.sqlite3'
+        path.parent.mkdir(parents=True)
+        store = store_mod.Store(path)
+        try:
+            for i in range(30):
+                ident = '%032x' % (i + 1)
+                store.conn.execute(
+                    'INSERT INTO jobs VALUES (?,?,?,?,?,?,?,?)',
+                    (ident, 'RS00000003%d' % i, 'done', 100.0 + i, 100.0 + i,
+                     json.dumps({'id': ident, 'video_id': 'RS00000003%d' % i, 'state': 'done',
+                                 'blob': 'x' * 400}), 2, -100.0 - i))
+            store.conn.commit()
+        finally:
+            store.conn.close()
+        raw = bytearray(path.read_bytes())
+        self.assertGreater(len(raw), 16384)
+        for offset in range(len(raw) // 3, 2 * len(raw) // 3, 251):
+            raw[offset] ^= 0xFF
+        path.write_bytes(bytes(raw))
+        reopened = store_mod.Store(path)
+        try:
+            self.assertIsNotNone(reopened.quarantined_path, 'page corruption must quarantine, not brick the host')
+            self.assertTrue(reopened.quarantined_path.exists())
+            self.assertEqual(reopened.page(limit=5), ([], None))
+        finally:
+            reopened.conn.close()
+
+    def test_corrupt_payload_rows_become_placeholders_not_crashes(self):
+        # Review L6: deeply nested / malformed payload JSON must not crash page/get/next_queued.
+        path = self.tmp / 'rows' / 'queue.sqlite3'
+        store = store_mod.Store(path)
+        try:
+            bad_id = 'b' * 32
+            store.conn.execute('INSERT INTO jobs VALUES (?,?,?,?,?,?,?,?)',
+                               (bad_id, 'RS00000004%d' % 1, 'queued', 100.0, 100.0,
+                                '[' * 100_000, 1, 100.0))
+            store.conn.commit()
+            page_jobs, _cursor = store.page(limit=10)
+            self.assertEqual(page_jobs[0]['state'], 'error')
+            self.assertEqual(store.get(bad_id)['state'], 'error')
+            _added = store.enqueue([{'id': 'RS000000042', 'title': 'T'}], True, False)
+            good = _added['added'][0]
+            claimed = store.next_queued()
+            self.assertEqual(claimed['id'], good, 'the corrupt row must not block the queue')
+            self.assertEqual(store.get(bad_id)['state'], 'error', 'placeholder persisted as a terminal error')
+        finally:
+            store.conn.close()
+
+    def test_tool_hash_cache_reverifies_after_ttl_despite_mtime_restore(self):
+        # Review L1: same-size patch + restored mtime must be caught once the cache entry ages.
+        ffmpeg = self.tools / ('ffmpeg.exe' if os.name == 'nt' else 'ffmpeg')
+        digest = helper.file_sha256(ffmpeg)
+        bmdfs.write_json_atomic(self.tmp / 'install-manifest.json', {
+            'version': helper.VERSION, 'components': [
+                {'name': 'ffmpeg', 'owned': True, 'file_sha256': {'tools/ffmpeg.exe': digest}}]})
+        helper._TOOL_HASH_CACHE.clear()
+        self.assertEqual(Path(helper.tool('ffmpeg')), ffmpeg)
+        stat = ffmpeg.stat()
+        data = bytearray(ffmpeg.read_bytes())
+        data[1000] ^= 0xFF
+        ffmpeg.write_bytes(bytes(data))
+        os.utime(ffmpeg, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+        for key in list(helper._TOOL_HASH_CACHE):
+            helper._TOOL_HASH_CACHE[key] = time.monotonic() - 3600   # age the entry past the TTL
+        with self.assertRaises(helper.MissingTool):
+            helper.tool('ffmpeg')
+
+    def test_id3tmp_planted_link_is_not_followed(self):
+        wav, _payload = make_wav(self.tmp / 'song.wav')
+        before = wav.read_bytes()
+        victim_dir = self.tmp / 'victim'
+        victim_dir.mkdir()
+        victim = victim_dir / 'precious.txt'
+        victim.write_bytes(b'keep me')
+        make_link(victim_dir, self.tmp / 'song.wav.id3tmp')
+        self.assertFalse(audio_core.embed_wav_metadata(wav, {'title': 'T'}))
+        self.assertEqual(victim.read_bytes(), b'keep me')
+        self.assertEqual(wav.read_bytes(), before, 'the original file is untouched when the temp cannot be claimed')
+
+    @unittest.skipUnless(HAS_FFMPEG, 'ffmpeg/ffprobe not available')
+    def test_recovered_commit_rejects_a_garbage_riff_file(self):
+        fake = self.out / 'Garbage.wav'
+        self.out.mkdir(parents=True, exist_ok=True)
+        fake.write_bytes(b'RIFF' + b'\x24\x08\x00\x00WAVE' + b'X' * 500)
+        ident = self.enqueue(vid='RS000000043')
+        self.store.update(ident, committed_path=str(fake), committed_size=fake.stat().st_size)
+        job = self.store.get(ident)
+        self.assertFalse(helper._finish_recovered_commit(ident, job, 'RS000000043'))
+
+    def test_bad_message_broken_pipe_ends_cleanly(self):
+        class BrokenPipe(io.BytesIO):
+            def write(self, data):
+                raise BrokenPipeError('pipe gone')
+        raw = b'{broken'
+        native_host.run(io.BytesIO(struct.pack('<I', len(raw)) + raw), BrokenPipe())   # must not raise
+
+    @unittest.skipUnless(HAS_FFMPEG, 'ffmpeg/ffprobe not available')
+    def test_analysis_error_is_recorded_on_the_job(self):
+        def boom(*args, **kw):
+            raise RuntimeError('decode exploded (test stub)')
+        with mock.patch.object(helper, 'decode_segments', boom):
+            ident = self.enqueue(vid='RS000000004', metadata=True)
+            helper.process_job(ident)
+        job = self.store.get(ident)
+        self.assertEqual(job['state'], 'done', job['message'])
+        self.assertIn('analysis', str(job.get('analysis_error') or '').lower())
+
 

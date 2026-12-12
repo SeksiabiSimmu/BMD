@@ -599,7 +599,7 @@ test('watchJobs skips redundant storage writes and badge updates when state is u
     behave: (port, m) => {
       const data = m.method === 'jobs'
         ? { jobs: [{ id: 'a'.repeat(32), state: 'running', title: 'Track' }], counts: { running: 1 }, next_cursor: null }
-        : { ok: true, version: '2.7.1' };
+        : { ok: true, version: '2.7.2' };
       queueMicrotask(() => port.deliver({ id: m.id, ok: true, data }));
     } });
   h.chrome.storage.local.set = async () => { setCalls += 1; };
@@ -651,7 +651,7 @@ test('a hung port is dropped on timeout and the next request redials (Stage D)',
   let h;
   h = harness({ behave: (port, m) => {
     // The first port never answers (hung helper); any later port answers normally.
-    if (h.ports.indexOf(port) > 0) queueMicrotask(() => port.deliver({ id: m.id, ok: true, data: { ok: true, version: '2.7.1' } }));
+    if (h.ports.indexOf(port) > 0) queueMicrotask(() => port.deliver({ id: m.id, ok: true, data: { ok: true, version: '2.7.2' } }));
   } });
   await sleep(30);   // let the warm health dial post to port #1 and arm its timer
   const hung = h.timers.find((t) => t.ms === 20000);

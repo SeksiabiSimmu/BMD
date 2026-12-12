@@ -5,7 +5,6 @@ These tests pin the tracker's measured synthetic behaviour, including its known
 limitations (the ambiguous half-time pattern must at least *report* the rival tempo).
 The production detector (audio_core) is unaffected by this module.
 """
-import math
 import random
 import sys
 import unittest

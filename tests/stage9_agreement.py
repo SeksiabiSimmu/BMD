@@ -10,7 +10,7 @@ import json
 import pathlib
 import random
 import sys
-from collections import Counter, defaultdict
+from collections import Counter
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import stage8_annotation_quality as q  # noqa: E402

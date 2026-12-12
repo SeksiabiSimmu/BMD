@@ -89,7 +89,9 @@ def build(zig, output, work=None, folder=None):
         env = dict(os.environ)
         # Reproducibility (Phase 7): pin any timestamp the toolchain embeds to the same
         # fixed instant the payload zips already use (2020-01-01), when it honours it.
-        env.setdefault('SOURCE_DATE_EPOCH', '1577836800')
+        # Phase 2: pinned unconditionally - an ambient SOURCE_DATE_EPOCH in the caller's
+        # environment must not change the bytes a given source tree produces.
+        env['SOURCE_DATE_EPOCH'] = '1577836800'
         env.setdefault('ZIG_LOCAL_CACHE_DIR', str(ROOT / '.zig-cache'))      # keep the build files inside the project
         env.setdefault('ZIG_GLOBAL_CACHE_DIR', str(ROOT / '.zig-cache' / 'global'))
         resource = work / 'setup.res'

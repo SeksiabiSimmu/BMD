@@ -1,0 +1,32 @@
+FFmpeg corresponding source - distribution information
+=======================================================
+
+Component: ffmpeg.exe / ffprobe.exe, FFmpeg 9.1 essentials build
+(www.gyan.dev), GNU General Public License version 3.
+
+How this copy was obtained: the Brave Music Downloader setup downloaded the
+build verbatim from the publisher's release archive (URL and SHA-256 pin in
+tools.lock.json, installed next to this file) and verified its hash before
+use. Brave Music Downloader does not author or modify FFmpeg; it runs the
+binaries as separate subprocesses.
+
+License text: tools/licenses/FFmpeg-LICENSE.txt (installed alongside the
+binaries). Build identification and configuration: tools/licenses/
+FFmpeg-README.txt.
+
+Corresponding source: the FFmpeg source code for this build is the upstream
+commit named by the builder in FFmpeg-README.txt:
+
+    https://github.com/FFmpeg/FFmpeg/commit/74e4393595
+
+FFmpeg source releases are also available at no charge from:
+
+    https://ffmpeg.org/download.html
+
+The builder's release page, including the published build configuration and
+bundled library versions for this exact build, is:
+
+    https://github.com/GyanD/codexffmpeg/releases/tag/9.1
+
+These directions are provided next to the binaries under GPLv3 section 6.
+Project repository: https://github.com/SeksiabiSimmu/BMD

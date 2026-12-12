@@ -19,8 +19,9 @@ acknowledge and coordinate a fix and disclosure timeline with you.
   `%LOCALAPPDATA%\BraveMusicDownloader\Install.log`. Music goes to
   `Music\Brave Music Downloader`.
 - The only network destinations are the pinned tool downloads during setup
-  (Python, yt-dlp, Deno, FFmpeg), YouTube (via yt-dlp), and — only if you enable
-  MusicBrainz matching/artwork — MusicBrainz/CAA over HTTPS.
+  (Python, yt-dlp, Deno, FFmpeg), YouTube (via yt-dlp), and — only if you
+  explicitly enable MusicBrainz matching (off by default since 2.7.2) —
+  MusicBrainz/CAA over HTTPS, which then receives the track title and artist.
 
 ## Security model
 
@@ -29,9 +30,11 @@ acknowledge and coordinate a fix and disclosure timeline with you.
   only via `scripts/refresh_tool_lock.py`, which re-verifies each hash against the
   publisher’s own checksum/signature evidence. A pin protects against corruption
   and a manipulated download, not against a compromised publisher. The only
-  exceptions are explicit opt-ins: `--allow-unverified` (never the default),
-  CLI-only `--reuse-system` PATH tools, and the helper’s PATH fallback when a
-  locally installed tool is missing.
+  exceptions are explicit opt-ins: `--allow-unverified` (never the default) and
+  CLI-only `--reuse-system`, which records the exact system binary path in the
+  install manifest for the helper to use (surfaced in diagnostics as not
+  app-managed). The helper otherwise fails closed: a missing pinned tool is an
+  error to repair, never a silent PATH fallback (since 2.7.2).
 - **Least privilege.** Per-user install only (`%LOCALAPPDATA%`): no administrator
   rights, no PATH edits, no browser policies, nothing that disables security
   software.
@@ -71,9 +74,11 @@ archive handling (`app/installer/`, `Setup.ps1`), the deletion boundaries in
 
 ## License
 
-Brave Music Downloader is released under the MIT License (see `LICENSE`).
-Bundled third-party tools (Python, NumPy, yt-dlp, Deno, FFmpeg) keep their own
-licenses. FFmpeg’s GPL license and README are installed with the tools
-(`tools/licenses/`). Python’s and NumPy’s license texts survive inside their
-downloaded archives; yt-dlp and Deno are installed as bare executables
-without separate license files.
+Brave Music Downloader is released under the MIT License (see `LICENSE`, also
+inside the standalone extension archive). Bundled third-party tools (Python,
+NumPy, yt-dlp, Deno, FFmpeg) keep their own licenses. Setup installs a
+consolidated `tools/licenses/THIRD-PARTY-NOTICES.txt` (including Deno’s MIT
+text and yt-dlp’s Unlicense text) and `tools/licenses/FFmpeg-SOURCE-OFFER.txt`
+with GPLv3 corresponding-source directions for the exact FFmpeg build, next to
+FFmpeg’s GPL license and README under `tools/licenses/`. Python’s and NumPy’s
+license texts additionally survive inside their downloaded archives.

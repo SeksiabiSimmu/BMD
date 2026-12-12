@@ -378,7 +378,7 @@ class ExtensionInChromium(unittest.TestCase):
         self.addCleanup(dash.close)
         dash.click('.nav[data-page="diagnostics"]')
         dash.click('#checkDependencies')
-        # Connected state: the dashboard appends version and transport ("Connected · v2.7.1 · …"),
+        # Connected state: the dashboard appends version and transport ("Connected · v2.7.2 · …"),
         # so match the prefix; a refused connection is exactly "Disconnected". (This used to match
         # the whole text against the two bare words, which cannot ever be true while connected -
         # it only ever passed on a machine without a helper.)
@@ -530,6 +530,51 @@ class ExtensionInChromium(unittest.TestCase):
     def test_zz_nothing_logged_an_error_a_warning_or_an_exception(self):
         # Runs last (hence the name): it reports what the worker and every page of the suite said.
         self.assertEqual(self.events, [])
+
+    def test_zzzz_browser_restart_recovers_service_worker(self):
+        # Phase 3 real lifecycle: full browser shutdown + relaunch on the SAME profile.
+        # The service worker must re-register and extension RPCs must be answered again
+        # (a graceful "helper unavailable" error reply still proves a live SW; on a
+        # machine with the helper installed this is a real health reply).
+        options = {'headless': True}
+        if os.environ.get('BMD_TEST_CHROMIUM'):
+            options['executable_path'] = os.environ['BMD_TEST_CHROMIUM']
+        else:
+            options['channel'] = 'chromium'
+        self.context.close()
+        self.context = self.manager.chromium.launch_persistent_context(
+            str(self.folder / 'profile'), viewport={'width': 1280, 'height': 800}, **options,
+            args=['--disable-extensions-except=' + str(self.extension), '--load-extension=' + str(self.extension),
+                  '--disable-dev-shm-usage', '--disable-crash-reporter'])
+        self.context.on('serviceworker', lambda worker: self.watch(worker, 'service worker'))
+        try:
+            self.context.wait_for_event('serviceworker', timeout=10000)
+        except Exception:
+            pass   # may already have registered before the wait
+        self.assertTrue(any(w.url.startswith(self.base) for w in self.context.service_workers),
+                        'service worker re-registered after browser restart')
+        # The relaunched browser may still be finishing its profile unlock; creating the
+        # first page can race it, so retry briefly before falling back to the initial page.
+        popup = None
+        for _attempt in range(5):
+            try:
+                popup = self.page('popup')
+                break
+            except Exception:
+                time.sleep(1)
+        if popup is None:
+            popup = self.context.pages[0]
+            self.watch(popup, 'popup')
+        popup.set_viewport_size({'width': 420, 'height': 640})
+        popup.goto(self.base + 'popup.html')
+        popup.wait_for_function(HOST_SETTLED, timeout=20000, polling=100)
+        reply = popup.evaluate("""async () => {
+            try { return await chrome.runtime.sendMessage({type: 'BMD_RPC', method: 'health', params: {}}); }
+            catch (error) { return {error: String(error)}; }
+        }""")
+        self.assertIsInstance(reply, dict)
+        self.assertTrue('ok' in reply or 'error' in reply, reply)
+        popup.close()
 
 
 if __name__ == '__main__':

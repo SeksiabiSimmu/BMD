@@ -7,8 +7,10 @@
 // The processing options both pages show as checkboxes, and the output formats they offer. The names
 // are the chrome.storage.local keys the service worker reads when it queues a track. OPTION_DEFAULTS
 // is the single source for the values those keys fall back to (the service worker spreads it).
+// musicbrainz defaults OFF (opt-in): no title/artist is sent anywhere until the user enables it.
+// A stored value always wins over this default, so existing explicit choices are preserved.
 const OPTION_KEYS = ['metadata','normalize','musicbrainz','artwork','organize','trim_start','notifications'];
-const OPTION_DEFAULTS = {metadata:true,normalize:true,musicbrainz:true,artwork:true,organize:true,trim_start:false,notifications:true};
+const OPTION_DEFAULTS = {metadata:true,normalize:true,musicbrainz:false,artwork:true,organize:true,trim_start:false,notifications:true};
 const FORMATS = ['wav','flac','mp3'];
 const WATCH_HOSTS = ['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com','youtu.be'];
 

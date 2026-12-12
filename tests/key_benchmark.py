@@ -16,7 +16,6 @@ Nothing here modifies production code or benchmark artifacts.
 import argparse
 import hashlib
 import json
-import struct
 import subprocess
 import sys
 import time

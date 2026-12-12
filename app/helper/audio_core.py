@@ -24,6 +24,8 @@ from array import array
 from pathlib import Path
 from typing import Optional, Sequence, TypedDict
 
+import bmdfs
+
 LOG = logging.getLogger(__name__)
 
 LOUDEST_TARGET = -16
@@ -1223,7 +1225,8 @@ def wav_id3_tag(tags, cover_bytes=None):
     """Build an ID3v2.3 tag (bytes) carrying the textual tags and optional JPEG."""
     tags = tags or {}
     frames = bytearray()
-    _text = lambda fid, val: frames.extend(_text_frame(fid, val))
+    def _text(fid, val):
+        frames.extend(_text_frame(fid, val))
     _text('TIT2', tags.get('title'))
     if not _is_placeholder_artist(tags.get('artist')):
         _text('TPE1', tags.get('artist'))
@@ -1352,6 +1355,14 @@ def embed_wav_metadata(path, tags=None, cover_bytes=None):
             new_size = file_size + added - removed
             if new_size > 0xFFFFFFFF:
                 return False
+            # Claim the temp exclusively first (review L4): a pre-planted link at the
+            # predictable .id3tmp name must not be followed by the 'wb' open below.
+            if tmp.exists() or tmp.is_symlink():
+                if bmdfs.is_link(tmp):
+                    return False
+                bmdfs.safe_unlink(tmp, tmp.parent)
+            claim = os.open(tmp, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.close(claim)
             with tmp.open('wb') as out:
                 _copy_skipping(src, out, 0, data_pos, old_tags)
                 out.write(b'id3 ' + struct.pack('<I', len(tag)) + tag)
@@ -1363,8 +1374,8 @@ def embed_wav_metadata(path, tags=None, cover_bytes=None):
         tmp.replace(target)
     except OSError:
         try:
-            tmp.unlink(missing_ok=True)
-        except OSError:
+            bmdfs.safe_unlink(tmp, tmp.parent)
+        except (OSError, bmdfs.BoundaryError):
             pass
         return False
     return True

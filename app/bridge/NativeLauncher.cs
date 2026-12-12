@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
@@ -67,6 +68,12 @@ public static class NativeLauncher {
             string tools = Path.GetFullPath(Path.Combine(root, "..", "tools"));
             string oldPath = start.EnvironmentVariables["PATH"] ?? "";
             start.EnvironmentVariables["PATH"] = tools + ";" + oldPath;
+            // Scrub PYTHON* inheritance (Phase 3): the browser's environment must not be
+            // able to shadow modules inside the embedded python (PYTHONPATH/PYTHONHOME/...).
+            foreach (string key in start.EnvironmentVariables.Keys.Cast<string>().ToList()) {
+                if (key.StartsWith("PYTHON", StringComparison.OrdinalIgnoreCase))
+                    start.EnvironmentVariables.Remove(key);
+            }
             start.EnvironmentVariables["PYTHONUTF8"] = "1";
             python = Process.Start(start);
             job = PutInJob(python);     // closing it at exit takes any surviving children with it

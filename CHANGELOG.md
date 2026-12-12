@@ -1,5 +1,47 @@
 # Changelog
 
+## 2.7.2
+
+Remediation release on top of 2.7.1 (Phase 2 audit fixes). Detector thresholds
+and policies are unchanged; BPM/key accuracy remains not human-validated
+(0 human labels collected). 2.7.2 is the first release containing the
+YouTube Music shadow-host button fix, which landed on main after the 2.7.1
+release was published from an earlier commit.
+
+### Changed
+- **MusicBrainz lookup is now opt-in (off by default).** Fresh installs no longer
+  send track title/artist anywhere; enable "Match MusicBrainz metadata" in the
+  popup or dashboard to turn matching on. Preferences already stored by the user
+  are preserved exactly as they were - nothing is silently reset.
+- **Fail-closed tool execution.** The helper runs only the app-managed copies of
+  yt-dlp/ffmpeg/ffprobe/deno, or the exact system path recorded at install time
+  for an explicit `--reuse-system` install. A missing pinned binary is now a
+  clear, repairable error instead of silently executing whatever PATH resolves,
+  and diagnostics flags recorded system binaries as not app-managed.
+- **Third-party license distribution completed.** Setup now installs a
+  consolidated `THIRD-PARTY-NOTICES.txt` (including Deno's MIT text and yt-dlp's
+  Unlicense) and `FFmpeg-SOURCE-OFFER.txt` with GPLv3 corresponding-source
+  directions under `tools/licenses/`; the standalone extension archive now
+  carries BMD's MIT `LICENSE`. Uninstall removes the license files setup
+  installed.
+
+### Fixed
+- **YouTube Music button no longer crushes the volume slider** (carried from
+  main into this release): the button floats in a shadow-DOM host above the
+  player bar instead of widening it, and an enqueue the worker never answers
+  now times out cleanly instead of sticking on "Queuing...".
+- Broken CI standard tier (same-step PATH): the locked-FFmpeg step now invokes
+  the binary by full path.
+- Silent failures now log: tempo/key analysis failures and update-check
+  failures leave a log line instead of vanishing.
+
+### Packaging / security
+- CI gains hash-pinned gitleaks (blocking), Ruff (blocking), Dependabot, and
+  advisory pip-audit over dev dependencies; Python/Node toolchain versions are
+  exact-pinned and `release.json` records the source commit and tree cleanliness.
+- The installer remains **unsigned** (unchanged); verify SHA-256 via
+  `SHA256SUMS.txt`, then SmartScreen "More info → Run anyway".
+
 ## 2.7.1
 
 Post-2.7.0 hardening release. Detector thresholds and policies are unchanged;
