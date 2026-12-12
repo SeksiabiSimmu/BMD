@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 
@@ -8,8 +9,44 @@ using System.Threading;
 // Chrome launches this EXE directly. It pipes unmodified binary frames to
 // the Python host; no JSON passes through a shell and nothing is printed to stdout.
 public static class NativeLauncher {
+    // Job Object with KILL_ON_JOB_CLOSE, so a hard-killed python (browser crash,
+    // launcher timeout) cannot orphan its yt-dlp/ffmpeg children. Best effort:
+    // every failure here only logs to stderr and the launcher runs as before.
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern IntPtr CreateJobObject(IntPtr securityAttributes, string name);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool SetInformationJobObject(IntPtr job, int infoClass, IntPtr info, uint infoLength);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool CloseHandle(IntPtr handle);
+
+    static IntPtr PutInJob(Process process) {
+        IntPtr job = IntPtr.Zero;
+        try {
+            job = CreateJobObject(IntPtr.Zero, null);
+            if (job == IntPtr.Zero) return IntPtr.Zero;
+            byte[] limits = new byte[144];      // JOBOBJECT_EXTENDED_LIMIT_INFORMATION (x64 size)
+            Array.Copy(BitConverter.GetBytes(0x00002000u), 0, limits, 16, 4);   // LimitFlags: KILL_ON_JOB_CLOSE
+            GCHandle pinned = GCHandle.Alloc(limits, GCHandleType.Pinned);
+            bool configured;
+            try {
+                configured = SetInformationJobObject(job, 9, pinned.AddrOfPinnedObject(), (uint)limits.Length);
+            } finally { pinned.Free(); }
+            if (configured && AssignProcessToJobObject(job, process.Handle)) return job;
+            Console.Error.WriteLine("Brave Music Native Launcher: could not place the helper in a job object (continuing without it)");
+            CloseHandle(job);
+            return IntPtr.Zero;
+        } catch (Exception ex) {
+            Console.Error.WriteLine("Brave Music Native Launcher: job object unavailable (" + ex.Message + "; continuing without it)");
+            if (job != IntPtr.Zero) CloseHandle(job);
+            return IntPtr.Zero;
+        }
+    }
+
     public static int Main(string[] args) {
         Process python = null;
+        IntPtr job = IntPtr.Zero;
         try {
             string root = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
             string config = Path.Combine(root, "host-paths.txt");
@@ -32,6 +69,7 @@ public static class NativeLauncher {
             start.EnvironmentVariables["PATH"] = tools + ";" + oldPath;
             start.EnvironmentVariables["PYTHONUTF8"] = "1";
             python = Process.Start(start);
+            job = PutInJob(python);     // closing it at exit takes any surviving children with it
             Process child = python;
             Stream browserIn = Console.OpenStandardInput();
             Stream browserOut = Console.OpenStandardOutput();
@@ -79,6 +117,9 @@ public static class NativeLauncher {
             Console.Error.WriteLine("Brave Music Native Launcher: " + ex.Message);
             if (python != null && !python.HasExited) { try { python.Kill(); } catch { } }
             return 1;
+        }
+        finally {
+            if (job != IntPtr.Zero) CloseHandle(job);
         }
     }
 }

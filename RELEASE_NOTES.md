@@ -27,13 +27,23 @@ collected); treat tags as best-effort measurements.
   title text preserved; existing files are never overwritten.
 - **Wider embedded metadata** — composer, publisher, ISRC and disc totals across
   WAV/FLAC/MP3 whenever the source provides them.
+- **Online-only installer** — from this release there is one setup file; it
+  downloads its pinned tools during installation. (2.7.0's separate offline
+  installer is historical.)
+- **Notify-only update check (opt-in, off by default)** — a dashboard toggle
+  asks GitHub for the latest release and links to its exact tag page. BMD
+  itself never downloads or installs an update; verify the setup file against
+  the release's `SHA256SUMS.txt` before running it.
 
 ## Packaging / security
 
-- FFmpeg's GPLv3 LICENSE and README now install with the tools
-  (`tools/licenses/`) in both online and offline setups.
+- FFmpeg's GPLv3 LICENSE and README install with the tools
+  (`tools/licenses/`) in the online setup.
 - All tools remain SHA-256-pinned; `--require-pinned` release gate enforced.
   CI pins Playwright and globs JS suites so none can be silently skipped.
+- Every download redirect hop is revalidated (HTTPS-only), stale temp folders
+  are swept without following junctions, and signed-URL parameters no longer
+  leak into logs or error messages.
 - The installer is **not code-signed** (unchanged); verify SHA-256 via
   `SHA256SUMS.txt`, then SmartScreen "More info → Run anyway".
 
@@ -52,3 +62,7 @@ helper is reported out of date by the manager rather than silently mismatched.
   Safari unmeasured); experimental and off by default.
 - Clean-VM install/upgrade validated via automated temp-root suites, not a
   disposable VM. Power-loss mid-install, no-Brave PCs, Windows 7/32-bit refused.
+- The extension's service-worker keep-alive (added so long preview/diagnostics
+  requests survive idle worker termination) is covered by unit tests with fake
+  timers; the idle-termination path itself still needs a manual check in a
+  real Brave profile (leave it idle over a minute, then click Save).

@@ -27,11 +27,13 @@ import time
 from collections import deque
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
+import urllib.error
+import urllib.request
 
 import bmdfs
 import paths
 from audio_core import (analyse_segments, audio_filters, decode_segments,
-                         encode_command, DECODE_RATE, DECODE_SECONDS,
+                         encode_command, probe_source, DECODE_RATE, DECODE_SECONDS,
                          metadata_from_info, format_spec, SUPPORTED_FORMATS, embed_wav_metadata)  # noqa: F401  (native_host reads core.SUPPORTED_FORMATS)
 
 # Binary stdout cap for decode windows: a full decode_mono stretch is
@@ -60,7 +62,7 @@ AUDIO_NAME = re.compile(r'^.+?(?: \[([A-Za-z0-9_-]{11})\])?(?: \(\d+\))?\.(wav|f
 MAX_ITEMS = 200
 MAX_ATTEMPTS = 3
 RETRY_DELAYS = (5, 15)          # seconds before attempt 2 and 3
-PROGRESS_INTERVAL = 0.25        # at most 4 stored progress updates per second; state changes are never throttled
+PROGRESS_INTERVAL = 1.0         # at most 1 stored progress update per second (UI polls at 2s+); state changes are never throttled
 _clock = time.monotonic
 MIN_FREE_BYTES = 400 * 1024 * 1024
 ERROR_CACHE_DAYS = 7
@@ -77,6 +79,17 @@ LOG_FILE = paths.LOG_FILE
 STORE = None
 ACTIVE = {}
 ACTIVE_LOCK = threading.Lock()
+# Per-job cancel signals (Stage 4): dispatch sets the event the moment a cancel
+# lands, so the hot subprocess loops can poll memory instead of re-reading and
+# re-parsing the job row from SQLite every iteration. Guarded by ACTIVE_LOCK.
+# The database stays the authority: events are process-local, registered at
+# process_job entry, and stage boundaries still check_canceled() against it.
+CANCEL_EVENTS = {}
+# Last hot-loop timestamp per job (monotonic), stamped by check_canceled_fast.
+# The watchdog (Stage C) kills only a subprocess whose job has gone silent
+# longer than any legitimate subprocess timeout (max 1200 s, encode).
+HEARTBEATS = {}
+WATCHDOG_STALE_SECONDS = 1250
 WORKER_STATE = {'current': None}
 WORKER_STOP = threading.Event()
 WAKE = threading.Event()
@@ -355,7 +368,11 @@ def purge_cache(job_id):
 
 
 def sweep_cache(now=None):
-    """Remove cache for finished/unknown jobs and week-old failed jobs."""
+    """Remove cache for finished/unknown jobs and week-old failed jobs.
+
+    Unknown folders (no DB row) also need a day's grace by mtime: after a DB
+    restore every cache looks unknown, and deleting fresh caches would destroy
+    resumable downloads (Stage C age-grace)."""
     now = now or time.time()
     removed = []
     if not JOB_CACHE.is_dir():
@@ -364,19 +381,123 @@ def sweep_cache(now=None):
     states = STORE.states([p.name for p in candidates])
     for folder in candidates:
         state = states.get(folder.name)
-        drop = (state is None
-                or state[0] in ('done', 'canceled')
-                or (state[0] == 'error' and now - state[1] > ERROR_CACHE_DAYS * 86400))
+        if state is None:
+            try:
+                drop = now - folder.stat().st_mtime > 86400
+            except OSError:
+                drop = False
+        else:
+            drop = (state[0] in ('done', 'canceled')
+                    or (state[0] == 'error' and now - state[1] > ERROR_CACHE_DAYS * 86400))
         if drop and WORKER_STATE['current'] != folder.name:
             if purge_cache(folder.name):
                 removed.append(folder.name)
     return removed
 
 
+def sweep_stale_temps(now=None):
+    """Remove crashed runs' .processing-*/.wav.id3tmp leftovers from OUTPUT.
+
+    Decoupled from reconcile_library (Stage C): runs on every maintenance pass
+    even when the full walk is throttled, and never touches the current job's
+    in-flight temp output. Age guard unchanged (>1 h)."""
+    removed = 0
+    if not OUTPUT.is_dir():
+        return removed
+    now = now or time.time()
+    current = WORKER_STATE.get('current')
+    for folder, dirs, files in os.walk(OUTPUT, followlinks=False):
+        dirs[:] = [d for d in dirs if not bmdfs.is_link(os.path.join(folder, d))]
+        for name in files:
+            if not (name.startswith('.processing-') or name.endswith('.wav.id3tmp')):
+                continue
+            if name.startswith('.processing-') and name[len('.processing-'):].split('.')[0] == current:
+                continue
+            full = Path(folder) / name
+            try:
+                if now - full.stat().st_mtime > STALE_TEMP_SECONDS:
+                    bmdfs.safe_unlink(full, OUTPUT)
+                    removed += 1
+            except OSError:
+                pass
+    return removed
+
+
+# Helper starts follow every service-worker restart, so a full library walk per
+# start is repeated work: downloads already maintain the index incrementally
+# (library_put at commit), and the walk chiefly re-indexes files copied in
+# externally. Throttle it to once an hour (documented trade-off: an externally
+# added file can surface up to an hour later; the commit-time duplicate check
+# is unaffected). The timestamp sits beside the queue DB, which is also where
+# tests point the store, so suites never touch the real data directory.
+RECONCILE_MIN_INTERVAL = 3600
+
+
+def sweep_mb_cache(now=None):
+    """Remove MusicBrainz cache entries older than their 30-day reuse window
+    (they were previously only overwritten on same-key reuse, never swept)."""
+    removed = 0
+    if not MB_CACHE.is_dir():
+        return removed
+    now = now or time.time()
+    for path in MB_CACHE.glob('*.json'):
+        try:
+            if now - path.stat().st_mtime > 30 * 86400 and bmdfs.safe_unlink(path, MB_CACHE):
+                removed += 1
+        except OSError:
+            pass
+    return removed
+
+
+def sweep_atomic_temps(now=None):
+    """Remove orphaned atomic-write temp files (.<name>.<rand>.tmp) older than a
+    day from the directories bmdfs.write_json_atomic writes into (queue DB dir
+    and the MusicBrainz cache). Crash leftovers only; live writers finish in
+    milliseconds and reuse unique mkstemp names."""
+    removed = 0
+    now = now or time.time()
+    folders = {MB_CACHE}
+    if STORE is not None and getattr(STORE, 'path', None):
+        folders.add(Path(STORE.path).parent)
+    for folder in folders:
+        if not folder.is_dir():
+            continue
+        for path in folder.glob('.*.tmp'):
+            try:
+                if now - path.stat().st_mtime > 86400 and bmdfs.safe_unlink(path, folder):
+                    removed += 1
+            except OSError:
+                pass
+    return removed
+
+
+def shutdown_store():
+    """Passive WAL checkpoint at host shutdown (Stage E). No close(): the worker
+    may still flush its final state during exit, and process death closes the
+    WAL cleanly on next open either way."""
+    if STORE is None:
+        return
+    try:
+        STORE.checkpoint()
+    except Exception:  # sqlite3.Error and friends: shutdown must not hang on it
+        LOG.exception('WAL checkpoint at shutdown failed')
+
+
 def startup_maintenance():
     result = {}
     try:
-        result['library'] = reconcile_library()
+        result['stale_temps_removed'] = sweep_stale_temps()
+        result['mb_cache_removed'] = sweep_mb_cache()
+        result['atomic_temps_removed'] = sweep_atomic_temps()
+        state_path = Path(STORE.path).with_name('reconcile-state.json') if STORE is not None else None
+        state = bmdfs.read_json(state_path, {}) if state_path else {}
+        last = state.get('finished_at') if isinstance(state, dict) else None
+        if isinstance(last, (int, float)) and time.time() - last < RECONCILE_MIN_INTERVAL:
+            result['library'] = {'indexed': 0, 'forgotten': 0, 'stale_temp_removed': 0, 'throttled': True}
+        else:
+            result['library'] = reconcile_library()
+            if state_path is not None:
+                bmdfs.write_json_atomic(state_path, {'finished_at': time.time()})
         result['cache_removed'] = len(sweep_cache())
         LOG.info('Startup maintenance: %s', result)
     except Exception:  # maintenance must never stop the host
@@ -384,11 +505,79 @@ def startup_maintenance():
     return result
 
 
+def maintenance_loop():
+    """Hourly in-process maintenance (Stage C): startup_maintenance includes the
+    throttled reconcile and the always-on cache/temp sweeps, so a helper that
+    stays up for days still enforces cache ages and temp cleanup."""
+    while not WORKER_STOP.is_set():
+        startup_maintenance()
+        WORKER_STOP.wait(3600)
+
+
 # ------------------------------------------------------------ processes ----
 def check_canceled(job_id):
     job = STORE.get(job_id)
     if job is None or job['state'] == 'canceled':
         raise Canceled()
+
+
+def request_cancel(job_id):
+    """Signal cancellation in-memory (called by dispatch alongside STORE.cancel).
+    An entry created here for a job that never reaches process_job stays in the
+    map (bounded by the number of queued-then-canceled jobs; same-user local
+    state only)."""
+    with ACTIVE_LOCK:
+        CANCEL_EVENTS.setdefault(job_id, threading.Event()).set()
+
+
+def check_canceled_fast(job_id):
+    """Hot-loop cancel check: the in-memory event when one is registered for this
+    job (the normal process_job path), otherwise the authoritative DB check.
+    On the registered-event branch it also stamps the job's watchdog heartbeat:
+    the stamp records that the worker thread itself is alive and looping (one
+    stamp per poll), not that the subprocess produced output. Subprocess
+    silence is bounded by the
+    per-command timeouts in command()/streamed_download (900-1200 s), which
+    sit below the watchdog threshold; the watchdog is the backstop for a wedged
+    worker thread, not the primary hang protection."""
+    with ACTIVE_LOCK:
+        event = CANCEL_EVENTS.get(job_id)
+        if event is not None:
+            HEARTBEATS[job_id] = time.monotonic()
+    if event is not None:
+        if event.is_set():
+            raise Canceled()
+    else:
+        check_canceled(job_id)
+
+
+def watchdog_tick():
+    """Kill the current job's subprocess iff its heartbeat has gone silent for
+    longer than the longest legitimate subprocess timeout. Returns True when a
+    process was killed. Never touches DB state: the command loop surfaces the
+    kill as a failure and the normal retry path takes over."""
+    current = WORKER_STATE.get('current')
+    if not current:
+        return False
+    with ACTIVE_LOCK:
+        last = HEARTBEATS.get(current)
+        proc = ACTIVE.get(current)
+    if last is None or time.monotonic() - last <= WATCHDOG_STALE_SECONDS or proc is None:
+        return False
+    LOG.error('Watchdog: job %s silent for over %ss with a live subprocess; killing it', current, WATCHDOG_STALE_SECONDS)
+    kill_process(proc)
+    return True
+
+
+def watchdog_loop():
+    """Periodic watchdog (Stage C): a hung subprocess must not pin the single
+    worker thread forever. Checks every minute; the kill threshold is above
+    every per-command timeout, so healthy long stages never trip it."""
+    while not WORKER_STOP.wait(60):
+        try:
+            watchdog_tick()
+        except Exception:  # the watchdog must never stop the host
+            LOG.exception('Watchdog tick failed')
 
 
 def kill_process(proc):
@@ -435,7 +624,7 @@ def command(job_id, args, timeout=900, binary=False):
     started = time.monotonic()
     try:
         while True:
-            check_canceled(job_id)
+            check_canceled_fast(job_id)
             if time.monotonic() - started > timeout:
                 raise TimeoutError('Processing exceeded time limit')
             try:
@@ -482,7 +671,7 @@ def streamed_download(job_id, url, workdir, artwork=True):
     last_sent, pending = None, None
     try:
         while not ended:
-            check_canceled(job_id)
+            check_canceled_fast(job_id)
             if time.monotonic() - started > 1200:
                 raise TimeoutError('Download timed out after 20 minutes')
             try:
@@ -527,12 +716,29 @@ def finalize_download(workdir):
     if not info_path.is_file():
         raise RuntimeError('yt-dlp did not produce track metadata')
     inputs = _source_files(workdir)
+    if len(inputs) > 1:
+        # A format change between attempts can leave two sources; the marker names
+        # the finished one. Prefer it and drop the stale sibling(s) (job-owned cache).
+        marker = bmdfs.read_json(workdir / 'download.json')
+        named = [p for p in inputs if isinstance(marker, dict) and p.name == Path(str(marker.get('source', ''))).name]
+        if len(named) == 1:
+            for stale in inputs:
+                if stale != named[0]:
+                    stale.unlink(missing_ok=True)
+            inputs = named
     if len(inputs) != 1:
         raise RuntimeError('Expected one downloaded audio source')
     source = inputs[0]
     bmdfs.write_json_atomic(workdir / 'download.json',
                             {'source': source.name, 'size': source.stat().st_size, 'info': info_path.name})
-    return source, json.loads(info_path.read_text(encoding='utf-8'))
+    try:
+        return source, json.loads(info_path.read_text(encoding='utf-8'))
+    except (ValueError, UnicodeDecodeError):
+        # Corrupt metadata must not pin the job in a permanent-error loop: clear the
+        # marker + info so the retry re-downloads fresh instead.
+        (workdir / 'download.json').unlink(missing_ok=True)
+        info_path.unlink(missing_ok=True)
+        raise RuntimeError('yt-dlp produced unreadable track metadata (cleared the cached download; retrying re-downloads it)')
 
 
 def cached_download(workdir):
@@ -540,7 +746,9 @@ def cached_download(workdir):
     marker = bmdfs.read_json(workdir / 'download.json')
     if not isinstance(marker, dict):
         return None, None
-    source, info_path = workdir / str(marker.get('source', '')), workdir / str(marker.get('info', ''))
+    # Marker names are basenames only: a tampered marker must not escape the job dir.
+    source = workdir / Path(str(marker.get('source', ''))).name
+    info_path = workdir / Path(str(marker.get('info', ''))).name
     try:
         if source.is_file() and info_path.is_file() and source.stat().st_size == marker.get('size'):
             return source, json.loads(info_path.read_text(encoding='utf-8'))
@@ -579,15 +787,14 @@ def measure_loudness(job_id, source, trim_start=False):
         return None
 
 
-def source_sample_rate(job_id, source):
-    rc, output = command(job_id, [tool('ffprobe'), '-v', 'error', '-select_streams', 'a:0',
-                                  '-show_entries', 'stream=sample_rate', '-of', 'default=nw=1:nk=1',
-                                  str(source)], 30)
-    try:
-        rate = int(output.splitlines()[0])
-        return rate if 8000 <= rate <= 192000 else 48000
-    except (ValueError, IndexError):
-        return 48000
+def probe_source_info(job_id, source):
+    """(sample_rate, duration) from one ffprobe call (audio_core.probe_source).
+
+    The rate fallback is exactly the historical source_sample_rate behaviour
+    (48000 when unknown/out of range); duration None keeps the opening-stretch
+    decode fallback inside decode_segments."""
+    duration, rate = probe_source(command, job_id, source, ffprobe=tool('ffprobe'))
+    return (rate if rate is not None else 48000), duration
 
 
 def validate_wav(job_id, path, expected_seconds=None):
@@ -697,7 +904,9 @@ def run_download(job):
     check_canceled(ident)
     trim = bool(job.get('trim_start', False))
     if trim:
-        STORE.update(ident, stage='trimming', percent=72, message='Trimming leading silence (lossless pre-pass)…')
+        # 73, not 72: the cached-download step already reported 73, and progress must never
+        # visibly move backwards between stages.
+        STORE.update(ident, stage='trimming', percent=73, message='Trimming leading silence (lossless pre-pass)…')
         source = trim_leading_silence(ident, source, work / 'trimmed.wav')
         check_canceled(ident)
     tags = metadata_from_info(info, url)
@@ -719,7 +928,7 @@ def run_download(job):
     if job['normalize']:
         STORE.update(ident, stage='analyzing', percent=77, message='Analyzing loudness (pass 1/2)…')
         measured = measure_loudness(ident, source)
-    rate = source_sample_rate(ident, source)
+    rate, duration = probe_source_info(ident, source)
     check_canceled(ident)
     # Tempo and key are measured from one decoded stretch of the audio; MusicBrainz holds neither.
     bpm, key, bpm_alt, bpm_contested = None, None, None, False
@@ -727,7 +936,7 @@ def run_download(job):
         STORE.update(ident, stage='beatdetect', percent=82, message='Detecting tempo and key…')
         try:
             segments = decode_segments(command, ident, source, ffmpeg=tool('ffmpeg'),
-                                       ffprobe=tool('ffprobe'))
+                                       ffprobe=tool('ffprobe'), known_duration=duration)
             if segments:
                 # A reading only soft, sub-gate windows support is reported as rescued by
                 # the detailed API and deliberately not written as a tempo tag.
@@ -841,39 +1050,28 @@ def run_download(job):
             else:
                 raise RuntimeError('Could not allocate a free destination filename')
             size = destination.stat().st_size
-            STORE.library_put(video_id, destination, size)
             message = _done_message(fmt, job['metadata'], match, bpm, key,
                                     alt_bpm=bpm_alt if bpm_contested else None,
                                     contested=bpm_contested)
-            STORE.update(ident, state='done', stage='done', percent=100,
-                         message=message,
-                         filename=destination.name, folder=str(destination.parent), artist=tags.get('artist') or 'Unknown artist',
-                         album=tags.get('album') or 'Singles', metadata_match=match['status'],
-                         artwork_source=artwork_source, size_bytes=size,
-                         **({'metadata_error': metadata_error} if metadata_error else {}))
+            # Index + done-state in one transaction: a crash in between can no
+            # longer leave a committed file whose job never recorded done.
+            STORE.commit_done(ident,
+                              dict(state='done', stage='done', percent=100, message=message,
+                                   filename=destination.name, folder=str(destination.parent),
+                                   artist=tags.get('artist') or 'Unknown artist',
+                                   album=tags.get('album') or 'Singles', metadata_match=match['status'],
+                                   artwork_source=artwork_source, size_bytes=size,
+                                   **({'metadata_error': metadata_error} if metadata_error else {})),
+                              library=(video_id, destination, size))
     finally:
         for temp in (tempout, tempcover):
             temp.unlink(missing_ok=True)
 
 
 # --------------------------------------------------------------- worker ----
-# Subprocess error text often embeds signed redirect/stream URLs whose query string is
-# effectively a credential. Absolute URLs in tool output (scheme://host[:port]/path,
-# including empty-host file:/// forms, plus scheme-relative //host/path) are rewritten
-# without userinfo, query or fragment before the text is stored, shown or logged.
-# Accepted limitations: schemeless hosts, line-wrapped URLs and JSON-escaped URLs
-# (https:\/\/...) are not matched -- yt-dlp/ffmpeg do not emit those shapes on the
-# paths sanitized here, and matching them would risk mangling ordinary prose.
-_URL_IN_TEXT = re.compile(r"([a-zA-Z][a-zA-Z0-9+.-]*)://(?:[^/\s@?#\"'<>]+@)?"
-                          r"([^\s/?#\"'<>]*)([^\s?#\"'<>]*)?(?:\?[^\s\"'<>]*)?(?:#[^\s\"'<>]*)?")
-# Scheme-relative form; the host must contain a dot so prose like "a // b" is untouched.
-_URL_SCHEME_RELATIVE = re.compile(r"//(?:[^/\s@?#\"'<>]+@)?"
-                                  r"([^\s/?#\"'<>]*\.[^\s/?#\"'<>]*)([^\s?#\"'<>]*)?(?:\?[^\s\"'<>]*)?(?:#[^\s\"'<>]*)?")
-
-
-def _strip_url_queries(text):
-    text = _URL_IN_TEXT.sub(r'\1://\2\3', text)
-    return _URL_SCHEME_RELATIVE.sub(r'//\1\2', text)
+# URL sanitising lives in bmdfs (shared with the installer); the alias keeps the
+# name native_host and the call sites above already use.
+_strip_url_queries = bmdfs.strip_url_queries
 
 
 def is_permanent(exc):
@@ -886,13 +1084,22 @@ def is_permanent(exc):
 def _sleep_unless_canceled(ident, seconds):
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
-        if STORE.get(ident)['state'] == 'canceled':
+        try:
+            check_canceled_fast(ident)
+        except Canceled:
             return
         time.sleep(min(.25, max(0, deadline - time.monotonic())))
 
 
 def process_job(ident):
     """Run one job to a final state, retrying transient failures."""
+    with ACTIVE_LOCK:      # register this run's cancel signal without discarding one already set:
+        # request_cancel may have created and set the event just before we got here (the job was
+        # canceled while queued); overwriting it would lose that cancel, and check_canceled_fast
+        # would then consult only the fresh unset event. A stale event from an earlier run cannot
+        # exist: the finally below pops it when a run ends.
+        CANCEL_EVENTS.setdefault(ident, threading.Event())
+        HEARTBEATS[ident] = time.monotonic()
     try:
         for attempt in range(1, MAX_ATTEMPTS + 1):
             if STORE.get(ident)['state'] == 'canceled':
@@ -920,6 +1127,9 @@ def process_job(ident):
                              message=f'Retrying in {RETRY_DELAYS[attempt - 1]}s after error: {message}')
                 _sleep_unless_canceled(ident, RETRY_DELAYS[attempt - 1])
     finally:
+        with ACTIVE_LOCK:
+            CANCEL_EVENTS.pop(ident, None)
+            HEARTBEATS.pop(ident, None)
         state = (STORE.get(ident) or {}).get('state')
         if state in ('done', 'canceled'):
             purge_cache(ident)           # failed jobs keep their cache so Retry resumes
@@ -1006,14 +1216,8 @@ def _tool_version(path, name=''):
         return False, 'Execution failed'
 
 
-def file_sha256(path, chunk=1 << 20):
-    """SHA-256 of a file, streamed so a 100 MB tool never has to fit in memory."""
-    import hashlib
-    digest = hashlib.sha256()
-    with open(path, 'rb') as handle:
-        for block in iter(lambda: handle.read(chunk), b''):
-            digest.update(block)
-    return digest.hexdigest()
+# Shared with the installer via bmdfs (single streaming implementation).
+file_sha256 = bmdfs.file_sha256
 
 
 def manifest_summary():
@@ -1026,13 +1230,22 @@ def manifest_summary():
 
 def diagnostics(deep=False):
     summary = manifest_summary()
+    # Per-file hashes recorded at install time, keyed by app-relative path
+    # ('tools/ffmpeg.exe', ...). The manifest stores a dict per component since
+    # the Stage 5 reuse re-verification; ffprobe's hash lives in ffmpeg's entry.
+    recorded_by_rel = {}
+    for comp in summary['components'].values():
+        if isinstance(comp.get('file_sha256'), dict):
+            recorded_by_rel.update(comp['file_sha256'])
     tools, issues = {}, []
     for name in ('yt-dlp', 'ffmpeg', 'ffprobe', 'deno'):
         try:
             path = tool(name)
         except MissingTool:
             tools[name] = {'installed': False, 'version': '', 'path': '', 'source': 'missing', 'owned': False}
-            issues.append(f'{name} is missing')
+            # Deno is degraded-tier (YouTube JS challenge solver only), not a hard requirement.
+            issues.append(f'{name} is missing (optional: YouTube challenge solver)' if name == 'deno'
+                          else f'{name} is missing')
             continue
         ok, version = _tool_version(path, name)
         entry = summary['components'].get(name, {})
@@ -1041,7 +1254,11 @@ def diagnostics(deep=False):
                 'owned': bool(entry.get('owned')), 'verified_by': entry.get('verified_by', '')}
         if deep and info['source'] == 'app':
             # Compare with the hash of the installed FILE (recorded at install time), never with the archive's hash.
-            recorded = entry.get('file_sha256')
+            try:
+                rel = Path(path).relative_to(Path(TOOLS_DIR).parent).as_posix()
+            except ValueError:
+                rel = None
+            recorded = recorded_by_rel.get(rel) if rel else None
             info['hash_matches_install'] = (file_sha256(path) == recorded) if recorded else None   # None = unknown
         if not ok:
             issues.append(f'{name} could not run')
@@ -1055,9 +1272,106 @@ def diagnostics(deep=False):
     if free is not None and free < MIN_FREE_BYTES:
         issues.append('Less than 400 MB free in the save folder')
     cache_bytes = bmdfs.dir_size(JOB_CACHE) if JOB_CACHE.is_dir() else 0
+    database = STORE.info() if STORE else None
+    if database and database.get('integrity') != 'ok':
+        issues.append(f"queue database integrity check reported {database.get('integrity')!r} — "
+                      'your history and downloads are untouched; run Repair to rebuild the index data')
+        requirements_ok = False
+    else:
+        requirements_ok = all(t['installed'] for n, t in tools.items() if n != 'deno')
     return {'app_version': VERSION, 'python': sys.version.split()[0], 'tools': tools,
-            'requirements_ok': all(t['installed'] for t in tools.values()),
+            'requirements_ok': requirements_ok,
             'issues': issues, 'output': str(OUTPUT), 'log_file': str(LOG_FILE), 'free_bytes': free, 'cache_bytes': cache_bytes,
-            'database': STORE.info() if STORE else None,
+            'database': database,
             'install': {'manifest_present': summary['present'], 'installed_version': summary.get('version')},
             'hint': 'YouTube needs a current yt-dlp with its JavaScript challenge solver and the Deno runtime.'}
+
+
+# ------------------------------------------------------------- update check ----
+# Notify-only online update check (Phase 4 Stage F): when the user enables it in the
+# dashboard, ask the GitHub Releases API for the latest BMD release and compare
+# versions. Nothing is downloaded or installed by BMD itself — the dashboard links
+# to the release page, where the published SHA256SUMS.txt lets the user verify the
+# setup file before running it. Installers are unsigned, so this deliberately stops
+# at notification until a signing trust anchor exists.
+RELEASES_LATEST_URL = 'https://api.github.com/repos/SeksiabiSimmu/BMD/releases/latest'
+UPDATE_CHECK_INTERVAL = 86400
+_UPDATE_CACHE = {'at': 0.0, 'value': None}
+
+
+class _GithubOnlyRedirect(urllib.request.HTTPRedirectHandler):
+    """Redirects may only stay on the GitHub API host over HTTPS."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        url = urlsplit(newurl)
+        if url.hostname != 'api.github.com' or url.scheme != 'https' or url.port not in (None, 443) \
+                or url.username or url.password:
+            raise ValueError('Unexpected HTTP redirect target')
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _fetch_latest_release():
+    request = urllib.request.Request(
+        RELEASES_LATEST_URL,
+        headers={'User-Agent': f'BraveMusicDownloader/{VERSION}', 'Accept': 'application/vnd.github+json'})
+    with urllib.request.build_opener(_GithubOnlyRedirect()).open(request, timeout=10) as reply:
+        if reply.status != 200:
+            raise ValueError('Release check returned a non-200 status')
+        data = reply.read(1_000_001)
+        if len(data) > 1_000_000:
+            raise ValueError('Release check response too large')
+        return json.loads(data)
+
+
+def _version_newer(latest, current):
+    def parts(value):
+        main = str(value).lstrip('v').split('-')[0]
+        return [int(piece) if piece.isdigit() else 0 for piece in main.split('.')]
+
+    left, right = parts(latest), parts(current)
+    width = max(len(left), len(right))
+    left += [0] * (width - len(left))
+    right += [0] * (width - len(right))
+    if left != right:
+        return left > right
+    return '-' not in str(latest) and '-' in str(current)   # bare release outranks its prereleases
+
+
+def _release_page_url(html_url, latest):
+    """The release-page URL to show the user, or None.
+
+    Phase 7: html_url comes from the API response and is displayed as the place to
+    download from, so only the exact tag page of this repository over HTTPS is
+    accepted (443/absent port, no userinfo, no query/fragment). Anything else
+    degrades to no link instead of a lookalike download location."""
+    url = urlsplit(str(html_url or ''))
+    if url.scheme != 'https' or url.hostname != 'github.com' or url.port not in (None, 443) \
+            or url.username or url.password or url.query or url.fragment:
+        return None
+    if url.path != f'/SeksiabiSimmu/BMD/releases/tag/v{latest}':
+        return None
+    return url.geturl()
+
+
+def check_for_update(enabled, fetch=None):
+    """Notify-only update state: disabled (default) / current / available / error.
+
+    Cached for a day (including errors, so a failing network is not hammered);
+    failures degrade to state='error' and never raise into diagnostics."""
+    if not enabled:
+        return {'enabled': False, 'state': 'disabled', 'latest': None, 'url': None, 'current': VERSION}
+    now = time.monotonic()
+    if _UPDATE_CACHE['value'] is not None and now - _UPDATE_CACHE['at'] < UPDATE_CHECK_INTERVAL:
+        return _UPDATE_CACHE['value']
+    try:
+        release = (fetch or _fetch_latest_release)()
+        latest = str(release.get('tag_name', '')).lstrip('v')
+        result = {'enabled': True,
+                  'state': 'available' if latest and _version_newer(latest, VERSION) else 'current',
+                  'latest': latest or None,
+                  'url': _release_page_url(release.get('html_url', ''), latest) if latest else None,
+                  'current': VERSION}
+    except Exception:
+        result = {'enabled': True, 'state': 'error', 'latest': None, 'url': None, 'current': VERSION}
+    _UPDATE_CACHE.update(at=now, value=result)
+    return result

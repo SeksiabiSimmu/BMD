@@ -2,7 +2,9 @@
 
 ## Prerequisites
 
-- Python 3.12+ (the shipped helper is standard-library only; no pip dependencies)
+- Python 3.12+ (the shipped helper is standard-library based; NumPy ships as a
+  pinned tool and is used when present, with a stdlib Goertzel/KK fallback —
+  see `ARCHITECTURE.md`)
 - Zig 0.14.1 (builds the C setup program; CI downloads it from ziglang.org)
 - Node 20+ (JavaScript test suites only)
 - FFmpeg/ffprobe (the audio-pipeline tests drive the real encoder)
@@ -26,11 +28,14 @@ node --test tests/js/poller.test.js tests/js/background.test.js tests/js/popup.t
            tests/js/audio_core_portable.test.js tests/js/audio_core_worker.test.js \
            tests/js/audio_preprocess.test.js
 python scripts/check_extension.py app/extension
+python scripts/check_doc_links.py
+python scripts/check_import_cycles.py
 pwsh -File tests/ps/Test-Setup.ps1
 ```
 
 Suites that need a missing tool **skip with their reason** — a skip is never a
-pass. Set `BMD_TEST_BROWSER=1` to turn a missing browser into a failure (CI does).
+pass. Set `BMD_TEST_BROWSER=1` to turn a missing browser into a failure (CI does);
+`BMD_TEST_STRICT=1` likewise turns missing pwsh/node/mutagen into failures (CI sets both).
 Run the suites you touched, and never report a result you did not run. For
 audio/BPM/key changes also run the standalone audit:
 
@@ -42,21 +47,41 @@ Research harnesses (`tests/beat_experiment.py`, `tests/flux_experiment.py`,
 `tests/timbre_experiment.py`) are runnable evidence for `BPM_KEY_AUDIT.md`, not
 test suites; they are not picked up by unittest discovery.
 
+Manual gates (not run in CI, not version-pinned): `ruff check app scripts tests`
+(config: `ruff.toml`) and `gitleaks detect` (config: `.gitleaks.toml`). Run them
+before pushing; CI installs neither tool.
+
 ## Build
 
 ```
 python scripts/build_release.py --out dist --require-pinned
 ```
 
-This writes both setup files, the extension zip, `Application.zip` + `Setup.ps1`,
-`SHA256SUMS.txt` and `release.json` into `dist/`. Building first removes the
+This writes the online setup file, the extension zip, `SHA256SUMS.txt` and
+`release.json` into `dist/` (`Setup.ps1` and `Application.zip` are embedded in the
+installer, not standalone folder outputs). Building first removes the
 previous release’s `BraveMusicDownloader-*` files from the output folder, so only
 the newest release is ever kept there — do not accumulate per-version copies
-elsewhere either. Nothing is signed by the build; signing the finished installers
-with `signtool` afterwards is the documented last step, after which the sums must
-be regenerated. Two builds from the same sources, Zig version and tool lock
-produce byte-identical installers — build twice and compare `SHA256SUMS.txt` to
-verify. `scripts/build_launcher.py` builds just the setup program;
+elsewhere either. Nothing is signed by the build. If a code-signing certificate
+is available, signing is the documented last step on the finished installer
+(the payload container is located through the PE certificate table, so it
+stays valid): `signtool sign /fd SHA256 /tr <timestamp-url> /td SHA256
+BraveMusicDownloader-Setup.exe`, then verify with `signtool verify /pa`, then
+regenerate `SHA256SUMS.txt` (signing changes the bytes, so the build-time sums
+no longer match), and update `release.json`'s `signed`/`signature_note`
+fields to match what was actually done. Without a certificate the artifact
+stays unsigned (`signed: false`) — disclosed in the release notes; never
+describe it as signed. Two builds from the same sources, the pinned Zig
+0.14.1 and tool lock produce byte-identical installers — build twice and
+compare all four outputs to verify (`tests/test_release.py` does this in CI).
+CI runs the same command with `--out dist-check` as a gate on pushes to
+`main`; the build itself downloads nothing (tools are fetched and verified
+at install time). `python scripts/build_release.py --gate-only
+--require-pinned` runs just the gates (no compiler needed) and is part of
+the standard CI tier, so pull requests are gated too.
+`python scripts/release_gate.py` is the local release-readiness gate
+(gates + git state + artifact allowlist/hash verification); it publishes
+nothing. `scripts/build_launcher.py` builds just the setup program;
 `scripts/refresh_tool_lock.py` is the only way to move tool pins.
 
 Publishing (uploading artifacts, tagging, creating a GitHub release) is a separate,
@@ -84,8 +109,9 @@ explicit maintainer step — do not do it casually from a development tree.
   non-obvious branches, no filler. Small, targeted changes; do not rewrite working
   subsystems for style, and do not introduce dependencies or frameworks without
   justification.
-- Python: standard library only, argv lists (never shell strings) for external
-  tools. JavaScript: plain scripts, Node-testable; the YouTube link rules in
+- Python: standard library (plus the pinned optional NumPy), argv lists (never
+  shell strings) for external tools. JavaScript: plain scripts, Node-testable;
+  the YouTube link rules in
   `common.js`, `background.js` and `helper.py` must agree
   (`tests/test_link_rules_agree.py` enforces it).
 - Payload files must stay LF-only and PowerShell scripts ASCII-only; the release
@@ -111,6 +137,7 @@ PowerShell suites (several tests pin the literal):
 - `CHANGELOG.md` (new top `## x.y.z` section — the first version heading wins)
 - `app/README.md` (title version) and `README.md` (“This tree is version …”)
 - `app/helper/music_metadata.py` (user-agent version)
+- `RELEASE_NOTES.md` (title version) and `app/Uninstall.ps1` (header version)
 
 Also update the test literals that pin the version (search for the old version
 string under `tests/`).
@@ -119,5 +146,9 @@ string under `tests/`).
 
 Work on a branch, keep changes small and coherent, and open a pull request with
 the suites you ran and their results. CI (`.github/workflows/ci.yml`, Windows)
-runs the Python/JS suites, the extension gate and an online-only gated build on
-pushes to `main` and on pull requests.
+has three tiers: `fast` and `standard` run on every push and pull request
+(standard includes the release gates via `--gate-only` and the extension
+gate); `full` — browser E2E, the PowerShell harness, launcher tests and the
+real gated release build — runs on pushes to `main` and manual dispatch only,
+never on pull requests. No tier can publish: there are no secrets, no upload
+step and no release permissions anywhere in the workflow.

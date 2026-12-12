@@ -1,7 +1,7 @@
 # Brave Music Downloader 2.7.1 - setup script.
 #
 # The setup program (BraveMusicDownloader-Setup.exe) unpacks this file, the application archive and,
-# in the offline build, a Python archive into a private temporary folder and starts Windows
+# when present, a Python archive into a private temporary folder and starts Windows
 # PowerShell on it. This script:
 #   1. provides a working Python: the bundled archive, the installed copy, or a verified download;
 #   2. starts installer_core.py, the engine that does the transactional install, the uninstall and
@@ -31,7 +31,6 @@ param(
     [ValidateSet('Gui', 'Console', 'Silent')][string]$Mode = 'Gui',
     [ValidateSet('Install', 'Uninstall', 'Repair', 'Diagnose', 'Manage')][string]$Action = 'Manage',
     [string]$Log = '',
-    [switch]$Bundle,
     [switch]$AllowDowngrade,
     [switch]$RequireBrave,
     [switch]$NoShortcuts,
@@ -153,7 +152,6 @@ function Format-Size([object]$Bytes) {
 }
 
 function Get-DownloadName([string]$Url) {
-    if ($Url -like 'bundle:*') { return $Url.Substring(7) }
     $name = ($Url -split '[?#]')[0]
     return ($name.TrimEnd('/') -split '/')[-1]
 }
@@ -224,7 +222,7 @@ function Remove-StaleWorkFolders {
                                                                  [System.IO.Path]::AltDirectorySeparatorChar)
     }
     $folders = @(Get-ChildItem -LiteralPath $Temp -Directory -ErrorAction SilentlyContinue | Where-Object {
-        $_.Name -match '^BMD-Setup-\d+-\d+$' -or $_.Name -like 'BMD-Install-*' -or $_.Name -like 'bmd-uninstall-*' })
+        $_.Name -match '^BMD-Setup-\d+-\d+$' -or $_.Name -like 'BMD-Install-*' -or $_.Name -like 'bmd-uninstall-*' -or $_.Name -like 'bmd-fetch-*' })
     foreach ($folder in $folders) {
         if ($keepPath -and ($folder.FullName -ieq $keepPath)) { continue }
         if ($folder.Name -match '^BMD-Setup-(\d+)-\d+$') {
@@ -236,7 +234,11 @@ function Remove-StaleWorkFolders {
             continue
         }
         try {
-            Remove-Item -LiteralPath $folder.FullName -Recurse -Force -ErrorAction Stop
+            if ($folder.Attributes -band [System.IO.FileAttributes]::ReparsePoint) {
+                [void][System.IO.Directory]::Delete($folder.FullName)   # a planted junction: unlink the link itself, never its target
+            } else {
+                Remove-Item -LiteralPath $folder.FullName -Recurse -Force -ErrorAction Stop
+            }
             $removed += $folder.Name
         } catch { }
     }
@@ -245,12 +247,25 @@ function Remove-StaleWorkFolders {
 
 # ---- Python -----------------------------------------------------------------------------
 
+# HTTPS only. Loopback HTTP is allowed solely for the test suites' local server,
+# behind BMD_ALLOW_LOOPBACK_HTTP=1, which production setup never sets (LOW-1).
+# Phase 7: the initial URL and every redirect hop must pass this same gate.
+function Test-AllowedDownloadUrl {
+    param([string]$Url)
+    if ($Url -like 'https://*') { return $true }
+    $loopback = $Url -match '^http://(127\.0\.0\.1|localhost|\[::1\])([:/]|$)'
+    return [bool]($loopback -and $env:BMD_ALLOW_LOOPBACK_HTTP -eq '1')
+}
+
 # Download `Url` to `Destination` and check its SHA-256. The file is only moved into place after
 # the hash matched, so nothing unverified is ever used. Progress goes through `Report` as the same
 # events the engine emits; `Pump` is called while waiting (a window stays responsive that way).
 function Get-VerifiedDownload {
     param([string]$Url, [string]$Destination, [string]$Sha256, [scriptblock]$Report, [scriptblock]$Pump,
           [int]$Attempts = 3)
+    if (-not (Test-AllowedDownloadUrl $Url)) {
+        throw (New-SetupError 'download' "Refusing non-HTTPS download URL: $(Get-DownloadName $Url)")
+    }
     $parent = Split-Path -Parent $Destination
     if ($parent) { New-Item -ItemType Directory -Force -Path $parent | Out-Null }
     if ((Test-Path -LiteralPath $Destination -PathType Leaf) -and (Test-Sha256 $Destination $Sha256)) { return }
@@ -265,11 +280,35 @@ function Get-VerifiedDownload {
             Write-Log "Downloading $(Get-DownloadName $Url)"
             & $Report (New-ProgressEvent 'component' @{ name = 'download'; status = "Downloading $(Get-DownloadName $Url)..." })
             [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-            $request = [System.Net.HttpWebRequest]::Create($Url)
-            $request.UserAgent = "BraveMusicDownloader-Installer/$script:Version"
-            $request.Timeout = 60000
-            $request.ReadWriteTimeout = 60000
-            $response = $request.GetResponse()
+            # Follow redirects manually (Phase 7): every hop's target must pass the same
+            # HTTPS gate as the original URL, so a downgrade redirect is refused here
+            # instead of being followed silently by HttpWebRequest.
+            $currentUrl = $Url
+            for ($redirect = 0; $redirect -le 5; $redirect++) {
+                $request = [System.Net.HttpWebRequest]::Create($currentUrl)
+                $request.UserAgent = "BraveMusicDownloader-Installer/$script:Version"
+                $request.Timeout = 60000
+                $request.ReadWriteTimeout = 60000
+                $request.AllowAutoRedirect = $false
+                try {
+                    $response = $request.GetResponse()
+                } catch [System.Net.WebException] {
+                    if ($_.Exception.Response -and ([int] $_.Exception.Response.StatusCode -in @(301, 302, 303, 307, 308))) {
+                        $response = $_.Exception.Response
+                    } else { throw }
+                }
+                if ([int] $response.StatusCode -notin @(301, 302, 303, 307, 308)) { break }
+                $location = $response.Headers['Location']
+                $response.Close(); $response = $null
+                if (-not $location -or $redirect -eq 5) {
+                    throw (New-SetupError 'download' "Too many redirects downloading $(Get-DownloadName $Url); it was discarded.")
+                }
+                $nextUrl = ([System.Uri]::new([System.Uri] $currentUrl, $location)).AbsoluteUri
+                if (-not (Test-AllowedDownloadUrl $nextUrl)) {
+                    throw (New-SetupError 'download' "Refusing redirect to a non-HTTPS URL: $(Get-DownloadName $nextUrl)")
+                }
+                $currentUrl = $nextUrl
+            }
             $total = $response.ContentLength
             $source = $response.GetResponseStream()
             $target = [System.IO.File]::Create($partial)
@@ -279,6 +318,8 @@ function Get-VerifiedDownload {
             while (($read = $source.Read($buffer, 0, $buffer.Length)) -gt 0) {
                 $target.Write($buffer, 0, $read)
                 $received += $read
+                # Scoped to the bootstrap Python archive this function fetches; the engine's
+                # own larger cap governs the tool downloads it fetches (installer_core.py).
                 if ($received -gt 200MB) { throw (New-SetupError 'download' 'The download is larger than expected; it was discarded.') }
                 if ($lastReport.ElapsedMilliseconds -ge 200) {
                     & $Report (New-ProgressEvent 'download' @{ url = $Url; received = $received; resume_from = 0
@@ -363,6 +404,8 @@ function Expand-Zip([string]$Zip, [string]$Target) {
             $fullTarget += [System.IO.Path]::DirectorySeparatorChar
         }
         $total = [long]0
+        # Pass 1 validates every entry (names, links, containment, total size) before
+        # anything is written, so a bad archive leaves the target untouched.
         foreach ($entry in $archive.Entries) {
             $name = $entry.FullName.Replace('\', '/')
             if ($name.StartsWith('/') -or $name -match '^[A-Za-z]:' -or $name.Split('/') -contains '..') {
@@ -378,6 +421,10 @@ function Expand-Zip([string]$Zip, [string]$Target) {
             }
             $total += $entry.Length
             if ($total -gt 2GB) { throw 'The archive expands to an unexpected size.' }
+        }
+        foreach ($entry in $archive.Entries) {
+            $name = $entry.FullName.Replace('\', '/')
+            $path = Join-Path $Target ($name.Replace('/', [System.IO.Path]::DirectorySeparatorChar))
             if ($entry.FullName.EndsWith('/')) { New-Item -ItemType Directory -Force -Path $path | Out-Null; continue }
             $parent = Split-Path -Parent $path
             if ($parent -and -not (Test-Path -LiteralPath $parent)) { New-Item -ItemType Directory -Force -Path $parent | Out-Null }
@@ -816,7 +863,6 @@ function Invoke-SetupWork {
             $engine = @('install', '--root', $Setup.Root, '--payload', $Setup.PayloadZip, '--extension-id', $script:ExtensionId,
                         '--smoke', '--build-launcher', '--check-host')
             if ($Setup.Python.Zip) { $engine += @('--python-zip', $Setup.Python.Zip, '--python-verified', $Setup.Python.Verified) }
-            if ($Setup.Bundle) { $engine += @('--bundle', $Setup.Installer) }
             if ($Setup.AllowUnverified) { $engine += '--allow-unverified' }
             if ($Setup.AllowDowngrade) { $engine += '--allow-downgrade' }
             $run = Invoke-EngineRun -Setup $Setup -Arguments ($common + $engine) -Report $Report -Pump $Pump
@@ -1444,7 +1490,14 @@ function Remove-SetupWork([string]$Work) {
     if (-not $Work) { return }
     foreach ($entry in @(Get-ChildItem -LiteralPath $Work -Force -ErrorAction SilentlyContinue)) {
         if ($entry.Name -eq 'Setup.ps1' -or $entry.Name -eq 'Application.zip') { continue }
-        try { Remove-Item -LiteralPath $entry.FullName -Recurse -Force -ErrorAction Stop } catch { }
+        try {
+            if ($entry.Attributes -band [System.IO.FileAttributes]::ReparsePoint) {
+                if ($entry.PSIsContainer) { [void][System.IO.Directory]::Delete($entry.FullName) }
+                else { [void][System.IO.File]::Delete($entry.FullName) }   # the link itself, never its target
+            } else {
+                Remove-Item -LiteralPath $entry.FullName -Recurse -Force -ErrorAction Stop
+            }
+        } catch { }
     }
 }
 
@@ -1456,7 +1509,7 @@ function New-SetupContext([string]$Root, [string]$Work, [string]$Mode, [string]$
         Core = (Join-Parts $Work @('engine', 'installer', 'installer_core.py'))
         Mode = $Mode; Action = $Action; Browser = $null; Python = $null; Outcome = $null
         PayloadZip = $PayloadZip; Installer = $Installer; PythonZip = $PythonZip
-        Bundle = [bool]$Bundle; AllowUnverified = [bool]$AllowUnverified; AllowDowngrade = [bool]$AllowDowngrade
+        AllowUnverified = [bool]$AllowUnverified; AllowDowngrade = [bool]$AllowDowngrade
         NoShortcuts = [bool]$NoShortcuts; RemoveHistory = [bool]$RemoveHistory
     }
 }
@@ -1472,6 +1525,12 @@ function Invoke-Main {
     if (-not $script:LogFile) { $script:LogFile = Join-Path $root 'Install.log' }
     try { New-Item -ItemType Directory -Force -Path (Split-Path -Parent $script:LogFile) | Out-Null }
     catch { $script:LogFile = Join-Path $env:TEMP 'BraveMusicDownloader-Setup.log' }
+    try {
+        $existingLog = Get-Item -LiteralPath $script:LogFile -ErrorAction SilentlyContinue
+        if ($existingLog -and $existingLog.Length -gt 1MB) {
+            Move-Item -LiteralPath $script:LogFile -Destination ($script:LogFile + '.old') -Force
+        }
+    } catch { }
     $script:Echo = ($Mode -eq 'Console')
 
     $code = 1

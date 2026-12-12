@@ -4,19 +4,15 @@ Synthetic fixtures only (in-memory records / row dicts). Nothing here is a
 human annotation; the real calibration gate runs on coordinator-ingested
 human exports, which do not exist yet (0/200).
 """
-import importlib.util
 import json
 import pathlib
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
+from support import load_script  # noqa: E402
 
-def _load_script(name):
-    spec = importlib.util.spec_from_file_location(name, ROOT / 'scripts' / f'{name}.py')
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+
 
 
 import stage10_calibration as calib  # noqa: E402  (tests/ on sys.path via support-less discovery -t tests)
@@ -78,7 +74,7 @@ class TwoPassQualificationTests(unittest.TestCase):
 
 class InvestigationAggregationTests(unittest.TestCase):
     def setUp(self):
-        self.mod = _load_script('phase16_investigations')
+        self.mod = load_script('phase16_investigations')
 
     def test_key_refusal_matrix(self):
         rows = [

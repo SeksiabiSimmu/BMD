@@ -39,3 +39,6 @@ compile_commands.json
 /config.json
 evaluations/release/dist-rc/
 evaluations/release/dist-verify/
+# Local agent tooling (untracked by design; global copies live in ~/.agents/skills)
+.agents/
+

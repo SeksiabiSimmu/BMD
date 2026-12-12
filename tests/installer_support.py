@@ -1,21 +1,20 @@
 """Fixtures for installer tests: fake payload, fake tool archives, local HTTP server."""
-import hashlib
 import http.server
 import io
+import shutil
 import socketserver
 import struct
+import sys
+import textwrap
 import threading
+import unittest
 import zipfile
 from pathlib import Path
 
-from support import ROOT, tmpdir
+from support import ROOT, sha, tmpdir
 
 import installer_core as ic  # noqa: E402  (path set up by support)
 import payload_container as pc  # noqa: E402
-
-
-def sha(data):
-    return hashlib.sha256(data).hexdigest()
 
 
 PE_SIZE = 512               # one file-alignment unit
@@ -55,10 +54,6 @@ def fake_sign(data, table_bytes=256):
     directory = pe + 24 + PE_DIRECTORIES[magic] + 4 * 8             # directory 4: Certificate Table (8 bytes each)
     data[directory:directory + 8] = struct.pack('<II', len(data), len(table))
     return bytes(data) + table
-
-
-def sha(data):
-    return hashlib.sha256(data).hexdigest()
 
 
 def zip_bytes(files):
@@ -168,3 +163,59 @@ def tree_snapshot(folder):
 
 
 EXT_ID = (ROOT / 'extension_id.txt').read_text().strip()
+
+
+class InstallBase(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tmpdir()
+        self.server = Server()
+        self.lock = fake_components(self.server)
+        self.layout = ic.Layout(self.tmp / 'Local' / 'BMD', self.tmp / 'Roaming' / 'BMD', self.tmp / 'Music')
+        self.registry = ic.FakeRegistry()
+        self.payload = make_payload(self.tmp)
+        (self.layout.output).mkdir(parents=True)
+        (self.layout.output / 'song.wav').write_bytes(b'MUSIC')
+        self.layout.data_dir.mkdir(parents=True)
+        (self.layout.data_dir / 'queue.sqlite3').write_bytes(b'HISTORY')
+
+    def tearDown(self):
+        self.server.close()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def install(self, **kw):
+        kw.setdefault('rename_retries', 1)
+        return ic.install(self.layout, self.payload, self.lock, self.registry, extension_id=EXT_ID, **kw)
+
+    def make_old_app(self, version_note='old'):
+        app = self.layout.app
+        for rel, data in {'extension/manifest.json': (self.payload and zipfile.ZipFile(self.payload).read('extension/manifest.json').decode()),
+                          'bridge/host-paths.txt': 'old', 'helper/native_host.py': version_note,
+                          'tools/yt-dlp.exe': 'OLDYT', 'python/python.exe': 'OLDPY'}.items():
+            (app / rel).parent.mkdir(parents=True, exist_ok=True)
+            (app / rel).write_text(data)
+
+    def snapshot(self):
+        # Verified downloads are deliberately kept after a failure so a retry does not download again.
+        return {k: v for k, v in tree_snapshot(self.layout.root).items() if not k.startswith('cache')}
+
+    def leftovers(self):
+        return [p.name for p in self.layout.root.iterdir()
+                if p.name.startswith(('app.', 'install-journal', '.install.lock')) and p.name != 'app']
+
+
+def script(folder, name, body):
+    path = Path(folder) / name
+    path.write_text(textwrap.dedent(body))
+    return [sys.executable, str(path)]
+
+
+REPLY_PRELUDE = """
+import json, struct, sys
+def read_request():
+    header = sys.stdin.buffer.read(4)
+    return json.loads(sys.stdin.buffer.read(struct.unpack('<I', header)[0]))
+def reply(obj):
+    raw = json.dumps(obj).encode()
+    sys.stdout.buffer.write(struct.pack('<I', len(raw)) + raw)
+    sys.stdout.buffer.flush()
+"""

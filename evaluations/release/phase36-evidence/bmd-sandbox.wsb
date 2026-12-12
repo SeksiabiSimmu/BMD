@@ -1,0 +1,20 @@
+<Configuration>
+  <!-- BMD Phase 36/37 DRAFT Windows Sandbox config. NOT YET EXECUTED.
+       Requires: Containers-DisposableClientVM feature enabled (admin) + reboot.
+       Host RAM is 15.7 GB total; keep MemoryInMB at 4096 and close host apps first. -->
+  <MemoryInMB>4096</MemoryInMB>
+  <Networking>Default</Networking>
+  <MappedFolder>
+    <HostFolder>C:\Users\Simon\Documents\Antigravity\BMD-main-final\evaluations\release\dist-rc</HostFolder>
+    <SandboxFolder>C:\BMD</SandboxFolder>
+    <ReadOnly>true</ReadOnly>
+  </MappedFolder>
+  <MappedFolder>
+    <HostFolder>C:\Users\Simon\Documents\Antigravity\BMD-main-final\evaluations\release\phase36-evidence</HostFolder>
+    <SandboxFolder>C:\Evidence</SandboxFolder>
+    <ReadOnly>false</ReadOnly>
+  </MappedFolder>
+  <LogonCommand>
+    <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Evidence\sandbox-share\run-e2e.ps1</Command>
+  </LogonCommand>
+</Configuration>

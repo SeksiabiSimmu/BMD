@@ -5,7 +5,11 @@ The fake has to be launchable the way the helper launches tools: on POSIX a sheb
 so the fake is a `yt-dlp.bat` shim next to a plain `yt-dlp.py` (CreateProcess runs batch files
 through cmd.exe; the folder is put on PATH so `which` finds the shim).
 """
+import contextlib
+import hashlib
+import importlib.util
 import os
+import shutil
 import stat
 import subprocess
 import sys
@@ -16,6 +20,9 @@ ROOT = Path(__file__).resolve().parents[1]
 HELPER = ROOT / 'app' / 'helper'
 sys.path.insert(0, str(HELPER))
 sys.path.insert(0, str(ROOT / 'app' / 'installer'))
+# The suites serve fake tools from a loopback HTTP server; production setup
+# never sets this, and installer_core.check_url refuses loopback HTTP without it.
+os.environ.setdefault('BMD_ALLOW_LOOPBACK_HTTP', '1')
 
 ON_WINDOWS = os.name == 'nt'
 
@@ -131,5 +138,89 @@ def ffprobe_json(path):
     return json.loads(out)
 
 
+def sha(data):
+    """SHA-256 hexdigest of bytes (single implementation for all suites)."""
+    return hashlib.sha256(data).hexdigest()
+
+
+def load_script(name):
+    """Load scripts/<name>.py as a module (evidence harnesses under test)."""
+    spec = importlib.util.spec_from_file_location(name, ROOT / 'scripts' / f'{name}.py')
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def media_tools_on_path():
+    """Make ffmpeg/ffprobe reachable for pipeline tests without a manual PATH edit.
+
+    Order: PATH, then `BMD_TEST_TOOLS`, then the installed product's `tools` folder on
+    Windows. When none exists the dependent tests skip; availability is never faked.
+    """
+    if shutil.which('ffmpeg') and shutil.which('ffprobe'):
+        return
+    folders = [os.environ.get('BMD_TEST_TOOLS')] if os.environ.get('BMD_TEST_TOOLS') else []
+    if os.name == 'nt' and os.environ.get('LOCALAPPDATA'):
+        folders.append(str(Path(os.environ['LOCALAPPDATA']) / 'BraveMusicDownloader' / 'app' / 'tools'))
+    exe = 'ffmpeg.exe' if os.name == 'nt' else 'ffmpeg'
+    for folder in folders:
+        if (Path(folder) / exe).is_file():
+            os.environ['PATH'] = folder + os.pathsep + os.environ.get('PATH', '')
+            return
+
+
+def strict_mode():
+    """BMD_TEST_STRICT=1: environment guards fail instead of skipping (set in CI)."""
+    return os.environ.get('BMD_TEST_STRICT') == '1'
+
+
 def tmpdir():
     return Path(tempfile.mkdtemp(prefix='bmd-test-'))
+
+
+_ABSENT = object()
+
+
+def annotation_record(by_id, track_id, annotator='ann-A', bpm=128.0, tonic='C', mode='major',
+                      status='completed', store=_ABSENT, guideline_version=_ABSENT,
+                      annotated_at='2026-12-10T00:00:00Z', require_entry=False,
+                      bpm_over=None, **over):
+    """One synthetic annotation record for the stage8/9/10 suites (tooling fixtures
+    only, never human annotations). The per-stage wrappers preserve each suite's
+    exact historical shape: Stage 8 has no store/guideline keys and a status
+    parameter; Stage 9 requires the entry and routes **kwargs into rec['bpm'];
+    Stage 10 adds guideline_version and top-level overrides. `store` and
+    `guideline_version` are omitted entirely when left at the _ABSENT sentinel."""
+    entry = by_id[track_id] if require_entry else by_id.get(track_id, {'sha256': '0' * 64, 'partition': 'dev'})
+    bpm_record = {'primary_bpm': bpm, 'alternative_bpm': None}
+    if store is not _ABSENT:
+        bpm_record['store_convention_bpm'] = store
+    bpm_record.update({'alternative_relation': None, 'stability': 'stable', 'tempo_changes': False,
+                       'confidence': 4, 'ambiguity_flag': False})
+    rec = {
+        'schema_version': 'stage8-annotation-v1', 'track_id': track_id,
+        'audio_sha256': entry['sha256'], 'annotator_id': annotator,
+        'session_id': annotator + '-s1', 'annotated_at': annotated_at,
+        'original_partition': entry['partition'],
+        'prior_knowledge': {'knew_track': False, 'saw_reference_labels': False,
+                            'saw_detector_predictions': False},
+        'listening_completed': True, 'status': status,
+        'bpm': bpm_record,
+        'key': {'tonic': tonic, 'mode': mode, 'alternative': None, 'genuinely_ambiguous': False,
+                'modulating': False, 'stability': 'stable', 'confidence': 4},
+        'flags': [],
+    }
+    if guideline_version is not _ABSENT:
+        rec['guideline_version'] = guideline_version
+    if bpm_over:
+        rec['bpm'].update(bpm_over)
+    rec.update(over)
+    return rec
+
+
+@contextlib.contextmanager
+def managed_tmpdir():
+    """tmpdir() with guaranteed cleanup; prefer where a suite does not need the
+    folder to outlive the test body."""
+    with tempfile.TemporaryDirectory(prefix='bmd-test-') as folder:
+        yield Path(folder)

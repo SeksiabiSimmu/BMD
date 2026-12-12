@@ -44,7 +44,7 @@ Unrelated tools (e.g. a system FFmpeg) are never removed.
 
 ## Build from source / run tests (developers)
 
-See `DEVELOPMENT.md` and README §Build and test. Release build:
+See `../../../DEVELOPMENT.md` and README §Build and test. Release build:
 `python scripts/build_release.py --out dist --require-pinned` (needs Zig 0.14.1;
 `ZIG=` env or PATH). Tests: `python -m unittest discover -s tests -t tests`
 (via venv with numpy + `BMD_TEST_BROWSER=1` for the browser suite) and

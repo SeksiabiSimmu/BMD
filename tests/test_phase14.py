@@ -13,7 +13,7 @@ import pathlib
 import tempfile
 import unittest
 
-from support import tmpdir  # noqa: F401  (puts app/helper + tests on sys.path)
+from support import load_script, tmpdir  # noqa: F401  (puts app/helper + tests on sys.path)
 
 import audio_core as ac
 
@@ -67,11 +67,7 @@ class FacadeTests(unittest.TestCase):
 
 class GoldenRegenerationTests(unittest.TestCase):
     def test_regeneration_reproduces_committed_fixtures(self):
-        import importlib.util
-        spec = importlib.util.spec_from_file_location(
-            'make_phase14_golden', ROOT / 'scripts' / 'make_phase14_golden.py')
-        golden = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(golden)
+        golden = load_script('make_phase14_golden')
         committed = json.loads((GOLDEN / 'golden.json').read_text(encoding='utf-8'))
         with tempfile.TemporaryDirectory() as td:
             doc = golden.build(td)

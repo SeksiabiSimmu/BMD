@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Pin exact versions and SHA-256 values in tools.lock.json (needs internet; run on a release machine).
 
-The public release gate (scripts/build_release.py --require-pinned) and the offline installer both
-need a pinned lock. A hash is written to the lock only after the real download has been checked
+The public release gate (scripts/build_release.py --require-pinned) needs a pinned lock. A hash is
+written to the lock only after the real download has been checked
 against something the publisher published separately from the download itself:
 
   yt-dlp    the SHA2-256SUMS file of the same release

@@ -315,7 +315,7 @@ int lc_parse(lc_source *source, lc_container *out) {
         xmemcpy(entry->sha256, e + LC_NAME_MAX + 24, 32);
         if (!lc_valid_name(entry->name)) return r;
         if (entry->flags & ~LC_FLAG_BOOTSTRAP) return r;
-        if (entry->offset < pe_size || entry->size > index_offset - entry->offset) return r;
+        if (entry->offset < pe_size || entry->offset > index_offset || entry->size > index_offset - entry->offset) return r;
         {
             uint32_t j;
             for (j = 0; j < i; j++)

@@ -37,8 +37,12 @@ except build_launcher.BuildError:
 
 
 def copy_source(dest):
+    # Only the payload + gate-read files are needed to build from the copy; the
+    # evidence trees (evaluations/, docs/, local agent state) would otherwise be
+    # copied 24 times per discover run for nothing (Stage 4/Phase 2 prune).
     shutil.copytree(ROOT, dest, ignore=shutil.ignore_patterns(
-        '__pycache__', 'dist', '.git', 'node_modules', '.zig-cache', '.release-cache', '.cache'))
+        '__pycache__', 'dist', 'dist-check', '.git', 'node_modules', '.zig-cache', '.release-cache',
+        '.cache', 'evaluations', 'docs', '.agents', '.serena'))
     return dest
 
 
@@ -107,7 +111,7 @@ class ReleaseBuildTests(unittest.TestCase):
         cls.tmp = tmpdir()
         cls.out = cls.tmp / 'dist'
         cls.src = copy_source(cls.tmp / 'src')
-        assert br.main(['--source', str(cls.src), '--out', str(cls.out), '--online-only', '--zig', ZIG]) == 0
+        assert br.main(['--source', str(cls.src), '--out', str(cls.out), '--zig', ZIG]) == 0
 
     @classmethod
     def tearDownClass(cls):
@@ -119,11 +123,15 @@ class ReleaseBuildTests(unittest.TestCase):
         return data, pe_info(data), pc.parse(data)
 
     def test_outputs_exist_and_checksums_match(self):
-        names = ('Application.zip', br.EXTENSION_ZIP.format(version=VERSION), 'Setup.ps1', 'SHA256SUMS.txt',
+        names = (br.EXTENSION_ZIP.format(version=VERSION), 'SHA256SUMS.txt',
                  'release.json', br.ONLINE)
         for name in names:
             self.assertTrue((self.out / name).is_file(), name)
-        self.assertFalse((self.out / br.OFFLINE).exists(), '--online-only builds no offline installer')
+        # Online-only: no offline exe, and Application.zip/Setup.ps1 are embedded
+        # container entries only, never standalone folder outputs.
+        self.assertFalse((self.out / 'BraveMusicDownloader-Setup-offline.exe').exists())
+        self.assertFalse((self.out / 'Application.zip').exists())
+        self.assertFalse((self.out / 'Setup.ps1').exists())
         listed = sorted(set(names) - {'SHA256SUMS.txt', 'release.json'})      # a file cannot hold its own hash
         self.assertEqual(sorted(json.loads((self.out / 'release.json').read_text())['files']), listed)
         for line in (self.out / 'SHA256SUMS.txt').read_text().splitlines():
@@ -152,7 +160,7 @@ class ReleaseBuildTests(unittest.TestCase):
         path = self.out / br.ONLINE
         entries = pc.by_name(container)
         self.assertEqual(pc.entry_data(path, entries['Setup.ps1']), (ROOT / 'Setup.ps1').read_bytes())
-        self.assertEqual(pc.entry_data(path, entries['Application.zip']), (self.out / 'Application.zip').read_bytes())
+        self.assertEqual(pc.entry_data(path, entries['Application.zip']), br.zip_bytes_of(br.collect(self.src)))
         for entry in container['entries']:
             self.assertEqual(entry['sha256'], sha(pc.entry_data(path, entry)), entry['name'])
         image, launcher = data[:container['pe_size']], json.loads((self.out / 'release.json').read_text())['launcher']
@@ -161,13 +169,13 @@ class ReleaseBuildTests(unittest.TestCase):
 
     def test_build_is_reproducible(self):
         again = self.tmp / 'again'
-        self.assertEqual(br.main(['--source', str(self.src), '--out', str(again), '--online-only', '--zig', ZIG]), 0)
-        for name in (br.ONLINE, 'Application.zip', br.EXTENSION_ZIP.format(version=VERSION), 'Setup.ps1',
-                     'SHA256SUMS.txt'):
+        self.assertEqual(br.main(['--source', str(self.src), '--out', str(again), '--zig', ZIG]), 0)
+        for name in (br.ONLINE, br.EXTENSION_ZIP.format(version=VERSION), 'SHA256SUMS.txt', 'release.json'):
             self.assertEqual((again / name).read_bytes(), (self.out / name).read_bytes(), name)
 
     def test_payload_is_complete_sorted_and_free_of_binaries(self):
-        with zipfile.ZipFile(self.out / 'Application.zip') as bundle:
+        payload_bytes = pc.entry_data(self.out / br.ONLINE, pc.by_name(pc.read(self.out / br.ONLINE))['Application.zip'])
+        with zipfile.ZipFile(io.BytesIO(payload_bytes)) as bundle:
             names, stored = bundle.namelist(), {name: bundle.read(name) for name in bundle.namelist()}
         self.assertEqual(names, sorted(names))
         self.assertFalse([n for n in names if Path(n).suffix.lower() in br.FORBIDDEN_SUFFIXES
@@ -191,7 +199,7 @@ class ReleaseBuildTests(unittest.TestCase):
         name = br.EXTENSION_ZIP.format(version=VERSION)
         folder = self.src / 'app' / 'extension'
         expected = sorted(p.relative_to(folder).as_posix() for p in folder.rglob('*') if p.is_file())
-        with zipfile.ZipFile(self.out / name) as bundle, zipfile.ZipFile(self.out / 'Application.zip') as payload:
+        with zipfile.ZipFile(self.out / name) as bundle, zipfile.ZipFile(io.BytesIO(pc.entry_data(self.out / br.ONLINE, pc.by_name(pc.read(self.out / br.ONLINE))['Application.zip']))) as payload:
             self.assertIsNone(bundle.testzip())
             self.assertEqual(bundle.namelist(), expected)
             self.assertEqual(bundle.namelist(), sorted(bundle.namelist()))
@@ -228,10 +236,10 @@ class ReleaseBuildTests(unittest.TestCase):
         again.mkdir()
         old_extension = br.EXTENSION_ZIP.format(version='0.0.1')
         stray = 'BraveMusicDownloader-Setup-old.exe'
-        for name in (*br.STALE_OUTPUTS, br.OFFLINE, old_extension, stray, 'notes.txt'):
+        for name in (*br.STALE_OUTPUTS, old_extension, stray, 'notes.txt'):
             (again / name).write_bytes(b'old')
-        self.assertEqual(br.main(['--source', str(self.src), '--out', str(again), '--online-only', '--zig', ZIG]), 0)
-        for name in (*br.STALE_OUTPUTS, br.OFFLINE, old_extension, stray):
+        self.assertEqual(br.main(['--source', str(self.src), '--out', str(again), '--zig', ZIG]), 0)
+        for name in (*br.STALE_OUTPUTS, old_extension, stray):
             self.assertFalse((again / name).exists(), name)
         self.assertTrue((again / br.EXTENSION_ZIP.format(version=VERSION)).is_file())
         self.assertTrue((again / 'notes.txt').is_file(), 'unrelated files are left alone')
@@ -242,7 +250,9 @@ class ReleaseBuildTests(unittest.TestCase):
             layout = ic.Layout(self.tmp / 'e2e' / 'Local' / 'BMD', self.tmp / 'e2e' / 'Roaming' / 'BMD',
                                self.tmp / 'e2e' / 'Music')
             registry = ic.FakeRegistry()
-            manifest = ic.install(layout, self.out / 'Application.zip', fake_components(server), registry,
+            payload_path = self.tmp / 'Application.zip'
+            payload_path.write_bytes(pc.entry_data(self.out / br.ONLINE, pc.by_name(pc.read(self.out / br.ONLINE))['Application.zip']))
+            manifest = ic.install(layout, payload_path, fake_components(server), registry,
                                   extension_id=EXT_ID, rename_retries=1)
             self.assertEqual(manifest['version'], VERSION)
             host = layout.app / 'helper' / 'native_host.py'
@@ -274,74 +284,6 @@ class ReleaseBuildTests(unittest.TestCase):
             server.close()
 
 
-# --------------------------------------------------------- the offline installer's tools ----
-
-class OfflineBundleTests(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tmpdir()
-        self.cache = self.tmp / 'cache'
-        self.blob = {name: (name.encode() * 1000) for name in br.BUNDLED}
-        self.lock = {'components': [
-            {'name': name, 'version': '9.9', 'url': f'https://example.invalid/{name}.zip', 'sha256': sha(blob),
-             'provides': [f'tools/{name}.exe']} for name, blob in self.blob.items()]}
-        self.http = FakeHttp({entry['url']: self.blob[entry['name']] for entry in self.lock['components']}, {})
-
-    def tearDown(self):
-        shutil.rmtree(self.tmp, ignore_errors=True)
-
-    def test_bundled_downloads_each_pinned_tool_once_and_keeps_it(self):
-        result = br.bundled(self.lock, self.cache, self.http)
-        self.assertEqual(result, [(name, self.blob[name], name == 'python') for name in br.BUNDLED])
-        for name in br.BUNDLED:
-            kept = br.cache_file(name, sha(self.blob[name]), self.cache)
-            self.assertEqual(kept.read_bytes(), self.blob[name])
-        first = len(self.http.hits)
-        self.assertEqual(br.bundled(self.lock, self.cache, self.http), result)
-        self.assertEqual(len(self.http.hits), first, 'the second build downloads nothing')
-
-    def test_unpinned_or_missing_components_are_refused(self):
-        self.lock['components'][2].pop('sha256')
-        with self.assertRaisesRegex(br.ReleaseError, 'deno is not pinned.*--online-only'):
-            br.bundled(self.lock, self.cache, self.http)
-        self.lock['components'] = self.lock['components'][:2]
-        with self.assertRaisesRegex(br.ReleaseError, 'tools.lock.json has no deno, ffmpeg'):
-            br.bundled(self.lock, self.cache, self.http)
-
-    def test_download_that_does_not_match_the_pin_is_refused(self):
-        self.http.routes[self.lock['components'][1]['url']] = b'tampered'
-        with self.assertRaisesRegex(br.ReleaseError, 'Checksum mismatch'):
-            br.bundled(self.lock, self.cache, self.http)
-        self.assertFalse(br.cache_file('yt-dlp', sha(self.blob['yt-dlp']), self.cache).exists())
-
-
-@unittest.skipIf(ZIG is None, 'Zig 0.14 is not installed (set ZIG=/path/to/zig)')
-class OfflineInstallerBuildTests(unittest.TestCase):
-    def test_offline_installer_carries_the_tools_after_the_bootstraps(self):
-        tmp = tmpdir()
-        try:
-            cache, out, src = tmp / 'cache', tmp / 'dist', copy_source(tmp / 'src')
-            blob = {name: (name.encode() * 1000) for name in br.BUNDLED}
-            lock = {'components': [{'name': name, 'version': '9.9', 'url': f'https://example.invalid/{name}.zip',
-                                    'sha256': sha(data), 'provides': [f'tools/{name}.exe']}
-                                   for name, data in blob.items()]}
-            http = FakeHttp({entry['url']: blob[entry['name']] for entry in lock['components']}, {})
-            facts = {'version': VERSION, 'extension_id': EXT_ID, 'tools': {}, 'release_gate': 'test'}
-            release = br.build(src, out, facts, lock, zig=ZIG, cache=cache, opener=http)
-            container = pc.read(out / br.OFFLINE)
-            self.assertEqual([(entry['name'], entry['bootstrap']) for entry in container['entries']],
-                             [('Setup.ps1', True), ('Application.zip', True), ('python', True),
-                              ('yt-dlp', False), ('deno', False), ('ffmpeg', False), ('numpy', False)])
-            for entry, name in zip(container['entries'][2:], br.BUNDLED):
-                self.assertEqual(pc.entry_data(out / br.OFFLINE, entry), blob[name], name)
-            online = release['installers'][br.ONLINE]
-            self.assertEqual(online['bytes'], (out / br.ONLINE).stat().st_size)
-            self.assertEqual(release['installers'][br.OFFLINE]['entries'][2:],
-                             [{'name': name, 'bytes': len(blob[name]), 'sha256': sha(blob[name]),
-                               'unpacked_by_launcher': name == 'python'} for name in br.BUNDLED])
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
-
-
 class PinnedLockTests(unittest.TestCase):
     """The lock in the tree: pinned, and (when the release cache is there) really installable."""
 
@@ -349,7 +291,6 @@ class PinnedLockTests(unittest.TestCase):
         summary = br.check_lock(ROOT, require_pinned=True)
         lock = tree_lock()
         self.assertEqual(summary, {entry['name']: 'pinned' for entry in lock['components']})
-        self.assertEqual(sorted(br.BUNDLED), sorted(summary))
         evidence = lock['pinned']['evidence']
         for entry in lock['components']:
             self.assertRegex(entry['sha256'], r'^[0-9a-f]{64}$', entry['name'])
@@ -431,7 +372,7 @@ class ReleaseGateTests(unittest.TestCase):
         br.check_extension(self.src)
         self.assertEqual(set(br.check_lock(self.src, True).values()), {'pinned'})
         br.check_content(br.collect(self.src), self.src)
-        code, text = self.build('--require-pinned', '--online-only', *(['--zig', ZIG] if ZIG else []))
+        code, text = self.build('--require-pinned', *(['--zig', ZIG] if ZIG else []))
         if ZIG:
             self.assertEqual(code, 0, text)
         else:
@@ -449,7 +390,9 @@ class ReleaseGateTests(unittest.TestCase):
 
     def test_blocks_a_missing_payload_item(self):
         (self.src / 'app/Uninstall.ps1').unlink()
-        self.assertIn('Missing payload item: app/Uninstall.ps1', self.gate())
+        # The version gate reads Uninstall.ps1 (its header states the version), so a
+        # missing file is reported there before the payload collection runs.
+        self.assertIn('app/Uninstall.ps1: cannot be read', self.gate())
 
     def test_every_version_statement_is_checked(self):
         cases = [('extension manifest', 'app/extension/manifest.json', f'"version": "{VERSION}"', '"version": "0.0.1"'),
@@ -491,6 +434,43 @@ class ReleaseGateTests(unittest.TestCase):
             self.assertIn(f'BraveMusicDownloader/{VERSION} (', text)
             path.write_bytes(text.replace(VERSION, '0.0.1', 1).replace('\r\n', '\n').encode('utf-8'))
             self.assertIn("'metadata user-agent': '0.0.1'", self.gate())
+            path.write_bytes((ROOT / 'app/helper/music_metadata.py').read_bytes())
+        with self.subTest(statement='release notes'):
+            path = self.src / 'RELEASE_NOTES.md'
+            text = path.read_text(encoding='utf-8')
+            self.assertIn(f'# Brave Music Downloader {VERSION} ', text)
+            path.write_bytes(text.replace(VERSION, '0.0.1', 1).replace('\r\n', '\n').encode('utf-8'))
+            self.assertIn("'release notes': '0.0.1'", self.gate())
+            path.write_bytes((ROOT / 'RELEASE_NOTES.md').read_bytes())
+        with self.subTest(statement='uninstaller'):
+            path = self.src / 'app/Uninstall.ps1'
+            text = path.read_text(encoding='utf-8')
+            self.assertIn(f'{VERSION} uninstaller', text)
+            path.write_bytes(text.replace(VERSION, '0.0.1', 1).replace('\r\n', '\n').encode('utf-8'))
+            self.assertIn("'uninstaller': '0.0.1'", self.gate())
+            path.write_bytes((ROOT / 'app/Uninstall.ps1').read_bytes())
+        with self.subTest(statement='setup program numerics'):
+            stem, patch = VERSION.rsplit('.', 1)
+            self.edit('app/installer/launcher/setup_version.h', f'#define SETUP_VER_PATCH {patch}',
+                      f'#define SETUP_VER_PATCH {int(patch) + 8}')
+            self.assertIn(f"'setup program numerics': '{stem}.{int(patch) + 8}'", self.gate())
+            path = self.src / 'app/installer/launcher/setup_version.h'
+            path.write_bytes((ROOT / 'app/installer/launcher/setup_version.h').read_bytes())
+
+    def test_ffmpeg_kernel_and_readme_tool_versions_track_the_lock(self):
+        # The generated resampler kernel records the encoder it was measured with, and
+        # the shipped README lists pinned tool versions: a lock refresh that moves
+        # FFmpeg must not silently stale either statement.
+        ffmpeg_version = next(c['version'] for c in tree_lock()['components'] if c['name'] == 'ffmpeg')
+        rel = 'app/extension/audio/ffmpeg_resample_kernel.js'
+        path = self.src / rel
+        text = path.read_text(encoding='utf-8')
+        self.assertIn(f'ffmpeg version {ffmpeg_version}-', text)
+        path.write_bytes(text.replace(f'ffmpeg version {ffmpeg_version}-', 'ffmpeg version 9.9-', 1).replace('\r\n', '\n').encode('utf-8'))
+        self.assertIn(f"does not match tools.lock.json ffmpeg '{ffmpeg_version}'", self.gate())
+        path.write_bytes((ROOT / rel).read_bytes())
+        self.edit('app/README.md', f'FFmpeg {ffmpeg_version}', 'FFmpeg 9.9')
+        self.assertIn(f"app/README.md does not state the pinned FFmpeg version '{ffmpeg_version}'", self.gate())
 
     def test_missing_version_statement_is_a_gate_not_a_crash(self):
         (self.src / 'app/installer/launcher/setup.manifest').unlink()
@@ -643,17 +623,57 @@ class SourceContractTests(unittest.TestCase):
             folder = tmp / 'clean'
             folder.mkdir()
             current = br.EXTENSION_ZIP.format(version=VERSION)
-            for name in (br.ONLINE, br.OFFLINE, current, br.EXTENSION_ZIP.format(version='0.0.1'),
+            for name in (br.ONLINE, current, br.EXTENSION_ZIP.format(version='0.0.1'),
                          'BraveMusicDownloader-anything.zip', 'notes.txt', *br.STALE_OUTPUTS):
                 (folder / name).write_bytes(b'old')
-            br.clean_old_outputs(folder, VERSION, online_only=True)
+            br.clean_old_outputs(folder, VERSION)
             self.assertEqual(sorted(p.name for p in folder.iterdir()),
                              sorted([br.ONLINE, current, 'notes.txt']),
                              'old BMD files go; the current release names and unrelated files stay')
-            (folder / br.OFFLINE).write_bytes(b'old')           # a full build produces it, so it stays
-            br.clean_old_outputs(folder, VERSION, online_only=False)
-            self.assertTrue((folder / br.OFFLINE).is_file())
+            (folder / 'BraveMusicDownloader-Setup-offline.exe').write_bytes(b'old')   # earlier layout: always stale now
+            br.clean_old_outputs(folder, VERSION)
+            self.assertFalse((folder / 'BraveMusicDownloader-Setup-offline.exe').is_file())
             self.assertTrue((folder / br.ONLINE).is_file())
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_payload_and_extension_budgets_are_frozen(self):
+        # Phase 2 budgets, first measured 2026-12-12 after the online-only +
+        # Stage 3-5 consolidation (34 files / 495114 raw bytes; extension zip
+        # 64656 bytes), re-frozen the same day after Phase 4 Stages B-F added
+        # the update check, watchdog, Job Object launcher and shared JS card
+        # builders (34 files / 521654 raw bytes; extension zip 66823 bytes).
+        # Further growth means a deliberate payload change: update these
+        # constants with the reason recorded, never silently.
+        # Re-frozen 2026-12-12 after Phases 5-7 (identified by the Phase 7
+        # release gate; the growth accumulated unmeasured across those phases):
+        # Phase 5 UX (settled disconnected states, settings revert, ARIA
+        # tablist, two-step clear, browser-preview timeout), Phase 6
+        # (installer singleton-lock probe + parallel version probes),
+        # Phase 7 (redirect revalidation in the installer downloads,
+        # updatecheck URL validation) (34 files / 540088 raw bytes;
+        # extension zip 70517 bytes).
+        # Re-frozen 2026-12-12 for the final-polish audit fixes: service-worker
+        # keep-alive + updatecheck whitelist + jobs-cache invalidation
+        # (background.js), oversized-reply guard (native_host.py), cancel-event
+        # registration race (helper.py), junction-safe stale-work sweeps
+        # (Setup.ps1), staging-boundary validation of lock destinations and the
+        # rollback journal source (installer_core.py) (34 files / 543221 raw
+        # bytes; extension zip 70795 bytes).
+        # Re-frozen again the same day for the independent-review fixes: the
+        # updatecheck timeout class and enqueue-cache parity (background.js),
+        # the reuse-copy deletion moving onto bmdfs.safe_rmtree, and the
+        # clarified heartbeat/cancel documentation (34 files / 543820 raw
+        # bytes; extension zip 70896 bytes).
+        tmp = tmpdir()
+        try:
+            src = copy_source(tmp / 'src')
+            entries = br.collect(src)
+            self.assertEqual(len(entries), 34)
+            self.assertLessEqual(sum(path.stat().st_size for _name, path in entries), 543820)
+            extension = br.extension_archive(entries)
+            self.assertEqual(len(extension), 19)
+            self.assertLessEqual(len(br.zip_bytes_of(extension)), 70896)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

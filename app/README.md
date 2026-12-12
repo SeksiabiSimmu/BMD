@@ -2,14 +2,13 @@
 
 Download only content you own or have permission to save. Output: **WAV (24-bit PCM), FLAC (24-bit lossless) or MP3 (320 kbps)**, chosen per download. Tags, BPM, musical key and cover artwork are embedded in the file for every format. Optional loudness normalization, conservative MusicBrainz matching, playlist queue and browser actions. A lossless export cannot restore the quality of lossy YouTube audio.
 
-> **Status: 2.7.1.** 2.6.1 was Windows-verified on a real Windows 10 PC (Brave 158), where install, the installation manager, repair, diagnose, uninstall and a live download were verified end to end. This tree passes the Python, JavaScript, browser (real Chromium/Brave builds, unpacked extension) and production-build suites; see `DEVELOPMENT.md` for the commands. What still needs other machines: the power-loss cases, a PC without Brave, Windows 7 / 32-bit, the offline installer on a truly offline PC, clean-VM install/upgrade, and SmartScreen behavior of the unsigned file.
+> **Status: 2.7.1.** 2.6.1 was Windows-verified on a real Windows 10 PC (Brave 158), where install, the installation manager, repair, diagnose, uninstall and a live download were verified end to end. This tree passes the Python, JavaScript, browser (real Chromium/Brave builds, unpacked extension) and production-build suites; see `DEVELOPMENT.md` for the commands. What still needs other machines: the power-loss cases, a PC without Brave, Windows 7 / 32-bit, clean-VM install/upgrade, and SmartScreen behavior of the unsigned file.
 
 ## Install (Windows 10/11, 64-bit)
 
-1. Run **`BraveMusicDownloader-Setup.exe`**. It is a single file: nothing has to be built or unpacked first. Windows may warn because the installer is not code-signed (see *Security and limitations*).
-   - On a PC without internet access, or where tool downloads are blocked, use **`BraveMusicDownloader-Setup-offline.exe`** instead: the same setup with Python, yt-dlp, Deno and FFmpeg on board (about 200 MB instead of under 1 MB).
+1. Run **`BraveMusicDownloader-Setup.exe`**. It is a single file: nothing has to be built or unpacked first; setup downloads the pinned tools it needs (an internet connection is required for installation). Windows may warn because the installer is not code-signed (see *Security and limitations*).
 2. The **installation manager** opens: it checks the machine and shows every component - Brave, the program files, Python, yt-dlp, Deno, FFmpeg, Native Messaging (with a live helper round trip), the extension's link to the helper - green, yellow, red or grey. Click **Install**.
-3. Setup provides portable Python, yt-dlp, Deno and FFmpeg (downloaded, or copied from the offline file), checks every one against the SHA-256 pinned for this release, and installs for your Windows user only (`%LOCALAPPDATA%\BraveMusicDownloader\app`). No administrator rights, PATH edits or browser policies.
+3. Setup downloads portable Python, yt-dlp, Deno and FFmpeg, checks every one against the SHA-256 pinned for this release, and installs for your Windows user only (`%LOCALAPPDATA%\BraveMusicDownloader\app`). No administrator rights, PATH edits or browser policies.
 4. The install is **transactional**: it is built in a staging folder and swapped in only when everything checked out. If anything fails (or the PC loses power), the previous version and registry entries are restored automatically on the next run.
 5. **Upgrading?** The manager says an update is available. The installer compares each component against the previous install and only replaces what changed — unchanged Python, yt-dlp, FFmpeg and Deno are reused, so most updates download only the app itself (a few MB). Your music, settings and download history are always kept.
 6. When setup completes, it opens the extension folder and `brave://extensions`. Turn on **Developer mode**, click **Load unpacked** and pick the folder (its path is also on your clipboard: `…\app\extension`). Upgrading? Click the extension's reload arrow instead.
@@ -19,7 +18,7 @@ Download only content you own or have permission to save. Output: **WAV (24-bit 
 
 ## Command line
 
-`BraveMusicDownloader-Setup.exe [options]` — both setup files understand the same options:
+`BraveMusicDownloader-Setup.exe [options]` — the setup file understands these options:
 
 | Option | Meaning |
 | --- | --- |

@@ -81,7 +81,7 @@ Note: `dist-check/` (pre-existing) still holds the *old* build — do not publis
    (`VERSION`, manifest, helper, installer_core, Setup.ps1, setup_version.h,
    setup.manifest, CHANGELOG, README, app/README, music_metadata UA — see
    `build_release.py:check_versions`), move CHANGELOG "Unreleased" under the new
-   version, and replace root `RELEASE_NOTES.md` with `evaluations/release/RELEASE_NOTES.md`
+   version, and replace root `RELEASE_NOTES.md` with `../../docs/history/release-2.7.0-rc/RELEASE_NOTES.md`
    (version-adjusted).
 2. **Commit** the Phase 20–23 tree **excluding** `evaluations/release/rcvenv/`,
    `_gdiff.py`, `_brave_test.py` if not wanted as evidence, `.release-cache/`,

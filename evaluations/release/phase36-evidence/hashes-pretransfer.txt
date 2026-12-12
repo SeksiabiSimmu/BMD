@@ -1,0 +1,5 @@
+2967562eb212bb1f65b9cbde06667b902693866f77030937bfaab903b10b1db3 *evaluations/release/dist-rc/BraveMusicDownloader-Setup.exe
+922496f8a759ba21adf1f8931c80800b061e4d029534cdcf0819914f605a359b *evaluations/release/dist-rc/BraveMusicDownloader-Setup-offline.exe
+325a47f8f304c67790b1895c1b603a8c779525b17e4494ac9db55f46af990de5 *evaluations/release/dist-rc/BraveMusicDownloader-extension-2.7.1.zip
+ba06a454c10fddb56b59a4968b85735bf6578a45d0b5d3ac2603f4cae7c4e385 *evaluations/release/dist-rc/Application.zip
+bf74236b481e7b0f2b65ee0dc28ab183f964dda1085d995e340577308222149f *evaluations/release/dist-rc/Setup.ps1

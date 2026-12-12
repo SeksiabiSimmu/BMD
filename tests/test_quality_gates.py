@@ -1,0 +1,76 @@
+"""Stage 3 quality gates: Markdown link resolution + Python import-cycle check.
+
+Both scripts are stdlib-only static checks (scripts/check_doc_links.py,
+scripts/check_import_cycles.py); these tests pin their behaviour on synthetic
+trees so a gate regression fails loudly instead of silently passing."""
+import re
+import unittest
+
+from support import ROOT, load_script, managed_tmpdir
+
+check_doc_links = load_script('check_doc_links')
+check_import_cycles = load_script('check_import_cycles')
+
+
+class DocLinkTests(unittest.TestCase):
+    def test_relative_links_must_resolve(self):
+        with managed_tmpdir() as tmp:
+            (tmp / 'target.md').write_text('# Target\n')
+            (tmp / 'index.md').write_text(
+                '[ok](target.md) [frag](target.md#section) [ext](https://example.invalid/x) '
+                '[anchor](#local) [mail](mailto:a@b.c) [broken](missing.md)\n')
+            broken = check_doc_links.find_broken_links(tmp)
+            self.assertEqual(len(broken), 1, broken)
+            self.assertIn('missing.md', broken[0])
+            # The repository itself is link-clean (the gate CI runs).
+            self.assertEqual(check_doc_links.find_broken_links(ROOT), [])
+
+    def test_nested_links_resolve_relative_to_the_file(self):
+        with managed_tmpdir() as tmp:
+            (tmp / 'sub').mkdir()
+            (tmp / 'sub' / 'leaf.md').write_text('# Leaf\n')
+            (tmp / 'sub' / 'page.md').write_text('[leaf](leaf.md) [up](../target.md)\n')
+            (tmp / 'target.md').write_text('# Target\n')
+            self.assertEqual(check_doc_links.find_broken_links(tmp), [])
+
+
+class ImportCycleTests(unittest.TestCase):
+    def test_cycle_is_reported_and_acyclic_graph_is_clean(self):
+        with managed_tmpdir() as tmp:
+            (tmp / 'a.py').write_text('import b\n')
+            (tmp / 'b.py').write_text('import a\n')
+            (tmp / 'c.py').write_text('import json\nimport a\n')
+            cycles = check_import_cycles.find_cycles([tmp])
+            self.assertTrue(any('a' in cycle and 'b' in cycle for cycle in cycles), cycles)
+        with managed_tmpdir() as tmp:
+            (tmp / 'a.py').write_text('import b\n')
+            (tmp / 'b.py').write_text('import json\n')
+            self.assertEqual(check_import_cycles.find_cycles([tmp]), [])
+
+    def test_shipped_modules_are_acyclic(self):
+        self.assertEqual(
+            check_import_cycles.find_cycles([ROOT / 'app' / 'helper', ROOT / 'app' / 'installer']), [])
+
+
+class NativeMethodParityTests(unittest.TestCase):
+    """The service worker's method whitelist must equal the host's METHODS set.
+
+    Regression: 'updatecheck' was implemented by native_host and called by the dashboard but
+    missing from background.js, so every real Brave call failed with "Unknown native operation"
+    while the JS tests (which mock rpc) and check_extension.py stayed green. The three sets are
+    maintained in two languages; only a cross-language equality test catches the drift.
+    """
+
+    def test_worker_whitelist_matches_host_methods(self):
+        import native_host
+        source = (ROOT / 'app' / 'extension' / 'background.js').read_text(encoding='utf-8')
+        allowed = set()
+        for name in ('READ_ONLY', 'MUTATING'):
+            match = re.search(rf'const {name} = new Set\(\[([^\]]*)\]\)', source)
+            self.assertIsNotNone(match, f'{name} set not found in background.js')
+            allowed |= set(re.findall(r"'([^']+)'", match.group(1)))
+        self.assertEqual(allowed, native_host.METHODS)
+
+
+if __name__ == '__main__':
+    unittest.main()

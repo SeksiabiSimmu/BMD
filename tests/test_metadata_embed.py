@@ -13,25 +13,13 @@ import subprocess
 import unittest
 from pathlib import Path
 
-from support import tmpdir
+from support import media_tools_on_path, strict_mode, tmpdir
 
 import audio_core
 
 
-def _media_tools_on_path():
-    if shutil.which('ffmpeg') and shutil.which('ffprobe'):
-        return
-    folders = [os.environ.get('BMD_TEST_TOOLS')] if os.environ.get('BMD_TEST_TOOLS') else []
-    if os.name == 'nt' and os.environ.get('LOCALAPPDATA'):
-        folders.append(str(Path(os.environ['LOCALAPPDATA']) / 'BraveMusicDownloader' / 'app' / 'tools'))
-    exe = 'ffmpeg.exe' if os.name == 'nt' else 'ffmpeg'
-    for folder in folders:
-        if (Path(folder) / exe).is_file():
-            os.environ['PATH'] = folder + os.pathsep + os.environ.get('PATH', '')
-            return
 
-
-_media_tools_on_path()
+media_tools_on_path()
 HAS_FFMPEG = bool(shutil.which('ffmpeg') and shutil.which('ffprobe'))
 FFMPEG = shutil.which('ffmpeg') or 'ffmpeg'
 FFPROBE = shutil.which('ffprobe') or 'ffprobe'
@@ -204,6 +192,8 @@ class MetadataEmbedTests(unittest.TestCase):
             from mutagen.flac import FLAC
             from mutagen.id3 import ID3
         except ImportError:
+            if strict_mode():
+                self.fail('mutagen not installed (BMD_TEST_STRICT=1; CI pins mutagen==1.48.1)')
             self.skipTest('mutagen not installed (independent-reader layer is optional)')
         flac = self.encode('flac', TAGS)
         audio = FLAC(flac)

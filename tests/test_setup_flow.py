@@ -1,4 +1,4 @@
-"""Setup flow added in 2.5.0: exit categories, downgrade guard, offline bundle, Programs and
+"""Setup flow added in 2.5.0: exit categories, downgrade guard, Programs and
 Features entry, progress/cancel channel, result file, diagnostics, extension contact."""
 import contextlib
 import io
@@ -16,8 +16,8 @@ from pathlib import Path
 from unittest import mock
 
 from support import ROOT, tmpdir
-from installer_support import EXT_ID, fake_components, fake_pe, make_payload, sha, tree_snapshot
-from test_installer import InstallBase, REPLY_PRELUDE, script
+from installer_support import (EXT_ID, InstallBase, REPLY_PRELUDE, fake_components, fake_pe,
+                                 make_payload, script, sha, tree_snapshot)
 
 import bmdfs
 import installer_core as ic
@@ -26,14 +26,6 @@ import payload_container as pc
 import paths
 
 TOOLS = ('/yt-dlp.exe', '/deno.zip', '/ffmpeg.zip', '/py.zip')
-
-
-def pinned(lock, routes):
-    """Give every component a pinned sha256 (what an offline installer is built from)."""
-    for entry in lock['components']:
-        entry.pop('checksum', None)
-        entry['sha256'] = sha(routes['/' + entry['url'].split('/', 3)[-1]])
-    return lock
 
 
 class VersionCompareTests(unittest.TestCase):
@@ -53,19 +45,7 @@ class VersionCompareTests(unittest.TestCase):
 
 
 class FlowBase(InstallBase):
-    def bundle(self, lock, damage=None):
-        """An installer file whose non-bootstrap entries are named exactly like the lock's components."""
-        routes = self.server.routes
-        names = {'python': 'py.zip', 'yt-dlp': 'yt-dlp.exe', 'deno': 'deno.zip', 'ffmpeg': 'ffmpeg.zip'}
-        entries = []
-        for entry in lock['components']:
-            data = bytearray(routes['/' + names[entry['name']]])
-            if damage == entry['name']:
-                data[len(data) // 2] ^= 0xFF
-            entries.append((entry['name'], bytes(data), False))
-        path = self.tmp / 'BraveMusicDownloader-Setup-Offline.exe'
-        path.write_bytes(pc.build(fake_pe(), entries))
-        return {'path': str(path), 'entries': pc.by_name(pc.read(path))}
+    """InstallBase with no additions today; kept as the shared base for flow suites."""
 
 
 class DowngradeGuardTests(FlowBase):
@@ -107,52 +87,6 @@ class DowngradeGuardTests(FlowBase):
                                                         'version': 'legacy', 'components': []})
         self.install()
         self.assertEqual(json.loads(self.layout.manifest.read_text())['update']['previous_version'], 'legacy')
-
-
-class BundleTests(FlowBase):
-    def setUp(self):
-        super().setUp()
-        pinned(self.lock, self.server.routes)
-
-    def test_an_offline_installer_needs_no_network_for_tools(self):
-        self.server.hits.clear()
-        manifest = self.install(bundle=self.bundle(self.lock))
-        self.assertEqual(self.server.hits, [])
-        sources = {c['name']: c['source'] for c in manifest['components']}
-        self.assertEqual(sources, {'python': 'bundle', 'yt-dlp': 'bundle', 'deno': 'bundle', 'ffmpeg': 'bundle'})
-        for comp in manifest['components']:
-            self.assertEqual(comp['verified_by'], 'pinned')
-        self.assertTrue((self.layout.app / 'tools' / 'ffmpeg.exe').is_file())
-
-    def test_each_bundled_file_is_verified_against_the_pinned_hash(self):
-        with self.assertRaises(ic.InstallerDamaged) as caught:
-            self.install(bundle=self.bundle(self.lock, damage='ffmpeg'))
-        self.assertIn('does not match the version pinned', str(caught.exception))
-        self.assertIn('damaged', str(caught.exception))
-        self.assertEqual(caught.exception.category, 'damaged')
-        self.assertFalse(self.layout.app.exists(), 'a failed fresh install leaves no app folder')
-        self.assertEqual(self.registry.keys, {})
-
-    def test_a_damaged_bundle_never_touches_the_previous_installation(self):
-        self.install()
-        (self.layout.app / 'tools' / 'yt-dlp.exe').unlink()           # forces yt-dlp to be supplied again
-        before = self.snapshot()
-        self.server.httpd.shutdown()                      # no downloads possible at all
-        with self.assertRaises(ic.InstallerDamaged):
-            self.install(bundle=self.bundle(self.lock, damage='yt-dlp'))
-        self.assertEqual(self.snapshot(), before)
-
-    def test_a_verified_copy_already_in_the_cache_is_reused(self):
-        bundle = self.bundle(self.lock)
-        self.install(bundle=bundle, keep_downloads=True)
-        archives = {p.name: p.stat().st_mtime_ns for p in self.layout.downloads.iterdir()}
-        self.assertTrue(archives)
-        (self.layout.app / 'tools' / 'ffmpeg.exe').unlink()             # forces ffmpeg to be supplied again
-        again = self.install(bundle=bundle, keep_downloads=True)
-        repaired = {c['name']: c for c in again['components']}
-        self.assertEqual(repaired['ffmpeg']['source'], 'bundle')
-        self.assertEqual({p.name: p.stat().st_mtime_ns for p in self.layout.downloads.iterdir()}, archives,
-                         'the verified copy in the cache was used, not a new one from the installer file')
 
 
 class ProgramsAndFeaturesTests(FlowBase):
@@ -333,13 +267,17 @@ class ResultFileTests(FlowBase):
         self.assertEqual((code, outcome['category']), (1, 'failed'))
         self.assertIn('RuntimeError', outcome['message'])
 
-    def test_a_damaged_installer_file_is_category_damaged(self):
-        damaged = self.tmp / 'damaged.exe'
-        damaged.write_bytes(b'not an installer' * 10)
-        with contextlib.redirect_stdout(io.StringIO()):
-            code = self.run_main('--bundle', str(damaged))[0]
-        self.assertEqual(code, 2)
-        self.assertEqual(json.loads((self.tmp / 'result.json').read_text())['category'], 'damaged')
+    def test_a_damaged_payload_fails_and_changes_nothing(self):
+        # The offline bundle vehicle is gone (online-only): a corrupt payload zip is
+        # the damaged-input path now. The engine fails cleanly and the previous
+        # installation is byte-identical afterwards.
+        self.install()
+        before = self.snapshot()
+        damaged = self.tmp / 'damaged.zip'
+        damaged.write_bytes(b'not a zip archive' * 10)
+        code, outcome = self.run_main(payload=damaged)
+        self.assertEqual((code, outcome['category']), (1, 'failed'))
+        self.assertEqual(self.snapshot(), before)
 
     def test_a_second_setup_is_reported_as_busy(self):
         self.layout.root.mkdir(parents=True)

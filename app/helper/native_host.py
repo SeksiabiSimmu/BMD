@@ -16,6 +16,7 @@ from contextlib import contextmanager
 import bmdfs
 import helper as core
 import paths
+from store import JOB_OPTION_DEFAULTS
 
 VERSION = core.VERSION
 MAX_MESSAGE = 1024 * 1024
@@ -27,7 +28,7 @@ BOOT_ID = uuid.uuid4().hex
 # request timeout with room for the request itself.
 LOCK_WAIT_SECONDS = 14
 LOCK_POLL_SECONDS = 0.05      # how often a starting helper retries the lock while the old one exits
-METHODS = {'health', 'diagnostics', 'jobs', 'status', 'preview', 'enqueue', 'cancel', 'retry', 'clear'}
+METHODS = {'health', 'diagnostics', 'jobs', 'status', 'preview', 'enqueue', 'cancel', 'retry', 'clear', 'updatecheck'}
 JOB_ID = re.compile(r'^[0-9a-f]{32}$')
 
 
@@ -75,12 +76,15 @@ def write_packet(stream, value):
     stream.flush()
 
 
-DIAG_CACHE = {'at': 0.0, 'value': None}
+DIAG_CACHE = {'at': 0.0, 'value': None, 'deep': False}
 
 
 def diagnostics(deep=False):
-    if deep or DIAG_CACHE['value'] is None or time.monotonic() - DIAG_CACHE['at'] > 30:
-        DIAG_CACHE.update(value=core.diagnostics(deep=deep), at=time.monotonic())
+    # A cached deep result can answer a shallow request (it is a superset); a
+    # cached shallow result can never answer a deep one.
+    fresh = DIAG_CACHE['value'] is not None and time.monotonic() - DIAG_CACHE['at'] <= 30
+    if not fresh or (deep and not DIAG_CACHE['deep']):
+        DIAG_CACHE.update(value=core.diagnostics(deep=deep), at=time.monotonic(), deep=deep)
     return DIAG_CACHE['value']
 
 
@@ -107,7 +111,7 @@ def dispatch(method, params):
     if not isinstance(params, dict):
         raise ValueError('Expected JSON object parameters')
     if method == 'health':
-        return {'ok': True, 'version': VERSION, 'transport': 'nativeMessaging', 'boot_id': BOOT_ID,
+        return {'ok': True, 'version': VERSION, 'protocol': 1, 'transport': 'nativeMessaging', 'boot_id': BOOT_ID,
                 'format': 'WAV/FLAC/MP3', 'output': str(core.OUTPUT),
                 'formats': list(core.SUPPORTED_FORMATS),
                 'features': ['queue', 'playlist', 'musicbrainz', 'artwork', 'organize', 'trim_start',
@@ -115,6 +119,8 @@ def dispatch(method, params):
                              'multi_format', 'embedded_artwork', 'bpm']}
     if method == 'diagnostics':
         return diagnostics(deep=params.get('deep') is True)
+    if method == 'updatecheck':
+        return core.check_for_update(params.get('enabled') is True)
     if method == 'jobs':
         return _jobs(params)
     if method == 'status':
@@ -125,14 +131,16 @@ def dispatch(method, params):
     if method == 'preview':
         return core.preview_playlist(params.get('url'))
     if method == 'enqueue':
-        fmt = (params.get('format') or 'wav').lower()
-        if fmt not in core.SUPPORTED_FORMATS:
+        raw_format = params.get('format') or 'wav'
+        # A non-string format used to crash on .lower() and surface as a generic internal
+        # error; it is a validation problem, so say so like the other enqueue checks.
+        if not isinstance(raw_format, str) or raw_format.lower() not in core.SUPPORTED_FORMATS:
             raise ValueError('Unsupported format; choose wav, flac or mp3')
+        fmt = raw_format.lower()
         meta, norm = params.get('metadata'), params.get('normalize')
         if not isinstance(meta, bool) or not isinstance(norm, bool):
             raise ValueError('Invalid metadata/normalization options')
-        other = {name: params.get(name, default) for name, default in
-                 [('musicbrainz', True), ('artwork', True), ('organize', True), ('trim_start', False)]}
+        other = {name: params.get(name, default) for name, default in JOB_OPTION_DEFAULTS.items()}
         if not all(isinstance(value, bool) for value in other.values()):
             raise ValueError('Invalid optional settings')
         if 'url' in params:
@@ -161,6 +169,7 @@ def dispatch(method, params):
         job_id = _job_id(params)
         if method == 'cancel':
             job = core.STORE.cancel(job_id)
+            core.request_cancel(job_id)   # wakes the hot loops immediately; DB stays authoritative
             with core.ACTIVE_LOCK:
                 proc = core.ACTIVE.get(job_id)
             if proc:
@@ -286,7 +295,16 @@ def run(input_stream, output_stream, contact=False):
                       'error': 'Native host internal error'}
         if contact and isinstance(packet, dict) and isinstance(identifier, int):
             mark_contact(packet.get('method'))
-        write_packet(output_stream, answer)
+        try:
+            write_packet(output_stream, answer)
+        except ValueError:
+            # The reply itself exceeds the 1 MiB frame cap (write_packet encodes first, so nothing
+            # partial reached the pipe). Answer that one request with a small error instead of
+            # letting the exception kill the host and every request still queued behind it.
+            core.LOG.error('Native reply for %s too large to send; answering with an error',
+                           packet.get('method') if isinstance(packet, dict) else '?')
+            write_packet(output_stream, {'id': identifier if isinstance(identifier, int) else None,
+                                         'ok': False, 'error': 'Native reply too large to send.'})
 
 
 def installer_busy():
@@ -315,7 +333,8 @@ def main():
         core.LOG.info('Helper %s starting (pid %d)', VERSION, os.getpid())
         with singleton_lock(paths.LOCK_FILE):
             core.open_store()
-            threading.Thread(target=core.startup_maintenance, daemon=True, name='bmd-maintenance').start()
+            threading.Thread(target=core.maintenance_loop, daemon=True, name='bmd-maintenance').start()
+            threading.Thread(target=core.watchdog_loop, daemon=True, name='bmd-watchdog').start()
             threading.Thread(target=core.worker_loop, daemon=True, name='wav-native-worker').start()
             try:
                 run(sys.stdin.buffer, sys.stdout.buffer, contact=True)
@@ -324,6 +343,7 @@ def main():
                     processes = list(core.ACTIVE.values())
                 for proc in processes:
                     core.kill_process(proc)
+                core.shutdown_store()       # passive WAL checkpoint (Stage E)
                 core.WORKER_STOP.set()      # the worker exits after its current job
                 core.WAKE.set()
     except Exception as exc:

@@ -3,7 +3,10 @@
 Brave Music Downloader (BMD) is a Windows-only, per-user YouTube-audio downloader:
 a Manifest V3 browser extension queues tracks, a small Python helper on the same PC
 downloads and converts them to WAV/FLAC/MP3 with embedded tags, BPM, musical key and
-artwork. There is no server, account or telemetry. User-facing install/usage docs are
+artwork. There is no server, account or telemetry; the one exception is an opt-in,
+off-by-default update check that asks GitHub for the latest release tag
+(`check_for_update` in `app/helper/helper.py`) — BMD itself downloads nothing.
+User-facing install/usage docs are
 in [`app/README.md`](app/README.md) (installed with the app); the project overview is
 in [`README.md`](README.md). This file is the developer map.
 
@@ -12,7 +15,7 @@ in [`README.md`](README.md). This file is the developer map.
 | Component | Path | Role |
 | --- | --- | --- |
 | Browser extension | `app/extension/` | Page button, popup, dashboard. `background.js` (service worker) is the **only** code that talks to the helper; `common.js`/`poller.js` are shared by popup and dashboard. |
-| Native bridge | `app/bridge/NativeLauncher.cs` | Byte-for-word forwarder between the browser and the Python host; compiled by the installer. |
+| Native bridge | `app/bridge/NativeLauncher.cs` | Byte-for-word forwarder between the browser and the Python host, with the helper in a Job Object so closing the launcher reaps its process tree; compiled by the installer. |
 | Native host | `app/helper/native_host.py` | Length-prefixed JSON protocol (`{id, method, params}` → `{id, ok, data\|error}`); singleton lock, diagnostics, dispatch. |
 | Helper engine | `app/helper/helper.py` | Single worker thread: prepare → download (yt-dlp) → trim → metadata/MusicBrainz → analyse → encode (FFmpeg) → atomic commit. |
 | Audio core | `app/helper/audio_core.py` | Encode commands, loudness, decode windows, BPM/key detection, WAV ID3 embedding. Formats defined once in `FORMATS`. |
@@ -102,7 +105,7 @@ rationale. Phase 21 addendum: cross-browser decode measured (Chromium
 24/30, Firefox 28/30 downstream agreement on the harness subset; Playwright
 WebKit has no OfflineAudioContext — Safari itself untested), and the
 Phase 20 decode-span fix quantified (BPM changed 49/200, key 93/200, E1
-flips 19 — span only, detectors identical; see `BMD_PHASE21_REPORT.md`).*
+flips 19 — span only, detectors identical; see `docs/history/DEVELOPMENT-HISTORY.md`).*
 
 ### Current boundaries (verified Phase 13)
 
@@ -153,9 +156,9 @@ JS vs Python float behaviour (Goertzel sums, FFT rounding) can flip borderline
 gates (tonic margin 0.05, mode gap 0.015) — parity tolerances must be decided
 from fixture diffs, not assumed. Browser latency/memory budgets for
 60 s analysis need measurement (current Python: ~0.3 s per detector at
-8 kHz mono). Payload duplication of the pinned URL scrubber
-(`helper.py`/`installer_core.py`) stays as-is until the payload layout itself
-changes — it is deliberate process isolation, pinned by agreement tests.
+8 kHz mono). The URL scrubber and file hashing live once in `bmdfs.py`, shared by
+helper, installer and metadata code; the extension's method whitelist is pinned
+against the host's `METHODS` by `tests/test_quality_gates.py`.
 
 ## Installer chain
 

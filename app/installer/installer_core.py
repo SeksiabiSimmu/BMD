@@ -48,7 +48,6 @@ from urllib.parse import urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'helper'))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bmdfs  # noqa: E402
-import payload_container  # noqa: E402
 
 VERSION = '2.7.1'
 HOST_NAME = 'com.bravemusic.downloader'
@@ -317,34 +316,17 @@ class InstallLock:
 
 
 # ---------------------------------------------------------------- download ----
-def sha256_file(path):
-    digest = hashlib.sha256()
-    with open(path, 'rb') as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b''):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-# Arbitrary error text (opener exceptions, PowerShell stderr) can embed signed URLs
-# whose query string is effectively a credential; scrub them before the text reaches
-# a DownloadFailed message or the install log. Mirrors helper._strip_url_queries:
-# absolute and scheme-relative URLs lose userinfo, query and fragment.
-_URL_IN_TEXT = re.compile(r"([a-zA-Z][a-zA-Z0-9+.-]*)://(?:[^/\s@?#\"'<>]+@)?"
-                          r"([^\s/?#\"'<>]*)([^\s?#\"'<>]*)?(?:\?[^\s\"'<>]*)?(?:#[^\s\"'<>]*)?")
-_URL_SCHEME_RELATIVE = re.compile(r"//(?:[^/\s@?#\"'<>]+@)?"
-                                  r"([^\s/?#\"'<>]*\.[^\s/?#\"'<>]*)([^\s?#\"'<>]*)?(?:\?[^\s\"'<>]*)?(?:#[^\s\"'<>]*)?")
-
-
-def _strip_url_queries(text):
-    text = _URL_IN_TEXT.sub(r'\1://\2\3', text)
-    return _URL_SCHEME_RELATIVE.sub(r'//\1\2', text)
+# Hashing and URL sanitising are shared with the helper via bmdfs (single
+# implementations); aliases keep the names the call sites below already use.
+sha256_file = bmdfs.file_sha256
+_strip_url_queries = bmdfs.strip_url_queries
 
 
 def display_url(url):
     """scheme://host[:port]/basename for log lines: no userinfo, query or fragment.
 
     Mirrors Setup.ps1's Get-DownloadName, which derives the shown name the same way.
-    Non-URL labels ('bundle:<name>') pass through unchanged.
+    Non-URL labels pass through unchanged.
     """
     text = str(url)
     if '://' not in text:
@@ -365,7 +347,11 @@ def display_url(url):
 def check_url(url):
     parts = urlsplit(url)
     loopback = parts.hostname in ('127.0.0.1', 'localhost', '::1')
-    if parts.scheme != 'https' and not (parts.scheme == 'http' and loopback):
+    # Loopback HTTP exists only so the test suites can serve fake tools from a
+    # local server; production setup never sets BMD_ALLOW_LOOPBACK_HTTP, so any
+    # non-HTTPS URL is refused there (Stage 5 LOW-1).
+    test_loopback = os.environ.get('BMD_ALLOW_LOOPBACK_HTTP') == '1'
+    if parts.scheme != 'https' and not (parts.scheme == 'http' and loopback and test_loopback):
         raise InstallError('Refusing non-HTTPS download URL: ' + display_url(url))
     return url
 
@@ -440,13 +426,19 @@ def powershell_open(request, timeout=900):
     url = check_url(request.full_url)
     folder = tempfile.mkdtemp(prefix='bmd-fetch-')
     target = os.path.join(folder, 'download.bin')
+    # -PassThru exposes the final (post-redirect) URI; refuse it unless it passes the
+    # same HTTPS gate as check_url (loopback HTTP only under the test env flag).
     script = ("$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; "
               "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; "
-              "Invoke-WebRequest -UseBasicParsing -Uri $env:BMD_FETCH_URL -OutFile $env:BMD_FETCH_OUT "
-              "-MaximumRedirection 10 -TimeoutSec 900")
+              "$r = Invoke-WebRequest -UseBasicParsing -Uri $env:BMD_FETCH_URL -OutFile $env:BMD_FETCH_OUT "
+              "-MaximumRedirection 10 -TimeoutSec 900 -PassThru; "
+              "$u = $r.BaseResponse.ResponseUri; "
+              "if ($u.Scheme -ne 'https' -and -not ($u.Scheme -eq 'http' -and $env:BMD_ALLOW_LOOPBACK_HTTP -eq '1' "
+              "-and $u.Host -in @('127.0.0.1','localhost','::1'))) "
+              "{ throw \"Refusing redirect to a non-HTTPS URL: $($u.Scheme)://$($u.Host)/\" }")
     env = dict(os.environ, BMD_FETCH_URL=url, BMD_FETCH_OUT=target)       # never spliced into the command
     try:
-        run = subprocess.run(['powershell.exe', '-NoLogo', '-NoProfile', '-ExecutionPolicy', 'Bypass',
+        run = subprocess.run([str(powershell_path()), '-NoLogo', '-NoProfile', '-ExecutionPolicy', 'Bypass',
                               '-Command', script], capture_output=True, text=True, env=env, timeout=timeout * 2,
                              creationflags=NO_WINDOW)
         if run.returncode or not os.path.isfile(target):
@@ -457,9 +449,24 @@ def powershell_open(request, timeout=900):
         raise
 
 
+class _CheckedRedirect(urllib.request.HTTPRedirectHandler):
+    """Every redirect target must pass the same check_url gate as the original URL.
+
+    Phase 7: stock urllib follows redirects unchecked, so an https->http
+    downgrade (or an off-host hop) mid-download was possible; the pinned hash
+    caught substitution for pinned tools, but the publisher-checksum path
+    fetched its checksum over the same channel. check_url raises InstallError,
+    which download_verified already treats as fatal-with-cleanup.
+    """
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        check_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def default_opener(request, timeout=60):
     try:
-        return urllib.request.urlopen(request, timeout=timeout)
+        return urllib.request.build_opener(_CheckedRedirect()).open(request, timeout=timeout)
     except (urllib.error.URLError, ssl.SSLError) as exc:
         if on_windows() and is_tls_trust_error(exc):
             log('  The bundled Python could not validate this site\'s certificate chain; '
@@ -516,10 +523,11 @@ def download_verified(url, destination, expected, opener=default_opener, attempt
     destination = Path(destination)
     destination.parent.mkdir(parents=True, exist_ok=True)
     if destination.is_file():
-        if expected and sha256_file(destination) == expected:
-            return sha256_file(destination)
+        actual = sha256_file(destination)
+        if expected and actual == expected:
+            return actual
         if not expected:
-            return sha256_file(destination)
+            return actual
         destination.unlink()
     partial = destination.with_name(destination.name + '.partial')
     last, completed = None, False
@@ -613,32 +621,6 @@ def compare_versions(a, b):
     if not a_suffix or not b_suffix:
         return 1 if not a_suffix else -1
     return 1 if a_suffix > b_suffix else -1
-
-
-def bundled_copy(bundle, name, archive, expected, control=QUIET):
-    """Copy a tool archive out of the installer file (`--bundle`) and verify it.
-
-    Only used when the lock pins an exact SHA-256: the offline installer is built from a pinned
-    lock, so the pinned hash, the entry hash and the file content have to agree. A mismatch means
-    the installer file itself is damaged, which is reported as such instead of silently falling
-    back to a download.
-    """
-    import payload_container
-    archive = Path(archive)
-    if archive.is_file() and sha256_file(archive) == expected:
-        return expected
-    entry = bundle['entries'][name]
-    label = 'copying ' + name
-    control.emit('component', name=name, status=label)
-    try:
-        payload_container.copy_entry(bundle['path'], entry, archive, expected,
-                                     report=lambda done, total: control.throttled(
-                                         'download', url='bundle:' + name, received=done, resume_from=0,
-                                         announced=total))
-    except payload_container.ContainerError as exc:
-        raise InstallerDamaged(str(exc)) from None
-    control.emit('downloaded', url='bundle:' + name, bytes=entry['size'])
-    return expected
 
 
 # ---------------------------------------------------------------- unpacking ----
@@ -736,7 +718,7 @@ def stop_processes_under(folder):
               "$_.Path.StartsWith($env:BMD_STOP_UNDER + '\\', [StringComparison]::OrdinalIgnoreCase) } | "
               "ForEach-Object { try { $_.Kill() } catch { } }")
     try:
-        subprocess.run(['powershell.exe', '-NoLogo', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', script],
+        subprocess.run([str(powershell_path()), '-NoLogo', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', script],
                        env=dict(os.environ, BMD_STOP_UNDER=str(folder)), capture_output=True, timeout=60,
                        creationflags=NO_WINDOW)
     except (OSError, subprocess.TimeoutExpired):
@@ -829,9 +811,14 @@ def rollback(layout, registry, journal, reason='Rolling back the interrupted ins
     if journal.get('state') in ('swapping', 'swapped', 'registered'):
         if journal.get('had_previous'):
             if old and old.exists():
-                if layout.app.exists():
-                    _remove_quiet(layout.app, layout.root)
-                os.rename(old, layout.app)
+                try:
+                    bmdfs.require_within(old, layout.root)   # the journal is on-disk input: never rename from outside the install root
+                except bmdfs.BoundaryError:
+                    log(f'  (refusing to restore a previous app folder outside the install root: {old})')
+                else:
+                    if layout.app.exists():
+                        _remove_quiet(layout.app, layout.root)
+                    os.rename(old, layout.app)
         elif layout.app.exists():
             _remove_quiet(layout.app, layout.root)
     for leftover in (journal.get('staging'),):
@@ -864,9 +851,35 @@ def recover_interrupted(layout, registry):
 
 
 def sweep_stale_dirs(layout):
+    """Remove installer leftovers older than a day (Stage C age-grace).
+
+    Journal-referenced staging/old dirs are finished or rolled back by
+    recover_interrupted before this runs, so anything left here is an orphan;
+    the grace keeps a just-crashed install's previous-app copy safe from an
+    immediate retry sweep if its journal was lost. The same grace covers
+    failed unpack scratch dirs and stale download partials in the cache."""
+    now = time.time()
+    def _aged(path):
+        try:
+            return now - path.stat().st_mtime > 86400
+        except OSError:
+            return False
     for pattern in ('app.staging-*', 'app.old-*', 'app.failed-*'):
         for path in layout.root.glob(pattern):
-            _remove_quiet(path, layout.root)
+            if _aged(path):
+                _remove_quiet(path, layout.root)
+    unpack = layout.cache / 'unpack'
+    if unpack.is_dir():
+        for path in unpack.iterdir():
+            if _aged(path):
+                _remove_quiet(path, layout.root)
+    if layout.downloads.is_dir():
+        for path in layout.downloads.glob('*.partial'):
+            if _aged(path):
+                try:
+                    bmdfs.safe_unlink(path, layout.root)
+                except (OSError, bmdfs.BoundaryError):
+                    pass
 
 
 def build_launcher_windows(source, destination):
@@ -877,10 +890,11 @@ def build_launcher_windows(source, destination):
         run = subprocess.run([str(csc), '/nologo', '/target:exe', '/optimize+', f'/out:{destination}', str(source)],
                              capture_output=True, text=True, creationflags=NO_WINDOW)
     else:
-        script = ("Add-Type -TypeDefinition (Get-Content -Raw -LiteralPath '%s') "
-                  "-OutputAssembly '%s' -OutputType ConsoleApplication" % (source, destination))
-        run = subprocess.run(['powershell.exe', '-NoProfile', '-Command', script], capture_output=True, text=True,
-                             creationflags=NO_WINDOW)
+        script = ("Add-Type -TypeDefinition (Get-Content -Raw -LiteralPath $env:BMD_LAUNCHER_SOURCE) "
+                  "-OutputAssembly $env:BMD_LAUNCHER_DEST -OutputType ConsoleApplication")
+        env = dict(os.environ, BMD_LAUNCHER_SOURCE=str(source), BMD_LAUNCHER_DEST=str(destination))
+        run = subprocess.run([str(powershell_path()), '-NoProfile', '-Command', script], capture_output=True, text=True,
+                             env=env, creationflags=NO_WINDOW)
     if run.returncode or not Path(destination).is_file():
         raise InstallError('Native helper compilation failed: ' + (run.stdout + run.stderr)[-500:])
 
@@ -983,6 +997,50 @@ def _helper_already_running(exc):
     return 'already running' in str(exc)
 
 
+def _singleton_lock_held(layout):
+    """True when another helper currently holds the native-host singleton lock.
+
+    Phase 6: probing this non-blockingly first saves the ~14 s a spawned probe
+    host spends waiting out LOCK_WAIT_SECONDS before it can report the same
+    already-running result (measured: hostcheck 14.2 s -> ms-scale when the
+    browser's helper is up). The lock is an OS lock, released only when its
+    holder exits, so held == a live helper, exactly the condition
+    _helper_already_running recognises after the fact. Acquiring and instantly
+    releasing it when free changes nothing for the round trip that follows;
+    any doubt (missing file/dir, OS error) returns False and the probe runs
+    as before.
+    """
+    path = layout.data_dir / 'native-host.lock'
+    try:
+        with open(path, 'a+b') as file:
+            file.seek(0, 2)
+            if file.tell() == 0:
+                file.write(b'0')
+                file.flush()
+            file.seek(0)
+            try:
+                if os.name == 'nt':
+                    import msvcrt
+                    msvcrt.locking(file.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                return True
+            try:
+                if os.name == 'nt':
+                    import msvcrt
+                    msvcrt.locking(file.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(file.fileno(), fcntl.LOCK_UN)
+            except OSError:
+                pass
+            return False
+    except OSError:
+        return False
+
+
 def default_host_check(layout):
     log('Checking that the helper answers like it will for the browser…')
     # The helper refuses to start while setup holds its lock; this check is setup's own, so allow it.
@@ -1016,6 +1074,12 @@ def hostcheck(layout, registry):
     pair = paths_file.read_text(encoding='utf-8').split('\n')[:2] if paths_file.is_file() else []
     check('host-paths.txt lists python and the host script', len(pair) == 2 and all(Path(p.strip()).is_file() for p in pair),
           ' | '.join(pair) if pair else 'missing')
+    if _singleton_lock_held(layout):
+        # Same already-running verdict as the exception path below, without making a
+        # second host wait out the singleton lock first.
+        check('helper answers over native messaging', True,
+              'a helper is already running (started by the browser)')
+        return {'ok': ok, 'lines': lines}
     try:
         data = native_roundtrip([str(layout.launcher)], env=_setup_probe_env())
         check('helper answers over native messaging', True, f"version {data.get('version')}")
@@ -1033,11 +1097,9 @@ def smoke_test(staging):
     # A label per check: two `python.exe` lines used to print the SQLite and helper
     # versions, which read like a Python version mismatch in the install log.
     checks = [('python (sqlite)', [str(python), '-c', 'import sqlite3, ssl, json, hashlib; print(sqlite3.sqlite_version)']),
-              ('python helper import', [str(python), '-c', 'import native_host, helper; print(helper.VERSION)']),
-              ('yt-dlp', [str(staging / 'tools' / 'yt-dlp.exe'), '--version']),
-              ('deno', [str(staging / 'tools' / 'deno.exe'), '--version']),
-              ('ffmpeg', [str(staging / 'tools' / 'ffmpeg.exe'), '-version']),
-              ('ffprobe', [str(staging / 'tools' / 'ffprobe.exe'), '-version'])]
+              ('python helper import', [str(python), '-c', 'import native_host, helper; print(helper.VERSION)'])] + \
+             [(name, [str(staging / 'tools' / (name + '.exe')), *TOOL_VERSION_ARGS[name]])
+              for name in ('yt-dlp', 'deno', 'ffmpeg', 'ffprobe')]
     for label, command in checks:
         run = subprocess.run(command, capture_output=True, text=True, timeout=120, cwd=str(staging / 'helper'),
                              creationflags=NO_WINDOW)
@@ -1095,7 +1157,7 @@ def register_arp(layout, registry, journal, version):
 def install(layout, payload_zip, lock, registry, *, extension_id, python_zip=None, python_verified='authenticode',
             opener=default_opener, allow_unverified=False, builder=None, smoke=False, reuse_system=False,
             rename_retries=40, hooks=None, keep_downloads=False, host_check=None, stopper=None,
-            allow_downgrade=False, bundle=None, control=QUIET):
+            allow_downgrade=False, control=QUIET):
     layout.root.mkdir(parents=True, exist_ok=True)
     control.emit('phase', phase='preparing', label='Preparing setup')
     with InstallLock(layout):
@@ -1145,7 +1207,7 @@ def install(layout, payload_zip, lock, registry, *, extension_id, python_zip=Non
                                                             python_zip, python_verified, reuse_system,
                                                             previous_components=previous_components,
                                                             previous_app=layout.app if had_previous else None,
-                                                            bundle=bundle, control=control)
+                                                            control=control)
             patch_pth(staging / 'python')
             _hook(hooks, 'staged')
             if previous_version and previous_version != VERSION:
@@ -1166,7 +1228,7 @@ def install(layout, payload_zip, lock, registry, *, extension_id, python_zip=Non
             host_info = {'name': HOST_NAME, 'description': 'Brave Music Downloader local audio processing helper',
                          'path': str(layout.launcher), 'type': 'stdio',
                          'allowed_origins': [f'chrome-extension://{extension_id}/']}
-            (bridge / (HOST_NAME + '.json')).write_text(json.dumps(host_info, indent=2), encoding='utf-8')
+            bmdfs.write_json_atomic(bridge / (HOST_NAME + '.json'), host_info)
             # From here on the live app folder is being replaced; a cancel request is not honoured
             # any more (the transaction finishes or rolls back on its own).
             control.check_cancel()
@@ -1233,17 +1295,17 @@ def install(layout, payload_zip, lock, registry, *, extension_id, python_zip=Non
 
 
 def install_components(layout, staging, lock, opener, allow_unverified, python_zip, python_verified, reuse_system,
-                        previous_components=None, previous_app=None, bundle=None, control=QUIET):
+                        previous_components=None, previous_app=None, control=QUIET):
     """Install/verify each tool component. Returns (records, update_summary).
 
     Smart update: when `previous_components` (from the prior install-manifest.json) records a
-    component's sha256 that matches the lock's expected hash AND the files still exist in
-    `previous_app`, the component is copied from the old app into staging instead of being
-    re-downloaded and re-extracted. A missing or hash-mismatched component is reinstalled
-    (repaired). The summary lists which components were reused vs repaired.
+    component's sha256 that matches the lock's expected hash, the files still exist in
+    `previous_app`, and their bytes re-verify (exe components against the pin, others against
+    the per-file hashes recorded at install time), the component is copied from the old app
+    into staging instead of being re-downloaded and re-extracted. A missing, tampered, or
+    unverifiable component is reinstalled (repaired). The summary lists which components
+    were reused vs repaired.
 
-    `bundle` (an offline installer: {'path': exe, 'entries': {name: entry}}) supplies a component
-    from the installer file itself instead of the network; it still has to match the pinned hash.
     """
     previous_components = previous_components or {}
     records = []
@@ -1260,6 +1322,25 @@ def install_components(layout, staging, lock, opener, allow_unverified, python_z
             return False
         if prev.get('sha256', '').lower() != (expected_sha or '').lower():
             return False  # the pinned version changed → reinstall
+        # Re-verify the actual bytes (Stage 5 M1): the previous manifest's recorded
+        # archive hash alone must never attest files that were tampered with or
+        # damaged since. Single-file (exe) components re-hash against the pin
+        # directly; extracted/picked components re-hash against the per-file
+        # hashes recorded at install time. A pre-fix manifest without recorded
+        # file hashes cannot be verified this way, so its extracted components
+        # are reinstalled rather than reused (exe components still verify
+        # against the pin above).
+        recorded = prev.get('file_sha256') or {}
+        if entry.get('kind') == 'exe' and expected_sha:
+            target = previous_app / entry['provides'][0]
+            if not target.is_file() or sha256_file(target).lower() != expected_sha.lower():
+                return False  # tampered or damaged exe → repair
+        elif not recorded:
+            return False  # no per-file hashes recorded → cannot re-verify → repair
+        for rel, recorded_hash in recorded.items():
+            previous_file = previous_app / rel
+            if not previous_file.is_file() or sha256_file(previous_file).lower() != str(recorded_hash).lower():
+                return False  # tampered or damaged file → repair
         for rel in dest_rels:
             src = previous_app / rel
             dst = staging / rel
@@ -1268,7 +1349,7 @@ def install_components(layout, staging, lock, opener, allow_unverified, python_z
             dst.parent.mkdir(parents=True, exist_ok=True)
             if src.is_dir():
                 if dst.exists():
-                    shutil.rmtree(dst)
+                    bmdfs.safe_rmtree(dst, staging)   # dst is staging-validated above; stay on the deletion boundary regardless
                 shutil.copytree(src, dst, dirs_exist_ok=False)
             else:
                 shutil.copyfile(src, dst)
@@ -1299,6 +1380,14 @@ def install_components(layout, staging, lock, opener, allow_unverified, python_z
             dest_rels = [entry['extract_to']]
         else:
             dest_rels = list(entry.get('pick', {}).values())
+        # The lock file ships inside the payload, so its paths are input, not truth: every
+        # destination (extract target, pick target, reuse copy source) must stay inside staging.
+        # Checked before reuse too, whose copy path deletes and rewrites these destinations.
+        for rel in dest_rels:
+            try:
+                bmdfs.require_within(staging / rel, staging)
+            except bmdfs.BoundaryError as exc:
+                raise InstallError(f'{name}: component path {rel!r} escapes the install staging folder; refusing.') from exc
         # Try to reuse the unchanged component from the previous install.
         if _reuse_from_previous(entry, expected, dest_rels):
             log(f'Reusing {name} {entry.get("version", "")} from the previous install (unchanged).')
@@ -1316,9 +1405,6 @@ def install_components(layout, staging, lock, opener, allow_unverified, python_z
             if name == 'python' and python_zip:
                 digest = expected  # the local python zip's hash, computed above
                 source = 'setup'
-            elif bundle and expected and name in bundle.get('entries', {}):
-                digest = bundled_copy(bundle, name, archive, expected, control)
-                source = 'bundle'
             else:
                 digest = download_verified(entry['url'], archive, expected, opener, control=control)
                 source = 'download'
@@ -1344,11 +1430,17 @@ def install_components(layout, staging, lock, opener, allow_unverified, python_z
         for rel in entry.get('provides', []):
             if not (staging / rel).exists():
                 raise InstallError(f'{name}: expected file {rel} was not produced.')
+        # Record per-file hashes of the entry-point files actually installed, so a
+        # later smart update can re-verify the previous tree's bytes (see
+        # _reuse_from_previous). Additive manifest field: older manifests simply
+        # lack it and their extracted components are reinstalled once.
+        verified_files = {rel: sha256_file(staging / rel) for rel in entry.get('provides', [])
+                          if (staging / rel).is_file()}
         records.append({'name': name, 'version': entry.get('version', ''), 'kind': entry.get('kind'),
                         'url': entry['url'], 'sha256': digest, 'verified_by': how, 'owned': True,
                         'source': source,
                         'path': files[0] if len(files) == 1 else entry.get('extract_to') or files[0],
-                        'files': files})
+                        'files': files, 'file_sha256': verified_files})
     return records, {'reused': reused, 'repaired': repaired}
 
 
@@ -1558,19 +1650,16 @@ def diagnose(layout, registry, extra=None):
     manifest = load_manifest(layout)
     check('installation record', manifest is not None,
           f'version {manifest.get("version")}' if manifest else f'nothing is installed under {layout.root}')
-    for name, args in (('yt-dlp', ['--version']), ('deno', ['--version']),
-                       ('ffmpeg', ['-version']), ('ffprobe', ['-version'])):
-        exe = layout.app / 'tools' / (name + '.exe')
+    tool_exes = {name: layout.app / 'tools' / (name + '.exe') for name in ('yt-dlp', 'deno', 'ffmpeg', 'ffprobe')}
+    probes = _run_versions_parallel([(name, exe, TOOL_VERSION_ARGS[name]) for name, exe in tool_exes.items()
+                                     if exe.is_file()])
+    for name in ('yt-dlp', 'deno', 'ffmpeg', 'ffprobe'):
+        exe = tool_exes[name]
         if not exe.is_file():
             check(f'{name} is installed', False, f'missing: {exe}')
             continue
-        try:
-            run = subprocess.run([str(exe), *args], capture_output=True, text=True, timeout=120,
-                                 creationflags=NO_WINDOW)
-            first = ((run.stdout or run.stderr).splitlines() or [''])[0][:80]
-            check(f'{name} runs', run.returncode == 0, first or f'exit code {run.returncode}')
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            check(f'{name} runs', False, f'{type(exc).__name__}: {exc}')
+        ok, line = probes[name]
+        check(f'{name} runs', ok, line or 'Execution failed')
     for browser, key in BROWSER_KEYS.items():
         value = registry.get(key)
         check(f'{browser} native messaging registration', value is not None and same_path(value, layout.native_manifest),
@@ -1580,16 +1669,25 @@ def diagnose(layout, registry, extra=None):
     check('native host manifest allows the extension', isinstance(host, dict)
           and f'chrome-extension://{expected_id}/' in host.get('allowed_origins', []), str(layout.native_manifest))
     check('native messaging launcher exists', layout.launcher.is_file(), str(layout.launcher))
-    try:
-        data = native_roundtrip([str(layout.launcher)], env=_setup_probe_env())
+    if _singleton_lock_held(layout):
+        # Same already-running verdict as the exception path below, without the ~14 s wait.
         check('helper answers over native messaging', True,
-              f"version {data.get('version')}, saving to {data.get('output')}")
-    except (InstallError, OSError) as exc:
-        if _helper_already_running(exc):
+              'a helper is already running (started by the browser)')
+    else:
+        try:
+            # Expect the INSTALLED helper's version (like manage_status), not this
+            # setup's: an older-but-compatible install is healthy, not a diagnose FAIL.
+            expect = (manifest or {}).get('version')
+            data = native_roundtrip([str(layout.launcher)], env=_setup_probe_env(),
+                                    expect_version=expect if isinstance(expect, str) and expect != 'legacy' else VERSION)
             check('helper answers over native messaging', True,
-                  'a helper is already running (started by the browser)')
-        else:
-            check('helper answers over native messaging', False, str(exc))
+                  f"version {data.get('version')}, saving to {data.get('output')}")
+        except (InstallError, OSError) as exc:
+            if _helper_already_running(exc):
+                check('helper answers over native messaging', True,
+                      'a helper is already running (started by the browser)')
+            else:
+                check('helper answers over native messaging', False, str(exc))
     contact = extension_contact(layout.data_dir)
     check('extension has contacted the helper', contact['seen'],
           f"last contact {contact['age_seconds']} s ago (version {contact['version']})"
@@ -1608,7 +1706,7 @@ def diagnose(layout, registry, extra=None):
     except OSError as exc:
         check('settings and history folder is writable', False, f'{layout.data_dir}: {exc}')
     check('music folder', layout.output.is_dir(),
-          str(layout.output) + ('' if layout.output.is_dir() else ' (created on first download)'))
+          str(layout.output) + ('' if layout.output.is_dir() else ' (created automatically)'))
     return {'ok': all(c['ok'] for c in checks), 'checks': checks, 'version': VERSION,
             'generated_at': time.strftime('%Y-%m-%dT%H:%M:%S%z'),
             'environment': {'system': platform.platform(), 'machine': platform.machine(),
@@ -1618,15 +1716,40 @@ def diagnose(layout, registry, extra=None):
 
 
 # --------------------------------------------------- installation manager ----
-def _run_version(path, args):
+# One flag table for every tool-version probe (smoke test, diagnose, manager):
+# ffmpeg/ffprobe spell it -version, the others --version. Keeping a single table
+# means a flag fix lands once instead of being hunted down at three call sites.
+TOOL_VERSION_ARGS = {'python': ['--version'], 'yt-dlp': ['--version'], 'deno': ['--version'],
+                     'ffmpeg': ['-version'], 'ffprobe': ['-version']}
+
+
+def _run_version(path, args, timeout=60):
     """(ok, first version line) of a component executable; False when it will not run."""
     try:
-        run = subprocess.run([str(path), *args], capture_output=True, text=True, timeout=60,
+        run = subprocess.run([str(path), *args], capture_output=True, text=True, timeout=timeout,
                              errors='replace', creationflags=NO_WINDOW)
         line = ((run.stdout or run.stderr).splitlines() or [''])[0][:100]
         return run.returncode == 0, line
     except (OSError, subprocess.TimeoutExpired):
         return False, 'Execution failed'
+
+
+def _run_versions_parallel(jobs):
+    """{key: (ok, line)} for [(key, path, args)] version probes, run concurrently.
+
+    Phase 6: each probe is a subprocess spawn (~150-250 ms on Windows), and the
+    installer ran up to six of them sequentially (~1 s measured on manager open
+    and diagnose). The probes are independent and read-only; results are keyed,
+    so callers consume them in their original order and logic unchanged.
+    """
+    if not jobs:
+        return {}
+    from concurrent.futures import ThreadPoolExecutor
+    def run(job):
+        key, path, args = job
+        return key, _run_version(path, args)
+    with ThreadPoolExecutor(max_workers=min(6, len(jobs))) as pool:
+        return dict(pool.map(run, jobs))
 
 
 def manage_status(layout, registry, extra=None, probe=True):
@@ -1699,15 +1822,19 @@ def manage_status(layout, registry, extra=None, probe=True):
     comp('brave', 'Brave browser', 'ok' if browser else 'missing',
          str(browser) if browser else 'not found in its usual locations')
 
-    # 5. The four pinned components (python + tools), from the installation record.
+    # 5. The pinned components (python + tools), from the installation record.
+    # Deno is degraded-warn, never repair-forcing: it only serves yt-dlp's JavaScript
+    # challenge solver, so its absence limits some downloads instead of breaking the
+    # product (Stage B tier decision). ffprobe ships inside the ffmpeg component.
     records = {c.get('name'): c for c in (manifest or {}).get('components', []) if isinstance(c, dict)}
-    tool_checks = {'python': (['--version'], 'python'), 'yt-dlp': (['--version'], 'yt-dlp'),
-                   'deno': (['--version'], 'deno'), 'ffmpeg': (['-version'], 'ffmpeg')}
-    for name, (args, binary) in tool_checks.items():
+    tool_checks = {name: TOOL_VERSION_ARGS[name] for name in ('python', 'yt-dlp', 'deno', 'ffmpeg')}
+    python_exe = None
+
+    def resolve(name):
+        """(record entry, exe-or-shared-path, is_shared) for a pinned component."""
         entry = records.get(name, {})
         if entry and not entry.get('owned'):
-            comp(name, f'{name} (shared)', 'ok', str(entry.get('path', '')), entry.get('version', ''))
-            continue
+            return entry, str(entry.get('path', '')), True
         rel = entry.get('files') or [entry.get('path')]
         paths = [layout.app / r for r in rel if r]
         exe = paths[0] if paths else layout.app / 'tools' / (name + '.exe')
@@ -1717,15 +1844,92 @@ def manage_status(layout, registry, extra=None, probe=True):
             inner = exe / (name + '.exe')
             if inner.is_file():
                 exe = inner
+        return entry, exe, False
+
+    # Phase 6: run every version probe concurrently (independent spawns), then let the
+    # loop below consume results in the original component order, tiers unchanged.
+    probes = {}
+    if probe:
+        jobs = []
+        for pname, pargs in tool_checks.items():
+            _entry, target, _shared = resolve(pname)
+            if str(target) and Path(target).is_file():
+                jobs.append((pname, target, pargs))
+        if (layout.app / 'tools' / 'ffprobe.exe').is_file():
+            jobs.append(('ffprobe', layout.app / 'tools' / 'ffprobe.exe', TOOL_VERSION_ARGS['ffprobe']))
+        _py_entry, py_target, py_shared = resolve('python')
+        if not py_shared and str(py_target) and Path(py_target).is_file():
+            jobs.append(('numpy', py_target, ['-c', 'import numpy; print(numpy.__version__)']))
+        probes = _run_versions_parallel(jobs)
+
+    for name, args in tool_checks.items():
+        entry, target, is_shared = resolve(name)
+        degraded = (name == 'deno')
+        if is_shared:
+            shared_path = target
+            if probe and shared_path and Path(shared_path).is_file():
+                ok, line = probes[name]
+                found = re.search(r'(\d+(?:\.\d+)+)', line or '')
+                if ok and found and entry.get('version') and compare_versions(found.group(1), entry['version']) < 0:
+                    comp(name, f'{name} (shared)', 'warn',
+                         f'{shared_path} — version {found.group(1)} is older than the recorded {entry["version"]}',
+                         entry.get('version', ''))
+                else:
+                    comp(name, f'{name} (shared)', 'ok' if ok else ('warn' if degraded else 'broken'),
+                         shared_path if ok else line, line if ok else entry.get('version', ''))
+            else:
+                comp(name, f'{name} (shared)', 'ok', shared_path, entry.get('version', ''))
+            continue
+        exe = target
+        if name == 'python':
+            python_exe = exe
         if not exe.is_file():
-            comp(name, name, 'missing', f'missing: {exe}', entry.get('version', ''))
+            comp(name, name, 'warn' if degraded else 'missing',
+                 f'missing: {exe}' + (' — YouTube challenge solver; Repair restores it' if degraded else ''),
+                 entry.get('version', ''))
             continue
         if probe:
-            ok, line = _run_version(exe, args)
-            comp(name, name, 'ok' if ok else 'broken', str(exe) if ok else line,
-                 line if ok else entry.get('version', ''))
+            ok, line = probes[name]
+            found = re.search(r'(\d+(?:\.\d+)+)', line or '') if ok else None
+            if ok and found and entry.get('version') and compare_versions(found.group(1), entry['version']) < 0:
+                comp(name, name, 'warn',
+                     f'{exe} — version {found.group(1)} is older than the installed record {entry["version"]} '
+                     '(unexpected downgrade; Repair restores the pinned tool)', entry.get('version', ''))
+            elif ok:
+                comp(name, name, 'ok', str(exe), line)
+            else:
+                comp(name, name, 'warn' if degraded else 'broken',
+                     (line + ' — YouTube challenge solver; Repair restores it') if degraded else line,
+                     entry.get('version', ''))
         else:
             comp(name, name, 'ok', str(exe), entry.get('version', ''))
+
+    # ffprobe rides inside the ffmpeg component but is probed (and required) on its own:
+    # the helper validates every output with it, so a missing ffprobe breaks downloads
+    # even when ffmpeg.exe itself runs.
+    ffprobe_exe = layout.app / 'tools' / 'ffprobe.exe'
+    if not ffprobe_exe.is_file():
+        comp('ffprobe', 'ffprobe', 'missing', f'missing: {ffprobe_exe} — Repair restores it')
+    elif probe:
+        ok, line = probes['ffprobe']
+        comp('ffprobe', 'ffprobe', 'ok' if ok else 'broken', str(ffprobe_exe) if ok else line, line if ok else '')
+    else:
+        comp('ffprobe', 'ffprobe', 'ok', str(ffprobe_exe))
+
+    # NumPy is optional at runtime (key detection falls back to Goertzel/KK without it),
+    # so its absence is a warn with the consequence stated, never a repair-forcing state.
+    if python_exe is not None and python_exe.is_file():
+        if probe:
+            ok, line = probes['numpy']
+            if ok:
+                comp('numpy', 'NumPy (optional)', 'ok', str(python_exe), line)
+            else:
+                comp('numpy', 'NumPy (optional)', 'warn',
+                     'not importable — key detection falls back to Goertzel/KK with reduced accuracy; Repair restores it')
+        else:
+            comp('numpy', 'NumPy (optional)', 'ok', str(python_exe))
+    else:
+        comp('numpy', 'NumPy (optional)', 'na', 'python is not installed')
 
     # 6. Native Messaging: registration, manifest, launcher - and a live helper round trip.
     nm_problems = []
@@ -1757,19 +1961,24 @@ def manage_status(layout, registry, extra=None, probe=True):
         # install brings the helper up (on a real PC an update was reported BROKEN here, and
         # the manager then offered Repair for a healthy installation).
         expect = installed_version if isinstance(installed_version, str) and installed_version != 'legacy' else VERSION
-        try:
-            data = native_roundtrip([str(layout.launcher)], env=_setup_probe_env(), expect_version=expect)
+        if _singleton_lock_held(layout):
+            # Same already-running verdict as the exception path below, without the wait.
             comp('native-messaging', 'Native Messaging', 'ok',
-                 f'the helper answered (version {data.get("version")})', data.get('version', ''))
-        except (InstallError, OSError) as exc:
-            if _helper_already_running(exc):
-                # A browser-started helper holds the singleton lock and is serving
-                # the extension; a second one cannot start to answer this probe.
-                # That is a healthy install, not broken native messaging.
+                 'a helper is already running (started by the browser)', expect)
+        else:
+            try:
+                data = native_roundtrip([str(layout.launcher)], env=_setup_probe_env(), expect_version=expect)
                 comp('native-messaging', 'Native Messaging', 'ok',
-                     'a helper is already running (started by the browser)', expect)
-            else:
-                nm_problems.append(f'the helper did not answer: {str(exc)[:160]}')
+                     f'the helper answered (version {data.get("version")})', data.get('version', ''))
+            except (InstallError, OSError) as exc:
+                if _helper_already_running(exc):
+                    # A browser-started helper holds the singleton lock and is serving
+                    # the extension; a second one cannot start to answer this probe.
+                    # That is a healthy install, not broken native messaging.
+                    comp('native-messaging', 'Native Messaging', 'ok',
+                         'a helper is already running (started by the browser)', expect)
+                else:
+                    nm_problems.append(f'the helper did not answer: {str(exc)[:160]}')
     if nm_problems:
         comp('native-messaging', 'Native Messaging', 'broken' if nm_installed else 'missing',
              '; '.join(nm_problems[:4]))
@@ -1812,8 +2021,9 @@ def manage_status(layout, registry, extra=None, probe=True):
         comp('journal', 'Previous setup', 'warn',
              f'an installation was interrupted (state: {journal.get("state")}); Repair finishes or rolls it back')
 
+    # Deno is deliberately absent here (degraded-warn tier, see section 5); ffprobe is in.
     required = [c for c in components if c['id'] in
-                ('record', 'app-files', 'python', 'yt-dlp', 'deno', 'ffmpeg', 'native-messaging')]
+                ('record', 'app-files', 'python', 'yt-dlp', 'ffmpeg', 'ffprobe', 'native-messaging')]
     installed_somewhere = manifest is not None or recognized
     if not installed_somewhere:
         overall = 'not-installed'
@@ -1830,6 +2040,8 @@ def manage_status(layout, registry, extra=None, probe=True):
         'update': f'Brave Music Downloader {installed_version} is installed; this setup contains {VERSION}.',
         'repair': 'The installation needs attention: Repair fixes the components marked red or yellow.',
     }
+    if overall == 'ok' and any(c['id'] == 'deno' and c['state'] != 'ok' for c in components):
+        headlines['ok'] += ' Note: Deno (the YouTube challenge solver) is unavailable — some downloads may fail; Repair restores it.'
     return {'version': VERSION, 'installed_version': installed_version, 'overall': overall,
             'update_available': overall == 'update', 'legacy': legacy, 'interrupted': interrupted,
             'headline': headlines.get(overall, headlines['repair']), 'root': str(layout.root),
@@ -1877,7 +2089,6 @@ def main(argv=None):
     i.add_argument('--build-launcher', action='store_true')
     i.add_argument('--check-host', action='store_true')
     i.add_argument('--reuse-system', action='store_true')
-    i.add_argument('--bundle', help='offline installer: take pinned tool archives from this file')
     u = sub.add_parser('uninstall', parents=[common])
     u.add_argument('--remove-history', action='store_true')
     u.add_argument('--confirm')
@@ -1904,13 +2115,6 @@ def main(argv=None):
                     lock = json.loads(bundle.read('tools.lock.json'))
             else:
                 lock = json.loads(lock_path.read_text(encoding='utf-8'))
-            bundle = None
-            if args.bundle:
-                try:
-                    entries = payload_container.by_name(payload_container.read(args.bundle))
-                except payload_container.ContainerError as exc:
-                    raise InstallerDamaged(str(exc)) from None
-                bundle = {'path': args.bundle, 'entries': entries}
             manifest = install(layout, args.payload, lock, registry, extension_id=args.extension_id,
                                python_zip=args.python_zip, python_verified=args.python_verified,
                                allow_unverified=args.allow_unverified, allow_downgrade=args.allow_downgrade,
@@ -1918,7 +2122,6 @@ def main(argv=None):
                                smoke=args.smoke, reuse_system=args.reuse_system,
                                host_check=default_host_check if args.check_host else None,
                                stopper=stop_processes_under if on_windows() else None,
-                               bundle=bundle,
                                control=Control(args.progress_file, args.cancel_file))
             update = manifest.get('update', {})
             result = {'ok': True, 'version': VERSION, 'root': str(layout.root),
@@ -1958,7 +2161,7 @@ def main(argv=None):
                 log('PROBLEM: ' + problem)
         outcome.update(ok=bool(result.get('ok')), code=0 if result.get('ok') else 1, category=None, result=result)
         if args.json_report:
-            Path(args.json_report).write_text(json.dumps(result, indent=2), encoding='utf-8')
+            bmdfs.write_json_atomic(args.json_report, result)
         return outcome['code']
     except InstallError as exc:
         log('ERROR: ' + str(exc))
@@ -1974,7 +2177,7 @@ def main(argv=None):
     finally:
         if args.result_file:
             try:
-                Path(args.result_file).write_text(json.dumps(outcome, indent=2), encoding='utf-8')
+                bmdfs.write_json_atomic(args.result_file, outcome)
             except OSError:
                 pass
 

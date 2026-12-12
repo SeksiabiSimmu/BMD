@@ -295,7 +295,7 @@ class LauncherUnderWine(unittest.TestCase):
         self.assertRegex(work.lower(), r'^c:\\.*\\bmd-setup-\d+-\d+$')   # the private work folder
         self.assertEqual(arguments[1:], [
             '-NoLogo', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', work + '\\Setup.ps1',
-            '-PayloadZip', work + '\\Application.zip', '-Installer', windows(path), '-Bundle',
+            '-PayloadZip', work + '\\Application.zip', '-Installer', windows(path),
             '-PythonZip', work + '\\python', '-Mode', 'Gui', '-Action', 'Manage'])
         self.assertEqual(facts['installer'], ['1|' + windows(path)])
         files = dict(line.split('|', 1) for line in facts['file'])     # name -> "size|sha256"
@@ -313,20 +313,8 @@ class LauncherUnderWine(unittest.TestCase):
         self.assertEqual(self.run_launcher(path, env={'BMD_STUB_OUT': out}).returncode, 0)
         facts = record(record_path)
         self.assertNotIn('-PythonZip', facts['argument'])
+        self.assertNotIn('-Bundle', facts['argument'])
         self.assertEqual(sorted(line.split('|')[0] for line in facts['file']), ['Application.zip', 'Setup.ps1'])
-
-    def test_the_bundle_switch_marks_an_installer_that_keeps_files_for_the_engine(self):
-        # -Bundle tells the script that tool archives stay in the installer file and the engine must
-        # read them from there (payload_container). Nothing else in the command line depends on it.
-        for python, tools, switches in ((True, True, ('-Bundle', '-PythonZip')), (True, False, ('-PythonZip',)),
-                                        (False, True, ('-Bundle',)), (False, False, ())):
-            path, _ = self.make_installer(name=f'Setup-{int(python)}{int(tools)}.exe', python=python, tools=tools)
-            out, record_path = self.stub_record(f'bundle-{int(python)}{int(tools)}.txt')
-            self.assertEqual(self.run_launcher(path, env={'BMD_STUB_OUT': out}).returncode, 0)
-            arguments = record(record_path)['argument']
-            self.assertEqual(tuple(s for s in ('-Bundle', '-PythonZip') if s in arguments), switches,
-                             f'python={python} tools={tools}: {arguments}')
-            self.assertLess(arguments.index('-Installer'), arguments.index('-Mode'))
 
     def test_options_are_passed_on_and_the_exit_code_is_returned(self):
         path, _ = self.make_installer()

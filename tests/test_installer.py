@@ -17,7 +17,8 @@ from pathlib import Path
 from unittest import mock
 
 from support import ROOT, make_link, tmpdir
-from installer_support import (EXT_ID, Server, fake_components, make_payload, sha, tree_snapshot, zip_bytes)
+from installer_support import (EXT_ID, InstallBase, REPLY_PRELUDE, Server, fake_components,
+                                 make_payload, script, sha, tree_snapshot, zip_bytes)
 
 import bmdfs
 import installer_core as ic
@@ -45,6 +46,27 @@ class FsSafetyTests(unittest.TestCase):
         bmdfs.safe_rmtree(self.box / 'a', self.box)
         self.assertFalse((self.box / 'a').exists())
         self.assertEqual((self.outside / 'precious.txt').read_text(), 'keep')
+
+    def test_sweep_stale_dirs_keeps_fresh_leftovers(self):
+        # Stage C age-grace: installer leftovers younger than a day survive an
+        # immediate retry sweep; day-old staging dirs and download partials go.
+        layout = ic.Layout(self.tmp / 'root', self.tmp / 'data', self.tmp / 'music')
+        layout.root.mkdir(parents=True)
+        fresh = layout.root / 'app.old-fresh'
+        stale = layout.root / 'app.old-stale'
+        for path in (fresh, stale):
+            path.mkdir()
+            (path / 'f.txt').write_text('x')
+        old = time.time() - 90000
+        os.utime(stale, (old, old))
+        layout.downloads.mkdir(parents=True)
+        partial = layout.downloads / 'ffmpeg-x.bin.partial'
+        partial.write_bytes(b'partial')
+        os.utime(partial, (old, old))
+        ic.sweep_stale_dirs(layout)
+        self.assertTrue(fresh.exists(), 'a fresh leftover is kept')
+        self.assertFalse(stale.exists(), 'a day-old staging dir is removed')
+        self.assertFalse(partial.exists(), 'a day-old download partial is removed')
 
     def test_refuses_outside_boundary_itself_and_traversal(self):
         with self.assertRaises(bmdfs.BoundaryError):
@@ -232,8 +254,12 @@ class NetworkFallbackTests(unittest.TestCase):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def test_certificate_trust_errors_fall_back_to_windows_but_nothing_else_does(self):
+        # default_opener goes through build_opener (the redirect-checking opener), not urlopen:
+        # mock that seam, or this test silently makes a real network request.
         sentinel = object()
-        with mock.patch('urllib.request.urlopen', side_effect=self.tls), \
+        opener = mock.Mock()
+        opener.open.side_effect = self.tls
+        with mock.patch('urllib.request.build_opener', return_value=opener), \
                 mock.patch.object(ic, 'powershell_open', return_value=sentinel) as fallback:
             with mock.patch.object(ic, 'on_windows', return_value=True):
                 self.assertIs(ic.default_opener(self.request), sentinel)
@@ -244,8 +270,8 @@ class NetworkFallbackTests(unittest.TestCase):
             fallback.reset_mock()
             for other in (urllib.error.URLError(OSError('connection refused')),
                           urllib.error.HTTPError(self.request.full_url, 404, 'Not Found', {}, None)):
-                with mock.patch('urllib.request.urlopen', side_effect=other), \
-                        mock.patch.object(ic, 'on_windows', return_value=True):
+                opener.open.side_effect = other
+                with mock.patch.object(ic, 'on_windows', return_value=True):
                     with self.assertRaises(urllib.error.URLError):
                         ic.default_opener(self.request)
             fallback.assert_not_called()
@@ -351,8 +377,10 @@ class DisplayUrlTests(unittest.TestCase):
     def test_tls_fallback_log_line_is_stripped(self):
         request = urllib.request.Request(self.SIGNED)
         out = io.StringIO()
-        with mock.patch('urllib.request.urlopen', side_effect=urllib.error.URLError(
-                ssl.SSLCertVerificationError(1, 'unable to get issuer certificate'))), \
+        opener = mock.Mock()
+        opener.open.side_effect = urllib.error.URLError(
+            ssl.SSLCertVerificationError(1, 'unable to get issuer certificate'))
+        with mock.patch('urllib.request.build_opener', return_value=opener), \
                 mock.patch.object(ic, 'powershell_open', return_value=object()), \
                 mock.patch.object(ic, 'on_windows', return_value=True), \
                 contextlib.redirect_stdout(out):
@@ -433,61 +461,33 @@ class DisplayUrlTests(unittest.TestCase):
             ic.download_verified('http://user:pass@example.com/x.exe?sig=SECRET', Path('x'), 'a' * 64)
         self.assert_clean(str(caught.exception))
 
+    def test_loopback_http_requires_the_test_flag(self):
+        """Stage 5 LOW-1: the loopback carve-out is test-only. Without
+        BMD_ALLOW_LOOPBACK_HTTP=1 even 127.0.0.1 HTTP is refused; with it (the
+        suites' local server) loopback passes and remote HTTP still refuses."""
+        without = {k: v for k, v in os.environ.items() if k != 'BMD_ALLOW_LOOPBACK_HTTP'}
+        with mock.patch.dict(os.environ, without, clear=True):
+            with self.assertRaises(ic.InstallError):
+                ic.check_url('http://127.0.0.1:9/tool.zip')
+            self.assertEqual(ic.check_url('https://cdn.example.com/tool.zip'),
+                             'https://cdn.example.com/tool.zip')
+        with mock.patch.dict(os.environ, {'BMD_ALLOW_LOOPBACK_HTTP': '1'}):
+            self.assertEqual(ic.check_url('http://127.0.0.1:9/tool.zip'), 'http://127.0.0.1:9/tool.zip')
+            with self.assertRaises(ic.InstallError):
+                ic.check_url('http://example.com/tool.zip')
 
-class InstallBase(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tmpdir()
-        self.server = Server()
-        self.lock = fake_components(self.server)
-        self.layout = ic.Layout(self.tmp / 'Local' / 'BMD', self.tmp / 'Roaming' / 'BMD', self.tmp / 'Music')
-        self.registry = ic.FakeRegistry()
-        self.payload = make_payload(self.tmp)
-        (self.layout.output).mkdir(parents=True)
-        (self.layout.output / 'song.wav').write_bytes(b'MUSIC')
-        self.layout.data_dir.mkdir(parents=True)
-        (self.layout.data_dir / 'queue.sqlite3').write_bytes(b'HISTORY')
-
-    def tearDown(self):
-        self.server.close()
-        shutil.rmtree(self.tmp, ignore_errors=True)
-
-    def install(self, **kw):
-        kw.setdefault('rename_retries', 1)
-        return ic.install(self.layout, self.payload, self.lock, self.registry, extension_id=EXT_ID, **kw)
-
-    def make_old_app(self, version_note='old'):
-        app = self.layout.app
-        for rel, data in {'extension/manifest.json': (self.payload and zipfile.ZipFile(self.payload).read('extension/manifest.json').decode()),
-                          'bridge/host-paths.txt': 'old', 'helper/native_host.py': version_note,
-                          'tools/yt-dlp.exe': 'OLDYT', 'python/python.exe': 'OLDPY'}.items():
-            (app / rel).parent.mkdir(parents=True, exist_ok=True)
-            (app / rel).write_text(data)
-
-    def snapshot(self):
-        # Verified downloads are deliberately kept after a failure so a retry does not download again.
-        return {k: v for k, v in tree_snapshot(self.layout.root).items() if not k.startswith('cache')}
-
-    def leftovers(self):
-        return [p.name for p in self.layout.root.iterdir()
-                if p.name.startswith(('app.', 'install-journal', '.install.lock')) and p.name != 'app']
-
-
-def script(folder, name, body):
-    path = Path(folder) / name
-    path.write_text(textwrap.dedent(body))
-    return [sys.executable, str(path)]
-
-
-REPLY_PRELUDE = """
-import json, struct, sys
-def read_request():
-    header = sys.stdin.buffer.read(4)
-    return json.loads(sys.stdin.buffer.read(struct.unpack('<I', header)[0]))
-def reply(obj):
-    raw = json.dumps(obj).encode()
-    sys.stdout.buffer.write(struct.pack('<I', len(raw)) + raw)
-    sys.stdout.buffer.flush()
-"""
+    def test_redirects_revalidate_the_scheme(self):
+        """Phase 7: a redirect hop must pass check_url too — an https->http
+        downgrade mid-download is refused, an https hop is followed."""
+        import urllib.request
+        handler = ic._CheckedRedirect()
+        request = urllib.request.Request('https://cdn.example.com/tool.zip')
+        with self.assertRaisesRegex(ic.InstallError, 'non-HTTPS'):
+            handler.redirect_request(request, None, 302, 'Found', {},
+                                     'http://cdn.example.com/tool.zip')
+        followed = handler.redirect_request(request, None, 302, 'Found', {},
+                                            'https://objects.example.com/tool.zip')
+        self.assertEqual(followed.full_url, 'https://objects.example.com/tool.zip')
 
 
 class HostRoundTripTests(unittest.TestCase):
@@ -594,6 +594,36 @@ class HostCheckInstallTests(InstallBase):
         failing = [l for l in report['lines'] if l.startswith('FAIL')]
         self.assertTrue(any('manifest allows this extension' in l and EXT_ID in l for l in failing), failing)
         self.assertTrue(any('Brave registration' in l and 'somewhere' in l for l in failing), failing)
+
+    def test_hostcheck_short_circuits_when_a_helper_holds_the_singleton_lock(self):
+        # Phase 6: a running browser helper holds native-host.lock, so a spawned probe host
+        # would wait out its full 14 s lock wait before reporting already-running. hostcheck
+        # must notice the held lock itself and answer in well under that.
+        env = {'BMD_INSTALL_ROOT': str(self.tmp / 'hostroot'), 'BMD_DATA_DIR': str(self.layout.data_dir),
+               'BMD_OUTPUT': str(self.tmp / 'hostmusic'), 'PYTHONDONTWRITEBYTECODE': '1'}
+        self.install()
+        self.make_launcher()
+        lock_path = self.layout.data_dir / 'native-host.lock'
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        held = open(lock_path, 'a+b')
+        held.write(b'0'); held.flush(); held.seek(0)
+        if os.name == 'nt':
+            import msvcrt
+            msvcrt.locking(held.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(held.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        try:
+            with mock.patch.dict(os.environ, env):
+                start = time.perf_counter()
+                report = ic.hostcheck(self.layout, self.registry)
+                elapsed = time.perf_counter() - start
+        finally:
+            held.close()
+        self.assertLess(elapsed, 5, f'hostcheck took {elapsed:.1f}s despite the held lock')
+        self.assertTrue(report['ok'], report['lines'])
+        self.assertTrue(any('already running' in l for l in report['lines']), report['lines'])
+        self.assertEqual(len(report['lines']), 8)
 
 
 class BusyFolderTests(InstallBase):
@@ -823,6 +853,33 @@ class InstallTests(InstallBase):
         re_downloaded = {h for h in self.server.hits if h in ('/yt-dlp.exe', '/deno.zip')}
         self.assertEqual(re_downloaded, {'/yt-dlp.exe', '/deno.zip'})
         self.assertNotIn('/ffmpeg.zip', self.server.hits)
+
+    def test_smart_update_rehashes_a_tampered_exe_instead_of_reusing_it(self):
+        """Stage 5 M1 proving test: reuse must re-hash the previous exe against the
+        pin, not trust the previous manifest's recorded hash. A tampered yt-dlp.exe
+        (manifest untouched) is repaired, never carried across an upgrade."""
+        self.install()
+        (self.layout.app / 'tools' / 'yt-dlp.exe').write_bytes(b'TAMPERED')
+        second = self.install()
+        self.assertIn('yt-dlp', second['update']['repaired'], 'tampered yt-dlp must be repaired, not reused')
+        self.assertNotIn('yt-dlp', second['update']['reused'])
+        self.assertEqual((self.layout.app / 'tools' / 'yt-dlp.exe').read_bytes(), b'YTDLP-EXE' * 1000)
+        self.assertIn('ffmpeg', second['update']['reused'], 'untouched components are still reused')
+
+    def test_smart_update_does_not_reuse_pick_component_without_recorded_file_hashes(self):
+        """Stage 5 M1: a pick component whose previous manifest entry has no
+        recorded per-file hashes (pre-fix manifest) is reinstalled rather than
+        trusted, even when its archive hash still matches the lock."""
+        self.install()
+        manifest = json.loads(self.layout.manifest.read_text())
+        for comp in manifest['components']:
+            if comp['name'] == 'ffmpeg':
+                comp.pop('file_sha256', None)
+        ic.bmdfs.write_json_atomic(self.layout.manifest, manifest)
+        (self.layout.app / 'tools' / 'ffmpeg.exe').write_bytes(b'TAMPERED')
+        second = self.install()
+        self.assertIn('ffmpeg', second['update']['repaired'], 'unverifiable ffmpeg must be repaired, not reused')
+        self.assertEqual((self.layout.app / 'tools' / 'ffmpeg.exe').read_bytes(), b'FFMPEG')
 
     def test_the_bundled_python_archive_installs_from_the_setup_work_folder(self):
         """The offline installer. Its setup program unpacks the Python archive into the work folder
@@ -1146,6 +1203,24 @@ class UninstallTests(InstallBase):
             ic.install(self.layout, self.payload, lock, self.registry, extension_id=EXT_ID, rename_retries=1)
         self.assertEqual(self.registry.keys, {})
 
+    def test_a_lock_entry_escaping_the_staging_folder_is_refused_before_any_write(self):
+        # The lock ships inside the payload, so extract_to is attacker-controlled input in the
+        # mixed-trust case (genuine launcher/script, swapped payload). It must be refused before
+        # the reuse copy, the extraction or any delete touches a path outside staging.
+        self.lock['components'][0] = dict(self.lock['components'][0], extract_to='../escape')
+        with self.assertRaisesRegex(ic.InstallError, 'escapes the install staging folder'):
+            self.install()
+        self.assertFalse((self.layout.root / 'escape').exists())
+
+    def test_a_lock_pick_destination_escaping_the_staging_folder_is_refused(self):
+        # Same boundary as extract_to, via a pick value (the ffmpeg-style component shape).
+        for component in self.lock['components']:
+            if component['name'] == 'ffmpeg':
+                component['pick'] = {'ffmpeg.exe': '../escape/ffmpeg.exe', 'ffprobe.exe': 'tools/ffprobe.exe'}
+        with self.assertRaisesRegex(ic.InstallError, 'escapes the install staging folder'):
+            self.install()
+        self.assertFalse((self.layout.root / 'escape').exists())
+
     def test_a_custom_music_folder_with_spaces_and_non_ascii_outside_the_app_is_untouched(self):
         music = self.tmp / 'Mûsica  ñ (copia) 日本語'
         (music / 'Artista' / 'Álbum').mkdir(parents=True)
@@ -1226,6 +1301,53 @@ class ErrorReportingTests(InstallBase):
         with contextlib.redirect_stdout(out):
             ic.recover_interrupted(self.layout, self.registry)
         self.assertIn('Rolling back the interrupted installation', out.getvalue())
+
+    def test_rollback_refuses_a_previous_app_folder_outside_the_install_root(self):
+        # The journal is on-disk input: an 'old' path outside layout.root must never be renamed
+        # into the app slot (regression test for the require_within guard in rollback()).
+        outside = self.tmp / 'elsewhere' / 'app-old'
+        outside.mkdir(parents=True)
+        (outside / 'sentinel.txt').write_text('must stay put')
+        journal = {'state': 'swapping', 'had_previous': True, 'old': str(outside), 'registry': []}
+        ic.rollback(self.layout, self.registry, journal)
+        self.assertTrue((outside / 'sentinel.txt').exists(), 'the outside folder was not renamed away')
+        self.assertFalse(self.layout.app.exists(), 'nothing was restored from outside the root')
+
+
+class LauncherFallbackTests(unittest.TestCase):
+    """Stage 3 LOW-2 proving test: the Add-Type fallback must invoke the
+    absolute System32 PowerShell (never a PATH-resolved name) and pass the
+    launcher paths via the environment, so an apostrophe in a user or
+    install path cannot break or splice the command."""
+
+    def test_addtype_fallback_uses_absolute_powershell_and_env_paths(self):
+        tmp = tmpdir()
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        source = tmp / "o'brien" / 'NativeLauncher.cs'
+        dest = tmp / "o'brien-out" / 'BraveMusicNativeHost.exe'
+        source.parent.mkdir(parents=True)
+        source.write_text('// launcher')
+        seen = {}
+
+        def fake_run(argv, **kw):
+            seen['argv'] = argv
+            seen['kw'] = kw
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(b'MZ')
+            return subprocess.CompletedProcess(argv, 0, '', '')
+
+        # WINDIR with no csc.exe under it, so build_launcher_windows takes the fallback.
+        with mock.patch.dict(os.environ, {'WINDIR': str(tmp / 'windir-none')}), \
+                mock.patch.object(ic.subprocess, 'run', fake_run):
+            ic.build_launcher_windows(str(source), str(dest))
+        self.assertEqual(seen['argv'][0], str(ic.powershell_path()))
+        self.assertTrue(Path(seen['argv'][0]).is_absolute())
+        script = seen['argv'][-1]
+        self.assertIn('$env:BMD_LAUNCHER_SOURCE', script)
+        self.assertIn('$env:BMD_LAUNCHER_DEST', script)
+        self.assertNotIn("o'brien", script)
+        self.assertEqual(seen['kw']['env']['BMD_LAUNCHER_SOURCE'], str(source))
+        self.assertEqual(seen['kw']['env']['BMD_LAUNCHER_DEST'], str(dest))
 
 
 if __name__ == '__main__':

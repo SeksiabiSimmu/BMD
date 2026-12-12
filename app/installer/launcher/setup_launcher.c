@@ -6,7 +6,7 @@
  * one .exe is the whole installer.
  *
  * What it does: read the command line, open its own file, check the container, unpack the setup
- * script, the application archive and (offline build) the Python archive into a private temporary
+ * script, the application archive and (when present) the Python archive into a private temporary
  * folder while verifying each one's SHA-256, start Windows PowerShell on the script, wait, remove
  * the folder and return the script's exit code (one outside the table below is reported as a
  * failed setup). A file that fails its checksum is deleted before
@@ -448,7 +448,7 @@ static int run_script(lc_source *source, const lc_container *parsed, const lc_op
     const wchar_t *action;
     DWORD flags = CREATE_NO_WINDOW, code = EXIT_FAILED, n;
     uint32_t i;
-    int result, has_python = 0, has_bundle = 0;
+    int result, has_python = 0;
 
     /* the work folder: %TEMP%\BMD-Setup-<process id>-<tick count> */
     work_dir[0] = 0;
@@ -511,11 +511,6 @@ static int run_script(lc_source *source, const lc_container *parsed, const lc_op
     add_quoted(command, COMMAND_CAP, app_zip);
     add(command, COMMAND_CAP, L" -Installer");
     add_quoted(command, COMMAND_CAP, self_path);
-    /* Files that are not unpacked here (the offline build's tool archives) are read from the
-     * installer file by the engine; it is told so with -Bundle. */
-    for (i = 0; i < parsed->count; i++)
-        if (!(parsed->entries[i].flags & LC_FLAG_BOOTSTRAP)) has_bundle = 1;
-    if (has_bundle) add(command, COMMAND_CAP, L" -Bundle");
     if (has_python) {
         add(command, COMMAND_CAP, L" -PythonZip");
         add_quoted(command, COMMAND_CAP, python_zip);

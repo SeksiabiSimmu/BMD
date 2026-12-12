@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 """Assemble the Brave Music Downloader release from this source tree.
 
-  python scripts/build_release.py --out dist                      # both installers
+  python scripts/build_release.py --out dist                      # the online installer
   python scripts/build_release.py --out dist --require-pinned     # public release gate
-  python scripts/build_release.py --out dist --online-only        # no tool downloads
 
-Every installer is one Windows program: the native launcher (app/installer/launcher/, built here
-with Zig) followed by the files to install, in the layout of app/installer/payload_container.py.
+BMD is online-only: every installer is one Windows program (the native launcher in
+app/installer/launcher/, built here with Zig) followed by Setup.ps1 and Application.zip
+in the layout of app/installer/payload_container.py; the tools are downloaded and
+SHA-256-verified while the user installs. Setup.ps1/Application.zip exist only as
+embedded entries, not as standalone folder outputs.
 
-  BraveMusicDownloader-Setup.exe           Setup.ps1 and Application.zip; the tools are downloaded while the user installs
-  BraveMusicDownloader-Setup-offline.exe   the same, with Python, yt-dlp, deno and ffmpeg on board (needs a pinned tools.lock.json)
-
-The folder also gets Application.zip with a copy of Setup.ps1 (run it next to the archive to install
-without the exe), BraveMusicDownloader-extension-<version>.zip (the extension alone, manifest.json at
-the root of the archive), SHA256SUMS.txt and release.json. The same sources, Zig version and lock
-always give the same bytes. Building into a folder first removes the previous release's files
-from it (an older extension zip, stray installer copies), so the folder holds one release only.
+The folder gets BraveMusicDownloader-Setup.exe, the extension zip
+(BraveMusicDownloader-extension-<version>.zip, manifest.json at the root of the archive),
+SHA256SUMS.txt and release.json. The same sources, Zig version and lock always give the
+same bytes. Building into a folder first removes the previous release's files from it
+(older extension zips, stray installer copies, stale Application.zip/Setup.ps1 folder
+copies), so the folder holds one release only.
 Nothing here signs the files: see README.md (Releasing).
 
 Exit codes: 0 built, 1 the build failed, 2 a release gate refused the tree (the reason is printed).
@@ -41,7 +41,6 @@ sys.path.insert(0, str(ROOT / 'app' / 'installer'))
 from check_extension import (check_extension as _check_extension, check_html_refs as _check_html_refs,  # noqa: E402
                             check_version_literals as _check_version_literals)
 import build_launcher  # noqa: E402
-import installer_core as ic  # noqa: E402
 import payload_container  # noqa: E402
 from pe_tools import pe_info, program_problems  # noqa: E402
 
@@ -68,15 +67,16 @@ EXPECTED_PERMISSIONS = {'storage', 'contextMenus', 'notifications', 'alarms', 'n
 TEXT_SUFFIXES = {'.js', '.html', '.css', '.json', '.md', '.ps1', '.py', '.cs', '.txt'}
 
 ONLINE = 'BraveMusicDownloader-Setup.exe'
-OFFLINE = 'BraveMusicDownloader-Setup-offline.exe'
 EXTENSION_ZIP = 'BraveMusicDownloader-extension-{version}.zip'
 EXTENSION_PREFIX = 'extension/'                  # where the extension sits inside Application.zip
-BUNDLED = ('python', 'yt-dlp', 'deno', 'ffmpeg', 'numpy')    # by lock name; the launcher unpacks python before PowerShell starts
-# Files of earlier release layouts that must not be handed out with this one.
-STALE_OUTPUTS = ('Build-Exe.cmd', 'Install-Dev.cmd', 'SetupStub.cs', 'installer_launcher.generated.c')
+# Files of earlier release layouts that must not be handed out with this one. Application.zip
+# and Setup.ps1 were folder outputs before the online-only transition; they now exist only
+# as embedded installer entries, so stale folder copies are removed like the offline exe.
+STALE_OUTPUTS = ('Build-Exe.cmd', 'Install-Dev.cmd', 'SetupStub.cs', 'installer_launcher.generated.c',
+                 'BraveMusicDownloader-Setup-offline.exe', 'Application.zip', 'Setup.ps1')
 # Every file a release is handed out under. A new build deletes the ones it does not itself
-# produce (earlier versions, the offline installer in an online-only build, stray renames), so
-# the output folder never mixes two releases; files this build produces are overwritten in place.
+# produce (earlier versions, stray renames), so the output folder never mixes two releases;
+# files this build produces are overwritten in place.
 RELEASE_PREFIX = 'BraveMusicDownloader-'
 
 
@@ -88,16 +88,14 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def clean_old_outputs(out, version, online_only=False):
+def clean_old_outputs(out, version):
     """Delete the previous release's files from `out` before a new one is written there.
 
     Files this build produces are kept (they are overwritten below); everything else named
-    like a release file — an older extension zip, the offline installer of an online-only
-    build, earlier layouts, stray renames — goes, so a folder that is handed out contains
-    one release, not two. Unrelated files in `out` are left alone."""
+    like a release file — an older extension zip, an offline installer or standalone
+    Application.zip/Setup.ps1 from an earlier layout, stray renames — goes, so a folder
+    that is handed out contains one release, not two. Unrelated files in `out` are left alone."""
     keep = {ONLINE, EXTENSION_ZIP.format(version=version)}
-    if not online_only:
-        keep.add(OFFLINE)
     for name in STALE_OUTPUTS:
         (out / name).unlink(missing_ok=True)
     for stale in out.glob(RELEASE_PREFIX + '*'):
@@ -165,12 +163,31 @@ def check_versions(source):
             ('CHANGELOG', 'CHANGELOG.md', r'^## (\d+\.\d+\.\d+)'),
             ('README', 'app/README.md', r'(?:v|version )(\d+\.\d+\.\d+)'),
             ('root README', 'README.md', r'This tree is version (\d+\.\d+\.\d+)'),
-            ('metadata user-agent', 'app/helper/music_metadata.py', r'BraveMusicDownloader/(\d+\.\d+\.\d+) \(')]:
+            ('metadata user-agent', 'app/helper/music_metadata.py', r'BraveMusicDownloader/(\d+\.\d+\.\d+) \('),
+            ('release notes', 'RELEASE_NOTES.md', r'# Brave Music Downloader (\d+\.\d+\.\d+) —'),
+            ('uninstaller', 'app/Uninstall.ps1', r'# Brave Music Downloader (\d+\.\d+\.\d+) uninstaller')]:
         match = re.search(pattern, text_of(source, rel), re.M)
         found[label] = match.group(1) if match else None
+    numerics = re.search(r'#define SETUP_VER_MAJOR (\d+)\s+#define SETUP_VER_MINOR (\d+)\s+#define SETUP_VER_PATCH (\d+)',
+                         text_of(source, 'app/installer/launcher/setup_version.h'))
+    found['setup program numerics'] = '.'.join(numerics.groups()) if numerics else None
     wrong = {k: v for k, v in found.items() if v != version}
     if wrong:
         raise ReleaseError(f'Version mismatch against VERSION={version}: {wrong}')
+    # Tool versions are stated in two more places and must track tools.lock.json:
+    # the generated resampler kernel records the encoder it was measured with, and
+    # the shipped README lists the pinned tool versions for the user.
+    tools = {entry['name']: entry.get('version') for entry in json_of(source, 'tools.lock.json').get('components', [])}
+    kernel = re.search(r'ffmpeg version (\d+\.\d+)',
+                       text_of(source, 'app/extension/audio/ffmpeg_resample_kernel.js'))
+    if not kernel or kernel.group(1) != tools.get('ffmpeg'):
+        raise ReleaseError(
+            f"Resampler kernel FFmpeg version {kernel.group(1) if kernel else None!r} "
+            f"does not match tools.lock.json ffmpeg {tools.get('ffmpeg')!r}")
+    shipped_readme = text_of(source, 'app/README.md')
+    for name, label in [('python', 'Python'), ('yt-dlp', 'yt-dlp'), ('deno', 'Deno'), ('ffmpeg', 'FFmpeg')]:
+        if f'{label} {tools.get(name)}' not in shipped_readme:
+            raise ReleaseError(f'app/README.md does not state the pinned {label} version {tools.get(name)!r}')
     return version
 
 
@@ -283,14 +300,21 @@ def extension_problems(data, entries, version):
     return problems
 
 
-def build_zip(entries, destination):
-    """An archive of `entries`: the same entries always give the same bytes."""
-    with zipfile.ZipFile(destination, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as bundle:
+def zip_bytes_of(entries):
+    """The archive bytes of `entries`: the same entries always give the same bytes."""
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as bundle:
         for name, path in entries:
             info = zipfile.ZipInfo(name, date_time=(2020, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
             bundle.writestr(info, path.read_bytes())
+    return buffer.getvalue()
+
+
+def build_zip(entries, destination):
+    """Write `entries` as an archive at `destination` (see zip_bytes_of)."""
+    Path(destination).write_bytes(zip_bytes_of(entries))
 
 
 # ---- the installers --------------------------------------------------------------------------
@@ -299,41 +323,6 @@ def cache_file(name, expected, cache):
     """Where a verified download of component `name` with hash `expected` is kept. scripts/refresh_tool_lock.py
     fills the same cache, so a build right after a lock refresh downloads nothing."""
     return Path(cache) / f'{name}-{str(expected).lower()[:16]}.bin'
-
-
-def pinned_bytes(entry, cache, opener=ic.default_opener):
-    """A pinned component's download, kept in `cache` under its hash once it has been verified.
-    The download is the engine's own (resume, retries, size limit), so the build checks what the
-    installer would check."""
-    expected = str(entry['sha256']).lower()
-    kept = cache_file(entry['name'], expected, cache)
-    try:
-        ic.download_verified(entry['url'], kept, expected, opener=opener, attempts=3, delay=2.0)
-    except ic.InstallError as exc:
-        raise ReleaseError(f"{entry['name']}: {exc}") from None
-    data = kept.read_bytes()
-    if sha256(data) != expected:
-        raise ReleaseError(f"{entry['name']}: the kept download does not match the pinned SHA-256")
-    return data
-
-
-def bundled(lock, cache, opener=ic.default_opener):
-    """The offline installer's tool archives as [(entry name, bytes, unpacked by the launcher)]."""
-    by_name = {entry['name']: entry for entry in lock.get('components', [])}
-    missing = [name for name in BUNDLED if name not in by_name]
-    if missing:
-        raise ReleaseError('tools.lock.json has no ' + ', '.join(missing)
-                           + ': the offline installer needs ' + ', '.join(BUNDLED))
-    unpinned = [name for name in BUNDLED if not by_name[name].get('sha256')]
-    if unpinned:
-        raise ReleaseError('the offline installer needs a pinned lock (' + ', '.join(unpinned)
-                           + ' is not pinned): run scripts/refresh_tool_lock.py first, or build with --online-only')
-    result = []
-    for name in BUNDLED:
-        entry = by_name[name]
-        print(f"Fetching {name} {entry.get('version', '')}…", flush=True)
-        result.append((name, pinned_bytes(entry, cache, opener), name == 'python'))
-    return result
 
 
 def installer_problems(data, version, expected):
@@ -362,25 +351,28 @@ def installer_problems(data, version, expected):
     return bad
 
 
-def build(source, out, facts, lock, zig=None, online_only=False, cache=None, opener=ic.default_opener):
-    """Write the release into `out`. Returns what is also written as release.json."""
+def build(source, out, facts, zig=None, entries=None):
+    """Write the release into `out`. Returns what is also written as release.json.
+
+    Outputs are exactly the online installer, the extension zip, SHA256SUMS.txt and
+    release.json. Setup.ps1 and Application.zip exist only as embedded entries in the
+    installer container (their bytes are built in memory, never written to `out`).
+    `entries` (from collect()) is passed by main(), which already collected them for
+    the content gate, so the payload walk happens once per build."""
     out.mkdir(parents=True, exist_ok=True)
-    clean_old_outputs(out, facts['version'], online_only)
+    clean_old_outputs(out, facts['version'])
     extension_zip = out / EXTENSION_ZIP.format(version=facts['version'])
-    entries = collect(source)
-    payload = out / 'Application.zip'
-    build_zip(entries, payload)
+    if entries is None:
+        entries = collect(source)
+    payload_bytes = zip_bytes_of(entries)
     extension = extension_archive(entries)
     build_zip(extension, extension_zip)
     problems = extension_problems(extension_zip.read_bytes(), extension, facts['version'])
     if problems:
         raise ReleaseError(f'{extension_zip.name} is not a usable extension archive:\n  ' + '\n  '.join(problems))
     setup_bytes = (source / 'Setup.ps1').read_bytes()
-    (out / 'Setup.ps1').write_bytes(setup_bytes)
-    common = [('Setup.ps1', setup_bytes, True), ('Application.zip', payload.read_bytes(), True)]
+    common = [('Setup.ps1', setup_bytes, True), ('Application.zip', payload_bytes, True)]
     kinds = [(ONLINE, 'online', common)]
-    if not online_only:
-        kinds.append((OFFLINE, 'offline', common + bundled(lock, cache or source / '.release-cache', opener)))
 
     with tempfile.TemporaryDirectory(prefix='.build-', dir=out) as folder:
         image = Path(folder) / 'launcher.exe'
@@ -396,13 +388,13 @@ def build(source, out, facts, lock, zig=None, online_only=False, cache=None, ope
         if problems:
             raise ReleaseError(f'{name} is not a usable installer:\n  ' + '\n  '.join(problems))
         (out / name).write_bytes(data)
+        digest = sha256(data)
         installers[name] = {
-            'kind': kind, 'bytes': len(data), 'sha256': sha256(data), 'signed': False,
+            'kind': kind, 'bytes': len(data), 'sha256': digest, 'signed': False,
             'entries': [{'name': entry, 'bytes': len(blob), 'sha256': sha256(blob), 'unpacked_by_launcher': unpacked}
                         for entry, blob, unpacked in expected]}
-        files[name] = sha256(data)
-    for path in (payload, extension_zip, out / 'Setup.ps1'):
-        files[path.name] = sha256(path.read_bytes())
+        files[name] = digest
+    files[extension_zip.name] = sha256(extension_zip.read_bytes())
     (out / 'SHA256SUMS.txt').write_text(''.join(f'{files[name]}  {name}\n' for name in sorted(files)), encoding='utf-8')
     release = {'product': 'Brave Music Downloader', **facts, 'payload_files': len(entries), 'zig': zig_version,
                'launcher': {'bytes': launcher_size, 'sha256': launcher_sha},
@@ -421,9 +413,10 @@ def main(argv=None):
     parser.add_argument('--out', default=str(ROOT / 'dist'))
     parser.add_argument('--require-pinned', action='store_true',
                         help='public release gate: every tool needs a pinned SHA-256')
-    parser.add_argument('--online-only', action='store_true', help='skip the offline installer (no downloads)')
+    parser.add_argument('--gate-only', action='store_true',
+                        help='run the release gates (versions/identity/extension/lock/content) and stop: '
+                             'no compiler needed, so PR CI can enforce them too (Phase 7)')
     parser.add_argument('--zig', help='the zig executable (default: $ZIG, or zig on the PATH)')
-    parser.add_argument('--cache', help='where verified tool downloads are kept (default: <source>/.release-cache)')
     args = parser.parse_args(argv)
     source, out = Path(args.source).resolve(), Path(args.out).resolve()
     try:
@@ -438,9 +431,12 @@ def main(argv=None):
         return 2
     facts = {'version': version, 'extension_id': ext_id, 'tools': lock_summary,
              'release_gate': 'pinned' if args.require_pinned else 'development (tools not fully pinned)'}
+    if args.gate_only:
+        print(f"release gates pass: version {version}, extension {ext_id}, "
+              f"{len(lock_summary)} tools ({facts['release_gate']}); no build performed")
+        return 0
     try:
-        release = build(source, out, facts, json.loads((source / 'tools.lock.json').read_text(encoding='utf-8')),
-                        zig=args.zig, online_only=args.online_only, cache=Path(args.cache) if args.cache else None)
+        release = build(source, out, facts, zig=args.zig, entries=entries)
     except (ReleaseError, build_launcher.BuildError) as exc:
         print('RELEASE FAILED: ' + str(exc), file=sys.stderr)
         return 1

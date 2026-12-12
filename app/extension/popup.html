@@ -13,23 +13,23 @@
     <div id="connected" class="dot" role="img" aria-label="Helper disconnected" title="Helper disconnected"></div>
   </header>
 
-  <nav class="tabs" aria-label="Downloader mode">
-    <button class="tab active" data-tab="track" aria-pressed="true">Track</button>
-    <button class="tab" data-tab="playlist" aria-pressed="false">Playlist</button>
-    <button class="tab" data-tab="queue" aria-pressed="false">Queue <span id="queueCount" class="count">—</span></button>
+  <nav class="tabs" role="tablist" aria-label="Downloader mode">
+    <button class="tab active" id="tab-track" data-tab="track" role="tab" aria-controls="pane-track" aria-selected="true">Track</button>
+    <button class="tab" id="tab-playlist" data-tab="playlist" role="tab" aria-controls="pane-playlist" aria-selected="false" tabindex="-1">Playlist</button>
+    <button class="tab" id="tab-queue" data-tab="queue" role="tab" aria-controls="pane-queue" aria-selected="false" tabindex="-1">Queue <span id="queueCount" class="count">—</span></button>
   </nav>
 
-  <section id="pane-track" class="pane">
-    <div class="subheading">CURRENT YOUTUBE TRACK</div>
+  <section id="pane-track" class="pane" role="tabpanel" aria-labelledby="tab-track">
+    <h2 class="subheading">CURRENT YOUTUBE TRACK</h2>
     <div class="track-card"><div class="art" aria-hidden="true">♫</div><div id="track" class="track-title" tabindex="0">Checking active tab…</div></div>
     <button id="enqueueTrack" class="primary" disabled>＋ Add to queue</button>
     <div id="trackStatus" class="hint" role="status"></div>
   </section>
 
-  <section id="pane-playlist" class="pane" hidden>
-    <div class="subheading">PLAYLIST IMPORT</div>
+  <section id="pane-playlist" class="pane" role="tabpanel" aria-labelledby="tab-playlist" hidden>
+    <h2 class="subheading">PLAYLIST IMPORT</h2>
     <label for="playlistUrl" class="field-label">YouTube / YouTube Music playlist URL</label>
-    <div class="url-row"><input id="playlistUrl" type="url" placeholder="Paste playlist link" spellcheck="false"><button id="preview" class="secondary short">Preview</button></div>
+    <div class="url-row"><input id="playlistUrl" type="url" placeholder="Paste playlist link" spellcheck="false" aria-describedby="playlistStatus"><button id="preview" class="secondary short">Preview</button></div>
     <div id="playlistStatus" class="hint" role="status">Preview up to 200 tracks, then choose which to save.</div>
     <div id="previewArea" hidden>
       <div class="preview-head"><strong id="playlistTitle">Playlist</strong><span id="selectedCount" class="hint" role="status"></span></div>
@@ -39,8 +39,8 @@
     </div>
   </section>
 
-  <section id="pane-queue" class="pane" hidden>
-    <div class="queue-header"><div><div class="subheading">DOWNLOAD QUEUE</div><div id="counts" class="hint">Loading…</div></div><button id="clear" class="ghost" title="Clear finished, failed, and canceled job history">Clear finished</button></div>
+  <section id="pane-queue" class="pane" role="tabpanel" aria-labelledby="tab-queue" tabindex="-1" hidden>
+    <div class="queue-header"><div><h2 class="subheading">DOWNLOAD QUEUE</h2><div id="counts" class="hint">Loading…</div></div><button id="clear" class="ghost" title="Remove finished, failed, and canceled jobs from history. Downloaded files are not deleted.">Clear finished</button></div>
     <div id="jobList" class="jobs"><div class="hint">Loading…</div></div>
     <div id="queueStatus" class="hint" role="status"></div>
   </section>
@@ -67,15 +67,18 @@
       <label class="toggle"><span><strong>Trim leading silence</strong><small>Optional; off by default to protect quiet musical intros</small></span><input id="trim_start" type="checkbox"></label>
       <label class="toggle"><span><strong>Desktop notifications</strong><small>Queue results while the popup is closed; checked every minute</small></span><input id="notifications" type="checkbox" checked></label>
     </div>
+    <div id="settingsStatus" class="hint" role="status"></div>
   </section>
 
   <section class="settings" id="browserPreviewSection">
     <div class="settings-title">BROWSER PREVIEW <span>experimental · off by default</span></div>
     <label class="toggle"><span><strong>Browser tempo/key preview</strong><small>On-device estimate only · the Python helper stays authoritative for file tags</small></span><input id="browserPreview" type="checkbox"></label>
     <div id="browserPreviewControls" hidden>
+      <label for="browserPreviewFile" class="field-label">Audio file to preview (stays on this device)</label>
       <input type="file" id="browserPreviewFile" accept="audio/*">
-      <button id="browserPreviewRun" class="secondary" disabled>Analyse preview</button>
-      <div id="browserPreviewResult" class="hint" role="status">Preview results are labelled and never written to files.</div>
+      <div id="browserPreviewHint" class="hint">Choose an audio file to estimate its tempo and key.</div>
+      <button id="browserPreviewRun" class="secondary" disabled>Analyze preview</button>
+      <div id="browserPreviewResult" class="hint" role="status">Preview results are labeled and never written to files.</div>
     </div>
   </section>
 

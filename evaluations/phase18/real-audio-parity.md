@@ -51,4 +51,4 @@ set. Remaining known divergences are outside this benchmark's inputs:
 browser MP3 decode (not exercised; parity inputs are ffmpeg-decoded PCM),
 multi-segment long-track timing paths beyond the exported segments, and any
 material unlike this corpus. Accuracy vs human perception remains
-unvalidated (0/200 labels) — see `BMD_PHASE15_REPORT.md` for the campaign.
+unvalidated (0/200 labels) — see `../../docs/history/DEVELOPMENT-HISTORY.md` for the campaign.

@@ -4,23 +4,17 @@ Synthetic chromas/rows only. These pin the experiment's refusal attribution
 against audio_core._score_key semantics and the pre-registered Policy C
 constants; they make no accuracy claim (no human labels exist).
 """
-import importlib.util
 import json
 import pathlib
 import unittest
 
-from support import tmpdir  # noqa: F401  (puts app/helper on sys.path)
+from support import load_script, tmpdir  # noqa: F401  (puts app/helper on sys.path)
 
 import audio_core as ac
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
-def _load_script(name):
-    spec = importlib.util.spec_from_file_location(name, ROOT / 'scripts' / f'{name}.py')
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
 
 
 def _chroma(tonic_pc, mode='major'):
@@ -32,7 +26,7 @@ def _chroma(tonic_pc, mode='major'):
 
 class RefusalAttributionTests(unittest.TestCase):
     def setUp(self):
-        self.mod = _load_script('phase17_hpcp_experiment')
+        self.mod = load_script('phase17_hpcp_experiment')
 
     def test_clear_major_answers_and_matches_production(self):
         chroma = _chroma(0)

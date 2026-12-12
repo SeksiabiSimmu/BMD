@@ -13,7 +13,7 @@ from pathlib import Path
 from unittest import mock
 
 from support import (calls, fake_tool_file, ffprobe_json, make_launchable_tool, make_tools,
-                     make_link, set_mode, tmpdir, tool_data_file)
+                     make_link, media_tools_on_path, set_mode, tmpdir, tool_data_file)
 
 import bmdfs
 import audio_core
@@ -21,25 +21,8 @@ import helper
 import native_host
 import store as store_mod
 
-def _media_tools_on_path():
-    """Make ffmpeg/ffprobe reachable for the pipeline tests without a manual PATH edit.
 
-    Order: PATH, then `BMD_TEST_TOOLS`, then the installed product's `tools` folder on
-    Windows. When none exists the dependent tests skip; availability is never faked.
-    """
-    if shutil.which('ffmpeg') and shutil.which('ffprobe'):
-        return
-    folders = [os.environ.get('BMD_TEST_TOOLS')] if os.environ.get('BMD_TEST_TOOLS') else []
-    if os.name == 'nt' and os.environ.get('LOCALAPPDATA'):
-        folders.append(str(Path(os.environ['LOCALAPPDATA']) / 'BraveMusicDownloader' / 'app' / 'tools'))
-    exe = 'ffmpeg.exe' if os.name == 'nt' else 'ffmpeg'
-    for folder in folders:
-        if (Path(folder) / exe).is_file():
-            os.environ['PATH'] = folder + os.pathsep + os.environ.get('PATH', '')
-            return
-
-
-_media_tools_on_path()
+media_tools_on_path()
 HAS_FFMPEG = bool(shutil.which('ffmpeg') and shutil.which('ffprobe'))
 VID = 'abcdefghijk'
 
@@ -282,6 +265,74 @@ class StoreTests(Base):
         self.assertEqual(store.library_get('abc12345678'), str(self.tmp / 'm.mp3'))
         store.close()
 
+    def test_v1_library_repair_rolls_back_on_crash(self):
+        """Stage 5 LOW-5 proving test: the v1 ensure-library path runs in a transaction,
+        so a crash between DROP and CREATE restores the previous (incompatible) table
+        instead of leaving the database with no library index at all."""
+        db = self.tmp / 'v1-crash-library.sqlite3'
+        c = sqlite3.connect(str(db))
+        c.execute("CREATE TABLE jobs (id TEXT PRIMARY KEY, video_id TEXT NOT NULL, state TEXT NOT NULL,"
+                  " created REAL NOT NULL, updated REAL NOT NULL, payload TEXT NOT NULL, rank INTEGER NOT NULL DEFAULT 2,"
+                  " ord REAL NOT NULL DEFAULT 0)")
+        c.execute("CREATE TABLE library (video_id TEXT PRIMARY KEY, junk TEXT NOT NULL)")
+        c.execute('PRAGMA user_version=1')
+        c.commit()
+        c.close()
+
+        def crashing(self_, conn):
+            conn.execute('DROP TABLE library')
+            raise RuntimeError('simulated crash after DROP')
+
+        with mock.patch.object(store_mod.Store, '_ensure_library_schema', crashing):
+            with self.assertRaises(RuntimeError):
+                store_mod.Store(db)
+        c = sqlite3.connect(str(db))
+        cols = {row[1] for row in c.execute('PRAGMA table_info(library)')}
+        c.close()
+        self.assertEqual(cols, {'video_id', 'junk'}, 'rollback restored the dropped table')
+        store = store_mod.Store(db)          # and a clean reopen still repairs it
+        store.library_put('abc12345678', self.tmp / 'm.mp3', 7)
+        self.assertEqual(store.library_get('abc12345678'), str(self.tmp / 'm.mp3'))
+        store.close()
+
+    def test_commit_done_is_transactional(self):
+        # Stage C: library index + done-state land together or not at all. A bad
+        # library row (size=None violates NOT NULL via int(None)) must roll the
+        # job update back too.
+        ident = self.enqueue()
+        self.store.next_queued()
+        with self.assertRaises(TypeError):
+            self.store.commit_done(ident, dict(state='done', stage='done', percent=100),
+                                   library=('abc12345678', self.tmp / 'm.mp3', None))
+        job = self.store.get(ident)
+        self.assertNotEqual(job['state'], 'done')
+        self.assertIsNone(self.store.library_get('abc12345678'))
+        done = self.store.commit_done(ident, dict(state='done', stage='done', percent=100),
+                                      library=('abc12345678', self.tmp / 'm.mp3', 7))
+        self.assertEqual(done['state'], 'done')
+        self.assertEqual(self.store.library_get('abc12345678'), str(self.tmp / 'm.mp3'))
+
+    def test_corrupt_migration_backup_is_redone_atomically(self):
+        # Stage E: a partial/corrupt pre-2.3 .bak (crash during an old backup) is
+        # detected by quick_check and redone via temp+rename, never trusted.
+        db = self.tmp / 'v0-corrupt-backup.sqlite3'
+        c = sqlite3.connect(str(db))
+        c.execute('CREATE TABLE jobs (id TEXT PRIMARY KEY, video_id TEXT NOT NULL, state TEXT NOT NULL,'
+                  ' created REAL NOT NULL, updated REAL NOT NULL, payload TEXT NOT NULL)')
+        c.execute('PRAGMA user_version=0')
+        c.commit()
+        c.close()
+        backup = db.with_name(db.name + '.pre-2.3.bak')
+        backup.write_bytes(b'not a sqlite file')
+        store = store_mod.Store(db)
+        self.assertEqual(store.info()['schema'], 1)
+        probe = sqlite3.connect(str(backup))
+        try:
+            self.assertEqual(probe.execute('PRAGMA quick_check').fetchone()[0], 'ok')
+        finally:
+            probe.close()
+        store.close()
+
     def test_migrates_v20_database_without_losing_history(self):
         path = self.tmp / 'old.sqlite3'
         c = sqlite3.connect(path)
@@ -367,6 +418,14 @@ class StoreTests(Base):
             self.store.cancel(a)
         self.store.retry(a)
         self.assertEqual(self.store.get(a)['state'], 'queued')
+
+    def test_retry_clears_the_previous_last_error(self):
+        # Phase 5: a retried job must not keep showing its previous failure.
+        a = self.enqueue()
+        self.store.update(a, state='error', last_error='yt-dlp failed: boom')
+        self.assertEqual(self.store.get(a)['last_error'], 'yt-dlp failed: boom')
+        self.store.retry(a)
+        self.assertNotIn('last_error', self.store.get(a))
 
 
 class WavMetadataTests(unittest.TestCase):
@@ -623,6 +682,10 @@ class PipelineTests(Base):
         with self.assertRaises(ValueError):
             native_host.dispatch('enqueue', {'format': 'ogg', 'metadata': True, 'normalize': False,
                                              'url': 'https://www.youtube.com/watch?v=' + VID, 'title': 'T'})
+        # Phase 5: a non-string format is a validation error too, not an internal crash.
+        with self.assertRaisesRegex(ValueError, 'Unsupported format'):
+            native_host.dispatch('enqueue', {'format': 123, 'metadata': True, 'normalize': False,
+                                             'url': 'https://www.youtube.com/watch?v=' + VID, 'title': 'T'})
 
     def test_resume_uses_continue_and_partial_file(self):
         set_mode(self.state, 'part_then_ok')
@@ -716,6 +779,49 @@ class PipelineTests(Base):
         self.assertEqual(self.store.get(ident)['state'], 'canceled')
         self.assertNotIn(ident, helper.ACTIVE)
         self.assertFalse((self.cache / ident).exists())
+
+    def test_cancel_signal_short_circuits_the_hot_loop_check(self):
+        # Stage 4: request_cancel sets the in-memory event process_job registered,
+        # so check_canceled_fast raises without touching the DB; an unregistered
+        # job still falls back to the authoritative DB check.
+        ident = self.enqueue()
+        with helper.ACTIVE_LOCK:
+            helper.CANCEL_EVENTS[ident] = threading.Event()
+        try:
+            helper.check_canceled_fast(ident)            # registered, not set: fine
+            helper.request_cancel(ident)
+            with self.assertRaises(helper.Canceled):
+                helper.check_canceled_fast(ident)
+        finally:
+            with helper.ACTIVE_LOCK:
+                helper.CANCEL_EVENTS.pop(ident, None)
+        other = self.enqueue('bcdefghijkl')
+        self.store.cancel(other)
+        with self.assertRaises(helper.Canceled):          # no event registered: DB fallback
+            helper.check_canceled_fast(other)
+
+    def test_cancel_requested_before_process_job_registers_is_not_lost(self):
+        # Regression: process_job used to overwrite CANCEL_EVENTS[ident] with a fresh unset event,
+        # discarding a cancel that request_cancel had already created and set while the job was
+        # queued; check_canceled_fast then consulted only the fresh event and never the DB.
+        ident = self.enqueue()
+        helper.request_cancel(ident)
+        seen = []
+
+        def run_download(job):
+            try:
+                helper.check_canceled_fast(ident)
+            except helper.Canceled:
+                seen.append(True)
+                raise
+
+        original = helper.run_download
+        helper.run_download = run_download
+        try:
+            helper.process_job(ident)
+        finally:
+            helper.run_download = original
+        self.assertEqual(seen, [True], 'the pre-registration cancel survived process_job registering its event')
 
     def test_existing_destination_is_never_overwritten(self):
         ident = self.enqueue()
@@ -819,13 +925,18 @@ for i in range({lines}):
         return ident, counter['n']
 
     def test_throttle_logic_is_deterministic_with_a_fake_clock(self):
+        # Pin the interval for determinism (production default is 1.0s since Stage 3;
+        # the coalescing logic itself is what is under test here).
         self.make_noisy_tool(10)
         ticks = iter(i * 0.1 for i in range(1000))
         helper._clock = lambda: next(ticks)
+        saved_interval = helper.PROGRESS_INTERVAL
+        helper.PROGRESS_INTERVAL = 0.25
         try:
             ident, updates = self.run_stream()
         finally:
             helper._clock = time.monotonic
+            helper.PROGRESS_INTERVAL = saved_interval
         self.assertEqual(updates, 4)               # ticks 0 (first), 3, 6, 9 (0.25 s apart at least)
         job = self.store.get(ident)
         self.assertEqual((job['stage'], job['percent'], job['message']), ('downloading', 73, 'Downloading… 100.0%'))
@@ -1008,7 +1119,7 @@ class UrlRedactionPersistenceTests(Base):
 
         def fake_command(job_id, args, timeout=900, binary=False):
             if any('sample_rate' in str(arg) for arg in args):
-                return 0, '48000'
+                return 0, b'{"streams":[{"sample_rate":"48000"}],"format":{"duration":"10"}}'
             return 1, f'ffmpeg blew up on {SIGNED_URL}'
         with mock.patch.object(helper, 'tool', return_value='tool'), \
                 mock.patch.object(helper, 'command', side_effect=fake_command):
@@ -1057,6 +1168,49 @@ class LibraryScanTests(Base):
         self.assertEqual(self.store.conn.total_changes, changes)
         for i in ids:
             self.assertEqual(self.store.conn.execute('SELECT added FROM library WHERE video_id=?', (i,)).fetchone()[0], added[i])
+
+    def test_startup_maintenance_throttles_a_recent_reconcile(self):
+        # Stage 4: a helper restart within the hour skips the full library walk
+        # (downloads maintain the index incrementally); once the recorded
+        # timestamp ages out, the next start reconciles again.
+        self.make_wavs(3)
+        first = helper.startup_maintenance()
+        self.assertEqual(first['library']['indexed'], 3)
+        folder = self.out / 'Artist' / 'Album'
+        (folder / 'Track 99 [w0000000099].wav').write_bytes(b'R' * 100)
+        second = helper.startup_maintenance()
+        self.assertTrue(second['library'].get('throttled'))
+        self.assertIsNone(self.store.library_get('w0000000099'))
+        state_path = Path(self.store.path).with_name('reconcile-state.json')
+        state = json.loads(state_path.read_text(encoding='utf-8'))
+        state['finished_at'] -= 7200
+        state_path.write_text(json.dumps(state), encoding='utf-8')
+        helper.startup_maintenance()
+        self.assertEqual(self.store.library_get('w0000000099'), str(folder / 'Track 99 [w0000000099].wav'))
+
+    def test_startup_maintenance_sweeps_mb_and_atomic_temp_leaks(self):
+        # Stage E: MusicBrainz entries past their 30-day window and orphaned
+        # atomic-write .tmp files older than a day are removed; fresh ones stay.
+        helper.MB_CACHE.mkdir(parents=True, exist_ok=True)
+        old_mb = helper.MB_CACHE / 'mb-deadbeef.json'
+        fresh_mb = helper.MB_CACHE / 'mb-fresh.json'
+        old_mb.write_text('{}')
+        fresh_mb.write_text('{}')
+        old = time.time() - 31 * 86400
+        os.utime(old_mb, (old, old))
+        store_dir = Path(self.store.path).parent
+        orphan_tmp = store_dir / '.queue.sqlite3.abc123.tmp'
+        orphan_tmp.write_text('x')
+        os.utime(orphan_tmp, (time.time() - 90000,) * 2)
+        fresh_tmp = store_dir / '.queue.sqlite3.fresh1.tmp'
+        fresh_tmp.write_text('x')
+        result = helper.startup_maintenance()
+        self.assertGreaterEqual(result['mb_cache_removed'], 1)
+        self.assertGreaterEqual(result['atomic_temps_removed'], 1)
+        self.assertFalse(old_mb.exists())
+        self.assertTrue(fresh_mb.exists())
+        self.assertFalse(orphan_tmp.exists())
+        self.assertTrue(fresh_tmp.exists())
 
     def test_moved_deleted_and_foreign_entries(self):
         ids = self.make_wavs(5)
@@ -1267,6 +1421,59 @@ class StoreConcurrencyTests(Base):
         self.assertEqual((len(seen), len(set(seen))), (len(rows), len(rows)))
 
 
+    def test_watchdog_kills_only_a_silent_current_job(self):
+        # Stage C: heartbeat stamped by the hot loops; a current job silent past
+        # the longest subprocess timeout gets its process killed, a fresh one not.
+        ident = self.enqueue()
+        proc = mock.Mock()
+        proc.poll.return_value = None
+        killed = []
+        original_kill = helper.kill_process
+        helper.kill_process = lambda p: killed.append(p)
+        original_current = helper.WORKER_STATE.get('current')
+        try:
+            helper.WORKER_STATE['current'] = ident
+            with helper.ACTIVE_LOCK:
+                helper.ACTIVE[ident] = proc
+                helper.HEARTBEATS[ident] = time.monotonic()
+            self.assertFalse(helper.watchdog_tick())          # fresh heartbeat: leave it alone
+            with helper.ACTIVE_LOCK:
+                helper.HEARTBEATS[ident] = time.monotonic() - helper.WATCHDOG_STALE_SECONDS - 1
+            self.assertTrue(helper.watchdog_tick())
+            self.assertEqual(killed, [proc])
+        finally:
+            helper.kill_process = original_kill
+            helper.WORKER_STATE['current'] = original_current
+            with helper.ACTIVE_LOCK:
+                helper.ACTIVE.pop(ident, None)
+                helper.HEARTBEATS.pop(ident, None)
+
+    def test_stale_temps_sweep_even_when_reconcile_is_throttled(self):
+        # Stage C: crashed-run temps in OUTPUT are swept on every maintenance pass
+        # (age+not-current guards), independent of the hourly reconcile throttle.
+        stale = self.out / 'Artist' / 'Album' / '.processing-deadbeefdeadbeefdeadbeefdeadbeef.wav'
+        stale.parent.mkdir(parents=True, exist_ok=True)
+        stale.write_bytes(b'x')
+        old = time.time() - 7200
+        os.utime(stale, (old, old))
+        current_job = 'a' * 32
+        live = self.out / 'Artist' / 'Album' / f'.processing-{current_job}.wav'
+        live.write_bytes(b'x')
+        os.utime(live, (old, old))
+        # Pre-write a fresh reconcile timestamp so the full walk is throttled and
+        # only the decoupled temp sweep can act.
+        bmdfs.write_json_atomic(Path(self.store.path).with_name('reconcile-state.json'),
+                                {'finished_at': time.time()})
+        original_current = helper.WORKER_STATE.get('current')
+        helper.WORKER_STATE['current'] = current_job
+        try:
+            helper.startup_maintenance()
+        finally:
+            helper.WORKER_STATE['current'] = original_current
+        self.assertFalse(stale.exists(), 'stale crashed-run temp removed')
+        self.assertTrue(live.exists(), "the current job's temp output is never swept")
+
+
 class WorkerLoopTests(Base):
     """A transient store error (a locked database, say) must not end the worker thread silently:
     the host would stay up and never process another job."""
@@ -1328,6 +1535,7 @@ class MaintenanceTests(Base):
         old = time.time() - 8 * 86400
         self.store.conn.execute('UPDATE jobs SET updated=? WHERE id=?', (old, err_old))
         self.store.conn.commit()
+        os.utime(self.cache / orphan, (old, old))   # unknown dirs get a 24h grace (Stage C)
         removed = set(helper.sweep_cache())
         self.assertEqual(removed, {done, err_old, orphan} | ({running} if self.store.get(running)['state'] != 'running' else set()))
         self.assertTrue((self.cache / err_new).exists())
@@ -1435,6 +1643,23 @@ class NativeHostTests(Base):
         self.assertEqual(replies[6], {'id': None, 'ok': False, 'error': 'Malformed JSON'})
         self.assertEqual(replies[7]['id'], 7)
 
+    def test_oversized_reply_is_an_error_for_that_request_not_host_death(self):
+        # Regression: write_packet raises ValueError over the 1 MiB frame cap, and run() wrote
+        # outside its dispatch try/except, so one huge reply (a 200-job page, deep diagnostics)
+        # killed the host and every request behind it instead of answering that one request.
+        def dispatch(method, params):
+            if params.get('huge'):
+                return {'blob': 'x' * (native_host.MAX_MESSAGE + 1)}
+            return {'version': helper.VERSION}
+        with mock.patch.object(native_host, 'dispatch', side_effect=dispatch):
+            replies = self.talk({'id': 1, 'method': 'health', 'params': {'huge': True}},
+                                {'id': 2, 'method': 'health'})
+        self.assertFalse(replies[0]['ok'])
+        self.assertEqual(replies[0]['id'], 1)
+        self.assertIn('too large', replies[0]['error'])
+        self.assertTrue(replies[1]['ok'], 'the host survived and answered the next request')
+        self.assertEqual(replies[1]['id'], 2)
+
     def test_lock_polling_is_fast_so_a_quick_reconnect_is_not_delayed(self):
         path = self.tmp / 'host2.lock'
         sleeps = []
@@ -1498,7 +1723,7 @@ class DeepHashTests(Base):
 
     def test_streaming_keeps_memory_flat_even_for_a_large_file(self):
         import tracemalloc
-        self.manifest(file_sha256=helper.file_sha256(self.big))
+        self.manifest(file_sha256={'tools/ffmpeg.exe': helper.file_sha256(self.big)})
         tracemalloc.start()
         report = helper.diagnostics(deep=True)
         peak = tracemalloc.get_traced_memory()[1]
@@ -1507,7 +1732,7 @@ class DeepHashTests(Base):
         self.assertIs(report['tools']['ffmpeg']['hash_matches_install'], True)
 
     def test_mismatch_unknown_and_system_tools(self):
-        self.manifest(file_sha256='0' * 64)
+        self.manifest(file_sha256={'tools/ffmpeg.exe': '0' * 64})
         self.assertIs(helper.diagnostics(deep=True)['tools']['ffmpeg']['hash_matches_install'], False)
         self.manifest()                                                   # no per-file hash recorded: unknown, not "mismatch"
         self.assertIsNone(helper.diagnostics(deep=True)['tools']['ffmpeg']['hash_matches_install'])
@@ -1520,6 +1745,58 @@ class DeepHashTests(Base):
 
 
 class DiagnosticsTests(Base):
+    def test_failed_integrity_check_becomes_an_issue(self):
+        # Stage E: a non-ok quick_check must surface in issues (and requirements),
+        # not hide in a raw field nobody reads.
+        fake_store = mock.Mock()
+        fake_store.info.return_value = {'schema': 1, 'journal_mode': 'wal', 'synchronous': 2,
+                                        'integrity': '*** in database main ***', 'library_entries': 0,
+                                        'db_bytes': 1, 'wal_bytes': 0}
+        with mock.patch.object(helper, 'STORE', fake_store):
+            report = helper.diagnostics()
+        self.assertFalse(report['requirements_ok'])
+        self.assertTrue(any('integrity check' in issue for issue in report['issues']), report['issues'])
+
+    def test_update_check_states_and_cache(self):
+        # Stage F: notify-only, opt-in, cached for a day, failures degrade to
+        # state='error' instead of raising into diagnostics.
+        helper._UPDATE_CACHE.update(at=0.0, value=None)
+        calls = []
+
+        def fake_fetch():
+            calls.append(1)
+            return {'tag_name': 'v9.9.9', 'html_url': 'https://example.invalid/releases/v9.9.9'}
+
+        with mock.patch.object(helper, '_fetch_latest_release', fake_fetch):
+            self.assertEqual(helper.check_for_update(False), {'enabled': False, 'state': 'disabled', 'latest': None, 'url': None, 'current': helper.VERSION})
+            self.assertEqual(calls, [])
+            available = helper.check_for_update(True)
+            self.assertEqual(available['state'], 'available')
+            self.assertEqual(available['latest'], '9.9.9')
+            # Phase 7: a lookalike html_url must never reach the dashboard as a download source.
+            self.assertIsNone(available['url'])
+            self.assertEqual(helper.check_for_update(True), available)
+            self.assertEqual(len(calls), 1, 'second call within the cache window does not refetch')
+        helper._UPDATE_CACHE.update(at=0.0, value=None)
+        with mock.patch.object(helper, '_fetch_latest_release', lambda: {'tag_name': 'v0.0.1', 'html_url': 'https://example.invalid/old'}):
+            self.assertEqual(helper.check_for_update(True)['state'], 'current')
+        helper._UPDATE_CACHE.update(at=0.0, value=None)
+        good_url = 'https://github.com/SeksiabiSimmu/BMD/releases/tag/v9.9.9'
+        with mock.patch.object(helper, '_fetch_latest_release', lambda: {'tag_name': 'v9.9.9', 'html_url': good_url}):
+            self.assertEqual(helper.check_for_update(True)['url'], good_url)
+        helper._UPDATE_CACHE.update(at=0.0, value=None)
+        with mock.patch.object(helper, '_fetch_latest_release',
+                               lambda: {'tag_name': 'v9.9.9', 'html_url': 'https://github.com@evil.example/x'}):
+            self.assertIsNone(helper.check_for_update(True)['url'])
+        helper._UPDATE_CACHE.update(at=0.0, value=None)
+
+        def boom():
+            raise OSError('network down')
+
+        with mock.patch.object(helper, '_fetch_latest_release', boom):
+            self.assertEqual(helper.check_for_update(True)['state'], 'error')
+        helper._UPDATE_CACHE.update(at=0.0, value=None)
+
     def test_version_flag_matches_each_tool(self):
         # FFmpeg/FFprobe only accept -version; --version makes them exit non-zero and the
         # dashboard then calls a healthy tool broken.
@@ -1563,7 +1840,7 @@ class AuditRegressionTests(Base):
 
         with mock.patch.object(helper, 'encode_command', side_effect=spy_encode), \
                 mock.patch.object(helper, 'measure_loudness', return_value=None), \
-                mock.patch.object(helper, 'source_sample_rate', return_value=48000), \
+                mock.patch.object(helper, 'probe_source_info', return_value=(48000, None)), \
                 mock.patch.object(helper, 'validate_wav', return_value=10.0), \
                 mock.patch.object(helper, 'trim_leading_silence', side_effect=lambda _i, _s, o: (o.write_bytes(b'RIFF' + b'\x00' * 44), o)[1]):
             if HAS_FFMPEG:
@@ -1799,239 +2076,3 @@ class AuditRegressionTests(Base):
              (60.0, window(190, True, 3.0)), (90.0, window(70, True, 3.0))])
         self.assertIsNone(scattered['bpm'], scattered)
 
-
-class TempoResultTests(unittest.TestCase):
-    """Stage-7 structured tempo result: relationships, decomposed confidence, ambiguity."""
-
-    def test_candidate_relationships(self):
-        rel = audio_core._relationship
-        self.assertEqual(rel(87, 174), 'double-time')
-        self.assertEqual(rel(174, 87), 'half-time')
-        self.assertEqual(rel(120, 60), 'half-time')
-        self.assertEqual(rel(90, 135), 'triplet-related')
-        self.assertEqual(rel(135, 90), 'triplet-related')
-        self.assertEqual(rel(120, 63), 'subdivision')
-        self.assertIsNone(rel(120, None))
-        self.assertIsNone(rel(None, 120))
-
-    def test_ambiguous_sparse_pattern_is_labelled_honestly(self):
-        detail = audio_core.detect_bpm_detailed(_sparse_half_signal())
-        self.assertEqual(detail['bpm'], 70)
-        self.assertEqual(detail['alt_bpm'], 140)
-        self.assertEqual(detail['ambiguity'], 'double-time')
-        self.assertEqual(detail['candidates'][1]['relationship'], 'double-time')
-        self.assertNotEqual(detail['confidence_label'], 'high')
-        self.assertEqual(set(detail['confidence_detail']),
-                         {'signal_quality', 'evidence_strength',
-                          'candidate_separation', 'section_agreement'})
-        self.assertEqual(detail['coverage'], 1.0)
-
-    def test_unambiguous_pattern_has_no_ambiguity(self):
-        detail = audio_core.detect_bpm_detailed(_kick_track(180))
-        self.assertEqual(detail['bpm'], 180)
-        self.assertIsNone(detail['alt_bpm'])
-        self.assertEqual(detail['ambiguity'], 'none')
-        self.assertEqual(len(detail['candidates']), 1)
-        self.assertEqual(detail['confidence_label'], 'high')
-
-    def test_tempo_change_is_section_disagreement(self):
-        detail = audio_core.detect_bpm_detailed(_kick_track(120, 60) + _kick_track(140, 60))
-        self.assertEqual(detail['ambiguity'], 'section-disagreement')
-        self.assertTrue(detail['contested'])
-        self.assertEqual({detail['bpm'], detail['alt_bpm']}, {120, 140})
-
-    def test_noise_is_insufficient_evidence(self):
-        import random
-        rng = random.Random(3)
-        detail = audio_core.detect_bpm_detailed([rng.uniform(-1, 1) for _ in range(8000 * 30)])
-        self.assertIsNone(detail['bpm'])
-        self.assertEqual(detail['ambiguity'], 'insufficient-evidence')
-        self.assertEqual(detail['confidence_label'], 'insufficient')
-
-    def test_missing_tools_degrade_to_none_not_exceptions(self):
-        def boom(*_args, **_kw):
-            raise FileNotFoundError('ffmpeg.exe not found')
-
-        self.assertIsNone(audio_core.probe_duration(boom, 'x', 'nowhere.mp3'))
-        self.assertIsNone(audio_core.decode_window(boom, 'x', 'nowhere.mp3', 0.0))
-
-    def test_decode_segments_survives_missing_executables(self):
-        # Stage-8 reliability: no ffprobe and no ffmpeg must yield [], not an exception,
-        # so the helper's best-effort analysis path degrades to "no tags" cleanly.
-        def boom(*_args, **_kw):
-            raise FileNotFoundError('missing executable')
-
-        self.assertEqual(audio_core.decode_segments(boom, 'x', 'nowhere.mp3'), [])
-
-    def test_decode_segments_falls_back_when_ffprobe_missing(self):
-        # ffprobe unavailable but ffmpeg present: probe returns None and the opening
-        # stretch is decoded exactly as short tracks always have been.
-        import struct
-        pcm = struct.pack('<8000f', *([0.05] * 8000))
-
-        def fake(job_id, args, _timeout, binary=False):
-            if 'ffprobe' in args[0]:
-                raise FileNotFoundError('no ffprobe')
-            return 0, pcm
-
-        segments = audio_core.decode_segments(fake, 'x', 'song.mp3')
-        self.assertEqual(len(segments), 1)
-        self.assertEqual(segments[0][0], 0.0)
-        self.assertEqual(len(segments[0][1]), 8000)
-
-    def test_partial_segmented_decode_keeps_surviving_windows(self):
-        # One seeked window failing must not lose the others (partial segmented decode).
-        import struct
-        pcm = struct.pack('<8000f', *([0.05] * 8000))
-
-        def fake(job_id, args, _timeout, binary=False):
-            if 'ffprobe' in args[0]:
-                return 0, b'400.0\n'
-            start = float(args[args.index('-ss') + 1])
-            if abs(start - 123.333) < 1.0:
-                return 1, b''
-            return 0, pcm
-
-        segments = audio_core.decode_segments(fake, 'x', 'long.mp3')
-        starts = [round(s, 1) for s, _ in segments]
-        self.assertEqual(starts, [0.0, 246.7, 370.0])
-
-
-def _kick_track(bpm, seconds=30):
-    import math
-    sr = audio_core.DECODE_RATE
-    buf = [0.0] * (sr * seconds)
-    for start in range(0, len(buf), int(60.0 / bpm * sr)):
-        for k in range(min(int(0.18 * sr), len(buf) - start)):
-            t = k / sr
-            buf[start + k] += 0.9 * math.exp(-t * 18) * math.sin(2 * math.pi * 100 * t)
-    return buf
-
-
-def _sparse_half_signal():
-    import math
-    sr = audio_core.DECODE_RATE
-    buf = [0.0] * (sr * 30)
-    import random
-    rng = random.Random(7)
-    for beat in range(70):
-        if beat % 4 == 0:
-            start = int(beat * 60.0 / 140 * sr)
-            for k in range(min(int(0.18 * sr), len(buf) - start)):
-                t = k / sr
-                buf[start + k] += 0.9 * math.exp(-t * 18) * math.sin(2 * math.pi * 100 * t)
-        elif beat % 4 == 2:
-            start = int(beat * 60.0 / 140 * sr)
-            for k in range(min(int(0.2 * sr), len(buf) - start)):
-                buf[start + k] += 0.6 * math.exp(-k / sr * 25) * rng.uniform(-1, 1)
-    return buf
-
-
-class KeyDetectionTests(unittest.TestCase):
-    """The key detector must tell relative keys apart and say nothing when it cannot.
-
-    Relative keys (C major / A minor) share every pitch class; what separates them is which
-    chord the song treats as home: the bass root and the opening/closing tonic chord.
-    """
-
-    SR = audio_core.DECODE_RATE
-    NAMES = {'C': 0, 'C#': 1, 'D': 2, 'D#': 3, 'E': 4, 'F': 5, 'F#': 6,
-             'G': 7, 'G#': 8, 'A': 9, 'A#': 10, 'B': 11}
-
-    @classmethod
-    def hz(cls, name):
-        pitch, octave = name[:-1], int(name[-1])
-        return 440.0 * 2 ** ((cls.NAMES[pitch] + (octave - 4) * 12 - 9) / 12)
-
-    @classmethod
-    def render(cls, progression):
-        """Block chords with a bass root each, four seconds per chord, with overtones."""
-        import math
-        buf = [0.0] * (cls.SR * 4 * len(progression))
-        for pos, (chord, bass) in enumerate(progression):
-            start = pos * cls.SR * 4
-            for delay, note in enumerate(chord):
-                for i in range(cls.SR * 4 - delay * 200):
-                    t = i / cls.SR
-                    for h, a in enumerate((1.0, .5, .3, .18, .1), 1):
-                        buf[start + delay * 200 + i] += 0.2 * a * math.sin(
-                            2 * math.pi * cls.hz(note) * h * t)
-            for i in range(cls.SR * 4):
-                t = i / cls.SR
-                for h, a in enumerate((1.0, .4, .2), 1):
-                    buf[start + i] += 0.3 * a * math.sin(2 * math.pi * cls.hz(bass) * h * t)
-        return buf
-
-    def test_major_and_its_relative_minor_are_told_apart(self):
-        # I-V-vi-IV-I in C versus i-VI-III-VII-i in A minor: the same seven pitch
-        # classes, opposite tonics, each loop starting and ending on its tonic.
-        c_major = [(['C3', 'E3', 'G3'], 'C2'), (['G2', 'B2', 'D3'], 'G2'),
-                   (['A2', 'C3', 'E3'], 'A2'), (['F2', 'A2', 'C3'], 'F2'),
-                   (['C3', 'E3', 'G3'], 'C2')]
-        a_minor = [(['A2', 'C3', 'E3'], 'A2'), (['F2', 'A2', 'C3'], 'F2'),
-                   (['C3', 'E3', 'G3'], 'C3'), (['G2', 'B2', 'D3'], 'G2'),
-                   (['A2', 'C3', 'E3'], 'A2')]
-        self.assertEqual(audio_core.detect_key(self.render(c_major)), 'C')
-        self.assertEqual(audio_core.detect_key(self.render(a_minor)), 'Am')
-
-    def test_transposed_keys_and_harmonic_minor(self):
-        # The same loop a fifth up, and a minor progression with a raised seventh (i-iv-V-i),
-        # whose dominant chord pulls towards the parallel major.
-        f_major = [(['F3', 'A3', 'C4'], 'F2'), (['C3', 'E3', 'G3'], 'C3'),
-                   (['D3', 'F3', 'A3'], 'D3'), (['A#2', 'D3', 'F3'], 'A#2'),
-                   (['F3', 'A3', 'C4'], 'F2')]
-        e_minor = [(['E3', 'G3', 'B3'], 'E2'), (['A2', 'C3', 'E3'], 'A2'),
-                   (['B3', 'D#4', 'F#4'], 'B2'), (['E3', 'G3', 'B3'], 'E2')]
-        self.assertEqual(audio_core.detect_key(self.render(f_major)), 'F')
-        self.assertEqual(audio_core.detect_key(self.render(e_minor)), 'Em')
-
-    def test_a_loop_with_no_tonic_emphasis_is_refused(self):
-        # Am-F-C-G, never returning to the tonic: the honest answer is "unclear",
-        # not a coin flip between Am and C.
-        loop = [(['A2', 'C3', 'E3'], 'A2'), (['F2', 'A2', 'C3'], 'F2'),
-                (['C3', 'E3', 'G3'], 'C3'), (['G2', 'B2', 'D3'], 'G2')] * 2
-        got = audio_core.detect_key(self.render(loop))
-        self.assertIn(got, (None, 'Am', 'C'), 'a relative-key coin flip must not be dressed up')
-
-    def test_silence_and_too_short_audio_are_refused(self):
-        self.assertIsNone(audio_core.detect_key([0.0] * (self.SR * 16)))
-        self.assertIsNone(audio_core.detect_key([0.1] * 4000), 'shorter than one chroma frame')
-
-    def test_low_minor_keys_bass_heavy_and_dc_offset(self):
-        # Regression (BPM/key audit): C minor and C# minor won the tonic vote by < 0.05 and
-        # were refused; weighing the opening/closing tonic blocks more fixes them without
-        # weakening the gate. A DC offset leaked into the lowest Goertzel probes and read as
-        # C major; the block mean is now removed before the probes.
-        import math
-
-        def prog(root, minor, bass_amp=0.30, chord_amp=0.20):
-            ivals = ([(0, (0, 3, 7)), (8, (0, 4, 7)), (3, (0, 4, 7)), (10, (0, 4, 7)), (0, (0, 3, 7))]
-                     if minor else
-                     [(0, (0, 4, 7)), (7, (0, 4, 7)), (9, (0, 3, 7)), (5, (0, 4, 7)), (0, (0, 4, 7))])
-            buf = [0.0] * (self.SR * 4 * len(ivals))
-            for ci, (off, tri) in enumerate(ivals):
-                notes = [(root + off, bass_amp, (1.0, 0.4, 0.2))] + \
-                        [(root + 12 + off + iv, chord_amp, (1.0, .5, .3, .18, .1)) for iv in tri]
-                for midi, amp, harms in notes:
-                    freq = 440.0 * 2 ** ((midi - 69) / 12)
-                    start = ci * self.SR * 4
-                    for i in range(self.SR * 4):
-                        t = i / self.SR
-                        buf[start + i] += amp * sum(a * math.sin(2 * math.pi * freq * h * t)
-                                                     for h, a in enumerate(harms, 1))
-            return buf
-
-        self.assertEqual(audio_core.detect_key(prog(36, True)), 'Cm')
-        self.assertEqual(audio_core.detect_key(prog(37, True)), 'C#m')
-        self.assertEqual(audio_core.detect_key(prog(45, True, bass_amp=0.55, chord_amp=0.08)), 'Am')
-        self.assertIsNone(audio_core.detect_key([0.4] * (self.SR * 16)), 'a DC offset is not a key')
-        # Stage-2 audit: 20 s of silence before the progression used to fail the opening-block
-        # energy check outright; spread blocks now skip silent blocks wherever they are.
-        self.assertEqual(audio_core.detect_key([0.0] * (self.SR * 20) + prog(45, True)), 'Am')
-        # Stage-3 audit: harmony arriving only in a late distributed segment is still heard.
-        self.assertEqual(audio_core.detect_key_segments(
-            [(0.0, [0.0] * (self.SR * 30)), (300.0, prog(45, True))]), 'Am')
-
-
-if __name__ == '__main__':
-    unittest.main()

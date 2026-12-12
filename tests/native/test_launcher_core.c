@@ -235,6 +235,12 @@ static void test_valid_container_parses(void) {
     }
     CHECK(lc_find(&c, "application.ZIP") == 1 && lc_find(&c, "FFMPEG") == 3);
     CHECK(lc_find(&c, "nope") < 0 && lc_find(&c, "") < 0);
+    /* An entry starting past the index is out of bounds even when offset+size cannot wrap:
+     * the size check alone underflows (index_offset - offset) into a huge value and would
+     * accept it, diverging from payload_container.py's offset + size > index_offset. */
+    put64(entry_at(image, size, 0) + LC_NAME_MAX, (uint64_t)c.index_offset + 16);
+    refinish(image, size);
+    CHECK(lc_parse(&s, &c) == LC_E_DAMAGED);
 }
 
 static void test_signed_installer_is_recognised(void) {

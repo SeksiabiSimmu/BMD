@@ -11,6 +11,8 @@ import unittest
 from pathlib import Path
 
 import support  # noqa: F401  (puts app/helper on sys.path, like every helper test)
+from support import strict_mode
+
 import helper
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -108,22 +110,19 @@ RUN_JS = r'''
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const dir = process.argv[1];
 const common = require(path.join(dir, 'common.js'));
-// canonicalVideo lives in the service worker, which cannot be required as a module (it needs the
-// browser's chrome object as soon as it starts): take the function and the one constant it uses.
-const src = fs.readFileSync(path.join(dir, 'background.js'), 'utf8');
-const hosts = src.match(/^const WATCH_HOSTS = .*$/m);
-const start = src.indexOf('function canonicalVideo(');
-if (!hosts || start < 0) throw new Error('canonicalVideo or WATCH_HOSTS was not found in background.js');
-const body = src.slice(start, src.indexOf('\n}\n', start) + 3);
-const canonicalVideo = vm.runInNewContext(hosts[0] + '\n' + body + '\ncanonicalVideo', { URL });
+// canonicalVideo lives in common.js now (the service worker importScripts it).
+const canonicalVideo = common.canonicalVideo;
 const links = JSON.parse(fs.readFileSync(0, 'utf8'));
 process.stdout.write(JSON.stringify(links.map((raw) => [common.videoUrl(raw), canonicalVideo(raw), common.playlistUrl(raw)])));
 '''
 
 
-@unittest.skipUnless(NODE, 'node is not installed')
 class LinkRulesAgree(unittest.TestCase):
     def setUp(self):
+        if not NODE:
+            if strict_mode():
+                self.fail('node is not installed (BMD_TEST_STRICT=1)')
+            self.skipTest('node is not installed')
         run = subprocess.run([NODE, '-e', RUN_JS, str(EXTENSION)], input=json.dumps(LINKS),
                              capture_output=True, text=True, check=True, timeout=60)
         self.javascript = json.loads(run.stdout)

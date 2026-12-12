@@ -55,9 +55,16 @@ function harness(options = {}) {
     queueMicrotask(() => port.deliver({ id: message.id, ok: true, data }));
   });
   h.delays = [];
-  const spyTimeout = (fn, ms, ...rest) => { h.delays.push(ms); return setTimeout(fn, ms, ...rest); };
+  h.timers = [];   // captured timer callbacks, so a test can fire a hung request's timeout without waiting
+  const spyTimeout = (fn, ms, ...rest) => { h.delays.push(ms); const id = setTimeout(fn, ms, ...rest); h.timers.push({fn, ms, id}); return id; };
+  // The service worker arms a keep-alive interval while a request is in flight (SW-idle guard):
+  // record it instead of running it, so tests can assert it exists and is cleared on settle.
+  h.keepalives = []; h.keepalivesCleared = [];
+  const spyInterval = (fn, ms) => { const id = 900000 + h.keepalives.length; h.keepalives.push({fn, ms, id}); return id; };
+  const spyClearInterval = (id) => { h.keepalivesCleared.push(id); };
   const quietConsole = { ...console, warn: (...args) => h.warnings.push(args.join(' ')) };
-  const context = vm.createContext({ chrome, URL, setTimeout: spyTimeout, clearTimeout, Date, console: quietConsole, queueMicrotask });
+  const context = vm.createContext({ chrome, URL, setTimeout: spyTimeout, clearTimeout, setInterval: spyInterval, clearInterval: spyClearInterval, Date, console: quietConsole, queueMicrotask,
+    importScripts: (p) => vm.runInContext(fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'extension', p), 'utf8'), context) });
   vm.runInContext(SOURCE, context);
   // A chrome.storage.local that behaves like the real one (reads see earlier writes), for the tests
   // that look at what the worker recorded. options.storage is the content before the worker starts.
@@ -638,4 +645,121 @@ test('overlapping watched-state updates are serialized, so none of them is lost'
   await assert.rejects(h.context.withWatchedStates(async () => { throw new Error('storage full'); }), /storage full/);
   await update(c, 'done');
   assert.equal(stored[c], 'done', 'the chain still works after a failure');
+});
+
+test('a hung port is dropped on timeout and the next request redials (Stage D)', async () => {
+  let h;
+  h = harness({ behave: (port, m) => {
+    // The first port never answers (hung helper); any later port answers normally.
+    if (h.ports.indexOf(port) > 0) queueMicrotask(() => port.deliver({ id: m.id, ok: true, data: { ok: true, version: '2.7.1' } }));
+  } });
+  await sleep(30);   // let the warm health dial post to port #1 and arm its timer
+  const hung = h.timers.find((t) => t.ms === 20000);
+  assert.ok(hung, 'the warm health request armed a 20s timeout');
+  hung.fn();         // fire the timeout without waiting 20s
+  await sleep(10);
+  const reply = await h.rpc('health');
+  assert.equal(reply.ok, true, JSON.stringify(reply));
+  assert.equal(h.ports.length, 2, 'a fresh port was dialled after the hung one was dropped');
+});
+
+test('identical jobs polls are coalesced and briefly cached (Stage D)', async () => {
+  const h = harness();
+  await sleep(20);
+  const [a, b] = await Promise.all([h.rpc('jobs'), h.rpc('jobs')]);
+  assert.equal(a.ok, true);
+  assert.equal(b.ok, true);
+  assert.equal(h.count('jobs'), 1, 'concurrent identical jobs requests share one flight');
+  await h.rpc('jobs');
+  assert.equal(h.count('jobs'), 1, 'a repeat within the cache window does not re-post');
+});
+
+test('Phase 6: alternating jobs param shapes are each cached, not evicting each other', async () => {
+  // The dashboard polls {limit:50,state} for the queue and {limit:6} for Recent activity on
+  // every tick while a filter is active; a single-entry result cache made each tick re-post
+  // both shapes to the native host.
+  const h = harness();
+  await sleep(20);
+  const big = { limit: 50, state: 'error' };
+  const small = { limit: 6 };
+  await h.rpc('jobs', big);
+  await h.rpc('jobs', small);
+  const afterFirstRound = h.count('jobs');
+  await h.rpc('jobs', big);
+  await h.rpc('jobs', small);
+  assert.equal(afterFirstRound, 2, 'one native post per distinct shape');
+  assert.equal(h.count('jobs'), 2, 'the second round is served from cache for both shapes');
+});
+
+test('updatecheck is allowed through the worker whitelist (dashboard update banner)', async () => {
+  // Regression: the helper implements updatecheck and the dashboard calls it, but the worker's
+  // READ_ONLY set lacked it, so every real call died with "Unknown native operation" while the
+  // mocked-rpc dashboard tests stayed green.
+  const h = harness();
+  await sleep(20);
+  const reply = await h.rpc('updatecheck');
+  assert.equal(reply.ok, true, JSON.stringify(reply));
+  assert.equal(h.count('updatecheck'), 1, 'the request reached the helper');
+});
+
+test('a mutating request clears the jobs cache instead of leaving a stale snapshot', async () => {
+  // Regression: invalidation used to assign jobsCache.at = 0 (a property on the Map), so a plain
+  // jobs poll after a mutation served the pre-change snapshot until the TTL expired.
+  let generation = 0;
+  const h = harness({ behave: (port, m) => {
+    const data = m.method === 'jobs' ? { jobs: [], generation: ++generation } : { ok: true };
+    queueMicrotask(() => port.deliver({ id: m.id, ok: true, data }));
+  } });
+  await sleep(20);
+  const first = await h.rpc('jobs');
+  assert.equal(first.ok, true);
+  const before = h.count('jobs');
+  await h.rpc('jobs');
+  assert.equal(h.count('jobs'), before, 'repeat poll within the TTL is served from cache');
+  await h.rpc('enqueue', {});
+  const after = await h.rpc('jobs');
+  assert.equal(after.ok, true);
+  assert.ok(after.data.generation > first.data.generation,
+    `post-mutation poll must not serve the stale snapshot (got generation ${after.data.generation}, cached was ${first.data.generation})`);
+});
+
+test('an in-flight request arms a keepalive interval and clears it on settle', async () => {
+  // SW-idle guard: Chromium terminates an idle service worker after ~30 s; a request awaiting
+  // the helper (preview alone allows 140 s) must hold the worker open meanwhile.
+  let h;
+  h = harness({ behave: (port, m) => {
+    if (h.ports.indexOf(port) > 0) queueMicrotask(() => port.deliver({ id: m.id, ok: true, data: { ok: true } }));
+  } });
+  await sleep(30);   // the warm health dial is in flight on the hung first port
+  const armed = h.keepalives.find((k) => k.ms === 20000);
+  assert.ok(armed, 'a 20s keepalive was armed for the in-flight request');
+  const hung = h.timers.find((t) => t.ms === 20000);
+  hung.fn();         // time the request out: the keepalive must be cleared with it
+  await sleep(10);
+  assert.ok(h.keepalivesCleared.includes(armed.id), 'the keepalive was cleared when the request settled');
+});
+
+test('the keepalive is cleared when a request is answered and when its port drops', async () => {
+  // The timeout settle is pinned by the hung-request test above; these are the other two
+  // settle paths (onMessage resolve and failPending on disconnect), which must not leak it.
+  const answered = harness();
+  await sleep(30);   // the warm health dial has been answered by now
+  assert.ok(answered.keepalives.length >= 1, 'a keepalive was armed for the warm dial');
+  assert.ok(answered.keepalivesCleared.includes(answered.keepalives[0].id),
+    'the answered request cleared its keepalive');
+
+  const dropped = harness({ behave: (port) => queueMicrotask(() => port.drop('Native host has exited.')) });
+  await sleep(50);
+  assert.ok(dropped.keepalives.length >= 1, 'a keepalive was armed before the drop');
+  assert.ok(dropped.keepalivesCleared.includes(dropped.keepalives[0].id),
+    'the dropped request cleared its keepalive (failPending)');
+});
+
+test('persisted backoff blocks the first dial after a worker restart (Stage D)', async () => {
+  const h = harness({ storage: { bmdBackoff: { failures: 5, blockedUntil: Date.now() + 30000 } } });
+  await sleep(20);
+  const reply = await h.rpc('health');
+  assert.equal(reply.ok, false);
+  assert.ok(reply.retryAfterMs > 0, 'the bridge surfaces retryAfterMs: ' + JSON.stringify(reply));
+  assert.equal(h.ports.length, 0, 'no port was dialled while backed off');
 });

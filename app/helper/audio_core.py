@@ -15,6 +15,7 @@ against EDMA profiles when NumPy is available, and falls back to the original
 bass-weighted Goertzel chroma + Krumhansl-Kessler profiles otherwise — same gates,
 same output format. Both paths write `TBPM` / `TKEY`-style tags.
 """
+import json
 import logging
 import math
 import os
@@ -239,6 +240,28 @@ def probe_duration(job_command, job_id, source, ffprobe='ffprobe'):
         return None
 
 
+def probe_source(job_command, job_id, source, ffprobe='ffprobe'):
+    """(duration_seconds, sample_rate), each or None, from ONE ffprobe call.
+
+    Replaces the two per-job probes (duration for segment sampling, sample rate for
+    the encoder) with a single spawn. Values are container-derived exactly as the
+    separate probes derived them; any failure degrades per-field to None and the
+    callers keep their historical fallbacks (opening stretch / 48000 Hz)."""
+    args = [ffprobe, "-v", "error", "-select_streams", "a:0",
+            "-show_entries", "stream=sample_rate:format=duration", "-of", "json", str(source)]
+    try:
+        rc, output = job_command(job_id, args, 30, binary=True)
+        if rc:
+            return None, None
+        data = json.loads(output.decode('utf-8', 'replace'))
+        duration = float(data['format']['duration'])
+        rate = int(data['streams'][0]['sample_rate'])
+        return (duration if duration > 0 else None,
+                rate if 8000 <= rate <= 192000 else None)
+    except (ValueError, IndexError, KeyError, TypeError, AttributeError, UnicodeDecodeError, OSError):
+        return None, None
+
+
 def decode_window(job_command, job_id, source, start_seconds, seconds=30, ffmpeg='ffmpeg'):
     """Decode one seeked stretch of mono float PCM. Returns float32 samples
     (array('f'), as decode_mono), or None."""
@@ -255,14 +278,19 @@ def decode_window(job_command, job_id, source, start_seconds, seconds=30, ffmpeg
     return array('f', struct.unpack_from(f'<{n}f', output)) if n > 0 else None
 
 
-def decode_segments(job_command, job_id, source, ffmpeg='ffmpeg', ffprobe='ffprobe'):
+_PROBE_DURATION = object()    # sentinel: no caller-supplied duration, probe inside
+
+
+def decode_segments(job_command, job_id, source, ffmpeg='ffmpeg', ffprobe='ffprobe',
+                    known_duration=_PROBE_DURATION):
     """Decode [(offset_seconds, samples)] representative stretches of the track.
 
     Short tracks decode as one opening stretch (the historical behaviour). Longer tracks are
     sampled with 30 s windows spread from beginning to end, so the analysis hears the main
-    sections rather than only a long intro.
-    """
-    duration = probe_duration(job_command, job_id, source, ffprobe=ffprobe)
+    sections rather than only a long intro. `known_duration` (from probe_source) skips the
+    internal ffprobe call; the sentinel keeps the historical probe-inside behaviour."""
+    duration = probe_duration(job_command, job_id, source, ffprobe=ffprobe) \
+        if known_duration is _PROBE_DURATION else known_duration
     if duration is None or duration <= _SEGMENT_THRESHOLD_SECONDS:
         try:
             samples = decode_mono(job_command, job_id, source, ffmpeg=ffmpeg)

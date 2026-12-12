@@ -4,20 +4,16 @@ The browser decode run needs Chromium + the persistent corpus and is a manual
 measurement (scripts/phase19_decode_analysis.py); here we pin the committed
 artifacts' shape and that extended golden cases are recorded honestly.
 """
-import importlib.util
 import json
 import pathlib
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+from support import load_script  # noqa: E402
 P19 = ROOT / 'evaluations' / 'phase19'
 
 
-def _load_script(name):
-    spec = importlib.util.spec_from_file_location(name, ROOT / 'scripts' / f'{name}.py')
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
 
 
 class DecodeParityArtifactTests(unittest.TestCase):
@@ -33,7 +29,7 @@ class DecodeParityArtifactTests(unittest.TestCase):
                 self.assertEqual(row['n_diff'], 0)  # first-segment lengths identical
 
     def test_classification_rules(self):
-        mod = _load_script('phase19_decode_analysis')
+        mod = load_script('phase19_decode_analysis')
         ref = {'python_first_segment': {'n': 400000, 'rms': 0.5, 'sha256_f32': 'a' * 64}}
         same = {'browser_first_segment': {'n': 400000, 'rms': 0.5, 'sha256_f32': 'a' * 64}}
         self.assertEqual(mod.classify(same, ref)[0], 'identical PCM')

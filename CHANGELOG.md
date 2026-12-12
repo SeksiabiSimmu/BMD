@@ -56,10 +56,51 @@ BPM/key accuracy remains not human-validated (0 human labels collected).
 
 ### Packaging / security (Phase 24)
 - FFmpeg's GPLv3 LICENSE and README now install with the tools
-  (`tools/licenses/`) in both the online and offline flows; the lock refresh
-  preserves this.
+  (`tools/licenses/`) in the online flow; the lock refresh preserves this.
 - CI pins Playwright and globs the JavaScript suites instead of enumerating
   files, so new suites cannot be silently skipped.
+
+### Final polish pass (completing 2.7.1 before publication)
+
+- **Online-only installer.** The separate offline setup and the standalone
+  `Application.zip`/`Setup.ps1` folder outputs are gone: the one setup exe
+  downloads its SHA-256-pinned tools over HTTPS during installation (Setup.ps1
+  and Application.zip exist only embedded in it). Stale artifacts of older
+  layouts are removed from any output folder at build time, so only the newest
+  release is ever handed out.
+- **Notify-only update check (opt-in, off by default).** A dashboard toggle asks
+  the helper to compare against the latest GitHub release (cached for a day;
+  redirect- and URL-validated). Nothing is downloaded or installed by BMD
+  itself — the dashboard links to the exact release tag page so the user can
+  verify `SHA256SUMS.txt` first.
+- **Reliability hardening.** Transactional job+library commits and a verified
+  pre-migration database backup; a watchdog backstop for a wedged worker
+  thread; the native launcher now runs the helper in a Job Object so no orphan
+  processes survive it; hung native ports are dropped and redialled with a
+  persisted backoff; a jobs-cache invalidation bug and a cancel-registration
+  race are fixed; an oversized native reply now errors that one request
+  instead of killing the host; the service worker keeps itself alive with a
+  periodic cheap API call while a request (preview/diagnostics) is in flight,
+  so idle termination cannot drop it mid-flight.
+- **Installer and security hardening.** Every redirect hop is revalidated
+  (HTTPS-only, loopback only under the test flag) in both the Python and
+  PowerShell download paths; signed-URL query parameters are stripped from
+  logs and error messages; stale temp-work sweeps unlink junctions instead of
+  following them; component destinations from the payload lock are validated
+  against the staging folder before any copy/delete; the rollback journal's
+  previous-app path is boundary-checked; CI actions are pinned by commit SHA.
+- **UX and performance.** Settled disconnected states in popup/dashboard,
+  focus retention, two-step clear confirmation, settings revert on failed
+  saves, tablist accessibility, and installer diagnostics that probe the
+  singleton lock directly instead of waiting out the helper's startup lock
+  (measured during development: one diagnose path ~15 s → ~1 s). Two new CI
+  gates check Markdown links and Python import cycles.
+
+Known limits unchanged: the installer remains unsigned (verify via the
+published `SHA256SUMS.txt`, then SmartScreen "More info → Run anyway"), and
+the service-worker keep-alive plus the launcher Job Object still need
+verification in a real Brave profile and on a clean VM respectively — see
+`RELEASE_NOTES.md`.
 
 ## 2.7.0
 

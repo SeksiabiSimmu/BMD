@@ -20,7 +20,7 @@ import unittest
 from pathlib import Path
 
 from installer_support import Server, sha
-from support import ROOT, tmpdir
+from support import ROOT, strict_mode, tmpdir
 
 import test_release as tr
 
@@ -125,6 +125,8 @@ class SetupHarnessTests(unittest.TestCase):
     def setUp(self):
         self.prepare()
         if self.missing:
+            if strict_mode():
+                self.fail(self.missing + ' (BMD_TEST_STRICT=1)')
             self.skipTest(self.missing)
 
     def test_the_harness_ran_every_case_and_none_failed(self):

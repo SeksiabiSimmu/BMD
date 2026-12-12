@@ -4,19 +4,15 @@ Synthetic manifest fixtures only. The real parity run needs ffmpeg + the
 persistent corpus and is a manual measurement (scripts/phase15_real_parity.*),
 not a unit-test precondition; if its report exists in-repo, schema-check it.
 """
-import importlib.util
 import json
 import pathlib
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
+from support import load_script  # noqa: E402
 
-def _load_script(name):
-    spec = importlib.util.spec_from_file_location(name, ROOT / 'scripts' / f'{name}.py')
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+
 
 
 def _entry(tid, genre='House', bpm=128, store_key='C maj', dur=300.0, flavour=None):
@@ -32,7 +28,7 @@ def _entry(tid, genre='House', bpm=128, store_key='C maj', dur=300.0, flavour=No
 
 class CharacterizationTests(unittest.TestCase):
     def test_builder_counts_and_bands(self):
-        mod = _load_script('phase15_dataset')
+        mod = load_script('phase15_dataset')
         pairs = [
             _entry('1', bpm=80, store_key='C maj'),
             _entry('2', bpm=128, store_key='A min'),
@@ -58,7 +54,7 @@ class CharacterizationTests(unittest.TestCase):
         report_path = ROOT / 'evaluations/annotation_campaign/reports/dataset-characterization.json'
         if not report_path.exists():
             self.skipTest('characterization not generated yet')
-        mod = _load_script('phase15_dataset')
+        mod = load_script('phase15_dataset')
         sampling = json.loads((ROOT / 'evaluations/stage8-sampling-manifest.json').read_text(encoding='utf-8'))
         corpus = json.loads((ROOT / 'evaluations/stage7-corpus-manifest.json').read_text(encoding='utf-8'))
         by_id = {e['track_id']: e for e in corpus['entries']}

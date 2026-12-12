@@ -371,6 +371,64 @@ Check 'scripts-parse-ascii' {
     }
 }
 
+Check 'expand-zip-validates-before-writing' {
+    # Stage 3 (LOW-3): a traversal entry second in the archive must leave the target
+    # untouched - the good first entry must not be written before it is rejected.
+    if (-not ('System.IO.Compression.ZipFile' -as [type])) { Add-Type -AssemblyName System.IO.Compression.FileSystem }
+    $folder = New-Folder 'expand-zip'
+    $zip = Join-Path $folder 'mixed.zip'
+    $stream = [System.IO.File]::Create($zip)
+    $archive = New-Object System.IO.Compression.ZipArchive($stream, [System.IO.Compression.ZipArchiveMode]::Create)
+    $good = $archive.CreateEntry('good.txt')
+    $writer = New-Object System.IO.StreamWriter($good.Open())
+    $writer.Write('hello')
+    $writer.Close()
+    $evil = $archive.CreateEntry('../evil.txt')
+    $writer = New-Object System.IO.StreamWriter($evil.Open())
+    $writer.Write('pwned')
+    $writer.Close()
+    $archive.Dispose()
+    $stream.Close()
+    $target = Join-Path $folder 'out'
+    $threw = $false
+    try { Expand-Zip $zip $target | Out-Null } catch { $threw = $true }
+    Assert $threw 'the traversal entry is rejected'
+    $written = @()
+    if (Test-Path -LiteralPath $target) { $written = @(Get-ChildItem -LiteralPath $target -Recurse -File) }
+    Assert-Same 0 $written.Count 'nothing is written before validation completes'
+    # Control: an all-good archive still extracts.
+    $cleanZip = Join-Path $folder 'clean.zip'
+    $stream = [System.IO.File]::Create($cleanZip)
+    $archive = New-Object System.IO.Compression.ZipArchive($stream, [System.IO.Compression.ZipArchiveMode]::Create)
+    $entry = $archive.CreateEntry('sub/ok.txt')
+    $writer = New-Object System.IO.StreamWriter($entry.Open())
+    $writer.Write('fine')
+    $writer.Close()
+    $archive.Dispose()
+    $stream.Close()
+    $cleanTarget = Join-Path $folder 'clean-out'
+    Expand-Zip $cleanZip $cleanTarget | Out-Null
+    Assert (Test-Path -LiteralPath (Join-Path (Join-Path $cleanTarget 'sub') 'ok.txt') -PathType Leaf) 'a clean archive extracts'
+}
+
+Check 'download-refuses-non-https' {
+    # Stage 5 (LOW-1): Get-VerifiedDownload refuses plain HTTP before any request.
+    # The loopback exception exists only behind BMD_ALLOW_LOOPBACK_HTTP=1 (the test
+    # suites set it for their local server; production setup never does).
+    $saved = $env:BMD_ALLOW_LOOPBACK_HTTP
+    try {
+        Remove-Item Env:BMD_ALLOW_LOOPBACK_HTTP -ErrorAction SilentlyContinue
+        $target = Join-Path (New-Folder 'nonhttps') 'tool.zip'
+        Assert-Throws { Get-VerifiedDownload 'http://127.0.0.1:9/tool.zip' $target '' { } { } } 'download' '*non-HTTPS*' 'loopback http without the test flag'
+        Assert-Throws { Get-VerifiedDownload 'http://example.com/tool.zip' $target '' { } { } } 'download' '*non-HTTPS*' 'remote http'
+        $env:BMD_ALLOW_LOOPBACK_HTTP = '1'
+        Assert-Throws { Get-VerifiedDownload 'http://example.com/tool.zip' $target '' { } { } } 'download' '*non-HTTPS*' 'remote http even with the test flag'
+    } finally {
+        if ($null -eq $saved) { Remove-Item Env:BMD_ALLOW_LOOPBACK_HTTP -ErrorAction SilentlyContinue }
+        else { $env:BMD_ALLOW_LOOPBACK_HTTP = $saved }
+    }
+}
+
 Check 'exit-code-table' {
     $expected = @{ 'ok' = 0; 'failed' = 1; 'cancelled' = 2; 'damaged' = 3; 'download' = 4; 'downgrade' = 5
                    'busy' = 6; 'brave-missing' = 7; 'unsupported' = 8; 'not-installed' = 9 }
@@ -471,6 +529,33 @@ Check 'stale-work-folders' {
         Assert (Test-Path -LiteralPath (Join-Path $temp $name)) "$name stays"
     }
     Assert-Same @() (Remove-StaleWorkFolders -Temp (Join-Path $temp 'not-there')) 'a missing temp folder is not an error'
+}
+
+Check 'stale-work-folders-never-follow-a-planted-junction' {
+    # MEDIUM-2 regression: a folder in %TEMP% can be a junction planted by any same-user process,
+    # named like a dead setup's work folder. The sweep must unlink the link itself and leave the
+    # junction's target (here: a victim folder with a sentinel file) untouched.
+    if (-not $onWindows) { Skip 'junctions are a Windows filesystem feature' }
+    $temp = New-Folder 'temp-junction'
+    $victim = New-Folder 'junction-victim'
+    [System.IO.File]::WriteAllText((Join-Path $victim 'sentinel.txt'), 'must survive')
+    $planted = Join-Path $temp 'BMD-Setup-99999999-1'
+    New-Item -ItemType Junction -Path $planted -Target $victim | Out-Null
+    $removed = @(Remove-StaleWorkFolders -Temp $temp)
+    Assert-Same 'BMD-Setup-99999999-1' ($removed -join ', ') 'the planted junction is reported removed'
+    Assert (Test-Path -LiteralPath (Join-Path $victim 'sentinel.txt')) 'the junction target survives the sweep'
+    Assert (-not (Test-Path -LiteralPath $planted)) 'the junction itself is gone'
+    # A junction one level down, inside a stale folder the sweep recurses into, is pinned too:
+    # Remove-Item -Recurse must delete the link without deleting what it points at.
+    $temp2 = New-Folder 'temp-junction-nested'
+    $stale = Join-Path $temp2 'BMD-Setup-99999999-1'
+    New-Item -ItemType Directory -Force -Path $stale | Out-Null
+    [System.IO.File]::WriteAllText((Join-Path $stale 'leftover.bin'), 'x')
+    New-Item -ItemType Junction -Path (Join-Path $stale 'nested-link') -Target $victim | Out-Null
+    $removed2 = @(Remove-StaleWorkFolders -Temp $temp2)
+    Assert-Same 'BMD-Setup-99999999-1' ($removed2 -join ', ') 'the stale folder holding a nested junction is removed'
+    Assert (Test-Path -LiteralPath (Join-Path $victim 'sentinel.txt')) 'the nested junction target survives the recursive sweep'
+    Assert (-not (Test-Path -LiteralPath $stale)) 'the stale folder itself is gone'
 }
 
 Check 'brave-detection' {
@@ -862,7 +947,7 @@ Check 'window-progress' {
     Assert-Same 'Installing components' $controls.Status.Text 'the status line'
     Assert (-not $script:Critical) 'a normal phase does not block closing'
     Assert ($controls.Primary.IsEnabled) 'the cancel button stays available'
-    Show-ProgressEvent (New-ProgressEvent 'download' @{ url = 'bundle:yt-dlp.zip'; received = 10MB; announced = 40MB }) $controls
+    Show-ProgressEvent (New-ProgressEvent 'download' @{ url = 'https://example.invalid/yt-dlp.zip'; received = 10MB; announced = 40MB }) $controls
     Assert-Same 25 $controls.Bar.Value 'the bar follows the download'
     Assert ($controls.Detail.Text -match 'Downloading yt-dlp\.zip  10\.0 MB of 40\.0 MB \(25 ?%\)') ('the detail line; was: ' + $controls.Detail.Text)
     Show-ProgressEvent (New-ProgressEvent 'download' @{ url = 'https://example.invalid/ffmpeg.zip'; received = 10MB }) $controls
@@ -872,7 +957,7 @@ Check 'window-progress' {
     Show-ProgressEvent (New-ProgressEvent 'phase' @{ phase = 'swapping'; label = 'Swapping the installation'; critical = $true }) $controls
     Assert $script:Critical 'the swap phase is critical'
     Assert (-not $controls.Primary.IsEnabled) 'and cannot be cancelled'
-    Show-ProgressEvent (New-ProgressEvent 'downloaded' @{ url = 'bundle:yt-dlp.zip'; bytes = 40MB }) $controls
+    Show-ProgressEvent (New-ProgressEvent 'downloaded' @{ url = 'https://example.invalid/yt-dlp.zip'; bytes = 40MB }) $controls
     Assert-Same 100 $controls.Bar.Value 'a finished download fills the bar'
     Assert-Same 'Downloaded 40.0 MB' $controls.Detail.Text ''
     # An event as it comes back from the engine's JSON line behaves the same.
@@ -880,7 +965,7 @@ Check 'window-progress' {
     Show-ProgressEvent $fromJson $controls
     Assert-Same 50 $controls.Bar.Value 'parsed events too'
     Assert-Same 'y.zip' (Get-DownloadName 'https://example.invalid/tools/y.zip?download=1') 'the name of a download'
-    Assert-Same 'y.zip' (Get-DownloadName 'bundle:y.zip') 'also of one inside the installer'
+    Assert-Same 'y.zip' (Get-DownloadName 'https://example.invalid/y.zip?download=1') 'also with a query'
 }
 
 Check 'window-close-and-button' {
@@ -953,9 +1038,9 @@ Check 'console-progress' {
     $shown = (Write-ProgressEvent (New-ProgressEvent 'phase' @{ label = 'Installing components' }) 6>&1 | Out-String)
     Assert-Same '== Installing components ==' $shown.Trim() ''
     # Write-Progress with a parameter that does not exist would throw here and switch the display off.
-    $shown = (Write-ProgressEvent (New-ProgressEvent 'download' @{ url = 'bundle:yt-dlp.zip'; received = 10MB; announced = 40MB }) 6>&1 | Out-String)
+    $shown = (Write-ProgressEvent (New-ProgressEvent 'download' @{ url = 'https://example.invalid/yt-dlp.zip'; received = 10MB; announced = 40MB }) 6>&1 | Out-String)
     Assert-Same '' $shown.Trim() 'a download writes no line, it moves the bar'
-    $shown = (Write-ProgressEvent (New-ProgressEvent 'downloaded' @{ url = 'bundle:yt-dlp.zip'; bytes = 13107200 }) 6>&1 | Out-String)
+    $shown = (Write-ProgressEvent (New-ProgressEvent 'downloaded' @{ url = 'https://example.invalid/yt-dlp.zip'; bytes = 13107200 }) 6>&1 | Out-String)
     Assert-Same 'Downloaded yt-dlp.zip (12.5 MB)' $shown.Trim() 'the line after a download'
 }
 
@@ -1243,11 +1328,9 @@ Check 'work-install' {
 
     # the switches, and the offline installer
     $context = New-SetupContextIn (New-Folder 'work-install-2') 'Install'
-    $context.Bundle = $true; $context.Installer = 'C:\Downloads\Brave Music Downloader Setup.exe'
     $context.AllowDowngrade = $true; $context.AllowUnverified = $true
     Invoke-SetupWork -Setup $context -Report { param($event) } -Pump { } | Out-Null
     $line = $calls[1] -join ' '
-    Assert ($line -like ('*--bundle C:\Downloads\Brave Music Downloader Setup.exe*')) 'the bundle switch names the installer file'
     Assert ($line -like '*--allow-unverified --allow-downgrade*') 'the two permissions'
     # Whole arguments only: a search for these letters anywhere in the line also found them in the
     # name of a temporary folder (matching ignores case), which failed this case now and then.

@@ -3,7 +3,7 @@ import json
 import pathlib
 import unittest
 
-from support import tmpdir
+from support import annotation_record, tmpdir
 
 import stage8_annotation_quality as q
 import stage8_benchmark as bench
@@ -13,23 +13,8 @@ CORPUS, BY_ID = bench.load_corpus_verified(ROOT)
 
 
 def record(track_id, annotator='ann-A', bpm=128.0, tonic='C', mode='major', status='completed', **over):
-    entry = BY_ID.get(track_id, {'sha256': '0' * 64, 'partition': 'dev'})
-    rec = {
-        'schema_version': 'stage8-annotation-v1', 'track_id': track_id,
-        'audio_sha256': entry['sha256'], 'annotator_id': annotator,
-        'session_id': annotator + '-s1', 'annotated_at': '2026-12-09T00:00:00Z',
-        'original_partition': entry['partition'],
-        'prior_knowledge': {'knew_track': False, 'saw_reference_labels': False,
-                            'saw_detector_predictions': False},
-        'listening_completed': True, 'status': status,
-        'bpm': {'primary_bpm': bpm, 'alternative_bpm': None, 'alternative_relation': None,
-                'stability': 'stable', 'tempo_changes': False, 'confidence': 4, 'ambiguity_flag': False},
-        'key': {'tonic': tonic, 'mode': mode, 'alternative': None, 'genuinely_ambiguous': False,
-                'modulating': False, 'stability': 'stable', 'confidence': 4},
-        'flags': [],
-    }
-    rec.update(over)
-    return rec
+    return annotation_record(BY_ID, track_id, annotator=annotator, bpm=bpm, tonic=tonic, mode=mode,
+                             status=status, annotated_at='2026-12-09T00:00:00Z', **over)
 
 
 def sample_track():

@@ -122,7 +122,7 @@ scratch scripts) has been deleted rather than merely ignored.
 - **Medium:** clean-VM install/upgrade not re-run (temp-root suites substitute;
   standing disclosed caveat). Global Brave + native-host E2E not run (see below).
 - **Low:** permissive-tool license texts not bundled; `check_url` loopback carve-out
-  (documented); Phase 23 `evaluations/release/RELEASE_NOTES.md`/`KNOWN_ISSUES.md`
+  (documented); Phase 23 `../../docs/history/release-2.7.0-rc/RELEASE_NOTES.md`/`../../docs/history/release-2.7.0-rc/KNOWN_ISSUES.md`
   superseded by root docs + this report.
 - **User authorization required:** commit, tag `v2.7.1`, push, GitHub release;
   global native-host installation for a final real-Brave E2E; code signing if desired.

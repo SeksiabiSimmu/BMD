@@ -3,8 +3,10 @@
 Everything that deletes or replaces files goes through this module so that the
 deletion boundaries are enforced in exactly one place.
 """
+import hashlib
 import json
 import os
+import re
 import tempfile
 from pathlib import Path
 
@@ -144,6 +146,34 @@ def read_json(path, default=None):
             return json.load(handle)
     except (OSError, ValueError):
         return default
+
+
+def file_sha256(path, chunk=1 << 20):
+    """SHA-256 of a file, streamed so a 100 MB tool never has to fit in memory."""
+    digest = hashlib.sha256()
+    with open(path, 'rb') as handle:
+        for block in iter(lambda: handle.read(chunk), b''):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+# Subprocess/installer error text often embeds signed redirect/stream URLs whose query
+# string is effectively a credential. Absolute URLs in tool output (scheme://host[:port]/path,
+# including empty-host file:/// forms, plus scheme-relative //host/path) are rewritten
+# without userinfo, query or fragment before the text is stored, shown or logged.
+# Accepted limitations: schemeless hosts, line-wrapped URLs and JSON-escaped URLs
+# (https:\/\/...) are not matched -- yt-dlp/ffmpeg do not emit those shapes on the
+# paths sanitized here, and matching them would risk mangling ordinary prose.
+_URL_IN_TEXT = re.compile(r"([a-zA-Z][a-zA-Z0-9+.-]*)://(?:[^/\s@?#\"'<>]+@)?"
+                          r"([^\s/?#\"'<>]*)([^\s?#\"'<>]*)?(?:\?[^\s\"'<>]*)?(?:#[^\s\"'<>]*)?")
+# Scheme-relative form; the host must contain a dot so prose like "a // b" is untouched.
+_URL_SCHEME_RELATIVE = re.compile(r"//(?:[^/\s@?#\"'<>]+@)?"
+                                  r"([^\s/?#\"'<>]*\.[^\s/?#\"'<>]*)([^\s?#\"'<>]*)?(?:\?[^\s\"'<>]*)?(?:#[^\s\"'<>]*)?")
+
+
+def strip_url_queries(text):
+    text = _URL_IN_TEXT.sub(r'\1://\2\3', text)
+    return _URL_SCHEME_RELATIVE.sub(r'//\1\2', text)
 
 
 def commit_new_file(source, destination):

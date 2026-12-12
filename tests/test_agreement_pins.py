@@ -1,14 +1,10 @@
 """Cross-copy agreement pins (S3-05), gap tests only — production untouched.
 
 1. URL-query scrubber: helper._strip_url_queries and
-   installer_core._strip_url_queries are two copies of the same logic (the
-   installer copy says so in its comment). Existing suites pin each copy in
-   isolation (test_app.UrlQueryStripTests, test_installer DownloadTests);
-   nothing required them to agree with each other. This pins BOTH the compiled
-   pattern strings AND the outputs on a shared corpus. Pattern equality is
-   the stronger pin (output equality on a finite corpus could pass while a
-   pattern edit diverges on an untested shape); output equality proves the
-   identical patterns are actually wired to identical substitutions.
+   installer_core._strip_url_queries were two copies of the same logic; since
+   the Stage 3 consolidation both are aliases of the single implementation in
+   bmdfs.strip_url_queries. This pins that identity (stronger than the previous
+   pattern-string equality) AND the outputs on a shared corpus.
 2. EDMA profiles: audio_core._EDMA_MAJOR/_MINOR vs key_experiment.EDMA_MAJOR/
    MINOR — the research copy must not drift from the shipped profile.
 """
@@ -18,6 +14,7 @@ from support import ROOT  # noqa: F401  (puts app/helper + app/installer on sys.
 # exactly as test_installer.py and test_key_experiment.py rely on)
 
 import audio_core
+import bmdfs
 import helper
 import installer_core as ic
 import key_experiment as kx
@@ -58,10 +55,9 @@ CORPUS = [
 
 
 class ScrubberAgreementTests(unittest.TestCase):
-    def test_pattern_strings_are_identical(self):
-        self.assertEqual(helper._URL_IN_TEXT.pattern, ic._URL_IN_TEXT.pattern)
-        self.assertEqual(helper._URL_SCHEME_RELATIVE.pattern,
-                         ic._URL_SCHEME_RELATIVE.pattern)
+    def test_both_copies_are_the_single_bmdfs_implementation(self):
+        self.assertIs(helper._strip_url_queries, bmdfs.strip_url_queries)
+        self.assertIs(ic._strip_url_queries, bmdfs.strip_url_queries)
 
     def test_outputs_agree_and_match_pin_on_corpus(self):
         for given, expected in CORPUS:

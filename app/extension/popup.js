@@ -25,7 +25,12 @@ function openTab(name) {
   document.querySelectorAll('.tab').forEach((button) => {
     const active = button.dataset.tab === name;
     button.classList.toggle('active', active);
-    button.setAttribute('aria-pressed', String(active));
+    // ARIA tab pattern: the selected tab is the only one in the Tab order (roving tabindex),
+    // and Arrow/Home/End keys move between tabs (bound below).
+    button.setAttribute('role', 'tab');
+    button.setAttribute('aria-selected', String(active));
+    button.setAttribute('aria-controls', 'pane-' + button.dataset.tab);
+    button.tabIndex = active ? 0 : -1;
   });
   for (const key of ['track','playlist','queue']) el('pane-' + key).hidden = key !== name;
   if (name === 'queue') {
@@ -39,17 +44,27 @@ async function enqueue(items, isSingle = false) {
   updateButtons();
   const status = isSingle ? 'trackStatus' : 'playlistStatus';
   setText(status, 'Adding to queue…');
+  let switched = false;
   try {
     const request = isSingle ? {url: currentVideo, title: el('track').textContent} : {items};
     const counts = enqueueCounts(await rpc('enqueue', {...enqueueOptions(), ...request}));
-    setText(status, enqueueSummary(counts));
+    const summary = enqueueSummary(counts);
+    setText(status, summary);
+    // The summary must survive the switch to the Queue tab below, or the user never sees (and a
+    // screen reader never announces) the result of the click they just made.
+    setText('queueStatus', summary);
     await refreshQueue();
-    if (counts.added) openTab('queue');
+    if (counts.added) {
+      openTab('queue');
+      switched = true;
+      const pane = el('pane-queue');
+      if (pane && typeof pane.focus === 'function') pane.focus();
+    }
   } catch (error) {
     setText(status, error.message);
     // The action may have happened after all: show the queue as it is now.
     if (error.ambiguous) await refreshQueue();
-  } finally { busyAdd = false; updateButtons(); restoreFocus(); }
+  } finally { busyAdd = false; updateButtons(); if (!switched) restoreFocus(); }
 }
 el('enqueueTrack').addEventListener('click', () => enqueue([], true));
 el('playlistUrl').addEventListener('keydown', (event) => {
@@ -71,13 +86,8 @@ function renderPreview(data) {
   const container = el('playlistItems');
   container.replaceChildren();
   playlistPreview.forEach((entry,index) => {
-    const label=document.createElement('label'); label.className='playlist-row';
-    const checkbox=document.createElement('input'); checkbox.type='checkbox'; checkbox.checked=true;
-    checkbox.addEventListener('change',()=>{entry.selected=checkbox.checked;updateSelected();});
-    const info=document.createElement('span'); info.className='playlist-info';
-    const title=document.createElement('strong'); title.textContent=`${index+1}. ${entry.title}`;
-    const by=document.createElement('small'); by.textContent=entry.artist || entry.id;
-    info.append(title,by); label.append(checkbox,info); container.append(label);
+    container.append(previewRow(entry, index, {rowClass:'playlist-row', infoClass:'playlist-info',
+      onToggle:(e, checked) => { e.selected = checked; updateSelected(); }}));
   });
   updateSelected();
 }
@@ -89,15 +99,24 @@ el('selectAll').addEventListener('change', (event) => {
 });
 el('preview').addEventListener('click', async () => {
   const url = playlistUrl(el('playlistUrl').value.trim());
-  if (!url) { setText('playlistStatus','Paste a supported YouTube playlist URL.'); return; }
+  if (!url) {
+    el('playlistUrl').setAttribute('aria-invalid', 'true');
+    setText('playlistStatus','Paste a supported YouTube playlist URL.'); return;
+  }
+  el('playlistUrl').removeAttribute('aria-invalid');
   const restoreFocus = focusKept(el('preview'));
   busyPreview=true; updateButtons();
   setText('playlistStatus','Reading playlist track list…');
   el('previewArea').hidden=true;
   try {
     const data=await rpc('preview',{url});
-    renderPreview(data);
-    setText('playlistStatus',`${data.count} tracks listed${data.truncated?' (first 200 only)':''}. Choose tracks below.`);
+    if (!Array.isArray(data.items) || !data.items.length) {
+      el('previewArea').hidden = true;
+      setText('playlistStatus','This playlist has no tracks to import.');
+    } else {
+      renderPreview(data);
+      setText('playlistStatus',`${data.count} tracks listed${data.truncated?' (first 200 only)':''}. Choose tracks below.`);
+    }
   } catch (error) { setText('playlistStatus',error.message); }
   finally {busyPreview=false;updateButtons();restoreFocus();}
 });
@@ -106,8 +125,8 @@ el('enqueueSelected').addEventListener('click', () => {
   if (selected.length) enqueue(selected);
 });
 
-async function act(method,id) {
-  if (requestBusy) return;
+async function act(method,id,button) {
+  if (requestBusy) { if (button) button.disabled = false; return; }
   requestBusy=true;
   try {
     await rpc(method,{id});
@@ -115,31 +134,13 @@ async function act(method,id) {
   } catch (error) {
     setText('queueStatus',error.message);
     if (error.ambiguous) await refreshQueue();
-  } finally {requestBusy=false;}
+  } finally { requestBusy=false; if (button && button.isConnected !== false) button.disabled = false; }
 }
-function jobCard(job) {
-  const box=document.createElement('article');box.className='job';
-  const top=document.createElement('div');top.className='job-top';
-  const title=document.createElement('div');title.className='job-title';title.textContent=job.title || job.filename || job.video_id;
-  const state=document.createElement('span');state.className='job-state '+job.state;
-  state.textContent=(job.state || '?').toUpperCase();top.append(title,state);
-  const desc=document.createElement('div');desc.className='job-desc';
-  desc.textContent=(job.message||'')+(job.state==='done' && job.filename?` · ${job.artist||''} / ${job.album||'Singles'} / ${job.filename}`:'')+
-    (job.state==='done' && job.artwork_source && job.artwork_source!=='none'?` · Art: ${job.artwork_source}`:'');
-  const progress=document.createElement('progress');progress.className='job-progress';progress.max=100;progress.value=percentOf(job);
-  progress.setAttribute('aria-label','Progress for '+(title.textContent||'track'));
-  const actions=document.createElement('div');actions.className='job-actions';
-  if (['queued','running'].includes(job.state)) {
-    const cancel=document.createElement('button');cancel.textContent='Cancel';
-    cancel.setAttribute('aria-label','Cancel '+(title.textContent||'track'));
-    cancel.addEventListener('click',()=>act('cancel',job.id));actions.append(cancel);
-  } else if (['error','canceled'].includes(job.state)) {
-    const retry=document.createElement('button');retry.textContent='↻ Retry';
-    retry.setAttribute('aria-label','Retry '+(title.textContent||'track'));
-    retry.addEventListener('click',()=>act('retry',job.id));actions.append(retry);
-  }
-  box.append(top,desc,progress,actions);
-  return box;
+// The shared card builder lives in common.js; the popup passes its presentation choices.
+function popupJobCard(job) {
+  return jobCard(job, {tag:'article', uppercaseState:true, albumFallback:'Singles', artworkSuffix:true,
+    classes:{top:'job-top', title:'job-title', state:'job-state', desc:'job-desc', progress:'job-progress', actions:'job-actions'},
+    onAction:(method, id, button) => act(method, id, button)});
 }
 function hint(text) {
   const empty=document.createElement('div'); empty.className='hint'; empty.textContent=text;
@@ -149,7 +150,12 @@ function hint(text) {
 // queue is not available, or that word stays on screen for as long as the helper is unreachable. The
 // reason itself is shown once, by the Native connection panel.
 function queueUnavailable() {
-  if (!lastQueuePayload) setText('counts','Queue unavailable. The Native connection panel below has the reason.');
+  if (!lastQueuePayload) {
+    setText('counts','Queue unavailable. The Native connection panel below has the reason.');
+    // The list itself must not keep saying "Loading…": disconnected is a settled state, not a
+    // pending one, and must not be mistaken for an empty queue either.
+    hint('Queue unavailable while the helper is disconnected. See the Native connection panel below.');
+  }
 }
 function renderQueue(payload) {
   const counts = payload.counts || {};
@@ -160,7 +166,7 @@ function renderQueue(payload) {
   if (!jobs.length) return hint('Your queue is empty. Add a track or import a playlist.');
   // A running job's card differs from its last version only in its progress bar, so that bar is
   // updated in place and a button the keyboard is on keeps its focus.
-  syncList(el('jobList'), jobs, (job) => job.id, jobStamp, jobCard,
+  syncList(el('jobList'), jobs, (job) => job.id, jobStamp, popupJobCard,
     (card, job) => { card.querySelector('progress').value = percentOf(job); });
 }
 async function refreshQueue() {
@@ -199,14 +205,37 @@ function setOnline(online) {
   dot.title = label;
   dot.setAttribute('aria-label', label);
 }
+// Two-step confirm: the first click arms the button ("Confirm clear?") and only a second click
+// within four seconds actually clears. Clearing removes history rows (done/error/canceled jobs);
+// downloaded files are never touched. The timestamp (not just the timer) decides, so a click
+// landing after the window re-arms instead of clearing.
+let clearArmedAt = 0;
+function armClear(button, label) {
+  const now = Date.now();
+  if (now - clearArmedAt < 4000 && button.textContent === label) return false;
+  clearArmedAt = now;
+  button.textContent = label;
+  button.classList.add('arm');
+  setTimeout(() => {
+    if (Date.now() - clearArmedAt >= 4000) { button.textContent = 'Clear finished'; button.classList.remove('arm'); }
+  }, 4000);
+  return true;
+}
+function disarmClear(button) {
+  clearArmedAt = 0;
+  button.textContent = 'Clear finished';
+  button.classList.remove('arm');
+}
 el('clear').addEventListener('click', async () => {
   if (requestBusy) return;
+  if (armClear(el('clear'), 'Confirm clear?')) return;
+  disarmClear(el('clear'));
   const restoreFocus = focusKept(el('clear'));
   requestBusy = true;
   el('clear').disabled = true;
   try {
     const result = await rpc('clear');
-    setText('queueStatus', `${result.removed} finished jobs cleared from history.`);
+    setText('queueStatus', `${result.removed} finished jobs cleared from history. Downloaded files were not changed.`);
     lastQueuePayload = null;
   } catch (error) {
     setText('queueStatus', error.message);
@@ -218,22 +247,15 @@ el('clear').addEventListener('click', async () => {
   await refreshQueue();
 });
 el('openDashboard').addEventListener('click', () => chrome.runtime.openOptionsPage());
-// The helper reports its real VERSION over native messaging. The manifest pins the allowed extension
-// id, so the host is trusted once it answers; the popup only rejects a host that is genuinely too old
-// for the current RPC contract. The floor is 2.3.0: the first helper that accepts the `format`
-// enqueue parameter (WAV/FLAC/MP3). An older helper would fail those requests.
-function hostAcceptable(h) {
-  if (!h || typeof h.version !== 'string' || !h.transport) return false;
-  const [major, minor] = h.version.split('.').map((n) => Number(n));
-  if (!Number.isInteger(major) || !Number.isInteger(minor)) return false;
-  return major > 2 || (major === 2 && minor >= 3);
-}
+// hostAcceptable (the 2.3.0 floor + protocol check) lives in common.js, shared with the
+// dashboard since Stage D; the manifest pins the allowed extension id, so the host is
+// trusted once it answers and only genuinely-too-old helpers are rejected.
 el('checkHost').addEventListener('click', async () => {
-  setText('hostStatus', 'Checking local host…');
+  setText('hostStatus', 'Checking helper…');
   try {
     const h = await rpc('health');
     helperConnected = hostAcceptable(h);
-    if (!helperConnected) throw new Error('The installed host is incompatible: ' + (h && h.version ? h.version : 'no version'));
+    if (!helperConnected) throw new Error('The installed helper is incompatible: ' + (h && h.version ? h.version : 'no version'));
     setText('hostStatus', 'Connected via Native Messaging · v' + h.version);
     setOnline(true);
     updateButtons();
@@ -242,17 +264,46 @@ el('checkHost').addEventListener('click', async () => {
     helperConnected = false;
     setOnline(false);
     queueUnavailable();
-    setText('hostStatus', error.message);
+    setText('hostStatus', error.message + retryHint(error));
     updateButtons();
   }
 });
-for (const button of document.querySelectorAll('.tab')) button.addEventListener('click', () => openTab(button.dataset.tab));
+for (const button of document.querySelectorAll('.tab')) {
+  button.addEventListener('click', () => openTab(button.dataset.tab));
+  // ARIA tablist keyboard model: arrows move between tabs (activating and focusing the new
+  // one), Home/End jump to the first/last tab.
+  button.addEventListener('keydown', (event) => {
+    const tabs = [...document.querySelectorAll('.tab')];
+    const index = tabs.indexOf(button);
+    let target = null;
+    if (event.key === 'ArrowRight') target = tabs[(index + 1) % tabs.length];
+    else if (event.key === 'ArrowLeft') target = tabs[(index - 1 + tabs.length) % tabs.length];
+    else if (event.key === 'Home') target = tabs[0];
+    else if (event.key === 'End') target = tabs[tabs.length - 1];
+    if (!target) return;
+    event.preventDefault();
+    openTab(target.dataset.tab);
+    if (typeof target.focus === 'function') target.focus();
+  });
+}
 
 (async function init() {
   // The version shown is the installed package's own, read from the manifest. A literal in the
   // page went stale in every release before this one (it still said v2.0 at 2.3).
   setText('appVersion', 'v' + chrome.runtime.getManifest().version);
-  const saved = await bindSettings({onError: (error) => setText('trackStatus', 'The setting was not saved: ' + error.message)});
+  // Settings outcomes are reported beside the settings themselves, never in a pane that may be
+  // hidden; the control is reverted by bindSettings when the save fails.
+  const settingsNote = (text, isError) => {
+    const note = el('settingsStatus');
+    if (!note) return;
+    note.textContent = text;
+    note.classList.toggle('err', Boolean(isError));
+  };
+  const saved = await bindSettings({
+    onSaved: (name) => settingsNote(name === 'format' ? 'Output format saved.' : 'Preferences saved.', false),
+    onError: (error) => settingsNote('The setting was not saved: ' + error.message, true),
+  });
+  el('playlistUrl').addEventListener('input', () => el('playlistUrl').removeAttribute('aria-invalid'));
   bindAdvancedToggle(saved);
   const [tab] = await chrome.tabs.query({active:true,currentWindow:true});
   // The active tab's URL is readable because of the YouTube host permissions; any other tab
@@ -285,9 +336,12 @@ for (const button of document.querySelectorAll('.tab')) button.addEventListener(
   const out = el('browserPreviewResult');
   if (!flag || !controls || !fileInput || !runBtn || !out) return;
   const show = (text) => { out.textContent = text; };
+  const hintEl = el('browserPreviewHint');
   const sync = () => {
     controls.hidden = !flag.checked;
-    runBtn.disabled = !(flag.checked && fileInput.files && fileInput.files.length);
+    const hasFile = Boolean(flag.checked && fileInput.files && fileInput.files.length);
+    runBtn.disabled = !hasFile;
+    if (hintEl) hintEl.textContent = hasFile ? '' : 'Choose an audio file to estimate its tempo and key.';
   };
   flag.addEventListener('change', () => {
     sync();
@@ -311,11 +365,13 @@ for (const button of document.querySelectorAll('.tab')) button.addEventListener(
       const decoded = await ctx.decodeAudioData(buf.slice(0));
       const channels = [];
       for (let c = 0; c < decoded.numberOfChannels; c++) channels.push(decoded.getChannelData(c).slice());
-      show('Browser preview: analysing in Worker…');
+      show('Browser preview: analyzing in Worker…');
       worker = new Worker(chrome.runtime.getURL('audio/audio_core_worker.js'));
       const msg = await new Promise((resolve, reject) => {
-        worker.onmessage = (e) => resolve(e.data);
-        worker.onerror = (e) => reject(new Error(e.message || 'worker error'));
+        // A hung worker must not strand the button disabled forever: give up after a minute.
+        const timer = setTimeout(() => reject(new Error('the preview worker did not answer within a minute')), 60000);
+        worker.onmessage = (e) => { clearTimeout(timer); resolve(e.data); };
+        worker.onerror = (e) => { clearTimeout(timer); reject(new Error(e.message || 'worker error')); };
         worker.postMessage({
           type: 'analyse', jobId: 'popup-preview', contractVersion: 3,
           sampleRate: decoded.sampleRate, channels,

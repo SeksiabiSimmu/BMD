@@ -7,12 +7,12 @@
  *   _swing_deviation, _accent_modulation, _detect_window (single window),
  *   _octave_powers, _chroma, _key_from_blocks/_score_key (Goertzel+KK path),
  *   camelot_key.
- * Deliberately NOT ported (documented divergences):
- *   - multi-window aggregation (_aggregate_windows) and E1 swap: JS reads one
- *     window; Python golden outputs come from the full pipeline.
- *   - HPCP+EDMA key detection (production primary): JS implements the
- *     Goertzel+KK fallback — parity for key is measured against
- *     python_fallback_key, and python_production_key is reported alongside.
+ * Also ported since (Phases 18–20, parity-measured against Python):
+ *   - multi-window aggregation and the E1 swap (aggregateWindows/applyE1);
+ *   - HPCP chroma with EDMA Policy-A key scoring, with the Goertzel+KK
+ *     fallback retained — parity is measured against the production
+ *     detector output, with python_fallback_key/python_production_key
+ *     reported alongside.
  * No dependencies; standard JS only. Deterministic; no I/O except readWav16
  * taking a Buffer the caller owns. Detectors refuse non-finite samples
  * (return null/None-equivalent) exactly like the Python guards.

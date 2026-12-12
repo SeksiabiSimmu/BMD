@@ -212,9 +212,9 @@ test('both pages load common.js, then poller.js, then their own script', () => {
     assert.ok(at('common.js') > -1 && at('poller.js') > at('common.js') && at(script) > at('poller.js'), `${html} loads the scripts in dependency order`);
     assert.equal((text.match(/<script /g) || []).length, 3, `${html} loads exactly these three scripts`);
   }
-  // The service worker and the content script do not load common.js: the worker is a single file
-  // by design (it validates URLs with its own canonicalVideo) and the content script only sends intents.
-  assert.equal(read('background.js').includes('importScripts'), false);
+  // The service worker loads common.js via importScripts (link rules and option defaults are
+  // defined there exactly once); the content script does not load it and only sends intents.
+  assert.equal(read('background.js').includes("importScripts('common.js')"), true);
   assert.equal(read('manifest.json').match(/common\.js/g), null);
   for (const script of ['popup.js', 'dashboard.js']) {
     const text = read(script);

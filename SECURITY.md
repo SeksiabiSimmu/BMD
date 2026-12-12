@@ -4,8 +4,9 @@
 
 Please report vulnerabilities privately via this repository’s GitHub
 **Report a vulnerability** feature (Security tab) — not as a public issue. Include
-the version (see `VERSION`), install method (online/offline setup, extension zip,
-or `Setup.ps1` + `Application.zip`), and reproduction steps. The maintainer will
+the version (see `VERSION`), install method (online setup, extension zip, or
+`Setup.ps1` + `Application.zip`; older versions also shipped an offline setup),
+and reproduction steps. The maintainer will
 acknowledge and coordinate a fix and disclosure timeline with you.
 
 ## What BMD does with data
@@ -27,22 +28,30 @@ acknowledge and coordinate a fix and disclosure timeline with you.
   `tools.lock.json` for the release; a mismatch aborts the install. Refresh pins
   only via `scripts/refresh_tool_lock.py`, which re-verifies each hash against the
   publisher’s own checksum/signature evidence. A pin protects against corruption
-  and a manipulated download, not against a compromised publisher.
+  and a manipulated download, not against a compromised publisher. The only
+  exceptions are explicit opt-ins: `--allow-unverified` (never the default),
+  CLI-only `--reuse-system` PATH tools, and the helper’s PATH fallback when a
+  locally installed tool is missing.
 - **Least privilege.** Per-user install only (`%LOCALAPPDATA%`): no administrator
   rights, no PATH edits, no browser policies, nothing that disables security
   software.
 - **Extension permissions are minimal** (`storage`, `contextMenus`, `notifications`,
   `alarms`, `nativeMessaging`, plus YouTube host permissions). There is deliberately
-  no `tabs` permission and no all-sites access; the native host accepts only this
-  extension’s pinned ID, and the service worker checks senders before relaying
-  requests.
-- **Deletion boundaries.** All file deletion goes through `app/helper/bmdfs.py`,
+  no `tabs` permission and no all-sites access; the browser is registered to
+  accept native-messaging connections only from this extension’s pinned ID
+  (enforced by the browser — the host cannot authenticate its caller over
+  stdio), and the service worker checks senders before relaying requests.
+- **Deletion boundaries.** Python file deletion goes through `app/helper/bmdfs.py`,
   which refuses paths outside the app’s own folders and never follows symlinks or
-  junctions. The uninstaller removes only what the install record says the app
-  owns, and keeps music, settings and history by default.
-- **Transactional install.** Setup builds in a staging folder, verifies everything
-  (including a live helper round trip), and swaps in only on success; an
-  interrupted setup restores the previous install on the next run.
+  junctions; the PowerShell setup/uninstall sweeps likewise unlink a junction
+  itself rather than recursing into its target. The uninstaller removes only what
+  the install record says the app owns, and keeps music, settings and history by
+  default.
+- **Transactional install.** Setup builds in a staging folder, verifies fetched
+  downloads against their pins (including a live helper round trip), and swaps
+  in only on success; an interrupted setup restores the previous install on the
+  next run. Components recognised as unchanged from a previous install are
+  reused by their previous manifest’s recorded hashes.
 
 ## Sensitive surfaces
 
@@ -63,6 +72,8 @@ archive handling (`app/installer/`, `Setup.ps1`), the deletion boundaries in
 ## License
 
 Brave Music Downloader is released under the MIT License (see `LICENSE`).
-Bundled third-party tools (Python, yt-dlp, Deno, FFmpeg) keep their own
-licenses; their texts are not redistributed inside the installer payload
-beyond what the downloads themselves carry.
+Bundled third-party tools (Python, NumPy, yt-dlp, Deno, FFmpeg) keep their own
+licenses. FFmpeg’s GPL license and README are installed with the tools
+(`tools/licenses/`). Python’s and NumPy’s license texts survive inside their
+downloaded archives; yt-dlp and Deno are installed as bare executables
+without separate license files.

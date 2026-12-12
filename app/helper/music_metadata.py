@@ -21,6 +21,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+import bmdfs
+
 MUSICBRAINZ = 'https://musicbrainz.org/ws/2/recording/'
 CAA = 'https://coverartarchive.org'
 USER_AGENT = 'BraveMusicDownloader/2.7.1 ({}; https://github.com/SeksiabiSimmu/BMD)'
@@ -250,10 +252,7 @@ def match_track(tags, cache_dir, request_json=None):
                 payload = fetch(url)
             if not isinstance(payload, dict) or not isinstance(payload.get('recordings'), list):
                 raise ValueError('Unexpected MusicBrainz response')
-            path.parent.mkdir(parents=True, exist_ok=True)
-            tmp = path.with_suffix('.tmp')
-            tmp.write_text(json.dumps(payload, ensure_ascii=False), encoding='utf-8')
-            tmp.replace(path)
+            bmdfs.write_json_atomic(path, payload)
     except (OSError, HTTPError, URLError, ValueError, TimeoutError) as error:
         return updated, dict(info, status='unavailable', reason='MusicBrainz could not be reached (' + type(error).__name__ + ')')
 

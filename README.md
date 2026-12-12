@@ -6,11 +6,11 @@ key and cover artwork embedded in the audio file itself. A Chromium (Brave) exte
 queues downloads; a small helper that runs on your own PC does the downloading and
 conversion. There is no server and no account.
 
-## Download — current version 2.7.0
+## Download — current version 2.7.1
 
-**[⬇ BraveMusicDownloader-Setup.exe](https://github.com/SeksiabiSimmu/BMD/releases/download/v2.7.0/BraveMusicDownloader-Setup.exe)** (289 KB) — the current official release ([v2.7.0 release page](https://github.com/SeksiabiSimmu/BMD/releases/tag/v2.7.0)). Double-click it and follow Install below.
+**[⬇ BraveMusicDownloader-Setup.exe](https://github.com/SeksiabiSimmu/BMD/releases/download/v2.7.1/BraveMusicDownloader-Setup.exe)** (330 KB) — the current official release ([v2.7.1 release page](https://github.com/SeksiabiSimmu/BMD/releases/tag/v2.7.1)). Double-click it and follow Install below. The installer is unsigned; compare its SHA-256 with `SHA256SUMS.txt` on the release page (SmartScreen: "More info → Run anyway").
 
-Also on the [same release page](https://github.com/SeksiabiSimmu/BMD/releases/tag/v2.7.0): `BraveMusicDownloader-Setup-offline.exe` for PCs without internet, and `BraveMusicDownloader-extension-2.7.0.zip` (the extension alone, for a PC that already has the helper). Older releases remain in the repository history for reference; **2.7.0 above is the current version to download.**
+Also on the [same release page](https://github.com/SeksiabiSimmu/BMD/releases/tag/v2.7.1): `BraveMusicDownloader-extension-2.7.1.zip` (the extension alone, for a PC that already has the helper). Note on distribution: 2.7.0 also shipped a separate offline installer for PCs without internet; that artifact is historical. **From 2.7.1 on, BMD is online-only** — the one `Setup.exe` downloads its pinned tools over HTTPS during installation, and no offline installer is produced for current or future releases. Older releases remain in the repository history for reference.
 
 ## Requirements
 
@@ -19,10 +19,11 @@ Also on the [same release page](https://github.com/SeksiabiSimmu/BMD/releases/ta
 
 ## Install
 
-1. Download [`BraveMusicDownloader-Setup.exe`](https://github.com/SeksiabiSimmu/BMD/releases/download/v2.7.0/BraveMusicDownloader-Setup.exe) (289 KB).
-   On a PC without internet, download `BraveMusicDownloader-Setup-offline.exe`
-   from the same [v2.7.0 release](https://github.com/SeksiabiSimmu/BMD/releases/tag/v2.7.0)
-   instead — Python, yt-dlp, Deno and FFmpeg are included in it.
+1. Download [`BraveMusicDownloader-Setup.exe`](https://github.com/SeksiabiSimmu/BMD/releases/download/v2.7.1/BraveMusicDownloader-Setup.exe) (330 KB).
+   Installation needs internet access: setup downloads Python, yt-dlp, Deno and
+   FFmpeg from their pinned HTTPS sources and verifies each SHA-256. (The
+   separate offline installer linked from the 2.7.0 page was a 2.7.0-era
+   artifact; current and future releases are online-only.)
 2. Double-click it. The installation manager checks every component (Brave, program
    files, Python, yt-dlp, Deno, FFmpeg, native messaging, the extension link) and
    shows each as working, attention-needed, missing/broken, or not applicable.
@@ -127,9 +128,10 @@ result you did not run. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Releasing
 
-`python scripts/build_release.py --out dist --require-pinned` writes both setup
-files, the extension zip, `Application.zip` + `Setup.ps1`, `SHA256SUMS.txt` and
-`release.json` into `dist/`. Building first removes the previous release's
+`python scripts/build_release.py --out dist --require-pinned` writes the online
+setup file, the extension zip, `SHA256SUMS.txt` and `release.json` into `dist/`
+(`Setup.ps1` and `Application.zip` are embedded in the installer, not standalone
+outputs). Building first removes the previous release's
 `BraveMusicDownloader-*` files from the output folder, so only the newest
 release is ever kept there — do not accumulate per-version copies of the
 outputs elsewhere either. Nothing is signed by the build; signing the finished
@@ -139,14 +141,15 @@ do not upload, tag, or publish without the maintainer's go-ahead.
 
 ## Status and known limitations
 
-This tree is version 2.7.1 (see `VERSION` and `CHANGELOG.md`). The current published release to download is 2.7.0 until 2.7.1 is published.
+This tree is version 2.7.1 (see `VERSION` and `CHANGELOG.md`), and 2.7.1 is the current release to download.
 
 For 2.6.1, install, repair, diagnostics, uninstall and live downloads were verified
 on a real Windows 10 PC with Brave; 2.7.0 additionally passed the full local and
 CI suites, real-browser checks, a framed live download, and packaged
 2.6.1→2.7.0 upgrade/uninstall runs against temporary installs. Still unverified
 (needs other machines/VMs): power-loss
-during install, a truly offline PC for the offline installer, a PC without Brave,
+during install, installation with no internet (the online setup cannot fetch
+its pinned tools there), a PC without Brave,
 Windows 7/32-bit (refused with exit code 8), and SmartScreen behaviour of the
 unsigned installer. YouTube extraction depends on yt-dlp; when YouTube changes,
 install a newer setup to refresh the pinned tools.
@@ -172,6 +175,7 @@ as best-effort measurements, not facts.
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Contribution short version |
 | [`CHANGELOG.md`](CHANGELOG.md) | Version history |
 | [`BPM_KEY_AUDIT.md`](BPM_KEY_AUDIT.md) | BPM/key detection audit: eight stages, experiments, validation results and limitations |
+| [`docs/history/README.md`](docs/history/README.md) | Historical development record: consolidated phase/stage reports and archived release documents (evidence map to retained `evaluations/` artifacts) |
 
 ## License
 

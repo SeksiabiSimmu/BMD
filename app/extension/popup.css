@@ -8,3 +8,11 @@
 .field-row{margin:9px 0 2px}.select{width:100%;background:#172239;border:1px solid #4a658c;color:#fff;padding:10px;border-radius:8px;outline:0;font:600 12px system-ui;cursor:pointer}.select:focus{border-color:#337bf5}.advanced-toggle{display:flex;align-items:center;gap:7px;width:100%;margin-top:12px;border:0;background:transparent;color:#aebfe1;font:600 11px system-ui;cursor:pointer;padding:4px 0}.advanced-toggle .caret{transition:transform .12s;display:inline-block}.advanced-toggle[aria-expanded="true"] .caret{transform:rotate(90deg)}.advanced-settings{margin-top:10px;border-top:1px solid #283348;padding-top:6px}
 @media (forced-colors:active){.dot,.signal{border:1px solid ButtonText;background:Highlight}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Phase 5: visible keyboard focus everywhere (was input-only borders), semantic status colour
+   paired with explicit wording, armed-state for the two-step clear, invalid-input border. */
+.subheading{margin-top:0}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid #8fb8ff;outline-offset:2px}
+[tabindex="-1"]:focus{outline:2px solid #8fb8ff;outline-offset:2px}
+.hint.err{color:#ffb3b3}
+.ghost.arm{background:#6d2b2b;border-color:#a35a5a;color:#fff}
+input[aria-invalid="true"]{border-color:#e06c6c}

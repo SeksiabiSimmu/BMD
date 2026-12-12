@@ -5,8 +5,8 @@
 
 The three PNG icons of the extension and the Windows setup icon are embedded below,
 base64-encoded. Every file is checked against its SHA-256 before and after it is written,
-and a file that is already correct is left alone. setup.ico can also be produced from
-the PNG icons with scripts/make_setup_icon.py; the PNGs themselves are the source drawings.
+and a file that is already correct is left alone. setup.ico is embedded here as-is
+alongside the PNG icons; the PNGs themselves are the source drawings.
 """
 import base64
 import hashlib

@@ -22,7 +22,7 @@ const POPUP_IDS = [
   'format', 'advancedToggle', 'advancedSettings',
   'pane-track', 'pane-playlist', 'pane-queue', 'playlistUrl', 'playlistStatus',
   'playlistTitle', 'previewArea', 'playlistItems', 'selectedCount', 'selectAll',
-  'jobList', 'queueCount', 'counts', 'queueStatus', 'clear', 'openDashboard',
+  'jobList', 'queueCount', 'counts', 'queueStatus', 'clear', 'openDashboard', 'settingsStatus',
   'checkHost', 'hostStatus', 'appVersion',
 ];
 
@@ -57,7 +57,7 @@ function harness(opts = {}) {
         const out = {};
         for (const k of [].concat(keys)) if (k in storage) out[k] = storage[k];
         return out;
-      }, set: async (obj) => { Object.assign(storage, obj); } },
+      }, set: async (obj) => { if (opts.storageFails) throw new Error('storage unavailable'); Object.assign(storage, obj); } },
       onChanged: { addListener: (fn) => storageListeners.push(fn) },
     },
   };
@@ -285,9 +285,75 @@ test('clearing finished jobs reports the count returned by the host', async () =
   await h.flush(); await h.flush();
   h.setRpc((m) => m === 'clear' ? { ok: true, data: { removed: 7 } }
     : { ok: true, data: { jobs: [], counts: {} } });
+  // Two-step confirm: the first click only arms the button and sends nothing.
   await h.document.click('clear');
   await h.flush();
-  assert.match(h.byId.queueStatus.textContent, /7 finished jobs cleared/);
+  assert.equal(h.byId.clear.textContent, 'Confirm clear?');
+  assert.equal(h.sent.filter((m) => m.method === 'clear').length, 0);
+  await h.document.click('clear');
+  await h.flush();
+  assert.match(h.byId.queueStatus.textContent, /7 finished jobs cleared from history\. Downloaded files were not changed\./);
+});
+
+test('Phase 5: without a helper the queue list itself says unavailable, not Loading…', async () => {
+  const h = harness({ rpc: (m) => m === 'health'
+    ? { ok: false, error: 'helper missing' }
+    : { ok: true, data: { jobs: [], counts: {} } } });
+  await h.flush(); await h.flush(); await h.flush();
+  await h.document.tab('queue').click();
+  await h.flush();
+  assert.match(h.byId.jobList.textContent, /Queue unavailable while the helper is disconnected/);
+  assert.doesNotMatch(h.byId.jobList.textContent, /Loading…/);
+});
+
+test('Phase 5: a successful enqueue also leaves its summary on the Queue tab it switches to', async () => {
+  const h = harness({ rpc: (m) => {
+    if (m === 'health') return { ok: true, data: { version: '2.5.0', transport: 'nativeMessaging' } };
+    if (m === 'enqueue') return { ok: true, data: { added: ['x'], duplicate: [], existing: [] } };
+    return { ok: true, data: { jobs: [], counts: {} } };
+  } });
+  await h.flush(); await h.flush();
+  await h.byId.enqueueTrack.click();
+  await h.flush(); await h.flush();
+  assert.equal(h.byId['pane-queue'].hidden, false);
+  assert.match(h.byId.queueStatus.textContent, /1 queued · 0 already queued · 0 already downloaded/);
+  assert.equal(h.document.tab('queue')['aria-selected'], 'true');
+});
+
+test('Phase 5: tablist arrow keys move selection and focus', async () => {
+  const h = harness();
+  await h.flush(); await h.flush();
+  const tabs = [h.document.tab('track'), h.document.tab('playlist'), h.document.tab('queue')];
+  let prevented = false;
+  const onTrack = tabs[0]._listeners.keydown[0];
+  onTrack({ key: 'ArrowRight', preventDefault: () => { prevented = true; } });
+  assert.equal(prevented, true);
+  assert.equal(h.byId['pane-playlist'].hidden, false);
+  assert.equal(tabs[1]._focused, true);
+  assert.equal(tabs[1].tabIndex, 0);
+  assert.equal(tabs[0].tabIndex, -1);
+});
+
+test('Phase 5: a setting whose save fails reverts the control and reports beside the settings', async () => {
+  const h = harness({ storage: { normalize: false }, storageFails: true });
+  await h.flush(); await h.flush();
+  assert.equal(h.byId.normalize.checked, false, 'the saved value was applied at load');
+  h.byId.normalize.checked = true;
+  h.byId.normalize._listeners.change[0]();
+  await h.flush();
+  assert.equal(h.byId.normalize.checked, false, 'the control reverts to the last saved value');
+  assert.match(h.byId.settingsStatus.textContent, /The setting was not saved: storage unavailable/);
+  assert.ok(h.byId.settingsStatus.classList.contains('err'));
+});
+
+test('Phase 5: an invalid playlist URL is marked aria-invalid', async () => {
+  const h = harness();
+  await h.flush(); await h.flush();
+  h.byId.playlistUrl.value = 'https://example.com/not-a-playlist';
+  await h.byId.preview.click();
+  await h.flush();
+  assert.equal(h.byId.playlistUrl['aria-invalid'], 'true');
+  assert.match(h.byId.playlistStatus.textContent, /Paste a supported YouTube playlist URL/);
 });
 
 test('renderQueue draws a Cancel button only for queued/running jobs and Retry only for error/canceled', async () => {

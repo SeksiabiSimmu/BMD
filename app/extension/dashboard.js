@@ -7,6 +7,9 @@ const PAGE_SIZE = 50;
 let jobs = [], recent = [], counts = {}, selection = [], filter = 'all', queueInFlight = false;
 let nextCursor = null, extraPages = [], pagingGeneration = 0, refreshAgain = false;
 let mutationInFlight = false;
+// Whether a jobs read has ever succeeded, and whether the helper is currently unreachable.
+// Until the first success the lists must say Loading…/unavailable, never a confident "0 jobs".
+let jobsLoaded = false, connectionDown = false;
 
 function setText(id, value) { E(id).textContent = String(value); }
 function page(name) {
@@ -25,44 +28,37 @@ function page(name) {
   if (name === 'diagnostics') checkDiagnostics(false);
   if (name === 'downloads') renderJobs();
 }
+// The shared card builder lives in common.js; the dashboard passes its presentation choices.
 function displayStatus(job) {
-  const card = document.createElement('div'); card.className = 'job';
-  const header = document.createElement('div'); header.className = 'jobhead';
-  const title = document.createElement('div'); title.className = 'jobtitle'; title.textContent = job.title || job.filename || job.video_id || 'Track';
-  const state = document.createElement('span');state.className = 'state ' + job.state;state.textContent = job.state || '?';
-  header.append(title,state);
-  const info = document.createElement('div');info.className = 'jobmeta';
-  info.textContent = (job.message || '') + (job.state === 'done' && job.filename ? ` · ${job.artist || ''} / ${job.album || ''} / ${job.filename}` : '');
-  const progress = document.createElement('progress');progress.max=100;progress.value = percentOf(job);
-  progress.setAttribute('aria-label','Progress for '+(title.textContent||'track'));
-  const actions = document.createElement('div');actions.className = 'actions';
-  if (['queued','running'].includes(job.state)) {
-    const cancel = document.createElement('button');cancel.textContent='Cancel';
-    cancel.setAttribute('aria-label','Cancel '+(title.textContent||'track'));
-    cancel.addEventListener('click',() => jobAction('cancel',job.id));actions.append(cancel);
-  } else if (['canceled','error'].includes(job.state)) {
-    const retry = document.createElement('button');retry.textContent='↻ Retry';
-    retry.setAttribute('aria-label','Retry '+(title.textContent||'track'));
-    retry.addEventListener('click',() => jobAction('retry',job.id));actions.append(retry);
-  }
-  card.append(header,info,progress,actions);
-  return card;
+  return jobCard(job, {titleFallback:'Track',
+    classes:{top:'jobhead', title:'jobtitle', state:'state', desc:'jobmeta', actions:'actions'},
+    onAction:(method, id, button) => jobAction(method, id, button)});
 }
 function hint(container, text) {
   container.replaceChildren();
   const p=document.createElement('p');p.textContent=text;container.append(p);
 }
-function fill(container, listed) {
-  if (!listed.length) return hint(container,'No matching jobs.');
+function fill(container, listed, emptyText = 'No matching jobs.') {
+  if (!listed.length) return hint(container, emptyText);
   // A card is rebuilt only when what it says has changed; a running job's progress bar is updated in
   // place, so a button the keyboard is on keeps its focus through the two-second refresh.
   syncList(container, listed, job => job.id, jobStamp, displayStatus,
     (card, job) => { card.querySelector('progress').value = percentOf(job); });
 }
 function renderJobs() {
+  if (!jobsLoaded) {
+    // No successful read yet: stats stay "—" and both lists show the settled state (loading, or
+    // unavailable while disconnected) instead of an empty-array "0 / No matching jobs." verdict.
+    E('loadMore').hidden = true;
+    hint(E('downloadList'), connectionDown
+      ? 'Queue unavailable while the helper is disconnected. See Diagnostics, or run setup if the helper is not installed.'
+      : 'Loading…');
+    hint(E('recent'), connectionDown ? 'Nothing to show while the helper is disconnected.' : 'Loading…');
+    return;
+  }
   setText('statActive',activeCount(counts));setText('statDone',counts.done || 0);
   setText('statError',counts.error || 0);setText('statCanceled',counts.canceled || 0);
-  fill(E('recent'),recent.slice(0,6));
+  fill(E('recent'),recent.slice(0,6),'No downloads yet.');
   fill(E('downloadList'),jobs);
   E('loadMore').hidden = !nextCursor;
 }
@@ -92,12 +88,14 @@ async function refresh() {
         if (filter === 'all') recent = jobs;
         else if (!E('page-overview').hidden || !recent.length) recent = (await rpc('jobs',{limit:6})).jobs || [];
         if (generation !== pagingGeneration) continue;
+        jobsLoaded = true; connectionDown = false;
         E('signal').classList.add('online');
         setText('connection','Connected');
         const overviewStatus = E('overviewStatus'); if (overviewStatus) overviewStatus.textContent = '';
         renderJobs();
       } catch (error) {
         if (generation !== pagingGeneration) continue;
+        connectionDown = true;
         E('signal').classList.remove('online');
         setText('connection','Disconnected');
         setText('queueStatus',error.message);
@@ -106,6 +104,7 @@ async function refresh() {
         const overviewStatus = E('overviewStatus'); if (overviewStatus) overviewStatus.textContent = error.message;
         // The Overview is the first page a new user sees: say why "Recent activity" is empty.
         if (!recent.length) hint(E('recent'),'Nothing to show while the helper is disconnected.');
+        if (!jobs.length) hint(E('downloadList'),'Queue unavailable while the helper is disconnected. See Diagnostics, or run setup if the helper is not installed.');
       }
     } while (refreshAgain);
   } finally {queueInFlight=false;}
@@ -129,18 +128,19 @@ async function loadMore() {
   } catch (error) { if (generation === pagingGeneration) setText('queueStatus',error.message); } finally {E('loadMore').disabled = false;restoreFocus();}
 }
 function resetPaging() { pagingGeneration++; extraPages = []; nextCursor = null; jobs = []; }
-async function jobAction(method,id) {
-  if (mutationInFlight) return;
+async function jobAction(method,id,button) {
+  if (mutationInFlight) { if (button) button.disabled = false; return; }
   mutationInFlight = true;
   try {await rpc(method,{id});await refresh();setText('queueStatus',method === 'cancel' ? 'Canceled job.' : 'Job returned to queue.');}
   // After an ambiguous failure the queue is read again at once, so the list below shows what did
   // happen (the error message itself says to check the queue).
   catch (error) {setText('queueStatus',error.message);if (error.ambiguous) await refresh();}
-  finally {mutationInFlight = false;}
+  finally {mutationInFlight = false; if (button && button.isConnected !== false) button.disabled = false;}
 }
 async function quickDownload() {
   const url = videoUrl(E('singleUrl').value.trim());
-  if (!url) { setText('singleStatus','Paste a supported YouTube video URL.'); return; }
+  if (!url) { E('singleUrl').setAttribute('aria-invalid','true'); setText('singleStatus','Paste a supported YouTube video URL.'); return; }
+  E('singleUrl').removeAttribute('aria-invalid');
   const restoreFocus = focusKept(E('singleAdd'));
   E('singleAdd').disabled=true;
   setText('singleStatus','Adding track…');
@@ -152,24 +152,24 @@ async function quickDownload() {
 }
 async function preview() {
   const url = playlistUrl(E('playlistUrl').value.trim());
-  if (!url) { setText('importStatus','Paste a supported YouTube playlist URL.'); return; }
+  if (!url) { E('playlistUrl').setAttribute('aria-invalid','true'); setText('importStatus','Paste a supported YouTube playlist URL.'); return; }
+  E('playlistUrl').removeAttribute('aria-invalid');
   const restoreFocus = focusKept(E('preview'));
   E('preview').disabled = true;
   E('playlistPreview').hidden = true;
   setText('importStatus','Reading playlist…');
   try {
     const data = await rpc('preview',{url});
-    selection = (Array.isArray(data.items) ? data.items : []).map(track=>({...track,selected:true}));
+    if (!Array.isArray(data.items) || !data.items.length) {
+      setText('importStatus','This playlist has no tracks to import.');
+      return;
+    }
+    selection = data.items.map(track=>({...track,selected:true}));
     setText('playlistName',data.title);
     const container = E('previewItems');container.replaceChildren();
     selection.forEach((track,i) => {
-      const label = document.createElement('label');label.className='previewitem';
-      const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=true;
-      checkbox.addEventListener('change',()=>{track.selected=checkbox.checked;updateSelection();});
-      const text=document.createElement('span');
-      const strong=document.createElement('strong');strong.textContent=(i+1)+'. '+track.title;
-      const small=document.createElement('small');small.textContent=track.artist || track.id;
-      text.append(strong,small);label.append(checkbox,text);container.append(label);
+      container.append(previewRow(track, i, {rowClass:'previewitem',
+        onToggle:(t, checked) => { t.selected = checked; updateSelection(); }}));
     });
     E('playlistPreview').hidden=false;
     updateSelection();
@@ -189,11 +189,18 @@ async function importSelected() {
   const restoreFocus = focusKept(E('importSelected'));
   E('importSelected').disabled=true;
   setText('importStatus','Adding selected tracks…');
+  let navigated = false;
   try {
     const res=await rpc('enqueue',{items,...enqueueOptions()});
-    setText('importStatus',enqueueSummary(enqueueCounts(res)));
-    await refresh();page('downloads');
-  } catch(error){setText('importStatus',error.message);if (error.ambiguous) await refresh();}finally{E('importSelected').disabled=false;restoreFocus();}
+    const counts=enqueueCounts(res);
+    const summary=enqueueSummary(counts);
+    setText('importStatus',summary);
+    // Keep the result visible wherever the user lands: on the queue page when anything was
+    // actually added, here when everything was already queued/downloaded.
+    setText('queueStatus',summary);
+    await refresh();
+    if (counts.added) { page('downloads'); navigated = true; }
+  } catch(error){setText('importStatus',error.message);if (error.ambiguous) await refresh();}finally{E('importSelected').disabled=false;if (!navigated) restoreFocus();}
 }
 function formatBytes(value) {
   if (!Number.isFinite(value)) return 'unknown';
@@ -215,15 +222,19 @@ function explainConnection(message) {
   else if (/exited/i.test(message)) help = 'The helper stopped right after starting. See %LOCALAPPDATA%\\BraveMusicDownloader\\logs\\helper.log.';
   return help === message ? message : `${help} (${message})`;
 }
-async function checkDiagnostics(forceReconnect = false) {
-  setText('diagnosticConnection','Checking native host…');
+async function checkDiagnostics(forceReconnect = false, deep = false) {
+  setText('diagnosticConnection','Checking helper…');
   try {
     let health;
     if (forceReconnect) { try { health = await rpc('reconnect'); } catch { health = await rpc('health'); } }
     else health = await rpc('health');
-    setText('diagnosticConnection','Connected · v'+health.version+' · '+health.transport);
+    setText('diagnosticConnection', hostAcceptable(health)
+      ? 'Connected · v'+health.version+' · '+health.transport
+      : 'Incompatible helper v'+(health.version||'unknown')+' — run setup to update the helper');
     setText('outputPath',health.output);
-    const report=await rpc('diagnostics');
+    // Page opens are shallow (cached); the explicit Run checks button asks for deep,
+    // which also verifies each app-owned tool's file hash against the install record.
+    const report=await rpc('diagnostics', deep ? {deep:true} : {});
     const root=E('tools');root.replaceChildren();
     // The helper lists every tool it looked for; a report without that list still renders the rest.
     Object.entries(report?.tools || {}).forEach(([name,item])=>{
@@ -234,21 +245,46 @@ async function checkDiagnostics(forceReconnect = false) {
       const owner=document.createElement('small');
       owner.textContent=item.source === 'missing' ? 'missing'
         : (item.source === 'app' ? 'private copy' : 'system copy') + (item.owned ? ' · installed by this app' : ' · not managed by this app');
-      card.append(title,version,location,owner);root.append(card);
+      card.append(title,version,location,owner);
+      if ('hash_matches_install' in item) {
+        const integrity=document.createElement('small');
+        integrity.textContent=item.hash_matches_install === null ? 'Integrity: not recorded at install'
+          : item.hash_matches_install ? 'Integrity: matches installation record'
+          : 'Integrity: MISMATCH — file differs from what setup installed; run Repair';
+        card.append(integrity);
+      }
+      root.append(card);
     });
     const store=document.createElement('div');store.className='tool';
     const heading=document.createElement('strong');heading.textContent='Library & cache';
     const line1=document.createElement('small');
-    line1.textContent='Queue database: '+(report.database ? 'schema '+report.database.schema+' · '+report.database.integrity : 'unavailable');
+    line1.textContent='Queue database: '+(report.database ? 'schema '+report.database.schema+' · '+report.database.integrity+' · DB '+formatBytes(report.database.db_bytes||0)+' (WAL '+formatBytes(report.database.wal_bytes||0)+')' : 'unavailable');
     const line2=document.createElement('small');
     line2.textContent='Cache: '+formatBytes(report.cache_bytes)+' · Free space: '+formatBytes(report.free_bytes);
     const line3=document.createElement('small');
     line3.textContent='Helper log: '+(report.log_file || 'unavailable');
     store.append(heading,line1,line2,line3);root.append(store);
     setText('diagStatus',report.requirements_ok ? 'All required executables detected. Full YouTube support also needs yt-dlp\'s challenge solver and Deno.' : 'Problems: '+(report.issues || []).join('; ')+'. Run the setup again to repair.');
+    // Notify-only update check (Stage F): only when the user enabled it on this page.
+    // The helper asks GitHub, caches for a day, and never downloads anything itself.
+    let updateEnabled = false;
+    try { ({checkForUpdates: updateEnabled} = await chrome.storage.local.get('checkForUpdates')); } catch { }
+    const toggle = E('checkForUpdates');
+    if (toggle) toggle.checked = updateEnabled === true;
+    if (updateEnabled) {
+      try {
+        const update = await rpc('updatecheck', {enabled:true});
+        setText('updateStatus', update.state === 'available'
+          ? `Update available: v${update.latest}. Download the new setup from ${update.url || 'the BMD GitHub releases page'} and compare its SHA-256 with the release's published SHA256SUMS.txt before running it. Nothing was downloaded automatically.`
+          : update.state === 'current' ? 'This release is up to date.'
+          : 'Update check unavailable right now (network or GitHub); this does not affect downloads.');
+      } catch {
+        setText('updateStatus', 'Update check unavailable right now (network or GitHub); this does not affect downloads.');
+      }
+    } else setText('updateStatus', '');
   } catch (error) {
     setText('diagnosticConnection','Disconnected');
-    setText('diagStatus',explainConnection(error.message));
+    setText('diagStatus',explainConnection(error.message) + retryHint(error));
   }
 }
 // What the Overview says about the output follows the chosen format, as the files do.
@@ -266,10 +302,11 @@ async function init() {
   const saved = await bindSettings({
     onSaved: (name) => {
       if (name === 'format') showProfile(E('format').value);
+      E('settingsStatus').classList.remove('err');
       setText('settingsStatus', name === 'format' ? 'Output format saved.' : 'Preferences saved.');
     },
     onChanged: () => showProfile(E('format').value),
-    onError: (error) => setText('settingsStatus', 'The setting was not saved: ' + error.message),
+    onError: (error) => { E('settingsStatus').classList.add('err'); setText('settingsStatus', 'The setting was not saved: ' + error.message); },
   });
   showProfile(E('format').value);
   bindAdvancedToggle(saved);
@@ -291,27 +328,50 @@ async function init() {
   E('preview').addEventListener('click',preview);
   for (const [input, action] of [[E('singleUrl'), quickDownload], [E('playlistUrl'), preview]])
     input.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); action(); } });
+  for (const input of [E('singleUrl'), E('playlistUrl')])
+    input.addEventListener('input', () => input.removeAttribute('aria-invalid'));
   E('selectAll').addEventListener('change',event=>{
     selection.forEach(x=>x.selected=event.target.checked);
     E('previewItems').querySelectorAll('input[type=checkbox]').forEach(input=>input.checked=event.target.checked);
     updateSelection();
   });
   E('importSelected').addEventListener('click',importSelected);
+  // Two-step confirm (same pattern as the popup): first click arms, a second click within four
+  // seconds clears history rows only; downloaded files are never touched.
+  let clearArmedAt = 0;
+  const armClear = () => {
+    const button = E('clearFinished'), now = Date.now();
+    if (now - clearArmedAt < 4000 && button.textContent === 'Confirm clear?') return false;
+    clearArmedAt = now;
+    button.textContent = 'Confirm clear?';
+    button.classList.add('arm');
+    setTimeout(() => { if (Date.now() - clearArmedAt >= 4000) { button.textContent = 'Clear finished'; button.classList.remove('arm'); } }, 4000);
+    return true;
+  };
   E('clearFinished').addEventListener('click',async()=>{
     if (mutationInFlight) return;
+    if (armClear()) return;
+    clearArmedAt = 0;
+    E('clearFinished').textContent = 'Clear finished';
+    E('clearFinished').classList.remove('arm');
     mutationInFlight = true;
     const restoreFocus = focusKept(E('clearFinished'));
     E('clearFinished').disabled = true;
     try {
       const x=await rpc('clear');
       resetPaging();
-      setText('queueStatus',x.removed+' jobs removed from history.');
+      setText('queueStatus',x.removed+' finished jobs cleared from history. Downloaded files were not changed.');
       await refresh();
     }
     catch(error){setText('queueStatus',error.message);}
     finally{E('clearFinished').disabled = false;mutationInFlight = false;restoreFocus();}
   });
-  E('checkDependencies').addEventListener('click',() => checkDiagnostics(true));
+  E('checkDependencies').addEventListener('click',() => checkDiagnostics(true, true));
+  const updateToggle = E('checkForUpdates');
+  if (updateToggle) updateToggle.addEventListener('change', async () => {
+    try { await chrome.storage.local.set({checkForUpdates: updateToggle.checked}); } catch { }
+    checkDiagnostics(false);
+  });
   E('loadMore').addEventListener('click',loadMore);
   try {
     const [tab] = await chrome.tabs.query({active:true,currentWindow:true});

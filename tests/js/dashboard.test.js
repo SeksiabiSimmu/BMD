@@ -18,7 +18,8 @@ const DASHBOARD_IDS = [
   'statCanceled', 'recent', 'downloadList', 'loadMore', 'singleUrl', 'singleAdd', 'singleStatus',
   'playlistUrl', 'preview', 'playlistPreview', 'playlistName', 'previewItems', 'selectAll',
   'selectedCount', 'importSelected', 'importStatus', 'tools', 'outputPath', 'diagStatus',
-  'diagnosticConnection', 'metadata', 'normalize', 'musicbrainz', 'artwork', 'organize',
+  'diagnosticConnection', 'checkForUpdates', 'updateStatus', 'metadata', 'normalize',
+  'musicbrainz', 'artwork', 'organize',
   'trim_start', 'notifications', 'settingsStatus', 'refresh', 'goSettings', 'goQueue', 'clearFinished',
   'checkDependencies', 'format', 'advancedToggle', 'advancedSettings',
   'page-overview', 'page-downloads', 'page-import', 'page-settings', 'page-diagnostics',
@@ -290,6 +291,21 @@ test('diagnostics reports a missing required tool as a problem to repair', async
   assert.match(h.byId.diagStatus.textContent, /Problems: yt-dlp is missing/);
 });
 
+test('an enabled update check shows the available release with verification guidance (Stage F)', async () => {
+  const h = harness({ storage: { checkForUpdates: true }, rpc: (m) => {
+    if (m === 'updatecheck') return { ok: true, data: { enabled: true, state: 'available', latest: '9.9.9', url: 'https://example.invalid/releases/v9.9.9', current: '2.7.1' } };
+    if (m === 'diagnostics') return { ok: true, data: diagnosticsReport() };
+    if (m === 'health') return { ok: true, data: { version: '2.7.1', protocol: 1, transport: 'nativeMessaging', output: '' } };
+    return { ok: true, data: { jobs: [], counts: {} } };
+  } });
+  await h.flush(); await h.flush(); await h.flush();
+  await h.document.nav('diagnostics').click();
+  await h.flush(); await h.flush(); await h.flush();
+  assert.match(h.byId.updateStatus.textContent, /Update available: v9\.9\.9/);
+  assert.match(h.byId.updateStatus.textContent, /SHA256SUMS\.txt/);
+  assert.equal(h.byId.checkForUpdates.checked, true);
+});
+
 test('explainConnection turns a "forbidden" message into a manifest-key hint naming the id', async () => {
   const h = harness({ rpc: () => ({ ok: false, error: 'Native host forbidden' }) });
   await h.flush(); await h.flush(); await h.flush();
@@ -334,9 +350,25 @@ test('clearFinished reports the removed count', async () => {
   const h = harness({ rpc: (m) => m === 'clear' ? { ok: true, data: { removed: 5 } }
     : m === 'jobs' ? { ok: true, data: { jobs: [], counts: {}, next_cursor: null } } : { ok: true, data: {} } });
   await h.flush(); await h.flush(); await h.flush();
+  // Two-step confirm: first click arms only.
+  await h.byId.clearFinished.click();
+  await h.flush();
+  assert.equal(h.byId.clearFinished.textContent, 'Confirm clear?');
+  assert.equal(h.sent.filter((m) => m.method === 'clear').length, 0);
   await h.byId.clearFinished.click();
   await h.flush(); await h.flush();
-  assert.match(h.byId.queueStatus.textContent, /5 jobs removed from history/);
+  assert.match(h.byId.queueStatus.textContent, /5 finished jobs cleared from history\. Downloaded files were not changed\./);
+});
+
+test('Phase 5: while disconnected the queue list says unavailable and stats stay dashes', async () => {
+  const h = harness({ rpc: (m) => m === 'jobs' ? { ok: false, error: 'helper missing' } : { ok: true, data: {} } });
+  await h.flush(); await h.flush(); await h.flush();
+  // Navigating to the queue page must not turn "never loaded" into a confident empty queue.
+  const nav = h.document.querySelectorAll('.nav').find((b) => b.dataset.page === 'downloads');
+  await nav.click();
+  await h.flush();
+  assert.match(h.byId.downloadList.textContent, /Queue unavailable while the helper is disconnected/);
+  assert.notEqual(h.byId.statActive.textContent, '0', 'stats must not claim zero jobs before any successful read');
 });
 
 test('changing a setting persists it and confirms', async () => {
@@ -437,7 +469,8 @@ test('clearFinished resets extraPages so cleared jobs from page 2 do not reappea
   await h.byId.loadMore.click();
   await h.flush(); await h.flush();
   assert.equal(h.byId.downloadList.children.length, 2);
-  await h.byId.clearFinished.click();
+  await h.byId.clearFinished.click();   // arm
+  await h.byId.clearFinished.click();   // confirm
   await h.flush(); await h.flush();
   assert.equal(h.byId.downloadList.children.length, 1);
   assert.match(h.byId.downloadList.children[0].textContent, /No matching jobs/);

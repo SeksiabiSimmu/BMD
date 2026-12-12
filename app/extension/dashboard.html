@@ -25,7 +25,7 @@
       </div>
       <div class="columns">
         <section class="panel"><h2>Quick download</h2><p>Add a permitted YouTube video link. The format and processing options come from the settings page.</p>
-          <label for="singleUrl">Video URL</label><input type="url" id="singleUrl" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
+          <label for="singleUrl">Video URL</label><input type="url" id="singleUrl" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" aria-describedby="singleStatus">
           <button class="primary" id="singleAdd">＋ Add to queue</button><div class="status" id="singleStatus" role="status"></div>
         </section>
           <section class="panel"><h2>Audio profile</h2><div class="profile"><div class="disc" id="profileBits">24</div><div><strong id="profileFormat">24-bit PCM WAV</strong><p id="profileNote">Uncompressed and lossless: the largest files. Tags, BPM, key and cover are embedded in the file.</p><small>Optional 2-pass EBU R128 loudness normalization · −16 LUFS • −1.5 dBTP</small></div></div>
@@ -36,14 +36,14 @@
       <section class="panel"><div class="sectionhead"><h2>Recent activity</h2><button class="subtle" id="goQueue">View full queue</button></div><div id="overviewStatus" class="status" role="status"></div><div id="recent" class="joblist"><p>Loading…</p></div></section>
     </section>
     <section id="page-downloads" class="page" hidden>
-      <section class="panel"><div class="sectionhead"><div><h2>Download queue</h2><p>Persistent queue, status, retries and cancel controls</p></div><button class="subtle" id="clearFinished">Clear finished</button></div>
+      <section class="panel"><div class="sectionhead"><div><h2>Download queue</h2><p>Persistent queue, status, retries and cancel controls</p></div><button class="subtle" id="clearFinished" title="Remove finished, failed, and canceled jobs from history. Downloaded files are not deleted.">Clear finished</button></div>
         <div class="filters" role="group" aria-label="Filter jobs"><button class="filter active" data-filter="all" aria-pressed="true">All</button><button class="filter" data-filter="active" aria-pressed="false">Active</button><button class="filter" data-filter="done" aria-pressed="false">Done</button><button class="filter" data-filter="error" aria-pressed="false">Errors</button><button class="filter" data-filter="canceled" aria-pressed="false">Canceled</button></div>
         <div id="downloadList" class="joblist"><p>Loading…</p></div><button class="subtle" id="loadMore" hidden>Load more</button><div class="status" id="queueStatus" role="status"></div>
       </section>
     </section>
     <section id="page-import" class="page" hidden>
       <section class="panel"><h2>Playlist importer</h2><p>Preview up to 200 tracks, select the ones you want, and add them to your download queue.</p>
-        <label for="playlistUrl">YouTube / YouTube Music playlist URL</label><div class="inputrow"><input type="url" id="playlistUrl" placeholder="https://www.youtube.com/playlist?list=..."><button class="primary inline" id="preview">Preview</button></div>
+        <label for="playlistUrl">YouTube / YouTube Music playlist URL</label><div class="inputrow"><input type="url" id="playlistUrl" placeholder="https://www.youtube.com/playlist?list=..." aria-describedby="importStatus"><button class="primary inline" id="preview">Preview</button></div>
         <div class="status" id="importStatus" role="status"></div>
         <div id="playlistPreview" hidden><div class="sectionhead"><h3 id="playlistName">Playlist</h3><label class="pickall"><input type="checkbox" id="selectAll" checked> Select all</label></div>
           <p id="selectedCount" role="status"></p><div id="previewItems" class="previewlist"></div><button class="primary" id="importSelected">＋ Add selected tracks</button>
@@ -66,12 +66,12 @@
         <div id="advancedSettings" class="advanced-settings" hidden>
           <div class="settingsgrid">
             <label class="setting"><span><b>Embed metadata</b><small>Tags, BPM, key and cover art inside the file</small></span><input type="checkbox" id="metadata" checked></label>
-            <label class="setting"><span><b>Normalize loudness</b><small>Two-pass −16 LUFS, −1.5 dBTP</small></span><input type="checkbox" id="normalize" checked></label>
-            <label class="setting"><span><b>Match MusicBrainz metadata</b><small>Conservative track/release matching</small></span><input type="checkbox" id="musicbrainz" checked></label>
+            <label class="setting"><span><b>Normalize loudness</b><small>EBU R128 · −16 LUFS · −1.5 dBTP</small></span><input type="checkbox" id="normalize" checked></label>
+            <label class="setting"><span><b>Match MusicBrainz metadata</b><small>Conservative matching, falls back to source tags · queries MusicBrainz online</small></span><input type="checkbox" id="musicbrainz" checked></label>
             <label class="setting"><span><b>Save cover artwork</b><small>Embedded in the file for every format</small></span><input type="checkbox" id="artwork" checked></label>
-            <label class="setting"><span><b>Organize music library</b><small>Artist / Album or Singles / Track</small></span><input type="checkbox" id="organize" checked></label>
-            <label class="setting"><span><b>Trim leading silence</b><small>Off by default to protect musical intros</small></span><input type="checkbox" id="trim_start"></label>
-            <label class="setting"><span><b>Desktop notifications</b><small>Reports completed and failed jobs</small></span><input type="checkbox" id="notifications" checked></label>
+            <label class="setting"><span><b>Organize music library</b><small>Artist / Album (or Singles) / Track</small></span><input type="checkbox" id="organize" checked></label>
+            <label class="setting"><span><b>Trim leading silence</b><small>Optional; off by default to protect quiet musical intros</small></span><input type="checkbox" id="trim_start"></label>
+            <label class="setting"><span><b>Desktop notifications</b><small>Queue results while the popup is closed; checked every minute</small></span><input type="checkbox" id="notifications" checked></label>
           </div>
         </div>
         <div class="status" id="settingsStatus" role="status">Changes save automatically.</div>
@@ -79,9 +79,12 @@
     </section>
     <section id="page-diagnostics" class="page" hidden>
       <section class="panel"><div class="sectionhead"><h2>Installation health</h2><button id="checkDependencies" class="primary inline">Run checks</button></div>
+        <p>Opening this page runs a quick check. “Run checks” also reconnects to the helper and verifies each installed file against the installation record.</p>
         <p>The helper is registered using Native Messaging, restricted to this extension ID. No localhost server or access token is used.</p>
         <div class="meta"><div>Connection</div><strong id="diagnosticConnection">Checking…</strong><div>Save folder</div><strong id="outputPath">—</strong></div>
         <div class="tools" id="tools"></div><p class="status" id="diagStatus" role="status"></p>
+        <p><label><input type="checkbox" id="checkForUpdates"> Check online for a newer release (notify only — nothing is downloaded automatically)</label></p>
+        <p class="status" id="updateStatus" role="status"></p>
         <p>To repair missing tools or the helper registration, run the Brave Music Downloader setup again; it keeps your music, settings and history. Then reload the extension in Brave.</p>
       </section>
     </section>

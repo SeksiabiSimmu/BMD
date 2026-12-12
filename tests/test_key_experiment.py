@@ -5,7 +5,7 @@ nothing here touches production detection (audio_core is only read/imported).
 import math
 import unittest
 
-from support import tmpdir  # noqa: F401  (importing support puts app/helper on sys.path)
+from support import load_script, tmpdir  # noqa: F401  (importing support puts app/helper on sys.path)
 
 import audio_core
 import key_benchmark as bench
@@ -137,12 +137,7 @@ class ProductionHpcpTests(unittest.TestCase):
 
 class LockRefreshTests(unittest.TestCase):
     def test_numpy_branch_reads_pypi_digest(self):
-        import importlib.util
-        import pathlib
-        spec = importlib.util.spec_from_file_location(
-            'refresh_tool_lock', pathlib.Path(__file__).parent.parent / 'scripts' / 'refresh_tool_lock.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        module = load_script('refresh_tool_lock')
         payload = {'info': {'version': '2.5.5'}, 'urls': [
             {'filename': 'numpy-2.5.5-cp312-cp312-win_amd64.whl',
              'url': 'https://files.pythonhosted.org/x.whl', 'digests': {'sha256': 'ab' * 32}},

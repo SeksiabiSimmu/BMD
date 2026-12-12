@@ -3,7 +3,7 @@
 Optional suite. It runs only where Playwright (the Python package) and its Chromium build are
 installed, and is skipped elsewhere with the reason:
 
-    pip install playwright && playwright install chromium
+    pip install playwright==1.66.0 && playwright install chromium   # pinned to match CI
     python -m unittest test_browser                 # from the tests folder
 
 Environment: ``BMD_TEST_BROWSER=1`` turns "not installed" into a failure (for a machine that is

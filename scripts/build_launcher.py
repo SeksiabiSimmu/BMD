@@ -29,7 +29,7 @@ LAUNCHER = ROOT / 'app' / 'installer' / 'launcher'
 DEFAULT_OUTPUT = ROOT / 'dist' / 'launcher' / 'BraveMusicDownloader-Setup.exe'
 SOURCES = ('setup_launcher.c', 'launcher_core.c')
 LIBRARIES = ('kernel32', 'user32', 'shell32')     # every function the launcher imports
-ZIG_VERSION = '0.14'
+ZIG_VERSION = '0.14.1'   # exact patch pin (Phase 7): any 0.14.x may emit different bytes
 
 
 class BuildError(Exception):
@@ -52,7 +52,7 @@ def find_zig(value=None):
         if found:
             return str(Path(found).resolve())
     raise BuildError('Zig was not found. Download it from https://ziglang.org/download/ '
-                     f'(version {ZIG_VERSION}.x) and set ZIG=/path/to/zig.')
+                     f'(version {ZIG_VERSION}) and set ZIG=/path/to/zig.')
 
 
 def run(args, cwd=None, env=None):
@@ -78,8 +78,8 @@ def build(zig, output, work=None, folder=None):
     given, is used for the intermediate files and kept."""
     zig = find_zig(zig)
     version = run([zig, 'version']).stdout.strip()
-    if not version.startswith(ZIG_VERSION + '.'):
-        raise BuildError(f'Zig {version} found, {ZIG_VERSION}.x expected: a different compiler gives different bytes')
+    if version != ZIG_VERSION:
+        raise BuildError(f'Zig {version} found, {ZIG_VERSION} expected: a different compiler gives different bytes')
     headers = windows_headers(zig)
     folder = Path(folder or LAUNCHER)
     temporary = work is None
@@ -87,6 +87,9 @@ def build(zig, output, work=None, folder=None):
     try:
         work.mkdir(parents=True, exist_ok=True)
         env = dict(os.environ)
+        # Reproducibility (Phase 7): pin any timestamp the toolchain embeds to the same
+        # fixed instant the payload zips already use (2020-01-01), when it honours it.
+        env.setdefault('SOURCE_DATE_EPOCH', '1577836800')
         env.setdefault('ZIG_LOCAL_CACHE_DIR', str(ROOT / '.zig-cache'))      # keep the build files inside the project
         env.setdefault('ZIG_GLOBAL_CACHE_DIR', str(ROOT / '.zig-cache' / 'global'))
         resource = work / 'setup.res'

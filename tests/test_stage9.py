@@ -7,6 +7,8 @@ import json
 import pathlib
 import unittest
 
+from support import annotation_record
+
 import stage8_annotation_quality as q
 import stage8_benchmark as bench
 import stage9_adjudication as adjmod
@@ -21,24 +23,8 @@ TRACKS = [e['track_id'] for e in SAMPLING['entries'][:14]]
 
 
 def record(track_id, annotator='ann-A', bpm=128.0, store=None, tonic='C', mode='major', **bpm_over):
-    entry = BY_ID[track_id]
-    rec = {
-        'schema_version': 'stage8-annotation-v1', 'track_id': track_id,
-        'audio_sha256': entry['sha256'], 'annotator_id': annotator,
-        'session_id': annotator + '-s1', 'annotated_at': '2026-12-10T00:00:00Z',
-        'original_partition': entry['partition'],
-        'prior_knowledge': {'knew_track': False, 'saw_reference_labels': False,
-                            'saw_detector_predictions': False},
-        'listening_completed': True, 'status': 'completed',
-        'bpm': {'primary_bpm': bpm, 'alternative_bpm': None, 'store_convention_bpm': store,
-                'alternative_relation': None, 'stability': 'stable', 'tempo_changes': False,
-                'confidence': 4, 'ambiguity_flag': False},
-        'key': {'tonic': tonic, 'mode': mode, 'alternative': None, 'genuinely_ambiguous': False,
-                'modulating': False, 'stability': 'stable', 'confidence': 4},
-        'flags': [],
-    }
-    rec['bpm'].update(bpm_over)
-    return rec
+    return annotation_record(BY_ID, track_id, annotator=annotator, bpm=bpm, store=store, tonic=tonic,
+                             mode=mode, require_entry=True, bpm_over=bpm_over)
 
 
 def adjudication(track_id, refs=('ann-A', 'ann-B'), final_bpm=128.0, final_key='C major',

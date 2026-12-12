@@ -18,6 +18,9 @@ STATES = {'queued', 'running', 'done', 'error', 'canceled'}
 FINAL_STATES = {'done', 'error', 'canceled'}
 JOB_ID = re.compile(r'^[0-9a-f]{32}$')
 MAX_HISTORY = 5000
+# Single source for the optional enqueue defaults (enqueue() signature below and
+# native_host's dispatch both read this table; metadata/normalize stay required).
+JOB_OPTION_DEFAULTS = {'musicbrainz': True, 'artwork': True, 'organize': True, 'trim_start': False}
 
 
 def _rank(state):
@@ -51,19 +54,47 @@ class Store:
         if version == SCHEMA_VERSION:
             # Covers databases that an older release already migrated while carrying an
             # incompatible leftover `library` table (found in the wild: a pre-2.3
-            # songfinder-era index that made every download fail at commit).
-            self._ensure_library_schema(c)
+            # songfinder-era index that made every download fail at commit). Runs in
+            # a transaction like the migration below (Stage 5 LOW-5): a crash between
+            # DROP and CREATE must not leave the database without a library table.
+            c.execute('BEGIN IMMEDIATE')
+            try:
+                self._ensure_library_schema(c)
+                c.execute('COMMIT')
+            except BaseException:
+                c.execute('ROLLBACK')
+                raise
             return
         has_jobs = c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='jobs'").fetchone()
         if has_jobs:
             backup = self.path.with_name(self.path.name + '.pre-2.3.bak')
-            if not backup.exists():
-                target = sqlite3.connect(str(backup))
+
+            def _backup_ok(path):
+                try:
+                    probe = sqlite3.connect(str(path))
+                    try:
+                        return probe.execute('PRAGMA quick_check').fetchone()[0] == 'ok'
+                    finally:
+                        probe.close()
+                except sqlite3.Error:
+                    return False
+
+            # Atomic backup (Stage E): write to a temp file, verify it, then rename
+            # over the .bak. A crash mid-backup can no longer leave a partial .bak
+            # that later starts mistake for a good one; a corrupt existing .bak is
+            # redone instead of trusted.
+            if not backup.exists() or not _backup_ok(backup):
+                tmp_backup = backup.with_name(backup.name + '.tmp')
+                target = sqlite3.connect(str(tmp_backup))
                 try:
                     c.backup(target)
                 finally:
                     target.close()
-                self.backup_path = backup
+                if _backup_ok(tmp_backup):
+                    tmp_backup.replace(backup)
+                    self.backup_path = backup
+                else:
+                    tmp_backup.unlink(missing_ok=True)
         c.execute('BEGIN IMMEDIATE')
         try:
             c.execute('''CREATE TABLE IF NOT EXISTS jobs (
@@ -115,12 +146,19 @@ class Store:
 
     def info(self):
         with self.lock:
+            def _size(suffix):
+                try:
+                    return Path(str(self.path) + suffix).stat().st_size
+                except OSError:
+                    return 0
             return {
                 'schema': self.conn.execute('PRAGMA user_version').fetchone()[0],
                 'journal_mode': self.conn.execute('PRAGMA journal_mode').fetchone()[0],
                 'synchronous': self.conn.execute('PRAGMA synchronous').fetchone()[0],
                 'integrity': self.conn.execute('PRAGMA quick_check').fetchone()[0],
                 'library_entries': self.conn.execute('SELECT COUNT(*) FROM library').fetchone()[0],
+                'db_bytes': _size(''),
+                'wal_bytes': _size('-wal'),
             }
 
     # -- jobs -----------------------------------------------------------
@@ -212,8 +250,34 @@ class Store:
             self.conn.commit()
             return job
 
-    def enqueue(self, items, metadata, normalize, musicbrainz=True, artwork=True,
-                organize=True, trim_start=False, find_existing=None, format='wav'):
+    def commit_done(self, ident, values, library=None):
+        """Mark a job done and index its file in ONE transaction (Stage C).
+
+        `library` is (video_id, path, size) or None. Either both writes land or
+        neither does: a crash between the file commit and this call can still
+        leave an unindexed file (reconcile re-indexes it), but the DB never
+        records done-without-index or index-without-done."""
+        with self.lock:
+            job = self.get(ident)
+            if not job or job['state'] in ('done', 'canceled'):
+                return job
+            job.update(values)
+            try:
+                self.conn.execute('BEGIN IMMEDIATE')
+                if library is not None:
+                    video_id, path, size = library
+                    self.conn.execute('INSERT OR REPLACE INTO library VALUES (?,?,?,?)',
+                                      (video_id, str(path), int(size), time.time()))
+                self._write_locked(job)
+                self.conn.execute('COMMIT')
+            except BaseException:
+                self.conn.execute('ROLLBACK')
+                raise
+            return job
+
+    def enqueue(self, items, metadata, normalize, musicbrainz=JOB_OPTION_DEFAULTS['musicbrainz'],
+                artwork=JOB_OPTION_DEFAULTS['artwork'], organize=JOB_OPTION_DEFAULTS['organize'],
+                trim_start=JOB_OPTION_DEFAULTS['trim_start'], find_existing=None, format='wav'):
         result = {'added': [], 'duplicate': [], 'existing': []}
         with self.lock:
             count = self.conn.execute('SELECT COUNT(*) FROM jobs').fetchone()[0]
@@ -274,6 +338,7 @@ class Store:
                 raise ValueError('Only failed or canceled jobs can be retried')
             if find_existing and find_existing(job['video_id']):
                 raise ValueError('Output already exists; skip duplicate')
+            job.pop('last_error', None)   # a retried job must not carry its previous failure
             job.update(state='queued', stage='queued', percent=0, attempts=0,
                        message='Queued for retry…')
             self._write_locked(job)
@@ -338,6 +403,15 @@ class Store:
             self.conn.execute('DELETE FROM library WHERE video_id=?', (video_id,))
             self.conn.commit()
 
+    def checkpoint(self):
+        """Fold the WAL back into the main file (passive: never blocks writers)."""
+        with self.lock:
+            self.conn.execute('PRAGMA wal_checkpoint(PASSIVE)')
+
     def close(self):
         with self.lock:
+            try:
+                self.conn.execute('PRAGMA wal_checkpoint(PASSIVE)')
+            except sqlite3.Error:
+                pass
             self.conn.close()

@@ -950,7 +950,7 @@ All measurements below with prefix "S8-" are new this session.
 | Claim | S8 verdict |
 |---|---|
 | E1 validation 27 gained / 0 lost, CI [18, 37] | **Confirmed** — recomputed from the frozen validation-230 artifact with `tests/stage8_e1_recompute.py` (new, repo-committed): swapped 27, gained 27, lost 0, bootstrap CI [18, 37] |
-| 61.7% → 73.5% exact | **Confirmed** as 61.74% → 73.48% of 230 artifact rows (142 → 169; 228 rows scored, 2 unscored). Citation defect: these percentages live only in `DETECTION-STAGE-6.md`; `BMD_STAGE7_REPORT.md` never mentions E1 |
+| 61.7% → 73.5% exact | **Confirmed** as 61.74% → 73.48% of 230 artifact rows (142 → 169; 228 rows scored, 2 unscored). Citation defect (as recorded then): these percentages live only in the Detection Stage 6 record summarised in `docs/history/DEVELOPMENT-HISTORY.md` §1; the Stage 7 report summarised there never mentions E1 |
 | 34 experimental tests | **Stale** — `tests/test_bpm_e1_candidate.py` now contains 35 tests, all passing |
 | Production unchanged by E1 | **Confirmed** at session start (above) |
 | Human annotations 0/200 | **Still exactly 0/200** — `evaluations/stage9-annotation-progress.json`: 0 annotated, 0 calibration, 0 adjudications; detector-vs-human evaluation remains `not_run` in every stage artifact. All progress since Stage 7 is tooling (schema, blind UI, agreement/adjudication code), no labels |
@@ -1105,7 +1105,7 @@ stage and preserves that history unchanged.*
   (`tests/audit_bpm_key.py`): BPM 48/52, key 36/36, unchanged.
 - Annotation counts at stage start: **0/200 tracks, 0 records, 0 calibration,
   0 adjudications** (`evaluations/stage9-annotation-progress.json`). A prior
-  Stage 9 attempt (`BMD_STAGE9_REPORT.md`, stage9-*.json snapshots) existed
+  Stage 9 attempt (`docs/history/DEVELOPMENT-HISTORY.md`, stage9-*.json snapshots) existed
   but its "production diff empty / 426 tests" claims do not match the current
   tree; see the verification addendum appended there.
 
@@ -1155,7 +1155,7 @@ stage and preserves that history unchanged.*
 - Detector-vs-human results: **none reported**, by design (no human labels).
   The prior 219-track parallel-tier disagreement analysis (analyst-minor vs
   store-major, one-directional) stands as documented in
-  `BMD_STAGE9_REPORT.md`; it is a label-convention question only the pending
+  `docs/history/DEVELOPMENT-HISTORY.md`; it is a label-convention question only the pending
   human pass can adjudicate per track.
 - Tests (this stage): `test_stage9.py` 19 new units OK (validation,
   adjudication preservation/consistency, GT resolution incl. half/double
@@ -1203,7 +1203,7 @@ python tests/stage9_human_evaluation.py --detector-rows <artifact.json> \
 
 # Stage 10 addendum — annotation execution preparation (2026-12-10)
 
-*Full report: `BMD_STAGE10_REPORT.md`. Execution plan:
+*Full report: `docs/history/DEVELOPMENT-HISTORY.md`. Execution plan:
 `evaluations/STAGE10_ANNOTATION_PLAN.md`. No detector tuning; no production
 code changed; no human annotations fabricated or simulated as data.*
 
@@ -1274,7 +1274,7 @@ until adjudicated human evidence exists.
 
 # Stage 11 addendum — persistent campaign workspace (2026-12-10)
 
-*Full report: `BMD_STAGE11_REPORT.md`. No detector tuning; no production code
+*Full report: `docs/history/DEVELOPMENT-HISTORY.md`. No detector tuning; no production code
 changed; no human annotations fabricated. Human count remains 0/200 — the
 campaign is staged and documented, not staffed.*
 
@@ -1332,13 +1332,13 @@ HTTP 200, Playwright load OK); Serena references confirm
 `bpm_from_segments` → `helper.py:727`; targeted suites 6+11+19+15 OK;
 full Python **515 OK (15 skipped)**, JS 135/135. Human progress unchanged
 (0/200): Stage 11 status **BLOCKED on human availability** — see the
-re-issue addendum in `BMD_STAGE11_REPORT.md`. Stages 12–17 not begun.*
+re-issue addendum in `docs/history/DEVELOPMENT-HISTORY.md`. Stages 12–17 not begun.*
 
 ---
 
 # Phase 12 addendum — evidence-first detection optimization (2026-12-10)
 
-*Full report: `BMD_PHASE12_REPORT.md`. No threshold tuning (all real-audio
+*Full report: `docs/history/DEVELOPMENT-HISTORY.md`. No threshold tuning (all real-audio
 partitions spent; human labels 0/200); `_aggregate_windows`, E1, EDMA gates,
 and `bpm_experiment.py` untouched. No commits made (see report).*
 
@@ -1393,7 +1393,7 @@ adjudicated human set. Recommended Phase 13: staff the human campaign
 
 # Phase 13 addendum — measured cleanup, no behaviour change (2026-12-10)
 
-*Full report: `BMD_PHASE13_REPORT.md`. Phase 14 proposal appended to
+*Full report: `docs/history/DEVELOPMENT-HISTORY.md`. Phase 14 proposal appended to
 `ARCHITECTURE.md`. No detector thresholds/algorithms changed; no commits.*
 
 ## Implemented
@@ -1437,7 +1437,7 @@ authoritative for final tags.
 
 # Phase 14 addendum — shared Audio Core foundation (2026-12-10)
 
-*Full report: `BMD_PHASE14_REPORT.md`. Native host remains authoritative;
+*Full report: `docs/history/DEVELOPMENT-HISTORY.md`. Native host remains authoritative;
 no runtime switching; no detector behaviour change. No commits made.*
 
 ## Implemented
@@ -1487,7 +1487,7 @@ consolidation (Phase 15 roadmap) can proceed on this stable contract.
 
 # Phase 15 addendum — dataset verified, real-audio parity measured, humans still pending (2026-12-11)
 
-*Full report: `BMD_PHASE15_REPORT.md`. No detector changes; no commits.
+*Full report: `docs/history/DEVELOPMENT-HISTORY.md`. No detector changes; no commits.
 Human annotations verified fresh: still **0/200** (no inbox/exports anywhere).*
 
 ## Dataset preparation (WP2)
@@ -1539,7 +1539,7 @@ and any Phase 16 accuracy work.
 
 # Phase 16 addendum — campaign activation prepared, humans still pending (2026-12-11)
 
-*Full report: `BMD_PHASE16_REPORT.md`. No detector changes; no commits.
+*Full report: `docs/history/DEVELOPMENT-HISTORY.md`. No detector changes; no commits.
 Human annotations re-verified: still **0/200** (no inbox/exports anywhere).*
 
 ## Delivered
@@ -1585,7 +1585,7 @@ remains blocked on humans; infrastructure is complete.
 
 # Phase 17 addendum — HPCP refusal recovery quantified, humans still pending (2026-12-11)
 
-*Full report: `BMD_PHASE17_REPORT.md`. Experiments isolated; production
+*Full report: `docs/history/DEVELOPMENT-HISTORY.md`. Experiments isolated; production
 refusal policy unchanged; no commits. Human annotations re-verified: 0/200.*
 
 ## HPCP experiment (WP6, all 200 persistent tracks, reproducible)
@@ -1635,7 +1635,7 @@ gated fallback (Policy C shape) iff it beats refusal on adjudicated accuracy.
 
 # Phase 18 addendum — full-pipeline parity achieved, production unchanged (2026-12-11)
 
-*Full report: `BMD_PHASE18_REPORT.md`. Contract + benchmark in
+*Full report: `docs/history/DEVELOPMENT-HISTORY.md`. Contract + benchmark in
 `evaluations/phase18/`. Parity ≠ accuracy (0 human labels). No commits.*
 
 ## Delivered
@@ -1681,7 +1681,7 @@ via the generator to hunt residual divergences.
 
 # Phase 19 addendum — browser decode measured (diverges), Worker path works (2026-12-11)
 
-*Full report: `BMD_PHASE19_REPORT.md`. Artifacts in `evaluations/phase19/`.
+*Full report: `docs/history/DEVELOPMENT-HISTORY.md`. Artifacts in `evaluations/phase19/`.
 Parity ≠ accuracy (0 human labels). No production changes; no commits.*
 
 ## Browser decode parity (WP1, Chromium vs ffmpeg, 30 tracks)
@@ -1730,7 +1730,7 @@ No browser authority until both move.
 
 # Phase 20 addendum — decode equivalence achieved, preview integrated, truncation bug fixed (2026-12-11)
 
-*Full report: `BMD_PHASE20_REPORT.md`. Evidence in `evaluations/phase20/`.
+*Full report: `docs/history/DEVELOPMENT-HISTORY.md`. Evidence in `evaluations/phase20/`.
 Parity ≠ accuracy (0 human labels). No commits.*
 
 ## Root causes isolated (WP1)
@@ -1792,7 +1792,7 @@ humans before any authority discussion. Preview stays off by default.
 
 # Phase 21 addendum — cross-browser measured, span migration quantified (2026-12-12)
 
-*Full report: `BMD_PHASE21_REPORT.md`. Artifacts in `evaluations/phase21/`.
+*Full report: `docs/history/DEVELOPMENT-HISTORY.md`. Artifacts in `evaluations/phase21/`.
 No detector/policy changes; no commits. Human labels still 0/200.*
 
 ## Cross-browser (WP1, 30-track harness, three comparisons kept separate)
@@ -1846,7 +1846,7 @@ broader distribution NOT yet, human evaluation blocked.
 
 # Phase 22 addendum — activation package + dry run proven, recruitment still external (2026-12-12)
 
-*Full report: `BMD_PHASE22_REPORT.md`. Artifacts in `evaluations/phase22/`.
+*Full report: `docs/history/DEVELOPMENT-HISTORY.md`. Artifacts in `evaluations/phase22/`.
 No production policy changes; no commits. Human labels still 0/200.*
 
 ## Delivered

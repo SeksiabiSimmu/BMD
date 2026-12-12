@@ -8,7 +8,7 @@ real installation by the PowerShell harness and by Setup.exe /REPAIR's own flow.
 """
 import unittest
 
-from installer_support import EXT_ID, Server, fake_components, sha  # noqa: F401
+from installer_support import EXT_ID, Server, fake_components, make_payload, sha  # noqa: F401
 from support import tmpdir
 
 import bmdfs
@@ -47,24 +47,9 @@ class ManageStatusTests(unittest.TestCase):
         self.tmp = tmpdir()
         self.out = self.tmp / 'dist'
         self.out.mkdir()
-        server = Server()
-        try:
-            from installer_support import fake_components as _fc
-            from pathlib import Path
-            import zipfile
-            import io
-            files = {'extension/manifest.json': (Path(__file__).resolve().parents[1] / 'app' / 'extension' / 'manifest.json').read_text(encoding='utf-8'),
-                     'helper/native_host.py': '#host', 'helper/helper.py': '#h', 'helper/bmdfs.py': '#fs',
-                     'bridge/NativeLauncher.cs': '// launcher', 'installer/installer_core.py': '#core',
-                     'installer/payload_container.py': '#container', 'README.md': 'readme',
-                     'Uninstall.ps1': '# un', 'tools.lock.json': '{}'}
-            payload = self.out / 'Application.zip'
-            with zipfile.ZipFile(payload, 'w') as z:
-                for name, data in files.items():
-                    z.writestr(name, data)
-            self.payload = payload
-        finally:
-            server.close()
+        # Shared fake payload (installer_support.make_payload): the full required
+        # file set, including LICENSE and extension/background.js.
+        self.payload = make_payload(self.out)
 
     def tearDown(self):
         import shutil
@@ -207,6 +192,41 @@ class ManageStatusTests(unittest.TestCase):
         fresh_contact(layout)
         report = ic.manage_status(layout, registry, probe=False)
         self.assertEqual(state_of(report, 'extension')['state'], 'ok')
+
+
+    def test_missing_ffprobe_forces_repair_but_missing_deno_only_warns(self):
+        # Stage B tiers: ffprobe is mandatory (every output is validated with it);
+        # deno is degraded-tier (YouTube challenge solver only).
+        layout, registry = build_install(self)
+        (layout.app / 'bridge' / 'BraveMusicNativeHost.exe').write_bytes(b'MZ')
+        (layout.app / 'tools' / 'deno.exe').unlink()
+        report = ic.manage_status(layout, registry, probe=False)
+        self.assertEqual(state_of(report, 'deno')['state'], 'warn')
+        self.assertEqual(report['overall'], 'ok')
+        self.assertIn('Deno', report['headline'])
+        (layout.app / 'tools' / 'ffprobe.exe').unlink()
+        report = ic.manage_status(layout, registry, probe=False)
+        self.assertEqual(state_of(report, 'ffprobe')['state'], 'missing')
+        self.assertEqual(report['overall'], 'repair')
+
+    def test_numpy_is_an_optional_warn_component(self):
+        # NumPy absence degrades key detection (Goertzel/KK fallback) but must never
+        # force Repair: the manager probes it through the installed python.
+        layout, registry = build_install(self)
+        (layout.app / 'bridge' / 'BraveMusicNativeHost.exe').write_bytes(b'MZ')
+        original_run, original_roundtrip = ic._run_version, ic.native_roundtrip
+        ic.native_roundtrip = lambda *a, **kw: {'version': ic.VERSION}
+        try:
+            ic._run_version = lambda path, args: (True, '2.5.5') if 'numpy' in ' '.join(args) else (True, 'fake')
+            report = ic.manage_status(layout, registry, probe=True)
+            self.assertEqual(state_of(report, 'numpy')['state'], 'ok')
+            ic._run_version = lambda path, args: (False, 'ModuleNotFoundError') if 'numpy' in ' '.join(args) else (True, 'fake')
+            report = ic.manage_status(layout, registry, probe=True)
+            self.assertEqual(state_of(report, 'numpy')['state'], 'warn')
+            self.assertIn('falls back', state_of(report, 'numpy')['detail'])
+            self.assertNotEqual(report['overall'], 'repair')
+        finally:
+            ic._run_version, ic.native_roundtrip = original_run, original_roundtrip
 
 
 if __name__ == '__main__':
