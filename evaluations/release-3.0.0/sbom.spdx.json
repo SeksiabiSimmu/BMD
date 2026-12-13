@@ -29,7 +29,8 @@
           "referenceType": "purl",
           "referenceLocator": "pkg:generic/python@3.12.10"
         }
-      ]
+      ],
+      "licenseConcluded": "PSF-2.0"
     },
     {
       "name": "numpy",
@@ -49,7 +50,8 @@
           "referenceType": "purl",
           "referenceLocator": "pkg:generic/numpy@2.5.5"
         }
-      ]
+      ],
+      "licenseConcluded": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0"
     },
     {
       "name": "yt-dlp",
@@ -69,7 +71,8 @@
           "referenceType": "purl",
           "referenceLocator": "pkg:generic/yt-dlp@2026.11.23"
         }
-      ]
+      ],
+      "licenseConcluded": "Unlicense"
     },
     {
       "name": "deno",
@@ -89,7 +92,8 @@
           "referenceType": "purl",
           "referenceLocator": "pkg:generic/deno@2.9.8"
         }
-      ]
+      ],
+      "licenseConcluded": "MIT"
     },
     {
       "name": "ffmpeg",
@@ -109,7 +113,8 @@
           "referenceType": "purl",
           "referenceLocator": "pkg:generic/ffmpeg@9.1"
         }
-      ]
+      ],
+      "licenseConcluded": "GPL-3.0-only"
     },
     {
       "name": "zig",
@@ -123,7 +128,8 @@
         }
       ],
       "downloadLocation": "https://ziglang.org/download/0.14.1/zig-x86_64-windows-0.14.1.zip",
-      "comment": "Build toolchain only (compiles the setup launcher); not shipped."
+      "comment": "Build toolchain only (compiles the setup launcher); not shipped.",
+      "licenseConcluded": "MIT"
     }
   ],
   "hasExtractedLicensingInfos": [],
@@ -135,5 +141,5 @@
     "SPDXRef-ffmpeg",
     "SPDXRef-zig"
   ],
-  "comment": "Shipped runtime dependencies are exactly the SHA-256-pinned tools in tools.lock.json (downloaded at install time). The application itself (extension + helper + installer) has zero third-party runtime dependencies beyond the Python standard library. Dev/test-only dependencies (numpy/mutagen/playwright/ruff in requirements-dev.txt) are not shipped and are inventoried in BMD_3_DEPENDENCY_INVENTORY.md."
+  "comment": "Shipped runtime dependencies are exactly the SHA-256-pinned tools in tools.lock.json (downloaded and verified at install time), including the runtime NumPy wheel. The application itself (extension + helper + installer) has no third-party runtime dependencies beyond the Python standard library. Dev/test-only dependencies (requirements-dev.txt) are not shipped; see docs/roadmap/bmd-3.0/DEPENDENCY_INVENTORY.md."
 }

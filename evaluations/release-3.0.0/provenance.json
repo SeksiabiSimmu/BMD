@@ -35,8 +35,8 @@
     },
     {
       "name": "release.json",
-      "bytes": 1912,
-      "sha256": "e939969a2389d9ef25c386a1170a3e00da5ee609971f9ba8ffd82564c3e1d21d"
+      "bytes": 1882,
+      "sha256": "9188be5b44e6d1de292b6742b3727c20b08a8bed4f1c32ad75d3415bf6059485"
     }
   ],
   "release_json": {
@@ -52,7 +52,7 @@
     },
     "source_commit": "293a0e3c6098a60a573de1694dba07dc89defa86",
     "source_dirty": false,
-    "release_gate": "development (tools not fully pinned)",
+    "release_gate": "pinned",
     "payload_files": 41,
     "zig": "0.14.1",
     "launcher": {
