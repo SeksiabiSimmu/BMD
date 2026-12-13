@@ -956,6 +956,8 @@ class Store:
             if row is None:
                 return False
             self.conn.execute('DELETE FROM playlist_tracks WHERE track_id=?', (track_id,))
+            self.conn.execute('DELETE FROM analysis_reports WHERE track_id=?', (track_id,))
+            self.conn.execute('DELETE FROM metadata_history WHERE track_id=?', (track_id,))
             self.conn.execute('DELETE FROM tracks WHERE id=?', (track_id,))
             # The v1 dedup row deliberately survives: the file is still on disk,
             # and reconcile uses library-without-tracks as the 'removed' marker.

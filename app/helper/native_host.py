@@ -512,7 +512,8 @@ def _metadata_update(params):
     if not fields and artwork['action'] == 'keep' and not user_tags_present:
         raise ValueError('Nothing to update')
     if user_tags_present:
-        core.STORE.track_put({**track, 'user_tags': user_tags.strip() or None})
+        cleaned = user_tags.strip() if isinstance(user_tags, str) else None
+        core.STORE.track_put({**track, 'user_tags': cleaned or None})
     if not fields and artwork['action'] == 'keep':
         return {'job': None, 'user_tags_only': True}
     job = core.STORE.enqueue_side_job('retag', track, {'fields': fields, 'artwork': artwork})

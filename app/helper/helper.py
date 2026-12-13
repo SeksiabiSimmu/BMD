@@ -1975,9 +1975,11 @@ def render_filename_template(template, values):
 
 def parse_filename(filename, pattern):
     """Filename-to-metadata: extract fields using a {token} pattern (pure)."""
-    if not isinstance(pattern, str) or '{' not in pattern:
-        raise ValueError('Pattern needs at least one {token}')
+    if not isinstance(pattern, str) or '{' not in pattern or len(pattern) > 500             or not isinstance(filename, str) or len(filename) > 500:
+        raise ValueError('Pattern needs at least one {token} and sane lengths')
     tokens = re.findall(r'\{(\w+)\}', pattern)
+    if len(set(tokens)) != len(tokens):
+        raise ValueError('Duplicate token in filename pattern')
     unknown = [t for t in tokens if t not in _FILENAME_TOKENS]
     if unknown:
         raise ValueError('Unknown pattern token: ' + ', '.join(unknown))

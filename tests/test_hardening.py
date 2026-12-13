@@ -175,3 +175,35 @@ class HostKillMediaTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class AuditFixRegressionTests(Base):
+    def _track(self):
+        path = self.out / 'audit.flac'
+        path.write_bytes(b'x' * 100)
+        tid = self.store.track_put({'path': str(path), 'size': 100, 'title': 'Audit',
+                                    'artist': 'A', 'format': 'flac', 'user_tags': 'initial'})
+        return self.store.track_get(tid)
+
+    def test_user_tags_null_clears_without_crashing(self):
+        track = self._track()
+        result = native_host.dispatch('metadata.update', {'id': track['id'], 'fields': {'user_tags': None}})
+        self.assertTrue(result['user_tags_only'])
+        self.assertIsNone(self.store.track_get(track['id'])['user_tags'])
+
+    def test_duplicate_filename_pattern_token_rejected(self):
+        with self.assertRaises(ValueError):
+            helper.parse_filename('a-a.mp3', '{artist}-{artist}')
+
+    def test_track_delete_clears_related_rows(self):
+        track = self._track()
+        self.store.save_analysis_report(track['id'], 'v1', {'source_size': 100})
+        self.store.conn.execute(
+            "INSERT INTO metadata_history (id, track_id, created, before_json, after_json) VALUES (?,?,?,?,?)",
+            ('h' * 32, track['id'], 1.0, '{}', '{}'))
+        self.store.conn.commit()
+        self.assertTrue(self.store.track_delete(track['id']))
+        self.assertIsNone(self.store.latest_analysis_report(track['id']))
+        row = self.store.conn.execute('SELECT COUNT(*) FROM metadata_history WHERE track_id=?',
+                                      (track['id'],)).fetchone()
+        self.assertEqual(row[0], 0)
