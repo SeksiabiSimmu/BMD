@@ -109,3 +109,17 @@ Accepted risks requiring owner signature at publication:
 - Tests: Prompt 12 fresh-checkout runs (424 Python incl. launcher, 203 JS, browser 18) + this audit's spot reruns (gate, quality/protocol suites, 2 browser tests) — all green at the audited commits.
 - Prior independent passes: Prompt 12 release-engineer verification (hashes/SBOM/payload/licences), Prompt 13 source + security agents (this audit) — findings dispositioned in §8.
 - GitHub (MCP, this session): branches/tags/releases as §7; `gh` CLI unauthenticated locally (CI status unverifiable here → R-3).
+
+## Addendum 2026-12-13 — final publication audit update
+
+This addendum supersedes §9/§10 conditions where they referred to the pre-polish candidate
+(`3768d92`). Final source: polish committed as `a12db55`, test-harness/budget fixes `6de4cfb`,
+release-notes completion `f3b2d23`, integrated to `main` by PR #5 merge `6a24024` (tree identical
+to `f3b2d23`, verified empty diff). Independent Reviewer D (release-engineering, at `6de4cfb`):
+**APPROVED WITH EXPLICITLY ACCEPTED RISKS**, conditional on CI green on the tagged commit and a
+clean rebuild with regenerated SBOM/provenance. Both conditions discharged: main CI run
+49073471698 (fast/standard/security/full) all success on `6a24024`; clean-checkout build
+byte-identical across two runs; `release_gate.py` RELEASE READY; SBOM/provenance regenerated
+for `6a24024` and published as release assets. R-3/R-4 closed with evidence; R-1/R-2/R-5/R-6
+accepted per `RELEASE_OWNER_DECISION.md`. Annotated tag `v3.0.0` → `6a24024`; public release
+verified by re-download (see `PUBLICATION_REPORT.md`).

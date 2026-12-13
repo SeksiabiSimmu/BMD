@@ -1,11 +1,11 @@
 {
   "product": "Brave Music Downloader",
   "version": "3.0.0",
-  "release_candidate": true,
+  "release_candidate": false,
   "source": {
     "repo": "https://github.com/SeksiabiSimmu/BMD",
-    "branch": "release/3.0.0",
-    "commit": "3768d92737805bb44eda4e6bc38db67e36464ee9",
+    "branch": "main",
+    "commit": "6a24024c77cdd2c92b4c3f0202f3bf5b06df71cf",
     "dirty": false
   },
   "build": {
@@ -15,28 +15,28 @@
       "sha256": "554f5378228923ffd558eac35e35eac35e21af020c73789d87afeabf4bfd16f2e6feed2c"
     },
     "SOURCE_DATE_EPOCH": "1577836800",
-    "reproducibility": "two fresh builds from the same commit produced byte-identical Setup.exe and extension zip (hashes in artifacts)"
+    "reproducibility": "two fresh builds from the same commit (6a24024 tree) produced byte-identical Setup.exe, extension zip, SHA256SUMS.txt and release.json (hashes in artifacts)"
   },
   "artifacts": [
     {
       "name": "BraveMusicDownloader-Setup.exe",
-      "bytes": 419626,
-      "sha256": "7fae38cf049859f0bd7c44acb239b99b3627b2c4991675e4a2c21f71678498aa"
+      "bytes": 421868,
+      "sha256": "84313a35b18cd20da117e1b4207d11ffcf38b7777ef061b9248d635b9ef7d7f0"
     },
     {
       "name": "BraveMusicDownloader-extension-3.0.0.zip",
-      "bytes": 93708,
-      "sha256": "5e6086aaf9f0f95591133cb330abf89305652c33643a62fd88030391b7b7cccc"
+      "bytes": 94920,
+      "sha256": "4f4f7226b08c6d86d27ebd24ad0d2d8b1caba2a3fd346968dfa44eb4ef7a75a9"
     },
     {
       "name": "SHA256SUMS.txt",
       "bytes": 206,
-      "sha256": "bdf22f097285b571ba96ee802b2cb110b2ee2a04b909d78b86cd673bcabc3891"
+      "sha256": "8db74c99dcb1edf6ae7d7f740995a2067de884a7d1b0f73951f4a1c2e0ceef4c"
     },
     {
       "name": "release.json",
       "bytes": 1882,
-      "sha256": "cd1c7cf3fa3424cbca76b8260792cf49975da3d933da8b66eba4ac758b32078f"
+      "sha256": "1acfa0bba6cb0f6a9e8ac2f8c6c5a99116790b9d5806bad306b2f5c23f32b972"
     }
   ],
   "release_json": {
@@ -50,7 +50,7 @@
       "deno": "pinned",
       "ffmpeg": "pinned"
     },
-    "source_commit": "3768d92737805bb44eda4e6bc38db67e36464ee9",
+    "source_commit": "6a24024c77cdd2c92b4c3f0202f3bf5b06df71cf",
     "source_dirty": false,
     "release_gate": "pinned",
     "payload_files": 41,
@@ -61,15 +61,15 @@
     },
     "extension": {
       "file": "BraveMusicDownloader-extension-3.0.0.zip",
-      "bytes": 93708,
-      "sha256": "5e6086aaf9f0f95591133cb330abf89305652c33643a62fd88030391b7b7cccc",
+      "bytes": 94920,
+      "sha256": "4f4f7226b08c6d86d27ebd24ad0d2d8b1caba2a3fd346968dfa44eb4ef7a75a9",
       "files": 20
     },
     "installers": {
       "BraveMusicDownloader-Setup.exe": {
         "kind": "online",
-        "bytes": 419626,
-        "sha256": "7fae38cf049859f0bd7c44acb239b99b3627b2c4991675e4a2c21f71678498aa",
+        "bytes": 421868,
+        "sha256": "84313a35b18cd20da117e1b4207d11ffcf38b7777ef061b9248d635b9ef7d7f0",
         "signed": false,
         "entries": [
           {
@@ -80,16 +80,16 @@
           },
           {
             "name": "Application.zip",
-            "bytes": 277186,
-            "sha256": "57ceba85259e17740b5e95748ebb3f8d85d8c34198d2b1d9f423cced0cca7428",
+            "bytes": 279428,
+            "sha256": "d279b4eb9787a536d19a61fc85d46d2643d9ef80afb025644addaca291f7f46c",
             "unpacked_by_launcher": true
           }
         ]
       }
     },
     "files": {
-      "BraveMusicDownloader-Setup.exe": "7fae38cf049859f0bd7c44acb239b99b3627b2c4991675e4a2c21f71678498aa",
-      "BraveMusicDownloader-extension-3.0.0.zip": "5e6086aaf9f0f95591133cb330abf89305652c33643a62fd88030391b7b7cccc"
+      "BraveMusicDownloader-Setup.exe": "84313a35b18cd20da117e1b4207d11ffcf38b7777ef061b9248d635b9ef7d7f0",
+      "BraveMusicDownloader-extension-3.0.0.zip": "4f4f7226b08c6d86d27ebd24ad0d2d8b1caba2a3fd346968dfa44eb4ef7a75a9"
     },
     "signed": false,
     "signature_note": "Not signed. Sign the finished installers with signtool (see README.md, Releasing); the container stays valid because it is found through the PE header."
@@ -137,11 +137,11 @@
     },
     {
       "name": "extension/background.js",
-      "bytes": 28126
+      "bytes": 28113
     },
     {
       "name": "extension/common.js",
-      "bytes": 30501
+      "bytes": 30851
     },
     {
       "name": "extension/content.css",
@@ -153,15 +153,15 @@
     },
     {
       "name": "extension/dashboard.css",
-      "bytes": 9995
+      "bytes": 10691
     },
     {
       "name": "extension/dashboard.html",
-      "bytes": 23307
+      "bytes": 23875
     },
     {
       "name": "extension/dashboard.js",
-      "bytes": 66415
+      "bytes": 69437
     },
     {
       "name": "extension/icons/icon128.png",
@@ -185,7 +185,7 @@
     },
     {
       "name": "extension/popup.css",
-      "bytes": 6972
+      "bytes": 7006
     },
     {
       "name": "extension/popup.html",
@@ -193,15 +193,15 @@
     },
     {
       "name": "extension/popup.js",
-      "bytes": 19318
+      "bytes": 19441
     },
     {
       "name": "helper/ai_service.py",
-      "bytes": 15763
+      "bytes": 15854
     },
     {
       "name": "helper/audio_core.py",
-      "bytes": 66522
+      "bytes": 66530
     },
     {
       "name": "helper/bmdfs.py",
@@ -209,15 +209,15 @@
     },
     {
       "name": "helper/helper.py",
-      "bytes": 114965
+      "bytes": 115464
     },
     {
       "name": "helper/intelligence.py",
-      "bytes": 23237
+      "bytes": 24114
     },
     {
       "name": "helper/library_service.py",
-      "bytes": 26516
+      "bytes": 26616
     },
     {
       "name": "helper/media_server.py",
@@ -229,7 +229,7 @@
     },
     {
       "name": "helper/native_host.py",
-      "bytes": 45053
+      "bytes": 45864
     },
     {
       "name": "helper/paths.py",
@@ -237,7 +237,7 @@
     },
     {
       "name": "helper/store.py",
-      "bytes": 56659
+      "bytes": 56657
     },
     {
       "name": "installer/installer_core.py",
@@ -253,7 +253,7 @@
     },
     {
       "name": "tools/licenses/FFmpeg-SOURCE-OFFER.txt",
-      "bytes": 1330
+      "bytes": 2204
     },
     {
       "name": "tools/licenses/THIRD-PARTY-NOTICES.txt",
@@ -283,11 +283,11 @@
     },
     {
       "name": "background.js",
-      "bytes": 28126
+      "bytes": 28113
     },
     {
       "name": "common.js",
-      "bytes": 30501
+      "bytes": 30851
     },
     {
       "name": "content.css",
@@ -299,15 +299,15 @@
     },
     {
       "name": "dashboard.css",
-      "bytes": 9995
+      "bytes": 10691
     },
     {
       "name": "dashboard.html",
-      "bytes": 23307
+      "bytes": 23875
     },
     {
       "name": "dashboard.js",
-      "bytes": 66415
+      "bytes": 69437
     },
     {
       "name": "icons/icon128.png",
@@ -331,7 +331,7 @@
     },
     {
       "name": "popup.css",
-      "bytes": 6972
+      "bytes": 7006
     },
     {
       "name": "popup.html",
@@ -339,7 +339,7 @@
     },
     {
       "name": "popup.js",
-      "bytes": 19318
+      "bytes": 19441
     }
   ],
   "signing": {
