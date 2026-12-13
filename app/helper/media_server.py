@@ -86,7 +86,10 @@ class MediaServer:
 
             def _authorized(self, query):
                 given = (query.get('t') or [''])[0]
-                return hmac.compare_digest(given, outer.token)
+                # Bytes on both sides: compare_digest raises TypeError on a
+                # non-ASCII str token (e.g. ?t=%C3%A9), which would drop the
+                # connection instead of answering the designed token-free 404.
+                return hmac.compare_digest(given.encode('utf-8', 'replace'), outer.token.encode())
 
             def _track_path(self, track_id):
                 if not TRACK_ID.fullmatch(track_id or ''):

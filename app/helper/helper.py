@@ -513,18 +513,60 @@ def _cache_key(track):
     return f"{track['id']}-{track['size']}-{int(track.get('file_mtime') or 0)}"
 
 
-def _iter_pcm16_samples(path):
-    """Yield int16 mono samples at 8 kHz from ffmpeg stdout (streaming, bounded memory)."""
+def _iter_pcm16_samples(path, deadline_seconds=300):
+    """Yield int16 mono samples at 8 kHz from ffmpeg stdout (streaming, bounded memory).
+
+    Reads are timed via a reader thread + queue: a bare proc.stdout.read()
+    would block forever on a stalled ffmpeg. Deadline expiry kills the
+    process and raises TimeoutError instead of wedging the caller."""
     import array
     proc = subprocess.Popen([tool('ffmpeg'), '-v', 'error', '-nostdin', '-i', str(path),
                              '-map', '0:a:0', '-vn', '-ac', '1', '-ar', '8000',
                              '-f', 's16le', '-'],
                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                             creationflags=_flags(), env=tool_env())
+    chunks = queue.Queue(maxsize=8)
+    stop = threading.Event()
+
+    def _put(item):
+        # Timed put: after abandonment (stop set) the reader must exit instead
+        # of wedging forever on a full queue nobody drains.
+        while not stop.is_set():
+            try:
+                chunks.put(item, timeout=0.2)
+                return True
+            except queue.Full:
+                continue
+        return False
+
+    def _reader():
+        try:
+            while not stop.is_set():
+                chunk = proc.stdout.read(65536)
+                if not chunk:
+                    break
+                if not _put(chunk):
+                    return
+        except Exception:
+            pass
+        finally:
+            _put(None)
+
+    threading.Thread(target=_reader, daemon=True).start()
+    deadline = time.monotonic() + deadline_seconds if deadline_seconds else None
+    rc = None
+    timed_out = False
+    completed = False
     try:
         while True:
-            chunk = proc.stdout.read(65536)
-            if not chunk:
+            timeout = None if deadline is None else max(0.0, deadline - time.monotonic())
+            try:
+                chunk = chunks.get(timeout=timeout)
+            except queue.Empty:
+                timed_out = True
+                raise TimeoutError('ffmpeg decode exceeded its time budget') from None
+            if chunk is None:
+                completed = True
                 break
             samples = array.array('h')
             samples.frombytes(chunk[:len(chunk) - (len(chunk) % 2)])
@@ -532,14 +574,25 @@ def _iter_pcm16_samples(path):
                 samples.byteswap()
             yield from samples
     finally:
-        try:
-            rc = proc.wait(timeout=10)
-        except Exception:
+        # Kill first (a stalled process must not delay cleanup by a wait
+        # timeout), and only report a decode failure on the completed path:
+        # an abandoned generator (GeneratorExit) or a consumer exception in
+        # flight must propagate as itself, not as 'ffmpeg decode failed'.
+        stop.set()
+        if proc.poll() is None:
             proc.kill()
-            rc = proc.wait(timeout=5)
+            try:
+                rc = proc.wait(timeout=5)
+            except Exception:
+                rc = -1
+        else:
+            try:
+                rc = proc.wait(timeout=10)
+            except Exception:
+                rc = -1
         if proc.stdout:
             proc.stdout.close()
-        if rc:
+        if completed and rc and not timed_out:
             raise RuntimeError('ffmpeg decode failed')
 
 

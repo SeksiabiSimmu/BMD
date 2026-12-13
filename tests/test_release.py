@@ -380,6 +380,21 @@ class ReleaseGateTests(unittest.TestCase):
     def write_json(self, rel, value):
         (self.src / rel).write_bytes(json.dumps(value, indent=2).encode('utf-8'))
 
+    def test_release_gate_python_suites_match_ci_standard_tier(self):
+        # F8 regression: release_gate --run-tests must cover the whole CI
+        # standard tier, parsed from ci.yml (it had silently fallen behind).
+        import importlib.util as _ilu
+        spec = _ilu.spec_from_file_location('release_gate', ROOT / 'scripts' / 'release_gate.py')
+        gate = _ilu.module_from_spec(spec)
+        spec.loader.exec_module(gate)
+        modules = gate.python_standard_suites()
+        ci = (ROOT / '.github' / 'workflows' / 'ci.yml').read_text(encoding='utf-8')
+        line = [ln.strip() for ln in ci.splitlines() if ln.strip().startswith('run: python -m unittest test_app')][0]
+        expected = [tok for tok in line.split() if tok.startswith('test_')]
+        self.assertEqual(modules, expected)
+        for module in modules:
+            self.assertTrue((ROOT / 'tests' / f'{module}.py').is_file(), module)
+
     def test_source_commit_identifies_the_tree(self):
         # Phase 2: release.json records the source commit (and dirtiness) of the build.
         sha, dirty = br.source_commit(ROOT)
@@ -755,12 +770,20 @@ class SourceContractTests(unittest.TestCase):
         # strengthened FFmpeg-SOURCE-OFFER.txt (GPLv3 6(b)+6(d) text). Payload entries
         # verified by listing br.collect() output file-by-file at re-freeze.
         # (41 files / 845724 raw bytes; extension zip 94920 bytes).
+        # Re-frozen 2026-12-13 post-release hardening: +5055 raw bytes are the
+        # F1/F2/F4/F5 fixes (NULL-sortkey paging, timed PCM reads in intelligence.py
+        # and helper.py, media token bytes compare, NM frame guard) and the merged
+        # 2.7.x-upgrade/troubleshooting text in app/README.md. No files added.
+        # (41 files / 850779 raw bytes; extension zip 94920 bytes).
+        # Review close-out (+1772): SQL-computed title cursor key (W1), stop-event
+        # reader threads + kill-first finally in both PCM seams (W2/W3).
+        # (41 files / 852551 raw bytes; extension zip 94920 bytes).
         tmp = tmpdir()
         try:
             src = copy_source(tmp / 'src')
             entries = br.collect(src)
             self.assertEqual(len(entries), 41)
-            self.assertLessEqual(sum(path.stat().st_size for _name, path in entries), 845724)
+            self.assertLessEqual(sum(path.stat().st_size for _name, path in entries), 852551)
             extension = br.extension_archive(entries)
             self.assertEqual(len(extension), 20)
             self.assertLessEqual(len(br.zip_bytes_of(extension)), 94920)

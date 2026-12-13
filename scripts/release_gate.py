@@ -56,6 +56,11 @@ def build_gates():
     except br.ReleaseError as exc:
         report('FAIL', 'build gates', str(exc))
         return None
+    except (KeyError, TypeError, ValueError, AttributeError, OSError) as exc:
+        # A malformed tree (missing manifest key, wrong JSON types) must report
+        # NOT READY, not escape as a traceback the gate never summarizes.
+        report('FAIL', 'build gates', f'malformed tree: {exc!r}')
+        return None
     report('PASS', 'build gates', f'version {version}, extension {ext_id}, {len(summary)} pinned tools')
     return version
 
@@ -132,13 +137,32 @@ def secret_scan():
         report('BLOCKED', 'secret scan (gitleaks)', 'gitleaks not installed; run it locally before publication')
 
 
+def python_standard_suites():
+    """The CI standard-tier module list, parsed from ci.yml so the gate cannot
+    drift behind CI again (post-3.0 review F8: this list had silently fallen
+    four suites behind the standard tier). Falls back to the known list."""
+    fallback = ['test_app', 'test_installer', 'test_setup_flow', 'test_manage',
+                'test_metadata_embed', 'test_media_v2', 'test_intelligence',
+                'test_studio_v2', 'test_hardening']
+    try:
+        text = (ROOT / '.github' / 'workflows' / 'ci.yml').read_text(encoding='utf-8')
+    except OSError:
+        return fallback
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith('run: python -m unittest test_app'):
+            modules = [tok for tok in stripped.split() if tok.startswith('test_')]
+            return modules or fallback
+    return fallback
+
+
 def test_suites():
     # JavaScript suites are discovered by glob (Phase 2): a hardcoded list silently
     # stops covering new suites, which is how three audio suites fell out earlier.
+    # The Python list now comes from ci.yml for the same reason (F8).
     js_suites = sorted(str(p.relative_to(ROOT)) for p in (ROOT / 'tests' / 'js').glob('*.test.js'))
     for label, argv in (
-        ('python standard suites', [sys.executable, '-m', 'unittest', 'test_app', 'test_installer',
-                                    'test_setup_flow', 'test_manage', 'test_metadata_embed']),
+        ('python standard suites', [sys.executable, '-m', 'unittest', *python_standard_suites()]),
         (f'javascript suites ({len(js_suites)} discovered)', ['node', '--test', *js_suites]),
     ):
         if label.startswith('javascript') and not shutil.which('node'):

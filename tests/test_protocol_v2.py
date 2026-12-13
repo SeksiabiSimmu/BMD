@@ -81,6 +81,15 @@ class ErrorCodeTests(TalkMixin, Base):
         reply = self.talk({'id': True, 'method': 'health'})[0]
         self.assertEqual(reply['code'], 'malformed_request')
 
+    def test_non_dict_frame_is_malformed_not_internal(self):
+        # F5 regression: a well-framed JSON list must answer malformed_request
+        # with a null id, not an internal error with an exception traceback.
+        with self.assertNoLogs(helper.LOG, level='ERROR'):
+            replies = self.talk([1, 2, 3])
+        self.assertEqual(len(replies), 1, replies)
+        self.assertIsNone(replies[0]['id'])
+        self.assertEqual(replies[0]['code'], 'malformed_request')
+
     def test_internal_error_code_hides_exception_text(self):
         with mock.patch.object(native_host, 'dispatch', side_effect=RuntimeError('secret path /x')):
             reply = self.talk({'id': 1, 'method': 'health'})[0]

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability?
+    url: https://github.com/SeksiabiSimmu/BMD/security/advisories/new
+    about: Please do not open a public issue for security vulnerabilities — report privately instead (see SECURITY.md).
+  - name: Installation or usage question?
+    url: https://github.com/SeksiabiSimmu/BMD/blob/main/docs/TROUBLESHOOTING.md
+    about: Start with the troubleshooting guide and Diagnostics; details are in app/README.md.

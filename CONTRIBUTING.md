@@ -3,8 +3,12 @@
 Thanks for helping with Brave Music Downloader. The short version:
 
 - Work on a branch; keep changes small and focused.
-- Read [`DEVELOPMENT.md`](DEVELOPMENT.md) for setup, tests, build and conventions,
-  and [`ARCHITECTURE.md`](ARCHITECTURE.md) for how the pieces fit together.
+- Read [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) for setup, tests, build and conventions,
+  and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for how the pieces fit together.
+  The full documentation map is in [`docs/README.md`](docs/README.md); please keep
+  one authoritative document per subject instead of adding per-phase reports.
+- Be respectful and constructive in issues, reviews and discussion — see
+  [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 - Add or update tests with behaviour changes. Run the affected suites and report
   exactly what you ran — a skipped suite is not a pass, and never claim a result
   you did not observe.

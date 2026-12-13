@@ -7,8 +7,8 @@ artwork. There is no server, account or telemetry; the one exception is an opt-i
 off-by-default update check that asks GitHub for the latest release tag
 (`check_for_update` in `app/helper/helper.py`) — BMD itself downloads nothing.
 User-facing install/usage docs are
-in [`app/README.md`](app/README.md) (installed with the app); the project overview is
-in [`README.md`](README.md). This file is the developer map.
+in [`app/README.md`](../app/README.md) (installed with the app); the project overview is
+in [`README.md`](../README.md). This file is the developer map.
 
 ## Component map
 
@@ -19,7 +19,11 @@ in [`README.md`](README.md). This file is the developer map.
 | Native host | `app/helper/native_host.py` | Length-prefixed JSON protocol (`{id, method, params}` → `{id, ok, data\|error}`); singleton lock, diagnostics, dispatch. |
 | Helper engine | `app/helper/helper.py` | Single worker thread: prepare → download (yt-dlp) → trim → metadata/MusicBrainz → analyse → encode (FFmpeg) → atomic commit. |
 | Audio core | `app/helper/audio_core.py` | Encode commands, loudness, decode windows, BPM/key detection, WAV ID3 embedding. Formats defined once in `FORMATS`. |
-| Store | `app/helper/store.py` | SQLite (WAL, `synchronous=FULL`) job queue + library index. Schema v1, migrated in place. |
+| Store | `app/helper/store.py` | SQLite (WAL, `synchronous=FULL`) job queue + library index. Schema v5; v1→v5 additive migrations run in place with a verified pre-migration backup. |
+| Library service | `app/helper/library_service.py` | Read-side library queries: FTS search with keyset paging, facets, storage stats, duplicate identification, consistency checks. |
+| Intelligence service | `app/helper/intelligence.py` | Versioned per-track deep analysis (loudness/true-peak, clipping, silence, spectral, fingerprint) recorded in `analysis_reports` and mirrored onto tracks; sections degrade independently and failed reports are never cached. |
+| AI service | `app/helper/ai_service.py` | Optional assistant backend: user-configured provider only, write-only key, confirm-only validated actions, size-capped scrubbed responses. |
+| Media server | `app/helper/media_server.py` | Loopback-only (127.0.0.1) token-gated streaming of indexed library files to the player; per-boot token, pinned extension origin, single Range. |
 | Metadata | `app/helper/music_metadata.py` | Conservative MusicBrainz matching and cover-art fetch (HTTPS only). |
 | FS safety | `app/helper/bmdfs.py` | The deletion boundary: `safe_unlink`/`safe_rmtree` never follow links/junctions; `commit_new_file` is atomic and never overwrites. |
 | Paths | `app/helper/paths.py` | Install/data/output locations; overridable via `BMD_*` environment variables. |
@@ -86,7 +90,7 @@ refuses to name a key when the harmony is ambiguous rather than guessing.
 
 The full history — eight stages, failed experiments, synthetic and real-world
 (GiantSteps+) validation, and known limitations — is preserved in
-[`BPM_KEY_AUDIT.md`](BPM_KEY_AUDIT.md) and must not be rewritten to imply accuracy
+[`BPM_KEY_AUDIT.md`](../BPM_KEY_AUDIT.md) and must not be rewritten to imply accuracy
 the measurements do not support. Confidence values are scores, not calibrated
 probabilities.
 
@@ -100,8 +104,8 @@ a Worker execution path proven in Chromium, decode-equivalence work
 *different* decoders — see `evaluations/phase20/`), and an off-by-default
 browser preview in the popup (`app/extension/audio/`, flag-gated, labelled
 experimental) exist. The native host remains authoritative; no runtime
-switching is enabled. The proposal that follows is retained as the migration
-rationale. Phase 21 addendum: cross-browser decode measured (Chromium
+switching is enabled. The migration this section originally proposed is complete;
+what remains below is the shipped boundary summary. Phase 21 addendum: cross-browser decode measured (Chromium
 24/30, Firefox 28/30 downstream agreement on the harness subset; Playwright
 WebKit has no OfflineAudioContext — Safari itself untested), and the
 Phase 20 decode-span fix quantified (BPM changed 49/200, key 93/200, E1
@@ -118,47 +122,43 @@ the only external dependency is optional NumPy for HPCP key detection, with
 a stdlib Goertzel/KK fallback. Confidence is already structured
 (`confidence_detail`, candidate lists) rather than a bare number.
 
-### Proposed Audio Core interfaces
+### Shipped boundaries
 
-| Concern | Interface (sketch) | Current home |
-| --- | --- | --- |
-| Ingestion | `decode(source) -> Segment[]` (offsets + float32 samples) | `decode_mono/window/segments` |
-| Preprocessing | loudness measure + trim decisions as data in/out | helper ffmpeg filters |
-| BPM | `detect_tempo(segments) -> TempoResult` (bpm, alt, ambiguity, confidence_detail) | `bpm_from_segments` |
-| Key | `detect_key(segments) -> KeyResult` (key, camelot, calibrated confidence) | `detect_key_segments` |
-| Metadata | `build_tags(...) -> TagSet` per format | `_metadata_args`, `wav_id3_tag` |
-| Extension comms | Native Messaging JSON (unchanged wire format) | `native_host.py` |
+- **Ingestion:** `decode_mono/window/segments` in `audio_core.py` (ffmpeg
+  subprocess, compact float32 `array('f')` segments).
+- **Preprocessing:** loudness measure + trim decisions as data in `helper.py`
+  ffmpeg filters.
+- **BPM/key:** `bpm_from_segments` / `detect_key_segments` return structured
+  results (candidates, ambiguity labels, `confidence_detail`); the tag-facing
+  wrappers keep their pre-3.0 behaviour — detector thresholds are unchanged
+  and golden fixtures pin them (`tests/fixtures/golden/`).
+- **Metadata:** one canonical tag set (`metadata_from_info` + MusicBrainz
+  enrichment) mapped per format by `_metadata_args` / `wav_id3_tag`.
+- **Extension comms:** Native Messaging JSON via `native_host.py`; the
+  extension's method whitelist is pinned against the host's `METHODS`
+  (49 methods) by `tests/test_quality_gates.py`.
+- **Browser preview:** the portable JS pipeline in `app/extension/audio/` is
+  off by default, flag-gated and labelled experimental; the native host
+  remains authoritative for tags, and no runtime switching is enabled.
 
-### Migration steps (ordered, each reversible)
+Standing risks: JS vs Python float behaviour can flip borderline gates —
+parity tolerances come from fixture diffs, not assumptions. The URL scrubber
+and file hashing live once in `bmdfs.py`, shared by helper, installer and
+metadata code.
 
-1. **Freeze behaviour with golden fixtures.** Turn the synthetic audit cases
-   (`tests/audit_bpm_key.py` generators) into versioned fixture files with
-   expected outputs; any core change must reproduce them bit-for-bit
-   (float-tolerance stated per field). This is the parity harness Phase 14 needs
-   *before* porting anything.
-2. **Facade in the helper (no behaviour change).** Wrap decode→analyse→tags
-   behind the interfaces above inside `audio_core.py`/`helper.py`; keep the
-   Native Messaging protocol and tag formats byte-identical.
-3. **Portable subset first.** The stdlib Goertzel/KK key path and the Python
-   tempogram are the portable core (no NumPy). Prototype them in JS
-   (`Float32Array` in, same fixtures) and measure parity + latency in-browser;
-   HPCP/FFT in JS only if parity holds — otherwise the browser core is an
-   instant-preview path and the native host remains authoritative for tags.
-4. **Extension integration.** Service worker (sole Native Messaging caller)
-   keeps final authority; an in-browser core may only add preview hints,
-   clearly labelled as such, never silently differing tag values.
-5. **Shared fixture corpus.** Versioned synthetic + licensed-audio fixtures run
-   in both Python and JS CI lanes; accuracy claims cite fixture-set versions.
+## Native Messaging protocol v2
 
-### Risks / open questions
-
-JS vs Python float behaviour (Goertzel sums, FFT rounding) can flip borderline
-gates (tonic margin 0.05, mode gap 0.015) — parity tolerances must be decided
-from fixture diffs, not assumed. Browser latency/memory budgets for
-60 s analysis need measurement (current Python: ~0.3 s per detector at
-8 kHz mono). The URL scrubber and file hashing live once in `bmdfs.py`, shared by
-helper, installer and metadata code; the extension's method whitelist is pinned
-against the host's `METHODS` by `tests/test_quality_gates.py`.
+The host (`native_host.py`) and the service worker negotiate protocol 1–2 at
+`health`: the reply advertises `protocols_supported`, a per-boot `boot_id` and
+capability features when v2 is negotiated. Requests may carry a `request_id`
+for idempotency (a replayed delivery executes at most once per host boot);
+failures answer `{id, ok: false, code, error}` with stable codes
+(`unknown_method`, `malformed_request`, `invalid_params`, `not_found`, …) and
+URL-query-stripped messages. Slow methods (`media.*`, `intelligence.*`,
+`dj.*`, studio jobs) run on a bounded threaded lane (semaphore 4) so `cancel`
+is answered immediately on the fast lane; queue state survives a host restart
+in SQLite. The full as-built specification is frozen in
+[`history/roadmap-bmd-3.0/BMD_3_PROTOCOL_SPECIFICATION.md`](history/roadmap-bmd-3.0/BMD_3_PROTOCOL_SPECIFICATION.md).
 
 ## Installer chain
 

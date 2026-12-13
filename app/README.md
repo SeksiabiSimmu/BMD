@@ -2,7 +2,7 @@
 
 Download only content you own or have permission to save. Output: **WAV (24-bit PCM), FLAC (24-bit lossless) or MP3 (320 kbps)**, chosen per download. Tags, BPM, musical key and cover artwork are embedded in the file for every format. Optional loudness normalization, conservative MusicBrainz matching, playlist queue and browser actions. The dashboard is the full application: music library with search and playlists, an integrated player, deep audio analysis, metadata/audio studios, local analytics, and an optional AI assistant (off by default). A lossless export cannot restore the quality of lossy YouTube audio.
 
-> **Status: 3.0.0.** 2.6.1 was Windows-verified on a real Windows 10 PC (Brave 158), where install, the installation manager, repair, diagnose, uninstall and a live download were verified end to end. This tree passes the Python, JavaScript, browser (real Chromium/Brave builds, unpacked extension) and production-build suites; see `DEVELOPMENT.md` for the commands. What still needs other machines: the power-loss cases, a PC without Brave, Windows 7 / 32-bit, clean-VM install/upgrade, and SmartScreen behavior of the unsigned file.
+> **Status: 3.0.0.** 2.6.1 was Windows-verified on a real Windows 10 PC (Brave 158), where install, the installation manager, repair, diagnose, uninstall and a live download were verified end to end. This tree passes the Python, JavaScript, browser (real Chromium/Brave builds, unpacked extension) and production-build suites; see `docs/DEVELOPMENT.md` in the repository for the commands. What still needs other machines: the power-loss cases, a PC without Brave, Windows 7 / 32-bit, clean-VM install/upgrade, and SmartScreen behavior of the unsigned file.
 
 ## Install (Windows 10/11, 64-bit)
 
@@ -15,6 +15,15 @@ Download only content you own or have permission to save. Output: **WAV (24-bit 
 7. Open the extension → **Full dashboard → Diagnostics → Run checks**. Files are saved in `Music\Brave Music Downloader` (Artist / Album or Singles folders by default).
 
 **Repair** in the same manager diagnoses first and fixes exactly what is marked (missing or corrupted tools, broken registrations, an interrupted previous setup) — your music, settings and history are kept. **Uninstall** asks once, removes only what the installation record owns, and leaves the manager open. The manager re-checks the installation after every operation.
+
+## Upgrading from 2.7.x
+
+1. Your extension settings carry over automatically (same storage keys), your download history database migrates in place (schema v1 → v5, with a verified backup taken first), and your music files are never touched.
+2. Run the 3.0.0 setup and click **Install** (or **Repair** over the existing install). Unchanged pinned tools are reused when their hashes still match, so most upgrades download only the app.
+3. **Reload the extension** in `brave://extensions` (reload arrow) — required: the 3.0 extension needs the protocol-2 helper. Until you do, the popup/dashboard may say the helper is *incompatible* (e.g. "Incompatible helper v2.7.2 — run setup to update the helper"); that is expected with a mixed install, not a failure of either component.
+4. Run Diagnostics → Run checks; it should name the 3.0.0 helper.
+
+Downgrading below 3.0.0 after a schema-v5 database exists is refused by the old helper by design (it cannot read newer schemas); restore the `.pre-3.0*.bak` backup next to `queue.sqlite3` only if you must roll back, and expect to re-queue affected jobs.
 
 ## Command line
 
@@ -62,6 +71,9 @@ By default it **keeps** your music, settings and download history and **removes*
   `& "$env:LOCALAPPDATA\BraveMusicDownloader\app\python\python.exe" "$env:LOCALAPPDATA\BraveMusicDownloader\app\installer\installer_core.py" hostcheck --root "$env:LOCALAPPDATA\BraveMusicDownloader"`
 - Setup stops with **exit code 3 (installer damaged)**? The file did not download completely. Download it again and compare its SHA-256 with the value in `SHA256SUMS.txt` published with the release; `BraveMusicDownloader-Setup.exe /SELFTEST` checks a file without installing anything.
 - If setup says it could not validate a certificate, it retries through Windows automatically; if downloads still fail, check proxy/antivirus HTTPS scanning and run setup again.
+- **Player shows an error?** The file may have been moved/deleted outside BMD (the Library shows "File missing"), or the helper restarted (the player re-sessions once automatically). Re-queueing the track restores the file.
+- **Library looks empty after upgrade?** Downloads index as they complete; pre-existing files in the music folder are indexed by the helper's reconcile pass (restart the helper by reloading the extension if needed). Files without BMD's embedded source comment are left unindexed by design.
+- **AI assistant says "not enabled"?** It is off by default. Configure a provider (your own OpenAI-compatible endpoint or a local Ollama) under Dashboard → AI assistant; no BMD feature requires it.
 
 ## Security and limitations
 
