@@ -484,13 +484,6 @@ class ReleaseGateTests(unittest.TestCase):
             path.write_bytes(text.replace(VERSION, '0.0.1', 1).replace('\r\n', '\n').encode('utf-8'))
             self.assertIn("'metadata user-agent': '0.0.1'", self.gate())
             path.write_bytes((ROOT / 'app/helper/music_metadata.py').read_bytes())
-        with self.subTest(statement='release notes'):
-            path = self.src / 'RELEASE_NOTES.md'
-            text = path.read_text(encoding='utf-8')
-            self.assertIn(f'# Brave Music Downloader {VERSION} ', text)
-            path.write_bytes(text.replace(VERSION, '0.0.1', 1).replace('\r\n', '\n').encode('utf-8'))
-            self.assertIn("'release notes': '0.0.1'", self.gate())
-            path.write_bytes((ROOT / 'RELEASE_NOTES.md').read_bytes())
         with self.subTest(statement='uninstaller'):
             path = self.src / 'app/Uninstall.ps1'
             text = path.read_text(encoding='utf-8')

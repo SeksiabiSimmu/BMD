@@ -44,7 +44,7 @@ play/pause/next/prev/seek/volume, repeat/shuffle, queue contexts from the
 library and playlists, cached waveform and artwork, Media Session controls
 and position resume. Audio streams from a token-gated loopback service in
 the helper — never over Native Messaging. Playback needs an open dashboard
-tab to persist (there is no Side Panel in 3.0.0); the popup mini-player
+tab to persist (there is no Side Panel in 3.0.x); the popup mini-player
 mirrors and controls the same playback.
 
 ## Audio intelligence
@@ -55,7 +55,8 @@ intervals, spectral band features, and an acoustic fingerprint. Quality
 indicators are factual measurements, not a composite score. Production
 BPM/key detection is unchanged: BPM/key are measurements that can be wrong
 or refused, confidence is a score (not a probability), and accuracy is not
-human-validated — see [`BPM_KEY_AUDIT.md`](../BPM_KEY_AUDIT.md).
+human-validated — see
+[`evaluations/BPM_KEY_AUDIT.md`](../evaluations/BPM_KEY_AUDIT.md).
 
 ## Metadata Studio and Audio Studio
 

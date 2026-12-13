@@ -15,15 +15,54 @@ check_import_cycles = load_script('check_import_cycles')
 class DocLinkTests(unittest.TestCase):
     def test_relative_links_must_resolve(self):
         with managed_tmpdir() as tmp:
-            (tmp / 'target.md').write_text('# Target\n')
+            (tmp / 'target.md').write_text('# Target\n\n## Section\n')
             (tmp / 'index.md').write_text(
-                '[ok](target.md) [frag](target.md#section) [ext](https://example.invalid/x) '
+                '# Local\n\n[ok](target.md) [frag](target.md#section) [ext](https://example.invalid/x) '
                 '[anchor](#local) [mail](mailto:a@b.c) [broken](missing.md)\n')
             broken = check_doc_links.find_broken_links(tmp)
             self.assertEqual(len(broken), 1, broken)
             self.assertIn('missing.md', broken[0])
             # The repository itself is link-clean (the gate CI runs).
             self.assertEqual(check_doc_links.find_broken_links(ROOT), [])
+
+    def test_code_spans_and_fences_are_not_parsed(self):
+        with managed_tmpdir() as tmp:
+            (tmp / 'target.md').write_text('# Target\n')
+            (tmp / 'index.md').write_text(
+                'Inline `[broken](missing.md)` stays text.\n\n'
+                '```\n[also broken](missing2.md)\n```\n\n[ok](target.md)\n')
+            self.assertEqual(check_doc_links.find_broken_links(tmp), [])
+
+    def test_reference_style_links_must_resolve(self):
+        with managed_tmpdir() as tmp:
+            (tmp / 'target.md').write_text('# Target\n')
+            (tmp / 'index.md').write_text(
+                '[ok][t] [broken][gone]\n\n[t]: target.md\n[dead]: missing.md\n')
+            broken = check_doc_links.find_broken_links(tmp)
+            self.assertEqual(len(broken), 2, broken)
+            self.assertTrue(any('missing.md' in line for line in broken), broken)
+            self.assertTrue(any('undefined reference' in line for line in broken), broken)
+
+    def test_url_encoding_case_and_directory_targets(self):
+        with managed_tmpdir() as tmp:
+            (tmp / 'my file.md').write_text('# Spaced\n')
+            (tmp / 'sub').mkdir()
+            (tmp / 'index.md').write_text(
+                '[spaced](my%20file.md) [dir](sub/) [case](MY%20FILE.md) ![img](pic.png)\n')
+            broken = check_doc_links.find_broken_links(tmp)
+            self.assertEqual(len(broken), 2, broken)
+            self.assertTrue(any('MY%20FILE.md' in line for line in broken), broken)
+            self.assertTrue(any('pic.png' in line for line in broken), broken)
+
+    def test_heading_anchors_must_exist(self):
+        with managed_tmpdir() as tmp:
+            (tmp / 'target.md').write_text('# Title\n\n## Real Section\n')
+            (tmp / 'index.md').write_text(
+                '# Home\n\n[ok](target.md#real-section) [self](#home) '
+                '[bad](target.md#nope) [badself](#missing)\n')
+            broken = check_doc_links.find_broken_links(tmp)
+            self.assertEqual(len(broken), 2, broken)
+            self.assertTrue(all('missing anchor' in line for line in broken), broken)
 
     def test_nested_links_resolve_relative_to_the_file(self):
         with managed_tmpdir() as tmp:

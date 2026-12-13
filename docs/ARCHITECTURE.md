@@ -31,7 +31,7 @@ in [`README.md`](../README.md). This file is the developer map.
 | Setup program | `app/installer/launcher/` (C, built with Zig) + `Setup.ps1` | Single-file exe: verifies and unpacks the payload, then runs the PowerShell manager UI, which calls the engine. |
 | Payload format | `app/installer/payload_container.py` ↔ `launcher_core.c` | `BMDPKG` container appended to the setup PE; both sides must stay byte-compatible (`tests/test_container.py`). |
 | Tools pin | `tools.lock.json` | Pinned Python/yt-dlp/Deno/FFmpeg versions + SHA-256; refreshed only by `scripts/refresh_tool_lock.py`. |
-| Research modules | `app/helper/beat_tracker.py`, `app/helper/timbre.py` | Experimental Stage 5/6 components. **Not imported by production code** and excluded from the installer payload (`RESEARCH_ONLY` in `scripts/build_release.py`); kept in the tree with their experiments/tests as evidence. See `BPM_KEY_AUDIT.md`. |
+| Research modules | `app/helper/beat_tracker.py`, `app/helper/timbre.py` | Experimental Stage 5/6 components. **Not imported by production code** and excluded from the installer payload (`RESEARCH_ONLY` in `scripts/build_release.py`); kept in the tree with their experiments/tests as evidence. See [`evaluations/BPM_KEY_AUDIT.md`](../evaluations/BPM_KEY_AUDIT.md). |
 
 ## Download flow
 
@@ -90,44 +90,26 @@ refuses to name a key when the harmony is ambiguous rather than guessing.
 
 The full history — eight stages, failed experiments, synthetic and real-world
 (GiantSteps+) validation, and known limitations — is preserved in
-[`BPM_KEY_AUDIT.md`](../BPM_KEY_AUDIT.md) and must not be rewritten to imply accuracy
-the measurements do not support. Confidence values are scores, not calibrated
-probabilities.
+[`evaluations/BPM_KEY_AUDIT.md`](../evaluations/BPM_KEY_AUDIT.md) and must not be
+rewritten to imply accuracy the measurements do not support. Confidence values
+are scores, not calibrated probabilities.
 
-## Phase 14 — shared Audio Core foundation (implemented, experimental JS)
-
-*Status after Phase 20: golden fixtures (64 cases), the typed Python facade,
-the full JS pipeline (aggregation + E1 + HPCP Policy A), a 200-track
-real-audio parity benchmark (200/200 decision-identical on identical PCM),
-a Worker execution path proven in Chromium, decode-equivalence work
-(swr-matched JS preprocessing: 198/200 BPM + 200/200 key agreement through
-*different* decoders — see `evaluations/phase20/`), and an off-by-default
-browser preview in the popup (`app/extension/audio/`, flag-gated, labelled
-experimental) exist. The native host remains authoritative; no runtime
-switching is enabled. The migration this section originally proposed is complete;
-what remains below is the shipped boundary summary. Phase 21 addendum: cross-browser decode measured (Chromium
-24/30, Firefox 28/30 downstream agreement on the harness subset; Playwright
-WebKit has no OfflineAudioContext — Safari itself untested), and the
-Phase 20 decode-span fix quantified (BPM changed 49/200, key 93/200, E1
-flips 19 — span only, detectors identical; see `docs/history/DEVELOPMENT-HISTORY.md`).*
-
-### Current boundaries (verified Phase 13)
+## Audio pipeline boundaries
 
 `helper.py` orchestrates everything: download → `decode_segments`
 (`audio_core.py`, ffmpeg subprocess) → `bpm_from_segments` +
 `detect_key_segments` (pure functions over `(offset, samples)` segments;
-samples are now compact float32 `array('f')`) → tags dict → `encode_command`
-/ `_metadata_args` / `wav_id3_tag`. The detectors are already nearly pure:
-the only external dependency is optional NumPy for HPCP key detection, with
-a stdlib Goertzel/KK fallback. Confidence is already structured
-(`confidence_detail`, candidate lists) rather than a bare number.
-
-### Shipped boundaries
+samples are compact float32 `array('f')`) → tags dict → `encode_command`
+/ `_metadata_args` / `wav_id3_tag`. The detectors are nearly pure: the only
+external dependency is optional NumPy for HPCP key detection, with a stdlib
+Goertzel/KK fallback. Confidence is structured (`confidence_detail`,
+candidate lists) rather than a bare number.
 
 - **Ingestion:** `decode_mono/window/segments` in `audio_core.py` (ffmpeg
   subprocess, compact float32 `array('f')` segments).
 - **Preprocessing:** loudness measure + trim decisions as data in `helper.py`
-  ffmpeg filters.
+  ffmpeg filters. The browser pipeline follows the contract in
+  [`evaluations/phase19/preprocessing-contract.md`](../evaluations/phase19/preprocessing-contract.md).
 - **BPM/key:** `bpm_from_segments` / `detect_key_segments` return structured
   results (candidates, ambiguity labels, `confidence_detail`); the tag-facing
   wrappers keep their pre-3.0 behaviour — detector thresholds are unchanged
@@ -135,11 +117,13 @@ a stdlib Goertzel/KK fallback. Confidence is already structured
 - **Metadata:** one canonical tag set (`metadata_from_info` + MusicBrainz
   enrichment) mapped per format by `_metadata_args` / `wav_id3_tag`.
 - **Extension comms:** Native Messaging JSON via `native_host.py`; the
-  extension's method whitelist is pinned against the host's `METHODS`
+  extension method whitelist is pinned against the host `METHODS`
   (49 methods) by `tests/test_quality_gates.py`.
 - **Browser preview:** the portable JS pipeline in `app/extension/audio/` is
-  off by default, flag-gated and labelled experimental; the native host
-  remains authoritative for tags, and no runtime switching is enabled.
+  off by default, flag-gated and labelled experimental (golden fixtures and
+  a 200-track real-audio parity benchmark were measured during its
+  development; the JSON evidence remains under `evaluations/`). The native
+  host remains authoritative for tags, and no runtime switching is enabled.
 
 Standing risks: JS vs Python float behaviour can flip borderline gates —
 parity tolerances come from fixture diffs, not assumptions. The URL scrubber
@@ -157,8 +141,9 @@ failures answer `{id, ok: false, code, error}` with stable codes
 URL-query-stripped messages. Slow methods (`media.*`, `intelligence.*`,
 `dj.*`, studio jobs) run on a bounded threaded lane (semaphore 4) so `cancel`
 is answered immediately on the fast lane; queue state survives a host restart
-in SQLite. The full as-built specification is frozen in
-[`history/roadmap-bmd-3.0/BMD_3_PROTOCOL_SPECIFICATION.md`](history/roadmap-bmd-3.0/BMD_3_PROTOCOL_SPECIFICATION.md).
+in SQLite. The full as-built specification is preserved in git history at commit
+`4603dd6` (`docs/history/roadmap-bmd-3.0/BMD_3_PROTOCOL_SPECIFICATION.md`;
+see [`HISTORY.md`](HISTORY.md)).
 
 ## Installer chain
 

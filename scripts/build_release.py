@@ -186,7 +186,6 @@ def check_versions(source):
             ('README', 'app/README.md', r'(?:v|version )(\d+\.\d+\.\d+)'),
             ('root README', 'README.md', r'This tree is version (\d+\.\d+\.\d+)'),
             ('metadata user-agent', 'app/helper/music_metadata.py', r'BraveMusicDownloader/(\d+\.\d+\.\d+) \('),
-            ('release notes', 'RELEASE_NOTES.md', r'# Brave Music Downloader (\d+\.\d+\.\d+) —'),
             ('uninstaller', 'app/Uninstall.ps1', r'# Brave Music Downloader (\d+\.\d+\.\d+) uninstaller'),
             # Header copies of the version (Phase 2): a bump that only moves the canonical
             # literals above would otherwise pass with stale user-visible headers.

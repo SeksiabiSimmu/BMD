@@ -13,4 +13,4 @@
 
 ## Notes
 
-<!-- Anything reviewers should look at first. Keep changes small and focused; do not change BPM/key detection behaviour as part of unrelated work (see BPM_KEY_AUDIT.md). -->
+<!-- Anything reviewers should look at first. Keep changes small and focused; do not change BPM/key detection behaviour as part of unrelated work (see evaluations/BPM_KEY_AUDIT.md). -->
