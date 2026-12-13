@@ -62,7 +62,13 @@ download pipeline and installer behaviour are preserved from 2.7.2.
 - BPM/key accuracy remains **not human-validated** (0 human labels); treat
   tags and confidence scores as measurements, not probabilities.
 - The installer remains **unsigned** (owner decision RC-06); verify downloads
-  against `SHA256SUMS.txt` and use `/SELFTEST` before installing.
+  against `SHA256SUMS.txt` and use `/SELFTEST` before installing. If SmartScreen
+  warns, choose "More info → Run anyway" only when the checksum matches.
+- Source-quality analysis is a per-track, on-demand report in the library
+  (codec/bitrate of the analysed file, LUFS/true-peak, clipping, quality
+  indicators). It is not a per-download job report: the true source
+  codec/bitrate at download time is not persisted, and there is no
+  decode-coverage percentage.
 - No Side Panel in 3.0.0: playback persistence lives in an open dashboard tab
   (the popup mini-player mirrors state and controls it).
 - AI features require your own provider endpoint/key and are never required
