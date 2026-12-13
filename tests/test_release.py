@@ -749,15 +749,21 @@ class SourceContractTests(unittest.TestCase):
         # Journal-value validation by manifest filename instead of install-root
         # containment (legacy outside-root registrations must still restore): +132.
         # (37 files / 585474 raw bytes; extension zip 73767 bytes).
+        # Re-frozen 2026-12-13 for BMD 3.0.0: +4 payload files are the 3.0 helper
+        # modules ai_service.py, intelligence.py, library_service.py, media_server.py;
+        # raw growth is the 3.0 feature code (dashboard/studios/intelligence) plus the
+        # strengthened FFmpeg-SOURCE-OFFER.txt (GPLv3 6(b)+6(d) text). Payload entries
+        # verified by listing br.collect() output file-by-file at re-freeze.
+        # (41 files / 845724 raw bytes; extension zip 94920 bytes).
         tmp = tmpdir()
         try:
             src = copy_source(tmp / 'src')
             entries = br.collect(src)
-            self.assertEqual(len(entries), 37)
-            self.assertLessEqual(sum(path.stat().st_size for _name, path in entries), 585474)
+            self.assertEqual(len(entries), 41)
+            self.assertLessEqual(sum(path.stat().st_size for _name, path in entries), 845724)
             extension = br.extension_archive(entries)
             self.assertEqual(len(extension), 20)
-            self.assertLessEqual(len(br.zip_bytes_of(extension)), 73767)
+            self.assertLessEqual(len(br.zip_bytes_of(extension)), 94920)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

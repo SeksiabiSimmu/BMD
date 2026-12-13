@@ -1250,7 +1250,7 @@ Check 'engine-run-real' {
                                                                 '--registry', 'fake') -Report { param($event) } -Pump { }
         Assert-Same 1 $run.Code 'nothing is installed: the diagnosis ends with exit code 1'
         Assert ($run.Result.result.checks.Count -gt 5) 'the report lists the checks'
-        Assert-Same ('Diagnosing Brave Music Downloader 2.7.2 (' + $root + ')') `
+        Assert-Same ('Diagnosing Brave Music Downloader ' + $script:Version + ' (' + $root + ')') `
                     (@(Get-Content -LiteralPath $log | Where-Object { $_ -like 'Diagnosing*' })[0]) 'the engine wrote into the setup log'
         Assert (@(Get-Content -LiteralPath $log | Where-Object { $_ -like 'FAIL installation record*' }).Count -eq 1) 'with its findings'
         $run = Invoke-EngineRun -Setup $context -Arguments @($core, 'uninstall', '--root', $root, '--data-dir', (Join-Path $folder 'data'),
@@ -1455,7 +1455,7 @@ Check 'work-diagnose' {
     $report = Join-Path $context.Root 'diagnosis.txt'
     Assert ($line -like ('*--json-report *diagnosis.json --log-file ' + $report)) 'the engine writes the text report itself'
     $header = @(Get-Content -LiteralPath $report)
-    Assert ($header[0] -like 'Brave Music Downloader 2.7.2 - diagnosis report, ????-??-?? ??:??:??') ('what setup knows goes in front; was: ' + $header[0])
+    Assert ($header[0] -like ('Brave Music Downloader ' + $script:Version + ' - diagnosis report, ????-??-?? ??:??:??')) ('what setup knows goes in front; was: ' + $header[0])
     Assert-Same 'Setup mode: Gui; Brave: C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe' $header[1] ''
     $factsFile = $calls[0][$calls[0].IndexOf('--extra-json') + 1]
     $facts = Read-JsonFile $factsFile
@@ -1642,7 +1642,7 @@ Check 'entry-uninstall-nothing' {
     Assert-Same 9 $run.Code "exit code; output: $($run.Out) error: $($run.Error)"
     Assert ($run.Out -like '*nothing to remove*') 'the console says so'
     $text = Get-Content -LiteralPath (Join-Parts $environment['LOCALAPPDATA'] @('BraveMusicDownloader', 'Install.log')) -Raw
-    Assert ($text -match 'Brave Music Downloader v2.7.2 - setup \(Console mode, Uninstall\)') 'the log names version, mode and action'
+    Assert ($text -match ('Brave Music Downloader v' + $script:Version + ' - setup \(Console mode, Uninstall\)')) 'the log names version, mode and action'
     Assert ($text -match 'Nothing is installed') 'and the reason'
     Assert ($text -match 'Exit code 9') 'and the exit code'
     # Silent: the same decision, without a word.
