@@ -36,7 +36,7 @@
           <button class="subtle" id="goSettings">Configure options</button>
         </section>
       </div>
-      <section class="panel"><div class="sectionhead"><h2>Recent activity</h2><button class="subtle" id="goQueue">View full queue</button></div><div id="overviewStatus" class="status" role="status"></div><div id="recent" class="joblist"><p>Loading…</p></div></section>
+      <section class="panel"><div class="sectionhead"><h2>Recent activity</h2><button class="subtle" id="goQueue">View full queue</button></div><div id="overviewStatus" class="status" role="status"></div><button class="subtle" id="goDiagnostics2" hidden>Open Diagnostics</button><div id="recent" class="joblist"><p>Loading…</p></div></section>
     </section>
     <section id="page-downloads" class="page" hidden>
       <section class="panel"><div class="sectionhead"><div><h2>Download queue</h2><p>Persistent queue, status, retries and cancel controls</p></div><button class="subtle" id="clearFinished" title="Remove finished, failed, and canceled jobs from history. Downloaded files are not deleted.">Clear finished</button></div>
@@ -64,10 +64,10 @@
           <button class="primary inline" id="libSearchBtn">Search</button>
         </div>
         <div id="libList" class="joblist"><p>Loading…</p></div><button class="subtle" id="libMore" hidden>Load more</button>
-        <div class="bulkrow"><span id="batchCount" class="status">0 selected</span><input type="text" id="batchArtist" placeholder="Batch artist"><input type="text" id="batchAlbum" placeholder="Batch album"><button class="subtle" id="batchApply">Apply to selected</button><button class="subtle" id="batchUndo">Undo last batch</button></div>
+        <div class="bulkrow"><span id="batchCount" class="status" role="status">0 selected</span><input type="text" id="batchArtist" placeholder="Batch artist" aria-label="Batch artist value"><input type="text" id="batchAlbum" placeholder="Batch album" aria-label="Batch album value"><button class="subtle" id="batchApply">Apply to selected</button><button class="subtle" id="batchUndo">Undo last batch</button></div>
         <div id="libStatus" class="status" role="status"></div>
       </section>
-      <section class="panel" id="libDetail" hidden><div class="sectionhead"><h2 id="libDetailTitle">Track details</h2><button class="subtle" id="libCloseDetail">Close</button></div>
+      <section class="panel" id="libDetail" hidden><div class="sectionhead"><h2 id="libDetailTitle" tabindex="-1">Track details</h2><button class="subtle" id="libCloseDetail">Close</button></div>
         <div id="libDetailBody" class="meta"></div>
         <div class="inputrow"><button class="primary inline" id="libPlay">▶ Play</button><select id="libPlaylistSelect" class="select libsel" aria-label="Playlist to add to"></select><button class="subtle inline" id="libAddToPlaylist">Add to playlist</button><button class="subtle inline" id="libRemove">Remove from library</button></div>
         <div id="libDetailStatus" class="status" role="status"></div>
@@ -88,10 +88,12 @@
           <label class="setting"><span><b>ISRC</b></span><input type="text" id="mdIsrc"></label>
           <label class="setting"><span><b>BPM</b></span><input type="number" id="mdBpm" min="30" max="300"></label>
           <label class="setting"><span><b>Key</b></span><input type="text" id="mdKey" placeholder="Am"></label>
+          <label class="setting"><span><b>Publisher</b></span><input type="text" id="mdPublisher"></label>
+          <label class="setting"><span><b>Disc no.</b></span><input type="number" id="mdDiscNo" min="0" max="999"></label>
           <label class="setting"><span><b>Your tags</b><small>Library only — never written into files</small></span><input type="text" id="mdUserTags" placeholder="e.g. workout, favourite"></label>
         </div>
         <div class="inputrow"><button class="primary inline" id="mdApply">Save tags</button><button class="subtle inline" id="mdUndo">Undo last change</button><span id="mdStatus" class="status" role="status"></span></div>
-        <div class="inputrow"><input type="url" id="mdArtUrl" placeholder="Artwork image URL (https, JPEG)"><button class="subtle inline" id="mdArtUrlBtn">Set artwork URL</button><button class="subtle inline" id="mdArtMb">From MusicBrainz</button><button class="subtle inline" id="mdArtRemove">Remove artwork</button></div>
+        <div class="inputrow"><input type="url" id="mdArtUrl" placeholder="Artwork image URL (https, JPEG)" aria-label="Artwork image URL (https, JPEG)"><button class="subtle inline" id="mdArtUrlBtn">Set artwork URL</button><button class="subtle inline" id="mdArtMb">From MusicBrainz</button><button class="subtle inline" id="mdArtRemove">Remove artwork</button></div>
         <h3>Filename tools</h3>
         <div class="inputrow"><input type="text" id="fnName" aria-label="Current filename"><select id="fnPattern" class="select libsel" aria-label="Filename pattern"><option value="{artist} - {title}">{artist} - {title}</option><option value="{track_no} {artist} - {title}">{track_no} {artist} - {title}</option><option value="{title} ({year})">{title} ({year})</option></select><button class="subtle inline" id="fnParse">Parse into fields</button></div>
         <div class="inputrow"><input type="text" id="rnTemplate" value="{artist}/{album}/{track_no} - {title}" aria-label="Rename template"><button class="subtle inline" id="rnApply">Rename file</button><span id="fnStatus" class="status" role="status"></span></div>
@@ -152,7 +154,7 @@
       </section>
       <section class="panel"><div class="sectionhead"><h2>Chat</h2><div><select id="asConvSelect" class="select libsel" aria-label="Conversation"></select> <button class="subtle" id="asNewConv">New chat</button> <button class="subtle" id="asDeleteConv">Delete conversation</button></div></div>
         <div class="inputrow"><label><input type="checkbox" id="asAttachTrack"> Attach selected track</label><label><input type="checkbox" id="asAttachSearch"> Attach current library search</label></div>
-        <div id="asThread" class="chatthread"><p class="hint">Ask about your library — e.g. “find 128 BPM tracks in 8A”, “which tracks are missing metadata?”, “explain this track’s key”. Suggestions appear as cards you confirm yourself; nothing runs automatically.</p></div>
+        <div id="asThread" class="chatthread" role="log" aria-live="polite" aria-label="Assistant conversation"><p class="hint">Ask about your library — e.g. “find 128 BPM tracks in 8A”, “which tracks are missing metadata?”, “explain this track’s key”. Suggestions appear as cards you confirm yourself; nothing runs automatically.</p></div>
         <div class="inputrow"><input type="text" id="asInput" placeholder="Ask about your library…" aria-label="Message the assistant"><button class="primary inline" id="asSend">Send</button></div>
         <div id="asChatStatus" class="status" role="status"></div>
       </section>
@@ -204,11 +206,11 @@
     <img id="pbArt" alt="" width="44" height="44">
     <div class="pb-meta"><strong id="pbTitle">Nothing playing</strong><small id="pbArtist"></small><small id="pbContext"></small></div>
     <div class="pb-controls" role="group" aria-label="Playback controls">
-      <button id="pbShuffle" class="subtle" aria-pressed="false" title="Shuffle">⇄</button>
+      <button id="pbShuffle" class="subtle" aria-pressed="false" title="Shuffle" aria-label="Shuffle playback">⇄</button>
       <button id="pbPrev" class="subtle" aria-label="Previous track">⏮</button>
       <button id="pbToggle" class="primary" aria-label="Play or pause">▶</button>
       <button id="pbNext" class="subtle" aria-label="Next track">⏭</button>
-      <button id="pbRepeat" class="subtle" aria-pressed="false" title="Repeat: off">↻</button>
+      <button id="pbRepeat" class="subtle" aria-pressed="false" title="Repeat: off" aria-label="Cycle repeat mode">↻</button>
     </div>
     <canvas id="pbWave" width="240" height="36" aria-hidden="true"></canvas>
     <input type="range" id="pbSeek" min="0" max="1000" value="0" aria-label="Seek">

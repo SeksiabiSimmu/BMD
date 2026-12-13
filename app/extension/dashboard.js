@@ -12,6 +12,23 @@ let mutationInFlight = false;
 let jobsLoaded = false, connectionDown = false;
 
 function setText(id, value) { E(id).textContent = String(value); }
+// Two-step confirm for destructive actions (same pattern as Clear finished):
+// first click arms (visible state), a second click within 4 s executes.
+function armButton(button, label = 'Confirm?') {
+  if (!button) return false;
+  const now = Date.now();
+  if (button.dataset.armedAt && now - Number(button.dataset.armedAt) < 4000) return false;
+  button.dataset.armedAt = String(now);
+  const original = button.textContent;
+  button.textContent = label;
+  button.classList.add('arm');
+  setTimeout(() => {
+    if (Date.now() - Number(button.dataset.armedAt) >= 4000) {
+      button.textContent = original; button.classList.remove('arm'); delete button.dataset.armedAt;
+    }
+  }, 4000);
+  return true;
+}
 function page(name) {
   if (!pageNames[name]) return;
   document.querySelectorAll('.nav').forEach(button => {
@@ -92,6 +109,7 @@ async function refresh() {
         else if (!E('page-overview').hidden || !recent.length) recent = (await rpc('jobs',{limit:6})).jobs || [];
         if (generation !== pagingGeneration) continue;
         jobsLoaded = true; connectionDown = false;
+        const gd = E('goDiagnostics2'); if (gd) gd.hidden = true;
         E('signal').classList.add('online');
         setText('connection','Connected');
         const overviewStatus = E('overviewStatus'); if (overviewStatus) overviewStatus.textContent = '';
@@ -99,6 +117,7 @@ async function refresh() {
       } catch (error) {
         if (generation !== pagingGeneration) continue;
         connectionDown = true;
+        const gd2 = E('goDiagnostics2'); if (gd2) gd2.hidden = false;
         E('signal').classList.remove('online');
         setText('connection','Disconnected');
         setText('queueStatus',error.message);
@@ -164,7 +183,11 @@ function fmtDuration(seconds) {
 function renderLibrary() {
   const box = E('libList'); if (!box) return;
   box.replaceChildren();
-  if (!libTracks.length) { hint(box, 'No tracks match. Downloaded tracks appear here once saved.'); }
+  if (!libTracks.length) {
+    const searching = E('libSearch')?.value.trim() || E('libFormat')?.value || E('libArtist')?.value;
+    hint(box, searching ? 'No tracks match this search — clear the search or filters to see the whole library.'
+                        : 'No tracks yet — download something first, or queue a track from the popup.');
+  }
   for (const track of libTracks) {
     const wrap = document.createElement('div'); wrap.className = 'trackwrap';
     const check = document.createElement('input'); check.type = 'checkbox'; check.className = 'libcheck';
@@ -196,6 +219,7 @@ async function refreshLibrary(reset = false) {
   if (!E('libList')) return;
   if (reset) { libCursor = null; }
   try {
+    if (reset) setText('libStatus', 'Searching…');
     const data = await rpc('library.search', libParams(reset ? null : libCursor));
     const tracks = Array.isArray(data?.tracks) ? data.tracks : [];
     libTracks = reset ? tracks : libTracks.concat(tracks);
@@ -256,6 +280,7 @@ async function selectTrack(track) {
     }
     detail.hidden = false;
     fillStudioFields(full);
+    E('libDetailTitle')?.focus?.();
     try {
       const validation = await rpc('metadata.validate', {id: full.id});
       setText('mdIssues', validation?.issues?.length ? 'Metadata issues: ' + validation.issues.join('; ') : 'Metadata looks complete.');
@@ -269,11 +294,13 @@ async function selectTrack(track) {
 const MD_FIELDS = [['mdTitle', 'title'], ['mdArtist', 'artist'], ['mdAlbum', 'album'],
   ['mdAlbumArtist', 'album_artist'], ['mdGenre', 'genre'], ['mdYear', 'date'],
   ['mdTrackNo', 'track_number'], ['mdComposer', 'composer'], ['mdIsrc', 'isrc'],
-  ['mdBpm', 'bpm'], ['mdKey', 'key'], ['mdUserTags', 'user_tags']];
+  ['mdBpm', 'bpm'], ['mdKey', 'key'], ['mdUserTags', 'user_tags'],
+  ['mdPublisher', 'publisher'], ['mdDiscNo', 'disc_number']];
 function fillStudioFields(track) {
   for (const [id, key] of MD_FIELDS) {
     const el = E(id); if (!el) continue;
-    const value = key === 'date' ? track.year : key === 'track_number' ? track.track_no : track[key];
+    const column = {date: 'year', track_number: 'track_no', disc_number: 'disc_no', key: 'key_sig'}[key] || key;
+    const value = track[column];
     el.value = value == null ? '' : String(value);
   }
   const fnName = E('fnName');
@@ -284,12 +311,13 @@ function collectChangedFields(track) {
   for (const [id, key] of MD_FIELDS) {
     const el = E(id); if (!el) continue;
     const raw = el.value.trim();
-    const current = key === 'date' ? track.year : key === 'track_number' ? track.track_no : track[key];
+    const column = {date: 'year', track_number: 'track_no', disc_number: 'disc_no', key: 'key_sig'}[key] || key;
+    const current = track[column];
     const currentText = current == null ? '' : String(current);
     if (raw === currentText) continue;
     if (raw === '') fields[key] = null;
     else if (key === 'date') fields[key] = raw;
-    else if (key === 'track_number') fields[key] = Number(raw);
+    else if (key === 'track_number' || key === 'disc_number') fields[key] = Number(raw);
     else if (key === 'bpm') fields[key] = Number(raw);
     else fields[key] = raw;
   }
@@ -382,6 +410,7 @@ async function refreshPlaylists() {
       const del = document.createElement('button'); del.className = 'subtle'; del.textContent = 'Delete';
       del.setAttribute('aria-label', 'Delete playlist ' + pl.name);
       del.addEventListener('click', async () => {
+        if (armButton(del, 'Confirm delete?')) return;
         try { await rpc('playlists.delete', {id: pl.id}); await refreshPlaylists(); }
         catch (error) { setText('plStatus', error.message); }
       });
@@ -477,7 +506,7 @@ function barRows(el, items, suffix = '') {
     row.append(label, bar, val);
     el.append(row);
   }
-  if (!items.length) el.append(document.createElement('p'));
+  if (!items.length) { const p = document.createElement('p'); p.textContent = 'No data yet.'; el.append(p); }
 }
 async function refreshAnalytics() {
   if (!E('anCards')) return;
@@ -521,9 +550,16 @@ function asAppend(role, text, actions) {
   for (const action of (actions || [])) {
     const card = document.createElement('div'); card.className = 'actioncard';
     const label = document.createElement('strong'); label.textContent = action.label || action.type;
+    const detail = document.createElement('small');
+    detail.textContent = ' ' + JSON.stringify(action.params || {}).slice(0, 160);
     const apply = document.createElement('button'); apply.className = 'subtle'; apply.textContent = 'Apply (confirm)';
-    apply.addEventListener('click', () => applyAction(action));
-    card.append(label, apply);
+    apply.addEventListener('click', async () => {
+      apply.disabled = true;
+      const applied = await applyAction(action);
+      if (applied) { apply.textContent = 'Applied ✓'; }
+      else { apply.disabled = false; apply.textContent = 'Apply (confirm)'; }
+    });
+    card.append(label, detail, apply);
     box.append(card);
   }
   thread.append(box);
@@ -546,8 +582,12 @@ async function applyAction(action) {
       page('library');
       const searchEl = E('libSearch'); if (searchEl) searchEl.value = action.params.q || '';
       await refreshLibrary(true);
+    } else {
+      setText('asChatStatus', 'Unknown suggested action; nothing was applied.');
+      return false;
     }
-  } catch (error) { setText('asChatStatus', error.message); }
+    return true;
+  } catch (error) { setText('asChatStatus', error.message); return false; }
 }
 async function refreshAssistant() {
   try {
@@ -672,6 +712,7 @@ async function renderPlayer(state) {
   setText('pbArtist', state.artist || '');
   setText('pbContext', state.context_label || '');
   setText('pbToggle', state.playing ? '❚❚' : '▶');
+  E('pbToggle')?.setAttribute('aria-label', state.playing ? 'Pause' : 'Play');
   const duration = state.queue?.[state.index]?.duration_sec || 0;
   setText('pbTime', `${fmtClock(state.position)} / ${fmtClock(duration)}`);
   const seekEl = E('pbSeek');
@@ -725,7 +766,7 @@ function wirePlayer() {
     const tag = event.target?.tagName || '';
     if (event.ctrlKey && event.key === 'ArrowRight') { event.preventDefault(); player.next().catch(() => {}); }
     else if (event.ctrlKey && event.key === 'ArrowLeft') { event.preventDefault(); player.prev().catch(() => {}); }
-    else if (event.key === ' ' && !/INPUT|TEXTAREA|SELECT/.test(tag)) {
+    else if (event.key === ' ' && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(tag)) {
       event.preventDefault(); player.toggle().catch(() => {});
     }
   });
@@ -976,13 +1017,18 @@ async function init() {
   // BMD 3.0 library + bulk actions (guarded: older cached pages without these ids must not brick init).
   const on = (id, event, fn) => { const el = E(id); if (el) el.addEventListener(event, fn); };
   on('libSearchBtn', 'click', () => refreshLibrary(true));
+  let libSearchTimer = null;
+  on('libSearch', 'input', () => {
+    clearTimeout(libSearchTimer);
+    libSearchTimer = setTimeout(() => refreshLibrary(true), 300);
+  });
   on('libRefresh', 'click', () => { refreshLibrary(true); refreshLibStats(); });
   on('libMore', 'click', () => refreshLibrary(false));
   on('libSearch', 'keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); refreshLibrary(true); } });
   on('libFormat', 'change', () => refreshLibrary(true));
   on('libArtist', 'change', () => refreshLibrary(true));
   on('libSort', 'change', () => refreshLibrary(true));
-  on('libCloseDetail', 'click', () => { const d = E('libDetail'); if (d) d.hidden = true; });
+  on('libCloseDetail', 'click', () => { const d = E('libDetail'); if (d) d.hidden = true; E('libSearch')?.focus?.(); });
   on('libAddToPlaylist', 'click', async () => {
     if (!libSelected) return;
     const pid = E('libPlaylistSelect')?.value;
@@ -1005,6 +1051,7 @@ async function init() {
       await rpc('library.remove', {id: libSelected.id});
       libSelected = null;
       const d = E('libDetail'); if (d) d.hidden = true;
+      E('libSearch')?.focus?.();
       await refreshLibrary(true); await refreshLibStats();
       setText('libStatus', 'Removed from library. The audio file was not deleted.');
     } catch (error) { setText('libDetailStatus', error.message); }
@@ -1031,6 +1078,7 @@ async function init() {
     if (!libSelected) return;
     const fields = collectChangedFields(libSelected);
     if (!Object.keys(fields).length) { setText('mdStatus', 'No changes to save.'); return; }
+    const applyButton = E('mdApply'); if (applyButton) applyButton.disabled = true;
     try {
       const {job} = await rpc('metadata.update', {id: libSelected.id, fields});
       if (!job) { setText('mdStatus', 'Library tags updated.'); await refreshLibrary(true); return; }
@@ -1041,6 +1089,7 @@ async function init() {
       if (fresh) await selectTrack(fresh);
       setText('mdStatus', 'Tags saved.');
     } catch (error) { setText('mdStatus', error.message); }
+    finally { if (applyButton) applyButton.disabled = false; }
   });
   on('mdUndo', 'click', async () => {
     if (!libSelected) return;
@@ -1064,7 +1113,7 @@ async function init() {
       setText('mdStatus', 'Artwork updated.');
     } catch (error) { setText('mdStatus', error.message); }
   };
-  on('mdArtRemove', 'click', () => artworkAction({action: 'remove'}));
+  on('mdArtRemove', 'click', (event) => { if (!armButton(event.currentTarget || event.target)) artworkAction({action: 'remove'}); });
   on('mdArtMb', 'click', () => artworkAction({action: 'musicbrainz'}));
   on('mdArtUrlBtn', 'click', () => artworkAction({action: 'url', url: E('mdArtUrl')?.value.trim() || ''}));
   on('fnParse', 'click', async () => {
@@ -1077,8 +1126,9 @@ async function init() {
       setText('fnStatus', 'Parsed into the fields above — review, then Save tags.');
     } catch (error) { setText('fnStatus', error.message); }
   });
-  on('rnApply', 'click', async () => {
+  on('rnApply', 'click', async (event) => {
     if (!libSelected) return;
+    if (armButton(event.currentTarget || event.target, 'Confirm rename?')) return;
     try {
       const {job} = await rpc('tracks.rename', {id: libSelected.id, template: E('rnTemplate')?.value || ''});
       setText('fnStatus', 'Renaming…');
@@ -1111,8 +1161,9 @@ async function init() {
       await refresh();
     } catch (error) { setText('batchCount', error.message); }
   });
-  const audioJob = async (method, params, statusId) => {
+  const audioJob = async (method, params, statusId, button) => {
     if (!libSelected) return;
+    if (button) button.disabled = true;
     try {
       const {job} = await rpc(method, {id: libSelected.id, ...params});
       setText(statusId, 'Working…');
@@ -1123,21 +1174,22 @@ async function init() {
       const fresh = libTracks.find((t) => t.id === libSelected.id);
       if (fresh) await selectTrack(fresh);
     } catch (error) { setText(statusId, error.message); }
+    finally { if (button) button.disabled = false; }
   };
-  on('auApplyProcess', 'click', () => {
+  on('auApplyProcess', 'click', (event) => {
     const op = E('auOp')?.value || 'normalize';
     const params = {};
     if (op === 'limit') params.true_peak_dbtp = Number(E('auTp')?.value || -1.5);
     if (op === 'trim') { params.leading = !!E('auTrimLead')?.checked; params.trailing = !!E('auTrimTrail')?.checked; }
-    audioJob('audio.process', {op, params}, 'auStatus');
+    audioJob('audio.process', {op, params}, 'auStatus', event.currentTarget || event.target);
   });
-  on('auConvert', 'click', () => {
+  on('auConvert', 'click', (event) => {
     const format = E('auFormat')?.value || 'mp3';
     const params = {format};
     if (format === 'mp3') params.bitrate_kbps = Number(E('auBitrate')?.value || 320);
-    audioJob('audio.convert', params, 'auStatus');
+    audioJob('audio.convert', params, 'auStatus', event.currentTarget || event.target);
   });
-  on('auRestore', 'click', () => audioJob('audio.restore_backup', {}, 'auStatus'));
+  on('auRestore', 'click', (event) => { if (!armButton(event.currentTarget || event.target, 'Confirm restore?')) audioJob('audio.restore_backup', {}, 'auStatus', event.currentTarget || event.target); });
   on('anRefresh', 'click', refreshAnalytics);
   on('anDays', 'change', refreshAnalytics);
   on('asSave', 'click', async () => {
@@ -1155,7 +1207,8 @@ async function init() {
   on('asSend', 'click', sendAssistant);
   on('asInput', 'keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); sendAssistant(); } });
   on('asNewConv', 'click', () => { asMessages = []; asConversationId = null; const th = E('asThread'); if (th) th.replaceChildren(); });
-  on('asDeleteConv', 'click', async () => {
+  on('asDeleteConv', 'click', async (event) => {
+    if (armButton(event.currentTarget || event.target, 'Confirm delete?')) return;
     const id = asConversationId || E('asConvSelect')?.value;
     if (!id) { setText('asChatStatus', 'No conversation to delete.'); return; }
     try {
@@ -1196,6 +1249,7 @@ async function init() {
   });
   on('djRecommendBtn', 'click', runDjRecommend);
   on('djPlaylistBtn', 'click', runDjPlaylist);
+  on('goDiagnostics2', 'click', () => page('diagnostics'));
   on('cancelQueued', 'click', () => bulkJobAction('cancel', ['queued'], 'queued'));
   on('retryLoaded', 'click', () => bulkJobAction('retry', ['error', 'canceled'], 'failed'));
   try {

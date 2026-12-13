@@ -360,6 +360,7 @@ for (const button of document.querySelectorAll('.tab')) {
     let worker = null;
     try {
       const file = fileInput.files[0];
+      if (file.size > 50 * 1024 * 1024) { show('Browser preview: file is over 50 MB — pick a shorter track.'); return; }
       const buf = await file.arrayBuffer();
       const ctx = new OfflineAudioContext(1, 1, 48000);
       const decoded = await ctx.decodeAudioData(buf.slice(0));

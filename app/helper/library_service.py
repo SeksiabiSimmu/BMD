@@ -41,6 +41,8 @@ def _decode_cursor(cursor):
         key, ident = json.loads(raw)
         if not isinstance(ident, str) or not re.fullmatch(r'[0-9a-f]{32}', ident):
             raise ValueError
+        if key is not None and not isinstance(key, (str, int, float)):
+            raise ValueError
         return key, ident
     except (ValueError, TypeError):
         raise ValueError('Invalid page cursor') from None

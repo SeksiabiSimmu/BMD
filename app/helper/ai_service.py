@@ -181,6 +181,8 @@ def build_context(store, spec):
 
 def _validate_actions(raw_actions, store):
     valid, dropped = [], 0
+    if raw_actions is not None and not isinstance(raw_actions, list):
+        return [], 1
     allowed = ('enqueue_track', 'retag_suggest', 'reanalyse', 'open_library_search')
     for action in (raw_actions or [])[:5]:
         try:

@@ -410,6 +410,20 @@ def reconcile_library():
     summary = {'indexed': 0, 'forgotten': 0, 'stale_temp_removed': 0, 'tracks_indexed': 0, 'tracks_forgotten': 0}
     if not OUTPUT.is_dir():
         return summary
+    # Snapshot dedup paths BEFORE the scan upserts: the tracks-sync below uses
+    # library-row-vs-scanned-path to tell deliberate removals (same path) from
+    # crash-displaced files (path changed under the same video id).
+    _library_paths_before = {}
+    _page_after = ''
+    while True:
+        _rows = STORE.library_page(_page_after, limit=2000)
+        if not _rows:
+            break
+        for _vid, _path in _rows:
+            _library_paths_before[_vid] = _path
+        _page_after = _rows[-1][0]
+        if len(_rows) < 2000:
+            break
     seen, batch = set(), []
     seen_files, seen_paths = [], set()
     now = time.time()
@@ -474,11 +488,10 @@ def reconcile_library():
     # deliberately removed from the library (library.remove keeps the dedup
     # row) — do not resurrect it tag-stripped. DB-loss rebuild has no library
     # rows either, so it still re-indexes everything.
-    _known_vids = {vid for vid, _p in STORE.library_page('', limit=100000)}
     inserts = [{'video_id': vid, 'path': path, 'size': size, 'title': Path(path).stem,
                 'format': ext or None, 'file_mtime': mtime}
                for vid, path, size, mtime, ext in seen_files
-               if path not in existing_tracks and vid not in _known_vids]
+               if path not in existing_tracks and _library_paths_before.get(vid) != path]
     if inserts:
         STORE.tracks_put_many(inserts)
         summary['tracks_indexed'] = len(inserts)

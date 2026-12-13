@@ -257,3 +257,15 @@ class RealSeamTests(Base):
         self.assertIn('bpm_key', report, report)
         self.assertTrue(report.get('fingerprint', {}).get('blocks'))
         self.assertNotIn('bpm_key_error', report)
+
+
+class BandTablePinTests(unittest.TestCase):
+    def test_dashboard_band_table_matches_intelligence_bands(self):
+        # Prompt 7 S5: the dashboard duplicates _BANDS for display; pin them equal.
+        import re as _re
+        from pathlib import Path as _P
+        js = (_P(__file__).resolve().parents[1] / 'app' / 'extension' / 'dashboard.js').read_text(encoding='utf-8')
+        line = next((ln for ln in js.splitlines() if 'const bands' in ln), '')
+        self.assertTrue(line, 'dashboard band table not found')
+        js_bands = [(int(a), int(b)) for a, b in _re.findall(r'\[(\d+),(\d+)\]', line)]
+        self.assertEqual(js_bands, list(intelligence._BANDS))

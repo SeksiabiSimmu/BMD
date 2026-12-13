@@ -210,7 +210,9 @@ class SubprocessRestartTests(unittest.TestCase):
 
     def test_state_survives_a_real_process_restart(self):
         import tempfile
-        with tempfile.TemporaryDirectory() as td:
+        # ignore_cleanup_errors: a transient Windows holder (AV/indexer) can briefly
+        # keep native-host.lock open after the host exits; assertions above are unaffected.
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
             root = Path(td)
             env = dict(os.environ)
             env.update({

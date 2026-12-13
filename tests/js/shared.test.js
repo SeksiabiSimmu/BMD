@@ -387,3 +387,11 @@ test('non-owner surfaces broadcast controls instead of touching audio', async ()
   assert.equal(audio.currentTime, 0, 'no element was created or driven');
   assert.ok(broadcasts.some((m) => m.action === 'seek' && m.position === 30));
 });
+
+test('player init normalises a stale playing state from a dead owner', async () => {
+  const stored = {track_id: QUEUE[0].id, title: 'One', queue: QUEUE, index: 0,
+    playing: true, position: 10, volume: 1, owner: 'someone-else', owner_at: Date.now() - 60000};
+  const {player} = makePlayer({stored});
+  await player.init();
+  assert.equal(player.getState().playing, false, 'stale playing=true is normalised to paused on init');
+});

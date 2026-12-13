@@ -23,7 +23,7 @@ acknowledge and coordinate a fix and disclosure timeline with you.
   `%LOCALAPPDATA%\BraveMusicDownloader\Install.log`. Music goes to
   `Music\Brave Music Downloader`.
 - The only network destinations are the pinned tool downloads during setup
-  (Python, yt-dlp, Deno, FFmpeg), YouTube (via yt-dlp), and — only if you
+  (Python, NumPy, yt-dlp, Deno, FFmpeg), YouTube (via yt-dlp), and — only if you
   explicitly enable MusicBrainz matching (off by default since 2.7.2) —
   MusicBrainz/CAA over HTTPS, which then receives the track title and artist.
   If (and only if) you configure an AI provider in Settings, chat messages and

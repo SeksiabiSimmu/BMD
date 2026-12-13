@@ -65,12 +65,13 @@ MUTATING_METHODS = {'enqueue', 'cancel', 'retry', 'clear', 'priority', 'library.
                     'audio.restore_backup', 'assistant.configure', 'assistant.chat',
                     'assistant.delete_conversation'}
 THREADED_METHODS = {'preview', 'diagnostics', 'updatecheck', 'library.duplicates', 'library.consistency', 'media.peaks',
-                    'intelligence.analyse', 'assistant.chat'}
+                    'intelligence.analyse', 'assistant.chat', 'dj.recommend', 'dj.playlist'}
 REQUEST_ID = re.compile(r'^[A-Za-z0-9_-]{16,64}$')
 _IDEMPOTENT_CACHE_MAX = 256
 _idempotent_cache = OrderedDict()   # (method, request_id) -> (fingerprint, data)
 _idempotent_lock = threading.Lock()
 _idempotent_inflight = {}           # (method, request_id) -> threading.Event (singleflight)
+_THREADED_SEMAPHORE = threading.Semaphore(4)   # bound concurrent slow-lane subprocess work
 
 
 class ProtocolIncompatible(ValueError):
@@ -393,6 +394,14 @@ def _playlists_create(params):
         # _library_search applies, via a dry parse of its validated fields.
         if query.get('filters') is not None and not isinstance(query['filters'], dict):
             raise ValueError('Invalid filters')
+        if query.get('q') is not None and (not isinstance(query['q'], str) or len(query['q']) > 240):
+            raise ValueError('Invalid smart collection query')
+        if query.get('sort') is not None and query['sort'] not in ('added', 'title', 'bpm', 'duration'):
+            raise ValueError('Invalid smart collection sort')
+        if query.get('limit') is not None and (isinstance(query['limit'], bool)
+                                                or not isinstance(query['limit'], int)
+                                                or not 1 <= query['limit'] <= 200):
+            raise ValueError('Invalid smart collection limit')
         query_json = json.dumps(query, ensure_ascii=False)
     return core.STORE.playlist_create(name.strip(), kind=kind, query_json=query_json)
 
@@ -1014,7 +1023,8 @@ def run(input_stream, output_stream, contact=False):
 
     def serve_threaded(identifier, method, packet):
         try:
-            finish(identifier, method, packet)
+            with _THREADED_SEMAPHORE:
+                finish(identifier, method, packet)
         finally:
             with pending_lock:
                 pending.discard(threading.current_thread())

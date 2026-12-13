@@ -8,7 +8,7 @@ conversion. There is no server and no account.
 
 ## Download — current version 3.0.0
 
-**[⬇ BraveMusicDownloader-Setup.exe](https://github.com/SeksiabiSimmu/BMD/releases/download/v3.0.0/BraveMusicDownloader-Setup.exe)** (344 KB) — the current official release ([v3.0.0 release page](https://github.com/SeksiabiSimmu/BMD/releases/tag/v3.0.0)). Double-click it and follow Install below. The installer is unsigned; compare its SHA-256 with `SHA256SUMS.txt` on the release page (SmartScreen: "More info → Run anyway").
+**[⬇ BraveMusicDownloader-Setup.exe](https://github.com/SeksiabiSimmu/BMD/releases/download/v3.0.0/BraveMusicDownloader-Setup.exe)** — the current official release ([v3.0.0 release page](https://github.com/SeksiabiSimmu/BMD/releases/tag/v3.0.0)). Double-click it and follow Install below. The installer is unsigned; compare its SHA-256 with `SHA256SUMS.txt` on the release page (SmartScreen: "More info → Run anyway").
 
 Also on the [same release page](https://github.com/SeksiabiSimmu/BMD/releases/tag/v3.0.0): `BraveMusicDownloader-extension-3.0.0.zip` (the extension alone, for a PC that already has the helper). Note on distribution: 2.7.0 also shipped a separate offline installer for PCs without internet; that artifact is historical. **From 2.7.1 on, BMD is online-only** — the one `Setup.exe` downloads its pinned tools over HTTPS during installation, and no offline installer is produced for current or future releases. Older releases remain in the repository history for reference.
 
@@ -19,7 +19,7 @@ Also on the [same release page](https://github.com/SeksiabiSimmu/BMD/releases/ta
 
 ## Install
 
-1. Download [`BraveMusicDownloader-Setup.exe`](https://github.com/SeksiabiSimmu/BMD/releases/download/v3.0.0/BraveMusicDownloader-Setup.exe) (344 KB).
+1. Download [`BraveMusicDownloader-Setup.exe`](https://github.com/SeksiabiSimmu/BMD/releases/download/v3.0.0/BraveMusicDownloader-Setup.exe).
    Installation needs internet access: setup downloads Python, yt-dlp, Deno and
    FFmpeg from their pinned HTTPS sources and verifies each SHA-256. (The
    separate offline installer linked from the 2.7.0 page was a 2.7.0-era

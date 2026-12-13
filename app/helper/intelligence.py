@@ -22,6 +22,7 @@ failure never touches the audio file.
 """
 import array
 import json
+import logging
 import math
 import re
 import subprocess
@@ -33,6 +34,8 @@ from pathlib import Path
 import audio_core
 import bmdfs
 import helper as core
+
+LOG = logging.getLogger('bmd.intelligence')
 
 ALGO_VERSION = 'bmd-intelligence-1'
 BPM_KEY_ALGO = 'bmd-audio-core-production (E1 tempo prior + HPCP/EDMA key, KK fallback)'
@@ -210,9 +213,16 @@ def _run_capture(job_id, args, timeout=180, binary=False):
     run = subprocess.run(args, capture_output=True, timeout=timeout,
                          creationflags=core._flags(), env=core.tool_env())
     if binary:
-        return run.returncode, run.stdout or b''
+        data = run.stdout or b''
+        # Downstream bound only: subprocess.run has already buffered the output.
+        # Legitimate decode windows are ffmpeg -t bounded (<= DECODE_SECONDS at
+        # 8 kHz f32 = ~3.9 MB); cap at 4x that and fail loud beyond it upstream.
+        cap = audio_core.DECODE_SECONDS * audio_core.DECODE_RATE * 4 * 4
+        if len(data) > cap:
+            raise RuntimeError('ffmpeg decode output exceeded safety bound')
+        return run.returncode, data
     text = (run.stdout or b'').decode('utf-8', 'replace') + (run.stderr or b'').decode('utf-8', 'replace')
-    return run.returncode, text
+    return run.returncode, text[-12000:]
 
 
 def _run_loudnorm(path):
@@ -308,15 +318,19 @@ def _run_silencedetect(path):
     return run.stderr or ''
 
 
-def _stream_stats(path, rate):
+def _stream_stats(path, rate, deadline_seconds=600):
     """One streaming native-rate pass: clipping counters + 1 s RMS windows."""
     rms_windows = []
     clip_iter = _iter_pcm16(path, rate, channels=0)
     # tee: collect rms windows while clip_stats consumes the same generator
+    started = time.monotonic()
+
     def tapped():
         acc = 0.0
         count = 0
         for sample in clip_iter:
+            if count and count % rate == 0 and time.monotonic() - started > deadline_seconds:
+                raise TimeoutError('streaming analysis exceeded its time budget')
             acc += (sample / 32768.0) ** 2
             count += 1
             if count >= rate:
@@ -339,13 +353,11 @@ def _spectral(path):
 
 
 # ------------------------------------------------------------- orchestration --
-_track_locks = {}
-_track_locks_guard = threading.Lock()
+_track_lock_stripes = [threading.Lock() for _ in range(64)]
 
 
 def _lock_for(track_id):
-    with _track_locks_guard:
-        return _track_locks.setdefault(track_id, threading.Lock())
+    return _track_lock_stripes[hash(track_id) % len(_track_lock_stripes)]
 
 
 def analyse_track(track, force=False):
@@ -387,6 +399,8 @@ def _analyse_track_locked(track, force=False):
                 report[name] = value
             return value
         except Exception as exc:   # recorded, never fabricated
+            LOG.warning('intelligence section %s failed for track %s: %s', name, track_id,
+                        core._strip_url_queries(str(exc))[:300])
             report[name + '_error'] = core._strip_url_queries(str(exc))[:300]
             return None
 

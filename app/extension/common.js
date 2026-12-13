@@ -460,6 +460,14 @@ function createPlayer(deps = {}) {
   }
   async function toggle() {
     if (owns && audio) {
+      // A fresher owner elsewhere may have taken over while we were paused:
+      // relinquish instead of becoming a second audible stream.
+      if (!state.playing && state.owner && state.owner !== instanceId && state.owner_at
+          && (Date.now() - state.owner_at < 15000)) {
+        owns = false;
+        broadcast({type: 'BMD_PLAYER', action: 'toggle'});
+        return;
+      }
       if (state.playing) { audio.pause?.(); } else { await playAudio(); }
       return;
     }
@@ -534,7 +542,6 @@ function createPlayer(deps = {}) {
     init, play, toggle, next, prev, seek, setVolume, setRepeat, setShuffle, handleMessage,
     getState: () => ({...state, owns}), isOwner: () => owns, artworkUrl,
     artworkUrlFor: async (trackId) => artworkUrl(trackId, await ensureSession()),
-    _test: {ensureAudio, loadCurrent},
   };
 }
 

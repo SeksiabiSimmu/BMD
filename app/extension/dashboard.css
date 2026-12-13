@@ -49,3 +49,15 @@ body.has-player main{padding-bottom:110px}
 .barrow{display:flex;align-items:center;gap:10px;margin:5px 0;font-size:12px}
 .barbar-label{width:150px;flex:none;color:#9eb2cf;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .barbar{height:12px;background:#2b4c8c;border-radius:6px;min-width:2px}
+
+.setting input[type=text],.setting input[type=url],.setting input[type=password],.setting input[type=number]{min-height:36px}
+
+/* Prompt 14 polish: scope the 18px sizing to checkboxes (text inputs were squeezed), wraps + row overflow guards */
+.setting input[type=checkbox]{width:18px;height:18px}
+.setting input[type=text],.setting input[type=url],.setting input[type=password],.setting input[type=number],.setting input[type=search]{width:100%;min-height:36px}
+.inputrow{flex-wrap:wrap}
+.trackrow>span,.plrow>span{min-width:0;overflow-wrap:anywhere}
+.trackrow:hover{background:#1b2740}
+.playback-bar{flex-wrap:wrap}
+button:disabled{cursor:not-allowed}
+.actions button,.filter{min-height:28px}

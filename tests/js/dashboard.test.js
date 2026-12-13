@@ -33,7 +33,7 @@ const DASHBOARD_IDS = [
   'pbToggle', 'pbNext', 'pbRepeat', 'pbWave', 'pbSeek', 'pbTime', 'pbVolume', 'libPlay',
   'libAnalyse', 'libIntelBody', 'libIntelStatus',
   'mdTitle', 'mdArtist', 'mdAlbum', 'mdAlbumArtist', 'mdGenre', 'mdYear', 'mdTrackNo',
-  'mdComposer', 'mdIsrc', 'mdBpm', 'mdKey', 'mdApply', 'mdUndo', 'mdStatus', 'mdIssues',
+  'mdComposer', 'mdIsrc', 'mdBpm', 'mdKey', 'mdPublisher', 'mdDiscNo', 'mdApply', 'mdUndo', 'mdStatus', 'mdIssues',
   'mdArtUrl', 'mdArtUrlBtn', 'mdArtMb', 'mdArtRemove', 'fnName', 'fnPattern', 'fnParse',
   'rnTemplate', 'rnApply', 'fnStatus', 'auOp', 'auTp', 'auTrimLead', 'auTrimTrail',
   'auApplyProcess', 'auFormat', 'auBitrate', 'auConvert', 'auRestore', 'auStatus', 'auCompare',
@@ -628,7 +628,7 @@ test('a setting that cannot be saved says so instead of failing silently', async
 
 const LIB_TRACK = { id: 'a'.repeat(32), title: 'Midnight Run', artist: 'The Examples', album: 'Nights',
   format: 'flac', duration_sec: 200, bpm: 128, camelot: '8A', file_present: true, path: 'C:\Music\midnight.flac',
-  size: 2048, genre: 'Electronic', year: 2024, loudness_lufs: -16.2, artwork_source: 'none' };
+  size: 2048, genre: 'Electronic', year: 2024, loudness_lufs: -16.2, artwork_source: 'none', key_sig: 'Am' };
 
 function libraryRpc(overrides = {}) {
   return (method) => {
@@ -764,6 +764,7 @@ test('metadata studio saves only changed fields and reports validation', async (
   await h.byId.libList.children[0].children[1].click();
   await h.flush(); await h.flush(); await h.flush(); await h.flush();
   assert.equal(h.byId.mdTitle.value, 'Midnight Run');
+  assert.equal(h.byId.mdKey.value, 'Am', 'Key field reads the key_sig column');
   assert.match(h.byId.mdIssues.textContent, /looks complete/);
   h.byId.mdTitle.value = 'Changed Title';
   await h.document.click('mdApply');

@@ -28,5 +28,20 @@ bundled library versions for this exact build, is:
 
     https://github.com/GyanD/codexffmpeg/releases/tag/9.1
 
-These directions are provided next to the binaries under GPLv3 section 6.
+The builder's release page also identifies the bundled third-party libraries
+in this build; the corresponding sources for those libraries are available
+from the respective upstream projects identified there.
+
+Availability and charge: the corresponding source above is accessible at no
+charge and will remain available at those locations for as long as needed to
+exercise the rights granted by the GPL. In addition, under GPLv3 section 6(b),
+the Brave Music Downloader project offers to provide the corresponding source
+for the exact FFmpeg build identified above at no charge (other than any
+reasonable cost of providing a copy on physical media, if a physical copy is
+requested), for at least three years from the date this copy was distributed.
+To request it, open an issue in the project repository below citing "FFmpeg
+9.1 corresponding source request".
+
+These directions and this offer are provided next to the binaries under
+GPLv3 section 6.
 Project repository: https://github.com/SeksiabiSimmu/BMD

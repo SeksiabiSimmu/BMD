@@ -349,8 +349,8 @@ class Store:
             if col not in columns:
                 c.execute(f'ALTER TABLE tracks ADD COLUMN {col} {kind}')
         report_cols = {row[1] for row in c.execute('PRAGMA table_info(analysis_reports)')}
-        if report_cols and report_cols != {'id', 'track_id', 'algo_version', 'created',
-                                           'source_size', 'source_mtime', 'report_json'}:
+        if report_cols and not {'id', 'track_id', 'algo_version', 'created',
+                                 'source_size', 'source_mtime', 'report_json'} <= report_cols:
             c.execute('DROP TABLE analysis_reports')   # disposable history; tracks mirrors retain headlines
         c.execute('''CREATE TABLE IF NOT EXISTS analysis_reports (
             id TEXT PRIMARY KEY, track_id TEXT NOT NULL, algo_version TEXT NOT NULL,
@@ -408,7 +408,7 @@ class Store:
         """Prompt 8: metadata_history for retag undo (incl. batch undo via batch_id)."""
         cols = {row[1] for row in c.execute('PRAGMA table_info(metadata_history)')}
         expected = {'id', 'track_id', 'job_id', 'batch_id', 'created', 'before_json', 'after_json'}
-        if cols and cols != expected:
+        if cols and not expected <= cols:
             c.execute('DROP TABLE metadata_history')   # disposable undo history, mirrors retain current tags
         c.execute("""CREATE TABLE IF NOT EXISTS metadata_history (
             id TEXT PRIMARY KEY, track_id TEXT NOT NULL, job_id TEXT, batch_id TEXT,

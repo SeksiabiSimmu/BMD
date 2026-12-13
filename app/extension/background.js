@@ -362,7 +362,7 @@ async function enqueueTrack(raw, title) {
   const settings = Object.fromEntries(Object.entries(DEFAULTS).map(([k,def]) => [k,typeof values[k] === 'boolean' ? values[k] : def]));
   // The saved output format travels with every enqueue (WAV, FLAC or MP3); an
   // unrecognised stored value falls back to WAV instead of failing the request.
-  const format = ['wav','flac','mp3'].includes(values.format) ? values.format : 'wav';
+  const format = FORMATS.includes(values.format) ? values.format : 'wav';
   const {notifications, ...options} = settings;
   const rateLimit = RATE_LIMITS.has(values.rate_limit) ? values.rate_limit : '';
   const result = await native('enqueue', {url,title:String(title || 'YouTube track').slice(0,240),...options,format,

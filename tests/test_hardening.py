@@ -207,3 +207,77 @@ class AuditFixRegressionTests(Base):
         row = self.store.conn.execute('SELECT COUNT(*) FROM metadata_history WHERE track_id=?',
                                       (track['id'],)).fetchone()
         self.assertEqual(row[0], 0)
+
+
+class Prompt14ReviewFixTests(Base):
+    def test_cursor_with_non_scalar_key_rejected_cleanly(self):
+        import library_service as _ls
+        bad = _ls._encode_cursor(['not', 'scalar'], 'a' * 32)
+        with self.assertRaises(ValueError):
+            _ls.search_tracks(self.store, cursor=bad)
+
+    def test_provider_non_list_actions_dropped_not_crash(self):
+        import ai_service as _ai
+        valid, dropped = _ai._validate_actions(42, self.store)
+        self.assertEqual((valid, dropped), ([], 1))
+
+    def test_reconcile_reindexes_crash_displaced_file(self):
+        # Simulate crash between os.rename and the DB commit: library row still
+        # points at the old path, the file lives at the new one.
+        new_path = self.out / 'Moved Song [abcdefghijk].flac'
+        new_path.write_bytes(b'x' * 200)
+        old_path = str(self.out / 'Original Name [abcdefghijk].flac')
+        self.store.library_put('abcdefghijk', old_path, 200)
+        helper.reconcile_library()
+        row = self.store.track_by_path(str(new_path))
+        self.assertIsNotNone(row, 'crash-displaced file must be re-indexed at its new path')
+
+    def test_reconcile_does_not_resurrect_deliberately_removed_track(self):
+        path = self.out / 'Gone Song [bcdefghijkl].flac'
+        path.write_bytes(b'y' * 200)
+        self.store.library_put('bcdefghijkl', str(path), 200)
+        helper.reconcile_library()
+        self.assertIsNone(self.store.track_by_path(str(path)),
+                          'library-known file without a tracks row stays removed')
+
+
+class Prompt14PinTests(Base):
+    def test_shipped_audio_js_matches_test_copies(self):
+        # Reviewer D M4: JS suites import tests/js copies of the audio modules;
+        # pin them byte-identical to the shipped files so edits cannot drift.
+        import hashlib as _hashlib
+        from pathlib import Path as _P
+        shipped = _P(__file__).resolve().parents[1] / 'app' / 'extension' / 'audio'
+        copies = _P(__file__).resolve().parent / 'js'
+        for name in ('audio_core_portable.js', 'audio_core_worker.js',
+                     'audio_preprocess.js', 'ffmpeg_resample_kernel.js'):
+            a = _hashlib.sha256((shipped / name).read_bytes()).hexdigest()
+            b = _hashlib.sha256((copies / name).read_bytes()).hexdigest()
+            self.assertEqual(a, b, f'{name} drifted between shipped and test copy')
+
+    def test_run_capture_caps_binary_and_text(self):
+        import intelligence as _intel
+
+        class _FakeRun:
+            returncode = 0
+            stdout = b'x' * (17 * 1024 * 1024)
+            stderr = b''
+
+        def fake_run(*a, **k):
+            return _FakeRun()
+
+        with mock.patch.object(_intel.subprocess, 'run', fake_run):
+            with self.assertRaises(RuntimeError, msg='over-cap decode output must fail loud, not truncate silently'):
+                _intel._run_capture('intel-x', ['ffmpeg'], timeout=5, binary=True)
+
+    def test_every_suite_registered_in_exactly_one_ci_tier(self):
+        # Reviewer D L1: a new test file that no tier lists silently never runs in CI.
+        from pathlib import Path as _P
+        import re as _re
+        ci = (_P(__file__).resolve().parents[1] / '.github' / 'workflows' / 'ci.yml').read_text(encoding='utf-8')
+        listed = _re.findall(r'test_[a-z_0-9]+', ci)
+        from collections import Counter as _Counter
+        counts = _Counter(listed)
+        modules = sorted(p.stem for p in (_P(__file__).resolve().parent).glob('test_*.py'))
+        for module in modules:
+            self.assertEqual(counts.get(module, 0), 1, f'{module} must be registered in exactly one CI tier')

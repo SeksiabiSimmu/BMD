@@ -70,6 +70,12 @@
     <div id="settingsStatus" class="hint" role="status"></div>
   </section>
 
+  <section class="connection-panel">
+    <div class="settings-title">NATIVE CONNECTION</div>
+    <div id="hostStatus" class="hint" role="status">Checking native helper…</div>
+    <div class="url-row"><button id="checkHost" class="secondary">Check connection</button><button id="openDashboard" class="primary">Full dashboard</button></div>
+    <p class="hint">First-time setup: run the <b>Brave Music Downloader setup</b>, then load the extension folder it shows in Brave. No token or manual helper window required.</p>
+  </section>
   <section class="settings" id="browserPreviewSection">
     <div class="settings-title">BROWSER PREVIEW <span>experimental · off by default</span></div>
     <label class="toggle"><span><strong>Browser tempo/key preview</strong><small>On-device estimate only · the Python helper stays authoritative for file tags</small></span><input id="browserPreview" type="checkbox"></label>
@@ -88,12 +94,6 @@
     <div class="url-row"><button id="miniToggle" class="secondary">▶ Play</button><button id="miniNext" class="secondary">Next ⏭</button></div>
   </section>
 
-  <section class="connection-panel">
-    <div class="settings-title">NATIVE CONNECTION</div>
-    <div id="hostStatus" class="hint" role="status">Checking native helper…</div>
-    <div class="url-row"><button id="checkHost" class="secondary">Check connection</button><button id="openDashboard" class="primary">Full dashboard</button></div>
-    <p class="hint">First-time setup: run the <b>Brave Music Downloader setup</b>, then load the extension folder it shows in Brave. No token or manual helper window required.</p>
-  </section>
   <div class="keyboard-hint">Page button · Right-click · <kbd>Alt+Shift+M</kbd> (customize via brave://extensions/shortcuts)</div>
   <footer>Only save tracks you’re permitted to download. Lossless exports cannot restore the source’s compressed quality. MusicBrainz queries share the track title and artist when enabled.</footer>
   <script src="common.js"></script>
