@@ -107,6 +107,31 @@ class SearchTests(LibraryTestBase):
         self.assertEqual(len(seen), 3)
         self.assertEqual(len(set(seen)), 3)
 
+    def test_cursor_walk_reaches_null_sortkey_tracks(self):
+        # Regression (post-3.0 review F1): keyset paging must not drop rows whose
+        # sort key is NULL — DESC sorts NULLs last, ASC first; both transitions
+        # (values -> NULLs and NULLs -> values) must be walkable to exhaustion.
+        hot = self.add_track('hot.flac', title='Hot', bpm=120.0, duration_sec=200.0)
+        warm = self.add_track('warm.flac', title='Warm', bpm=119.0, duration_sec=190.0)
+        cold1 = self.add_track('cold1.flac', title='Cold One', bpm=None, duration_sec=None)
+        cold2 = self.add_track('cold2.flac', title='Cold Two', bpm=None, duration_sec=None)
+        untitled = self.add_track('untitled.flac', title=None, bpm=100.0, duration_sec=180.0)
+        expected = {hot['id'], warm['id'], cold1['id'], cold2['id'], untitled['id']}
+        for sort in ('bpm', 'duration', 'title'):
+            seen, cursor = [], None
+            for _ in range(10):
+                page = library_service.search_tracks(self.store, sort=sort, limit=2, cursor=cursor)
+                seen += [t['id'] for t in page['tracks']]
+                cursor = page['next_cursor']
+                if not cursor:
+                    break
+            self.assertEqual(set(seen), expected, f'sort={sort}: NULL-key tracks unreachable')
+            self.assertEqual(len(seen), len(expected), f'sort={sort}: repeats or extra pages')
+        # DESC order sanity: highest bpm first, NULL-bpm tracks last.
+        hits = library_service.search_tracks(self.store, sort='bpm', limit=50)
+        self.assertEqual(hits['tracks'][0]['id'], hot['id'])
+        self.assertEqual({t['id'] for t in hits['tracks'][-2:]}, {cold1['id'], cold2['id']})
+
     def test_hostile_query_is_literal_not_sql(self):
         self.add_track()
         hits = library_service.search_tracks(self.store, query='"; DROP TABLE tracks; --')

@@ -24,6 +24,7 @@ import array
 import json
 import logging
 import math
+import queue
 import re
 import subprocess
 import sys
@@ -247,7 +248,7 @@ def _run_loudnorm(path):
         return None
 
 
-def _iter_pcm16(path, rate, max_seconds=None, channels=1):
+def _iter_pcm16(path, rate, max_seconds=None, channels=1, deadline_seconds=600):
     proc = subprocess.Popen([core.tool('ffmpeg'), '-v', 'error', '-nostdin', '-i', str(path),
                              '-map', '0:a:0', '-vn']
                             + (['-ac', str(channels)] if channels else [])
@@ -255,14 +256,36 @@ def _iter_pcm16(path, rate, max_seconds=None, channels=1):
                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                             creationflags=core._flags(), env=core.tool_env())
     remaining = int(max_seconds * rate * (channels or 1)) if max_seconds else None
+    # Timed reads via a reader thread: a bare proc.stdout.read() blocks forever
+    # on a stalled ffmpeg, wedging the calling (threaded-lane) thread. The
+    # deadline bounds the whole stream; expiry kills the process (finally).
+    chunks = queue.Queue(maxsize=8)
+
+    def _reader():
+        try:
+            while True:
+                chunk = proc.stdout.read(65536)
+                if not chunk:
+                    break
+                chunks.put(chunk)
+        except Exception:
+            pass
+        finally:
+            chunks.put(None)
+
+    threading.Thread(target=_reader, daemon=True).start()
+    deadline = time.monotonic() + deadline_seconds if deadline_seconds else None
     exhausted = False
     try:
         while True:
             if remaining is not None and remaining <= 0:
                 break
-            want = 65536 if remaining is None else min(65536, remaining * 2)
-            chunk = proc.stdout.read(want)
-            if not chunk:
+            timeout = None if deadline is None else max(0.0, deadline - time.monotonic())
+            try:
+                chunk = chunks.get(timeout=timeout)
+            except queue.Empty:
+                raise TimeoutError('ffmpeg decode exceeded its time budget') from None
+            if chunk is None:
                 exhausted = True
                 break
             samples = array.array('h')
@@ -321,19 +344,22 @@ def _run_silencedetect(path):
 def _stream_stats(path, rate, deadline_seconds=600):
     """One streaming native-rate pass: clipping counters + 1 s RMS windows."""
     rms_windows = []
-    clip_iter = _iter_pcm16(path, rate, channels=0)
-    # tee: collect rms windows while clip_stats consumes the same generator
+    clip_iter = _iter_pcm16(path, rate, channels=0, deadline_seconds=deadline_seconds)
+    # tee: collect rms windows while clip_stats consumes the same generator.
+    # The stream deadline is enforced inside _iter_pcm16's timed reads; the
+    # check below (at the window-append point, where count actually reaches
+    # rate) is a second, consumer-side bound on total elapsed time.
     started = time.monotonic()
 
     def tapped():
         acc = 0.0
         count = 0
         for sample in clip_iter:
-            if count and count % rate == 0 and time.monotonic() - started > deadline_seconds:
-                raise TimeoutError('streaming analysis exceeded its time budget')
             acc += (sample / 32768.0) ** 2
             count += 1
             if count >= rate:
+                if time.monotonic() - started > deadline_seconds:
+                    raise TimeoutError('streaming analysis exceeded its time budget')
                 rms_windows.append(math.sqrt(acc / count))
                 acc, count = 0.0, 0
             yield sample

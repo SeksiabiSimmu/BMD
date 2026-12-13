@@ -69,7 +69,9 @@ class MediaServerTests(Base):
         for path in (f'/media/{self.track_id}', f'/media/{self.track_id}?t=wrong',
                      f"/media/{'f' * 32}?t={self.server.token}",
                      f'/media/../secret?t={self.server.token}',
-                     f'/nope?t={self.server.token}'):
+                     f'/nope?t={self.server.token}',
+                     # F4 regression: a non-ASCII token must 404, not crash the handler
+                     f'/media/{self.track_id}?t=%C3%A9'):
             resp, _ = self._get(path)
             self.assertEqual(resp.status, 404, path)
 

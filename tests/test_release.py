@@ -380,6 +380,21 @@ class ReleaseGateTests(unittest.TestCase):
     def write_json(self, rel, value):
         (self.src / rel).write_bytes(json.dumps(value, indent=2).encode('utf-8'))
 
+    def test_release_gate_python_suites_match_ci_standard_tier(self):
+        # F8 regression: release_gate --run-tests must cover the whole CI
+        # standard tier, parsed from ci.yml (it had silently fallen behind).
+        import importlib.util as _ilu
+        spec = _ilu.spec_from_file_location('release_gate', ROOT / 'scripts' / 'release_gate.py')
+        gate = _ilu.module_from_spec(spec)
+        spec.loader.exec_module(gate)
+        modules = gate.python_standard_suites()
+        ci = (ROOT / '.github' / 'workflows' / 'ci.yml').read_text(encoding='utf-8')
+        line = [ln.strip() for ln in ci.splitlines() if ln.strip().startswith('run: python -m unittest test_app')][0]
+        expected = [tok for tok in line.split() if tok.startswith('test_')]
+        self.assertEqual(modules, expected)
+        for module in modules:
+            self.assertTrue((ROOT / 'tests' / f'{module}.py').is_file(), module)
+
     def test_source_commit_identifies_the_tree(self):
         # Phase 2: release.json records the source commit (and dirtiness) of the build.
         sha, dirty = br.source_commit(ROOT)

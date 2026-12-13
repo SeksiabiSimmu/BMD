@@ -111,10 +111,22 @@ def search_tracks(store, query='', filters=None, sort='added', limit=50, cursor=
         if cursor:
             key, ident = _decode_cursor(cursor)
             op = '>' if direction == 'ASC' else '<'
-            # (sortkey, id) tuple comparison; NULL sortkeys sort last in DESC
-            # paging via the leading IS NOT NULL guard on the key arm.
-            where.append(f'({sort_col} {op} ? OR ({sort_col} IS ? AND t.id {op} ?))')
-            args += [key, key, ident]
+            # (sortkey, id) tuple comparison. NULL sortkeys are reachable in
+            # both directions (SQLite: NULLs first ASC, last DESC): a non-NULL
+            # DESC cursor is followed by every NULL row; a NULL ASC cursor is
+            # followed by the remaining NULLs and then every non-NULL row.
+            if key is None:
+                if direction == 'ASC':
+                    where.append(f'({sort_col} IS NULL AND t.id > ? OR {sort_col} IS NOT NULL)')
+                else:
+                    where.append(f'({sort_col} IS NULL AND t.id < ?)')
+                args.append(ident)
+            elif direction == 'DESC':
+                where.append(f'({sort_col} < ? OR ({sort_col} IS ? AND t.id < ?) OR {sort_col} IS NULL)')
+                args += [key, key, ident]
+            else:
+                where.append(f'({sort_col} > ? OR ({sort_col} IS ? AND t.id > ?))')
+                args += [key, key, ident]
         sql = 'SELECT t.* FROM tracks t'
         if where:
             sql += ' WHERE ' + ' AND '.join(where)
@@ -133,7 +145,7 @@ def search_tracks(store, query='', filters=None, sort='added', limit=50, cursor=
     if more and rows:
         last = rows[-1]
         key = last[sort_col.split('.')[-1].strip('LOWER()')] if not sort_col.startswith('LOWER') \
-            else (last['title'] or '').lower()
+            else (last['title'].lower() if last['title'] is not None else None)
         next_cursor = _encode_cursor(key, last['id'])
     for row in rows:
         row.pop('fingerprint', None)   # large, never needed by list/search surfaces

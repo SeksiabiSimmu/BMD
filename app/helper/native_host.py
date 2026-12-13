@@ -865,6 +865,7 @@ _ERROR_CODES = {
     'Unknown command': 'unknown_method',
     'Unsupported native request': 'unknown_method',
     'Malformed message ID': 'malformed_request',
+    'Malformed message': 'malformed_request',
     'Invalid job ID': 'invalid_job_id',
     'Unknown job': 'unknown_job',
     'Request ID reused with different parameters': 'request_id_conflict',
@@ -992,8 +993,10 @@ def run(input_stream, output_stream, contact=False):
 
     def finish(identifier, method, packet):
         try:
+            if not isinstance(packet, dict):
+                raise ValueError('Malformed message')
             params = packet.get('params', {})
-            if not isinstance(packet, dict) or isinstance(identifier, bool) or not isinstance(identifier, int) \
+            if isinstance(identifier, bool) or not isinstance(identifier, int) \
                     or not 0 <= identifier < 2 ** 31:
                 raise ValueError('Malformed message ID')
             if method not in METHODS:

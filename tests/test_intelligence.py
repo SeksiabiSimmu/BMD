@@ -85,7 +85,7 @@ class AnalyseTrackTests(Base):
             probe_calls.append(str(path))
             return {'codec': 'flac', 'bit_rate_kbps': 900, 'sample_rate': 44100, 'channels': 2, 'duration_sec': 32.0}
 
-        def fake_iter(path, rate, max_seconds=None, channels=1):
+        def fake_iter(path, rate, max_seconds=None, channels=1, deadline_seconds=None):
             if rate == intelligence.SPECTRAL_RATE:
                 return iter([int(8000 * math.sin(2 * math.pi * 440 * i / rate)) for i in range(min(22050, int((max_seconds or 1) * rate)))])
             return iter([int(9000 * math.sin(i / 11)) for i in range(44100)])
@@ -199,6 +199,60 @@ class ReviewRegressionTests(unittest.TestCase):
         self.assertEqual(intelligence.parse_silence(text, 30.0)['trailing_silence_sec'], 2.0)
         leading = intelligence.parse_silence('silence_start: 0.5' + chr(10) + 'silence_end: 2.5 | silence_duration: 2.0' + chr(10), 30.0)
         self.assertEqual(leading['leading_silence_sec'], 2.5)
+
+
+class StalledDecodeTests(unittest.TestCase):
+    """Post-3.0 review F2: a stalled ffmpeg must hit the stream deadline and
+    raise TimeoutError instead of wedging the threaded lane forever. Both PCM
+    seams (intelligence._iter_pcm16 and helper._iter_pcm16_samples) are timed."""
+
+    class _StalledStdout:
+        def read(self, _n=-1):
+            import time as _time
+            _time.sleep(30)
+            return b''
+
+        def close(self):
+            pass
+
+    class _FakeProc:
+        def __init__(self):
+            self.stdout = StalledDecodeTests._StalledStdout()
+            self.killed = False
+
+        def poll(self):
+            return -9 if self.killed else None
+
+        def kill(self):
+            self.killed = True
+
+        def wait(self, timeout=None):
+            if not self.killed:
+                import subprocess as _sp
+                raise _sp.TimeoutExpired('ffmpeg-fake', timeout)
+            return -9
+
+    def test_intelligence_pcm_stream_deadline_fires(self):
+        import time as _time
+        fake = self._FakeProc()
+        started = _time.monotonic()
+        with mock.patch.object(intelligence.core, 'tool', return_value='ffmpeg-fake'), \
+                mock.patch.object(intelligence.subprocess, 'Popen', return_value=fake):
+            with self.assertRaises(TimeoutError):
+                list(intelligence._iter_pcm16('whatever.flac', 8000, deadline_seconds=0.3))
+        self.assertLess(_time.monotonic() - started, 10, 'deadline did not fire promptly')
+        self.assertTrue(fake.killed, 'stalled process must be killed on expiry')
+
+    def test_helper_pcm_stream_deadline_fires(self):
+        import time as _time
+        fake = self._FakeProc()
+        started = _time.monotonic()
+        with mock.patch.object(intelligence.core, 'tool', return_value='ffmpeg-fake'), \
+                mock.patch.object(intelligence.core.subprocess, 'Popen', return_value=fake):
+            with self.assertRaises(TimeoutError):
+                list(intelligence.core._iter_pcm16_samples('whatever.flac', deadline_seconds=0.3))
+        self.assertLess(_time.monotonic() - started, 10, 'deadline did not fire promptly')
+        self.assertTrue(fake.killed, 'stalled process must be killed on expiry')
 
 
 class FailureHandlingTests(Base):

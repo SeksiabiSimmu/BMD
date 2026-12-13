@@ -513,18 +513,45 @@ def _cache_key(track):
     return f"{track['id']}-{track['size']}-{int(track.get('file_mtime') or 0)}"
 
 
-def _iter_pcm16_samples(path):
-    """Yield int16 mono samples at 8 kHz from ffmpeg stdout (streaming, bounded memory)."""
+def _iter_pcm16_samples(path, deadline_seconds=300):
+    """Yield int16 mono samples at 8 kHz from ffmpeg stdout (streaming, bounded memory).
+
+    Reads are timed via a reader thread + queue: a bare proc.stdout.read()
+    would block forever on a stalled ffmpeg. Deadline expiry kills the
+    process and raises TimeoutError instead of wedging the caller."""
     import array
     proc = subprocess.Popen([tool('ffmpeg'), '-v', 'error', '-nostdin', '-i', str(path),
                              '-map', '0:a:0', '-vn', '-ac', '1', '-ar', '8000',
                              '-f', 's16le', '-'],
                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                             creationflags=_flags(), env=tool_env())
+    chunks = queue.Queue(maxsize=8)
+
+    def _reader():
+        try:
+            while True:
+                chunk = proc.stdout.read(65536)
+                if not chunk:
+                    break
+                chunks.put(chunk)
+        except Exception:
+            pass
+        finally:
+            chunks.put(None)
+
+    threading.Thread(target=_reader, daemon=True).start()
+    deadline = time.monotonic() + deadline_seconds if deadline_seconds else None
+    rc = None
+    timed_out = False
     try:
         while True:
-            chunk = proc.stdout.read(65536)
-            if not chunk:
+            timeout = None if deadline is None else max(0.0, deadline - time.monotonic())
+            try:
+                chunk = chunks.get(timeout=timeout)
+            except queue.Empty:
+                timed_out = True
+                raise TimeoutError('ffmpeg decode exceeded its time budget') from None
+            if chunk is None:
                 break
             samples = array.array('h')
             samples.frombytes(chunk[:len(chunk) - (len(chunk) % 2)])
@@ -539,7 +566,7 @@ def _iter_pcm16_samples(path):
             rc = proc.wait(timeout=5)
         if proc.stdout:
             proc.stdout.close()
-        if rc:
+        if rc and not timed_out:
             raise RuntimeError('ffmpeg decode failed')
 
 
