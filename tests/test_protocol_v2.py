@@ -7,6 +7,8 @@ subprocess restart test driving the shipped native_host.py over real pipes.
 import io
 import json
 import os
+import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -15,6 +17,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import support  # noqa: F401  (puts app/helper + tests on sys.path, for strict_mode)
 from test_app import Base, frame, read_frames  # support.py puts app/helper on sys.path first
 
 import helper
@@ -66,6 +69,64 @@ class NegotiationTests(TalkMixin, Base):
             reply = self.talk({'id': 1, 'method': 'health', 'params': params})[0]
             self.assertFalse(reply['ok'], params)
             self.assertEqual(reply['code'], 'invalid_params', params)
+
+
+class CompatibilityAgreementTests(TalkMixin, Base):
+    """The extension/helper compatibility definition must agree on BOTH sides.
+
+    Regression: BMD 3.0.0 shipped with common.js hostAcceptable requiring the
+    *negotiated* protocol >= 2, while native_host answers protocol 1 whenever
+    the caller offered no range (a service worker left over from the upgrade).
+    A perfectly matching "3.0.0" helper was therefore reported as
+    "The installed helper is incompatible: 3.0.0" and setup repair (which
+    reinstalls the same helper) could never fix it. These tests drive REAL
+    _health replies through the REAL hostAcceptable, and pin the protocol
+    constants equal across background.js, common.js and native_host.py.
+    """
+
+    ROOT = Path(__file__).resolve().parents[1]
+
+    def _host_acceptable(self, replies):
+        node = shutil.which('node')
+        if not node:
+            if support.strict_mode():
+                self.fail('node is not installed (BMD_TEST_STRICT=1)')
+            self.skipTest('node is not installed')
+        script = (
+            "const c = require(process.argv[1] + '/common.js');"
+            "let d='';process.stdin.on('data',(x)=>d+=x).on('end',()=>"
+            "process.stdout.write(JSON.stringify(JSON.parse(d).map(c.hostAcceptable))));"
+        )
+        run = subprocess.run([node, '-e', script, str(self.ROOT / 'app' / 'extension')],
+                             input=json.dumps(replies), capture_output=True, text=True,
+                             check=True, timeout=60)
+        return json.loads(run.stdout)
+
+    def test_real_health_replies_are_acceptable_ranged_and_unranged(self):
+        unranged = self.talk({'id': 1, 'method': 'health', 'params': {}})[0]
+        ranged = self.talk({'id': 1, 'method': 'health',
+                            'params': {'protocol_min': 1, 'protocol_max': 2, 'client_version': '3.0.0'}})[0]
+        self.assertTrue(unranged['ok'] and ranged['ok'], (unranged, ranged))
+        # The trigger shape, pinned: no range offered -> protocol 1, version
+        # 3.0.0, capability list still advertising protocol 2.
+        self.assertEqual(unranged['data']['protocol'], 1)
+        self.assertEqual(unranged['data']['version'], native_host.VERSION)
+        self.assertEqual(unranged['data']['protocols_supported'],
+                         list(range(native_host.PROTOCOL_MIN, native_host.PROTOCOL_MAX + 1)))
+        self.assertEqual(self._host_acceptable([unranged['data'], ranged['data']]), [True, True])
+
+    def test_protocol_constants_agree_across_the_boundary(self):
+        common = (self.ROOT / 'app' / 'extension' / 'common.js').read_text(encoding='utf-8')
+        worker = (self.ROOT / 'app' / 'extension' / 'background.js').read_text(encoding='utf-8')
+        required = int(re.search(r'const HOST_PROTOCOL_REQUIRED = (\d+);', common).group(1))
+        offered = int(re.search(r'const HOST_PROTOCOL_OFFERED_MAX = (\d+);', common).group(1))
+        worker_max = int(re.search(r'const PROTOCOL_MAX = (\d+);', worker).group(1))
+        self.assertEqual(required, native_host.PROTOCOL_MAX)
+        self.assertEqual(offered, worker_max)
+        self.assertEqual(worker_max, native_host.PROTOCOL_MAX)
+        # The version floor in hostAcceptable is the 3.0 generation: the helper's
+        # own VERSION major must be the floor generation (or later).
+        self.assertGreaterEqual(int(native_host.VERSION.split('.')[0]), 3)
 
 
 class ErrorCodeTests(TalkMixin, Base):

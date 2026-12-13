@@ -124,6 +124,39 @@ test('activeCount adds the queued and running jobs and treats anything else as z
   assert.equal(common.activeCount({ queued: '2', running: null }), 2);
 });
 
+test('hostAcceptable accepts a 3.0 helper on capability, not the protocol negotiated this boot', () => {
+  const T = 'nativeMessaging';
+  // Negotiated protocol 2 (the service worker offered its range): accepted.
+  assert.equal(common.hostAcceptable({ version: '3.0.0', protocol: 2, protocols_supported: [1, 2], transport: T }), true);
+  // REGRESSION (BMD 3.0.0 "incompatible: 3.0.0"): a caller that offered no
+  // range (e.g. a service worker left over from an upgrade, before the browser
+  // reloads the extension) is answered protocol 1 by a host that DOES support
+  // protocol 2. Capability decides, so this matching helper is accepted.
+  assert.equal(common.hostAcceptable({ version: '3.0.0', protocol: 1, protocols_supported: [1, 2], transport: T }), true);
+  // A pre-negotiation reply shape (no protocol fields) from a 3.0+ host.
+  assert.equal(common.hostAcceptable({ version: '3.0.0', transport: T }), true);
+  // A later 3.x helper whose supported list includes a usable protocol.
+  assert.equal(common.hostAcceptable({ version: '3.1.0', protocol: 2, protocols_supported: [1, 2, 3], transport: T }), true);
+});
+
+test('hostAcceptable still rejects genuinely old or incapable helpers', () => {
+  const T = 'nativeMessaging';
+  for (const h of [
+    { version: '2.7.2', protocol: 1, transport: T },                          // pre-3.0 host
+    { version: '2.7.2', protocol: 1, protocols_supported: [1, 2], transport: T }, // below the version floor
+    { version: '2.2.7', transport: T },
+    { version: '1.4.2', transport: T },
+    { version: '3.0.0', protocol: 1, protocols_supported: [1], transport: T },    // 3.0 label, no usable protocol
+    { version: '4.0.0', protocol: 2, protocols_supported: [3], transport: T },    // future host, protocol this extension cannot speak
+    { version: '4.0.0', protocol: 3, transport: T },
+    { version: '3.0.0', protocol: '2', transport: T },                            // non-integer protocol
+    { version: '3.0.0', protocol: 2, protocols_supported: [1, 2] },               // no transport
+    { protocol: 2, protocols_supported: [1, 2], transport: T },                   // no version
+    { version: 'three', protocol: 2, transport: T },
+    null, undefined, {}, '3.0.0',
+  ]) assert.equal(common.hostAcceptable(h), false, JSON.stringify(h));
+});
+
 test('percentOf keeps the progress bar inside 0..100 whatever the helper reports', () => {
   assert.equal(common.percentOf({ percent: 42 }), 42);
   assert.equal(common.percentOf({ percent: 250 }), 100);
