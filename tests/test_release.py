@@ -778,15 +778,20 @@ class SourceContractTests(unittest.TestCase):
         # Review close-out (+1772): SQL-computed title cursor key (W1), stop-event
         # reader threads + kill-first finally in both PCM seams (W2/W3).
         # (41 files / 852551 raw bytes; extension zip 94920 bytes).
+        # Native-messaging compatibility fix (+1969 raw / +558 zip): capability-based
+        # hostAcceptable in common.js (a 3.0.0 helper that negotiated protocol 1 was
+        # wrongly reported incompatible), its mirror note in native_host.py, and the
+        # actionable popup rejection message. No files added.
+        # (41 files / 854520 raw bytes; extension zip 95478 bytes).
         tmp = tmpdir()
         try:
             src = copy_source(tmp / 'src')
             entries = br.collect(src)
             self.assertEqual(len(entries), 41)
-            self.assertLessEqual(sum(path.stat().st_size for _name, path in entries), 852551)
+            self.assertLessEqual(sum(path.stat().st_size for _name, path in entries), 854520)
             extension = br.extension_archive(entries)
             self.assertEqual(len(extension), 20)
-            self.assertLessEqual(len(br.zip_bytes_of(extension)), 94920)
+            self.assertLessEqual(len(br.zip_bytes_of(extension)), 95478)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

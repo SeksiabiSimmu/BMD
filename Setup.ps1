@@ -1,4 +1,4 @@
-# Brave Music Downloader 3.0.0 - setup script.
+# Brave Music Downloader 3.0.1 - setup script.
 #
 # The setup program (BraveMusicDownloader-Setup.exe) unpacks this file, the application archive and,
 # when present, a Python archive into a private temporary folder and starts Windows
@@ -38,7 +38,7 @@ param(
     [switch]$AllowUnverified
 )
 
-$script:Version = '3.0.0'
+$script:Version = '3.0.1'
 $script:ExtensionId = 'lliokngbogdlnnjffdfgdjabpmjpobab'
 $script:StartMenuFolder = 'Brave Music Downloader'
 $script:LogFile = ''          # set by Invoke-Main; the engine gets a copy through --log-file

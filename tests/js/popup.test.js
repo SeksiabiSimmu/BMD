@@ -592,5 +592,21 @@ test('host-version gate: a 2.7.2 protocol-1 helper is rejected as incompatible',
     : { ok: true, data: { jobs: [], counts: {} } } });
   await h.flush(); await h.flush();
   assert.match(h.byId.hostStatus.textContent, /incompatible.*2\.7\.2/);
+  assert.match(h.byId.hostStatus.textContent, /setup/, 'the rejection says how to fix it');
   assert.equal(h.byId.enqueueTrack.disabled, true);
+});
+
+// REGRESSION (BMD 3.0.0, "The installed helper is incompatible: 3.0.0"): this is
+// the exact health reply the installed 3.0.0 helper gives a caller that offered
+// no protocol range (a service worker left over from the 2.7.x -> 3.0.0 upgrade
+// before the browser reloads the extension): version 3.0.0, protocol negotiated
+// down to 1, but protocols_supported includes 2. The matching helper must be
+// accepted, not sent to setup repair (which reinstalls the same helper).
+test('host-version gate: a 3.0.0 helper that negotiated protocol 1 is accepted on its capability', async () => {
+  const h = harness({ rpc: (m) => m === 'health'
+    ? { ok: true, data: { version: '3.0.0', protocol: 1, protocols_supported: [1, 2], transport: 'nativeMessaging' } }
+    : { ok: true, data: { jobs: [], counts: {} } } });
+  await h.flush(); await h.flush();
+  assert.equal(h.byId.hostStatus.textContent, 'Connected via Native Messaging · v3.0.0');
+  assert.equal(h.byId.enqueueTrack.disabled, false);
 });

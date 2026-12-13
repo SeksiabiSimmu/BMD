@@ -1,4 +1,4 @@
-"""Brave Music Downloader 3.0.0: native-messaging stdio host.
+"""Brave Music Downloader 3.0.1: native-messaging stdio host.
 
 Launched by the Windows native launcher. Stdout carries ONLY little-endian
 length-prefixed JSON messages; everything else goes to stderr.
@@ -166,6 +166,15 @@ def _negotiate_protocol(params):
     extensions expect). A range that cannot overlap [PROTOCOL_MIN, PROTOCOL_MAX]
     is a contract error the client can branch on via its error code, never a
     silent downgrade.
+
+    Compatibility agreement with the extension (common.js hostAcceptable is
+    the mirror): this host is compatible with the BMD 3.0 extension because
+    its VERSION is 3.0+ and protocols_supported includes 2 -- capability, not
+    the protocol negotiated on a boot where the caller offered no range. The
+    extension therefore accepts a protocol-1 answer from this host (stale
+    service worker after an upgrade) and rejects pre-3.0 hosts outright.
+    tests/test_protocol_v2.py drives real _health replies through the real
+    hostAcceptable so the two halves cannot drift apart again.
     """
     lo, hi = params.get('protocol_min', PROTOCOL_MIN), params.get('protocol_max', PROTOCOL_MIN)
     if isinstance(lo, bool) or isinstance(hi, bool) or not isinstance(lo, int) or not isinstance(hi, int) \

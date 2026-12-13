@@ -35,16 +35,34 @@ async function rpc(method, params = {}) {
   return response.data;
 }
 // Whether a health reply describes a helper this extension can work with.
-// BMD 3.0 requires protocol >= 2 (negotiation/idempotency/structured errors):
-// a 2.7.x host (protocol 1) is reported incompatible so setup repair is the
-// obvious fix, instead of every 3.0 dashboard method failing at call time.
-// A reply without a protocol field is accepted only from a 3.0+ host version.
+// This is the extension's half of the one compatibility definition (the
+// helper mirrors it in native_host.py _health/_negotiate_protocol): a
+// compatible helper is a BMD 3.0+ host that can speak protocol >= 2
+// (negotiation/idempotency/structured errors). Capability, not the protocol
+// negotiated on this one boot, is what counts: a host answers protocol 1
+// whenever the caller offered no range (a service worker left over from an
+// upgrade, before the browser reloads the extension), and such a 3.0.0 host
+// DOES support protocol 2 (see its protocols_supported) and serves every
+// method over the v1 framing. Rejecting it on the negotiated value alone
+// reported a perfectly matching "3.0.0" helper as incompatible and sent the
+// user to setup repair, which reinstalls the very same helper. Genuinely old
+// hosts (2.7.x and earlier: version below the floor, and no protocol-2
+// capability) are still rejected, as is a future host whose supported list
+// contains no protocol this extension both needs (>= the required floor) and
+// offers (<= the offered maximum, background.js PROTOCOL_MAX). The constants
+// below, background.js and native_host.py PROTOCOL_MAX are pinned equal by
+// tests/test_protocol_v2.py, so the halves cannot drift apart.
+const HOST_PROTOCOL_REQUIRED = 2;
+const HOST_PROTOCOL_OFFERED_MAX = 2;
 function hostAcceptable(h) {
   if (!h || typeof h.version !== 'string' || !h.transport) return false;
   const [major, minor] = h.version.split('.').map((n) => Number(n));
   if (!Number.isInteger(major) || !Number.isInteger(minor)) return false;
-  if (h.protocol !== undefined) return Number.isInteger(h.protocol) && h.protocol >= 2;
-  return major > 3 || (major === 3 && minor >= 0);
+  if (!(major > 3 || (major === 3 && minor >= 0))) return false;
+  const usable = (p) => Number.isInteger(p) && p >= HOST_PROTOCOL_REQUIRED && p <= HOST_PROTOCOL_OFFERED_MAX;
+  if (Array.isArray(h.protocols_supported)) return h.protocols_supported.some(usable);
+  if (h.protocol !== undefined) return usable(h.protocol);
+  return true;   // 3.0+ host version, reply predates the capability fields
 }
 // "Retrying automatically in Ns." suffix for connection errors that carry a
 // backoff window; empty otherwise. Pairs with the message's own repair hint.

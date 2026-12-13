@@ -247,15 +247,15 @@ el('clear').addEventListener('click', async () => {
   await refreshQueue();
 });
 el('openDashboard').addEventListener('click', () => chrome.runtime.openOptionsPage());
-// hostAcceptable (the 2.3.0 floor + protocol check) lives in common.js, shared with the
-// dashboard since Stage D; the manifest pins the allowed extension id, so the host is
+// hostAcceptable (the 3.0 version floor + protocol-2 capability check) lives in common.js, shared
+// with the dashboard since Stage D; the manifest pins the allowed extension id, so the host is
 // trusted once it answers and only genuinely-too-old helpers are rejected.
 el('checkHost').addEventListener('click', async () => {
   setText('hostStatus', 'Checking helper…');
   try {
     const h = await rpc('health');
     helperConnected = hostAcceptable(h);
-    if (!helperConnected) throw new Error('The installed helper is incompatible: ' + (h && h.version ? h.version : 'no version'));
+    if (!helperConnected) throw new Error('The installed helper is incompatible: ' + (h && h.version ? h.version : 'no version') + '. Run the Brave Music Downloader setup to update or repair the helper.');
     setText('hostStatus', 'Connected via Native Messaging · v' + h.version);
     setOnline(true);
     updateButtons();
