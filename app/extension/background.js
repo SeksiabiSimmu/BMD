@@ -13,8 +13,31 @@ const MENU_PAGE = 'bmd-current-track';
 const MENU_LINK = 'bmd-linked-track';
 const PAGE_HOSTS = new Set(['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com']);
 const DEFAULTS = {...OPTION_DEFAULTS};
-const READ_ONLY = new Set(['health','diagnostics','jobs','status','preview','updatecheck']);
-const MUTATING = new Set(['enqueue','cancel','retry','clear']);
+const READ_ONLY = new Set(['health','diagnostics','jobs','status','preview','updatecheck',
+  'library.search','library.get','library.facets','library.stats','library.duplicates','library.consistency',
+  'playlists.list','playlists.get','media.session','media.peaks','intelligence.report',
+  'metadata.parse_filename','metadata.validate','assistant.status','assistant.suggest',
+  'assistant.conversations','assistant.conversation','dj.recommend','dj.playlist','stats.overview']);
+const MUTATING = new Set(['enqueue','cancel','retry','clear','priority','library.remove',
+  'playlists.create','playlists.delete','playlists.add','playlists.remove','intelligence.analyse',
+  'metadata.update','metadata.batch','metadata.undo','metadata.undo_batch','metadata.artwork',
+  'tracks.rename','audio.convert','audio.process','audio.restore_backup',
+  'assistant.configure','assistant.chat','assistant.delete_conversation']);
+const RATE_LIMITS = new Set(['250K','500K','1M','2M','5M']);
+// Protocol v2 negotiation (host `health`): we offer [1, 2]; a v1 host answers 1 and
+// simply never sees request_id-gated behaviour beyond the harmless extra param,
+// which its enqueue/cancel/etc. handlers ignore. Structured error `code` fields
+// ride the same replies and are surfaced to pages unchanged.
+const PROTOCOL_MIN = 1;
+const PROTOCOL_MAX = 2;
+let requestSeq = 0;
+function newRequestId() {
+  try {
+    if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID().replace(/-/g, '');
+  } catch { /* fall through to the counter form */ }
+  requestSeq += 1;
+  return `${Date.now().toString(16)}${requestSeq.toString(16).padStart(8, '0')}${Math.floor(Math.random() * 0xffffffff).toString(16).padStart(8, '0')}`.slice(0, 64);
+}
 const BACKOFF_MS = [0, 1000, 2000, 5000, 15000, 30000];
 // Pause before the one read-only retry. The new helper waits for the old one's lock by itself, so this only
 // has to cover the browser noticing the disconnect; jitter keeps several windows from reconnecting in lockstep.
@@ -113,7 +136,11 @@ function connect() {
     clearTimeout(item.timer);
     clearInterval(item.keepAlive);
     if (packet.ok) item.resolve(packet.data);
-    else item.reject(new Error(packet.error || 'Native helper request failed'));
+    else {
+      const error = new Error(packet.error || 'Native helper request failed');
+      if (typeof packet.code === 'string') error.code = packet.code;
+      item.reject(error);
+    }
   });
   next.onDisconnect.addListener(() => {
     const reason = chrome.runtime.lastError?.message || 'Native helper disconnected.';
@@ -143,7 +170,7 @@ function send(method, params) {
     const number = ++seq;
     // updatecheck shares the diagnostics budget: a cold dial may wait out a dying helper's lock
     // (14 s) plus its own fetch, which exceeds the default 20 s.
-    const timeout = method === 'preview' ? 140000 : method === 'diagnostics' || method === 'updatecheck' ? 45000 : 20000;
+    const timeout = method === 'intelligence.analyse' ? 600000 : method === 'preview' ? 140000 : method === 'assistant.chat' || method === 'diagnostics' || method === 'updatecheck' ? 45000 : 20000;
     const item = {resolve, reject, sent: false, timer: null, keepAlive: null};
     item.keepAlive = setInterval(keepAlive, KEEPALIVE_MS);
     item.timer = setTimeout(() => {
@@ -215,6 +242,17 @@ async function native(method, params = {}, opts = {}) {
 async function nativeWithRetry(method, params = {}) {
   const readOnly = READ_ONLY.has(method);
   if (!readOnly && !MUTATING.has(method)) throw new Error('Unknown native operation');
+  // One request_id per logical mutating operation, minted before the retry loop
+  // and reused by every replay: if a replay reaches a helper that already ran
+  // the first send, it answers from its idempotency cache instead of executing
+  // twice. A caller-supplied request_id (tests, future surfaces) is respected.
+  if (!readOnly && params && !('request_id' in params)) params = {...params, request_id: newRequestId()};
+  if (method === 'health' && params && !('protocol_max' in params)) {
+    let clientVersion;
+    try { clientVersion = chrome.runtime.getManifest?.().version; } catch { clientVersion = undefined; }
+    params = {...params, protocol_min: PROTOCOL_MIN, protocol_max: PROTOCOL_MAX,
+              ...(typeof clientVersion === 'string' ? {client_version: clientVersion} : {})};
+  }
   let leftTheBrowser = false;   // did any attempt actually leave the browser?
   let sawAnswered = false;      // did any attempt's connection ever answer a request?
   let tries = 0;
@@ -320,13 +358,15 @@ async function enqueueTrack(raw, title) {
   if (!url) throw new Error('Open a supported YouTube video before downloading.');
   // A storage failure must not fail the enqueue: the defaults below already cover missing values.
   let values = {};
-  try { values = await chrome.storage.local.get([...Object.keys(DEFAULTS), 'format']); } catch { values = {}; }
+  try { values = await chrome.storage.local.get([...Object.keys(DEFAULTS), 'format', 'rate_limit']); } catch { values = {}; }
   const settings = Object.fromEntries(Object.entries(DEFAULTS).map(([k,def]) => [k,typeof values[k] === 'boolean' ? values[k] : def]));
   // The saved output format travels with every enqueue (WAV, FLAC or MP3); an
   // unrecognised stored value falls back to WAV instead of failing the request.
   const format = ['wav','flac','mp3'].includes(values.format) ? values.format : 'wav';
   const {notifications, ...options} = settings;
-  const result = await native('enqueue', {url,title:String(title || 'YouTube track').slice(0,240),...options,format});
+  const rateLimit = RATE_LIMITS.has(values.rate_limit) ? values.rate_limit : '';
+  const result = await native('enqueue', {url,title:String(title || 'YouTube track').slice(0,240),...options,format,
+                                           ...(rateLimit ? {rate_limit: rateLimit} : {})});
   jobsCache.clear();   // same invalidation as pageRequest: polls must not serve the pre-enqueue snapshot
   const {added, duplicate, existing} = countsOf(result);
   const message = added ? `Queued for ${format.toUpperCase()} download.` : existing ? 'Already saved in your library.' : duplicate ? 'Already in the queue.' : 'No new tracks added.';
@@ -417,6 +457,14 @@ chrome.commands.onCommand.addListener((key) => {
 // read again at once, so that the toolbar badge and the completion notices follow without waiting
 // for the next alarm.
 async function pageRequest(method, params) {
+  // Bandwidth preset (dashboard setting): applied here so popup enqueues honour
+  // a limit chosen on the dashboard without either page knowing about the other.
+  if (method === 'enqueue' && params && !('rate_limit' in params)) {
+    try {
+      const {rate_limit} = await chrome.storage.local.get('rate_limit');
+      if (RATE_LIMITS.has(rate_limit)) params = {...params, rate_limit};
+    } catch { /* storage unavailable: enqueue unlimited, as before */ }
+  }
   const data = method === 'reconnect' ? await reconnectNative() : await native(method, params);
   if (MUTATING.has(method)) {
     jobsCache.clear();   // the queue changed: page polls must not serve the pre-change snapshot
@@ -431,7 +479,8 @@ chrome.runtime.onMessage.addListener((message,sender,respond) => {
     if (sender.id !== chrome.runtime.id || !isOwnPage(sender.url)) return;
     pageRequest(message.method, message.params || {})
       .then(data => respond({ok:true,data}))
-      .catch(error => respond({ok:false,error:error.message,ambiguous:error.ambiguous === true,
+      .catch(error => respond({ok:false,error:error.message,code:typeof error.code === 'string' ? error.code : undefined,
+                               ambiguous:error.ambiguous === true,
                                sent:error.sent, answered:error.answered, retryAfterMs:error.retryAfterMs, timedOut:error.timedOut === true}));
     return true;
   }

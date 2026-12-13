@@ -763,3 +763,53 @@ test('persisted backoff blocks the first dial after a worker restart (Stage D)',
   assert.ok(reply.retryAfterMs > 0, 'the bridge surfaces retryAfterMs: ' + JSON.stringify(reply));
   assert.equal(h.ports.length, 0, 'no port was dialled while backed off');
 });
+
+test('protocol negotiation: health offers protocol range 1-2 (v2 handshake)', async () => {
+  const h = harness();
+  await sleep(30);   // the warm-up health dial at worker start negotiates
+  const warm = h.sent.find((m) => m.method === 'health');
+  assert.ok(warm, 'a health request was posted');
+  assert.equal(warm.params.protocol_min, 1);
+  assert.equal(warm.params.protocol_max, 2);
+  const reply = await h.rpc('health');
+  assert.equal(reply.ok, true);
+});
+
+test('one request_id per logical mutating operation, reused across its replay', async () => {
+  // Protocol v2 idempotency: the worker mints a request_id once per logical call and
+  // reuses it on the disconnect replay, so a helper that already ran the first send
+  // answers the replay from its cache instead of executing twice.
+  let enqueuePosts = 0;
+  const h = harness({ behave: (port, m) => {
+    if (m.method === 'health') return queueMicrotask(() => port.deliver({ id: m.id, ok: true, data: {} }));
+    if (m.method === 'enqueue') {
+      enqueuePosts += 1;
+      if (enqueuePosts > 2) return queueMicrotask(() => port.deliver({ id: m.id, ok: true, data: enqueueAnswer }));
+    }
+    queueMicrotask(() => port.drop('Native host has exited.'));
+  } });
+  await sleep(20);
+  const result = await h.rpc('enqueue', { url: 'https://youtu.be/abcdefghijk' });
+  assert.equal(result.ok, false);
+  const posts = h.sent.filter((m) => m.method === 'enqueue');
+  assert.equal(posts.length, 2, 'original + one replay');
+  assert.match(posts[0].params.request_id, /^[A-Za-z0-9_-]{16,64}$/);
+  assert.equal(posts[1].params.request_id, posts[0].params.request_id, 'the replay reuses the same request_id');
+  // A second logical call mints a fresh id (wait out the 2 s dial back-off the
+  // two unanswered deaths armed, or the call fails fast without ever posting).
+  await sleep(2200);
+  await h.rpc('enqueue', { url: 'https://youtu.be/abcdefghijk' }).catch(() => {});
+  const later = h.sent.filter((m) => m.method === 'enqueue').at(-1);
+  assert.notEqual(later.params.request_id, posts[0].params.request_id, 'a new logical operation gets a new request_id');
+});
+
+test('structured host error codes reach the page reply', async () => {
+  const h = harness({ behave: (port, m) => {
+    if (m.method === 'health') return queueMicrotask(() => port.deliver({ id: m.id, ok: true, data: {} }));
+    queueMicrotask(() => port.deliver({ id: m.id, ok: false, error: 'Invalid job ID', code: 'invalid_job_id' }));
+  } });
+  await sleep(20);
+  const reply = await h.rpc('cancel', { id: 'not-hex' });
+  assert.equal(reply.ok, false);
+  assert.equal(reply.code, 'invalid_job_id');
+});

@@ -203,6 +203,38 @@ def commit_new_file(source, destination):
     return destination
 
 
+def replace_with_backup(source, destination, backup, boundary):
+    """Atomically replace `destination` with the already-validated `source`,
+    keeping a hardlink backup of the original at `backup` (same folder: zero
+    extra disk on NTFS, one-slot undo). Never follows links; all three paths
+    must be strictly inside `boundary`; source and destination must share a
+    folder (same-filesystem replace). On failure the destination is untouched
+    and any backup created here is removed. Returns the backup path."""
+    source, destination, backup = os.fspath(source), os.fspath(destination), os.fspath(backup)
+    require_within(destination, boundary)
+    require_within(backup, boundary)
+    require_within(source, boundary, allow_equal=True)
+    if _norm(os.path.dirname(source)) != _norm(os.path.dirname(destination)) \
+            or _norm(os.path.dirname(backup)) != _norm(os.path.dirname(destination)):
+        raise BoundaryError('Studio replace requires temp, destination and backup in one folder')
+    if is_link(destination) or not os.path.isfile(destination):
+        raise BoundaryError('Refusing to replace a missing or linked destination')
+    if is_link(source) or not os.path.isfile(source):
+        raise BoundaryError('Refusing to replace from a missing or linked source')
+    if os.path.lexists(backup):
+        safe_unlink(backup, boundary)   # our own one-slot backup from the previous operation
+    os.link(destination, backup)
+    try:
+        os.replace(source, destination)
+    except BaseException:
+        try:
+            safe_unlink(backup, boundary)
+        except Exception:
+            pass
+        raise
+    return backup
+
+
 def pid_alive(pid):
     """True when a process with this id exists (never signals it)."""
     if pid <= 0:

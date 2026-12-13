@@ -11,8 +11,12 @@ acknowledge and coordinate a fix and disclosure timeline with you.
 
 ## What BMD does with data
 
-- Everything runs locally: no server, account, telemetry or analytics. Downloads
-  happen only when you queue them, through the helper on your own machine.
+- Everything runs locally: no account, telemetry or analytics service. Downloads
+  happen only when you queue them, through the helper on your own machine. The
+  only server-like surface is a loopback-only (127.0.0.1) media service inside
+  the helper that streams your already-downloaded library files to the player
+  page: ephemeral port, per-boot random token, pinned extension origin only,
+  indexed files only — it never accepts connections from your network.
 - Local state: settings and queue-watch state in the extension’s local storage;
   download history in SQLite (`%APPDATA%\BraveMusicDownloader\queue.sqlite3`);
   helper log under `%LOCALAPPDATA%\BraveMusicDownloader\logs\`; install log at
@@ -22,6 +26,10 @@ acknowledge and coordinate a fix and disclosure timeline with you.
   (Python, yt-dlp, Deno, FFmpeg), YouTube (via yt-dlp), and — only if you
   explicitly enable MusicBrainz matching (off by default since 2.7.2) —
   MusicBrainz/CAA over HTTPS, which then receives the track title and artist.
+  If (and only if) you configure an AI provider in Settings, chat messages and
+  the library context you choose to attach (track fields/search summaries —
+  never file paths or audio bytes) go to that endpoint; the API key stays on
+  this machine and is never returned to the extension.
 
 ## Security model
 

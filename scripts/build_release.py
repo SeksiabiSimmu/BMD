@@ -62,7 +62,10 @@ RESEARCH_ONLY = ('app/helper/beat_tracker.py', 'app/helper/timbre.py', 'app/help
 SCRIPTS = ('Setup.ps1', 'app/Uninstall.ps1')
 FORBIDDEN_SUFFIXES = {'.exe', '.dll', '.pyd', '.pyc', '.so', '.msi', '.obj', '.o', '.lib', '.res', '.pdb'}
 FORBIDDEN_DIRS = {'__pycache__', '.git', 'node_modules', '.pytest_cache', '.zig-cache'}
-STALE_PHRASES = ('Install Native Host', 'Install Tools.ps1', 'ThreadingHTTPServer', 'Bearer ',
+# 'ThreadingHTTPServer' and 'Bearer ' left this list in Prompt 10: the media
+# server (Prompt 6) and AI provider auth (Prompt 9) reintroduce both under
+# token/origin and key-handling controls with dedicated tests.
+STALE_PHRASES = ('Install Native Host', 'Install Tools.ps1',
                  'Build-Exe.cmd', 'SetupStub.cs', 'Install-Dev.cmd', 'installer_launcher.c')
 # 2.4.0 audit: "tabs" removed — host_permissions (YouTube only) already expose the
 # active tab's url/title for YouTube tabs, so the sensitive "tabs" permission was unnecessary.

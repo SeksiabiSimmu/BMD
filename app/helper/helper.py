@@ -1,4 +1,4 @@
-"""Brave Music Downloader 2.7.2: audio queue and processing engine (WAV / FLAC / MP3).
+"""Brave Music Downloader 3.0.0: audio queue and processing engine (WAV / FLAC / MP3).
 
 Runs inside the native-messaging host (stdlib only). There is no network server.
 Use only with content you are authorized to save.
@@ -32,8 +32,8 @@ import urllib.request
 
 import bmdfs
 import paths
-from audio_core import (analyse_segments, audio_filters, decode_segments,
-                         encode_command, probe_source, DECODE_RATE, DECODE_SECONDS,
+from audio_core import (analyse_segments, audio_filters, camelot_key, decode_segments,
+                         encode_command, probe_source, DECODE_RATE, DECODE_SECONDS, _metadata_args,
                          metadata_from_info, format_spec, SUPPORTED_FORMATS, embed_wav_metadata)  # noqa: F401  (native_host reads core.SUPPORTED_FORMATS)
 from music_metadata import fetch_cover, match_track
 from store import JOB_ID, Store
@@ -44,7 +44,7 @@ from store import JOB_ID, Store
 # last 50 s, silently analysing the file tail instead of the opening stretch.)
 _BINARY_TAIL_BYTES = DECODE_SECONDS * DECODE_RATE * 4
 
-VERSION = '2.7.2'
+VERSION = '3.0.0'
 OUTPUT = paths.OUTPUT
 JOB_CACHE = paths.JOB_CACHE
 MB_CACHE = paths.MB_CACHE
@@ -407,10 +407,11 @@ def reconcile_library():
     only video ids are kept in memory. Also deletes this app's own stale `.processing-*` temp files (and
     only those) left behind by a crash.
     """
-    summary = {'indexed': 0, 'forgotten': 0, 'stale_temp_removed': 0}
+    summary = {'indexed': 0, 'forgotten': 0, 'stale_temp_removed': 0, 'tracks_indexed': 0, 'tracks_forgotten': 0}
     if not OUTPUT.is_dir():
         return summary
     seen, batch = set(), []
+    seen_files, seen_paths = [], set()
     now = time.time()
     for current, dirs, files in os.walk(OUTPUT, followlinks=False):
         dirs[:] = [d for d in dirs if not bmdfs.is_link(os.path.join(current, d))]
@@ -437,7 +438,8 @@ def reconcile_library():
             match = AUDIO_NAME.match(name)
             if match:
                 try:
-                    size = full.stat().st_size
+                    stat = full.stat()
+                    size = stat.st_size
                 except OSError:
                     continue
                 if size > 44:
@@ -445,6 +447,8 @@ def reconcile_library():
                     if not vid:
                         continue          # not one of ours (no embedded source), leave it unindexed
                     seen.add(vid)
+                    seen_paths.add(str(full))
+                    seen_files.append((vid, str(full), size, stat.st_mtime, full.suffix.lower().lstrip('.')))
                     batch.append((vid, str(full), size, now))
                     if len(batch) >= LIBRARY_BATCH:
                         summary['indexed'] += STORE.library_upsert_many(batch)
@@ -462,7 +466,157 @@ def reconcile_library():
             STORE.library_forget_many(gone)
             summary['forgotten'] += len(gone)
         after = rows[-1][0]
+    # BMD 3.0 tracks index: insert minimal rows for indexed files that have none
+    # (tag-rich rows written at commit time are preserved untouched), and forget
+    # rows whose files vanished. Never deletes files.
+    existing_tracks = STORE.track_paths()
+    # A file whose video_id is in the dedup index but has no tracks row was
+    # deliberately removed from the library (library.remove keeps the dedup
+    # row) — do not resurrect it tag-stripped. DB-loss rebuild has no library
+    # rows either, so it still re-indexes everything.
+    _known_vids = {vid for vid, _p in STORE.library_page('', limit=100000)}
+    inserts = [{'video_id': vid, 'path': path, 'size': size, 'title': Path(path).stem,
+                'format': ext or None, 'file_mtime': mtime}
+               for vid, path, size, mtime, ext in seen_files
+               if path not in existing_tracks and vid not in _known_vids]
+    if inserts:
+        STORE.tracks_put_many(inserts)
+        summary['tracks_indexed'] = len(inserts)
+    gone_paths = [p for p in existing_tracks if p not in seen_paths and not os.path.isfile(p)]
+    if gone_paths:
+        STORE.tracks_forget_paths(gone_paths)
+        summary['tracks_forgotten'] = len(gone_paths)
     return summary
+
+
+# ------------------------------------------------- player caches (3.0) ----
+def _media_cache_dir(name):
+    folder = JOB_CACHE.parent / name
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder
+
+
+def _cache_key(track):
+    return f"{track['id']}-{track['size']}-{int(track.get('file_mtime') or 0)}"
+
+
+def _iter_pcm16_samples(path):
+    """Yield int16 mono samples at 8 kHz from ffmpeg stdout (streaming, bounded memory)."""
+    import array
+    proc = subprocess.Popen([tool('ffmpeg'), '-v', 'error', '-nostdin', '-i', str(path),
+                             '-map', '0:a:0', '-vn', '-ac', '1', '-ar', '8000',
+                             '-f', 's16le', '-'],
+                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                            creationflags=_flags(), env=tool_env())
+    try:
+        while True:
+            chunk = proc.stdout.read(65536)
+            if not chunk:
+                break
+            samples = array.array('h')
+            samples.frombytes(chunk[:len(chunk) - (len(chunk) % 2)])
+            if sys.byteorder == 'big':
+                samples.byteswap()
+            yield from samples
+    finally:
+        try:
+            rc = proc.wait(timeout=10)
+        except Exception:
+            proc.kill()
+            rc = proc.wait(timeout=5)
+        if proc.stdout:
+            proc.stdout.close()
+        if rc:
+            raise RuntimeError('ffmpeg decode failed')
+
+
+PEAK_BUCKETS = 240
+
+
+def compute_peaks(track, buckets=PEAK_BUCKETS):
+    """Waveform peaks for a tracks row, cached on disk by (id, size, mtime):
+    an unchanged file is never re-decoded. Returns {peaks:[0..1], duration_sec}.
+    Raises ValueError for an unusable/missing file or missing ffmpeg."""
+    if not re.fullmatch(r'[0-9a-f]{32}', str(track.get('id') or '')):
+        raise ValueError('Invalid track ID')
+    path = Path(track['path'])
+    if not path.is_file() or bmdfs.is_link(str(path)) or not bmdfs.is_within(path, OUTPUT):
+        raise ValueError('Track file is unavailable')
+    cache = _media_cache_dir('waveforms') / (_cache_key(track) + '.json')
+    if cache.is_file():
+        try:
+            cached = json.loads(cache.read_text(encoding='utf-8'))
+            if isinstance(cached.get('peaks'), list) and cached['peaks']:
+                return cached
+        except (OSError, ValueError):
+            pass
+    peaks = [0.0] * buckets
+    total = 0
+    # Duration first (for the bucket width); fall back to the indexed duration.
+    duration = track.get('duration_sec')
+    for sample in _iter_pcm16_samples(path):
+        if duration:
+            index = int(total / (duration * 8000) * buckets) if duration > 0 else 0
+        else:
+            index = total * 8000 // max(1, total)  # placeholder replaced below once total known
+        if duration:
+            if index >= buckets:
+                index = buckets - 1
+            value = abs(sample) / 32768.0
+            if value > peaks[index]:
+                peaks[index] = round(value, 4)
+        total += 1
+    if not duration:
+        # No indexed duration: re-bucket is impossible in one pass without storing
+        # samples, so fall back to sequential buckets by count (8000 samples/sec
+        # gives the bucket width from the decoded length we just measured).
+        duration = total / 8000.0
+        peaks = [0.0] * buckets
+        # Second cheap pass only when the first produced nothing usable is avoided:
+        # sequential-fill happened implicitly? No samples were retained, so decode
+        # again with the now-known duration (bounded, cached afterwards forever).
+        if total:
+            span = max(1, total // buckets)
+            index = 0
+            for pos, sample in enumerate(_iter_pcm16_samples(path)):
+                index = min(buckets - 1, pos // span)
+                value = abs(sample) / 32768.0
+                if value > peaks[index]:
+                    peaks[index] = round(value, 4)
+    result = {'peaks': peaks, 'duration_sec': duration}
+    try:
+        bmdfs.write_json_atomic(cache, result)
+    except OSError:
+        pass   # cache is an optimisation; the peaks are still returned
+    return result
+
+
+def extract_artwork(track):
+    """Embedded-cover JPEG bytes for a tracks row, cached by (id, size, mtime).
+    Returns None when the file has no usable embedded picture (best-effort)."""
+    if not re.fullmatch(r'[0-9a-f]{32}', str(track.get('id') or '')):
+        return None
+    path = Path(track['path'])
+    if not path.is_file() or bmdfs.is_link(str(path)) or not bmdfs.is_within(path, OUTPUT):
+        return None
+    cache = _media_cache_dir('artwork') / (_cache_key(track) + '.jpg')
+    if cache.is_file() and 100 < cache.stat().st_size <= 6_000_000:
+        return cache.read_bytes()
+    import tempfile
+    fd, tmp_name = tempfile.mkstemp(prefix='.artwork-', suffix='.jpg', dir=str(cache.parent))
+    os.close(fd)
+    tmp = Path(tmp_name)
+    try:
+        run = subprocess.run([tool('ffmpeg'), '-v', 'error', '-nostdin', '-y', '-i', str(path),
+                              '-map', '0:v:0', '-frames:v', '1', '-q:v', '3', str(tmp)],
+                             capture_output=True, timeout=30, creationflags=_flags(), env=tool_env())
+        if run.returncode or not tmp.is_file() or tmp.stat().st_size <= 100:
+            return None
+        tmp.replace(cache)
+        return cache.read_bytes()
+    except (OSError, subprocess.TimeoutExpired, MissingTool):
+        tmp.unlink(missing_ok=True)
+        return None
 
 
 # --------------------------------------------------------------- cache ----
@@ -784,11 +938,17 @@ def command(job_id, args, timeout=900, binary=False):
 
 
 # ------------------------------------------------------------- download ----
-def streamed_download(job_id, url, workdir, artwork=True):
+def _rate_args(rate_limit):
+    """yt-dlp argv for a validated rate limit (''/None = unlimited, no flag).
+    Validation lives at the native-host boundary; this stays a pure mapping."""
+    return ['--limit-rate', rate_limit] if rate_limit else []
+
+
+def streamed_download(job_id, url, workdir, artwork=True, rate_limit=''):
     args = [tool('yt-dlp'), '--ignore-config', '--no-playlist', '--no-overwrites', '--continue',
             '--newline', '--progress', '--retries', '3', '--fragment-retries', '3',
             '--socket-timeout', '30', '--ffmpeg-location', str(TOOLS_DIR), '-f', 'bestaudio/best',
-            '--write-info-json', '-o', str(workdir / 'source.%(ext)s')]
+            '--write-info-json', '-o', str(workdir / 'source.%(ext)s')] + _rate_args(rate_limit)
     if artwork:
         args.append('--write-thumbnail')
     args += ['--', url]
@@ -1071,6 +1231,17 @@ def _mark_done_existing(ident, existing):
         return False
     STORE.update(ident, state='done', stage='done', percent=100, filename=existing.name,
                  folder=str(existing.parent), message='Already downloaded; existing file preserved.')
+    # BMD 3.0 tracks index: ensure a row exists for the preserved file (minimal
+    # fields — tag-rich backfill happens via reconcile/metadata reads, never guessed).
+    try:
+        job = STORE.get(ident) or {}
+        STORE.track_put({'video_id': job.get('video_id'), 'path': str(existing),
+                         'size': existing.stat().st_size, 'title': job.get('title') or existing.stem,
+                         'artist': job.get('artist') or None, 'album': job.get('album') or None,
+                         'format': existing.suffix.lower().lstrip('.') or None,
+                         'file_mtime': existing.stat().st_mtime})
+    except Exception:
+        LOG.warning('Job %s: tracks index update for existing file failed (job still done)', ident)
     return True
 
 
@@ -1091,6 +1262,7 @@ def _finish_recovered_commit(ident, job, video_id):
         return False
     if not bmdfs.is_within(destination, OUTPUT) or not _probe_valid_audio(destination):
         return False
+    size = destination.stat().st_size
     STORE.commit_done(ident,
                       dict(state='done', stage='done', percent=100,
                            message='Download completed; recovered after an interruption',
@@ -1099,8 +1271,14 @@ def _finish_recovered_commit(ident, job, video_id):
                            album=job.get('album') or 'Singles',
                            metadata_match=job.get('metadata_match') or 'disabled',
                            artwork_source=job.get('artwork_source') or 'none',
-                           size_bytes=destination.stat().st_size),
-                      library=(video_id, destination, destination.stat().st_size))
+                           size_bytes=size),
+                      library=(video_id, destination, size),
+                      track={'video_id': video_id, 'path': str(destination), 'size': size,
+                             'title': job.get('title') or destination.stem,
+                             'artist': job.get('artist') or None, 'album': job.get('album') or None,
+                             'source_url': job.get('url'), 'format': job.get('format'),
+                             'artwork_source': job.get('artwork_source') or None,
+                             'file_mtime': destination.stat().st_mtime})
     return True
 
 
@@ -1119,7 +1297,8 @@ def run_download(job):
     work.mkdir(parents=True, exist_ok=True)
     source, info = cached_download(work)
     if source is None:
-        streamed_download(ident, url, work, artwork=job.get('artwork', True))
+        streamed_download(ident, url, work, artwork=job.get('artwork', True),
+                          rate_limit=job.get('rate_limit') or '')
         check_canceled(ident)
         source, info = finalize_download(work)
     else:
@@ -1155,6 +1334,7 @@ def run_download(job):
     check_canceled(ident)
     # Tempo and key are measured from one decoded stretch of the audio; MusicBrainz holds neither.
     bpm, key, bpm_alt, bpm_contested = None, None, None, False
+    camelot, bpm_detail = None, {}
     analysis_error = None
     if job['metadata']:
         STORE.update(ident, stage='beatdetect', percent=82, message='Detecting tempo and key…')
@@ -1168,6 +1348,8 @@ def run_download(job):
                 # same detectors, same order, one call.
                 analysis = analyse_segments(segments)
                 detail = analysis['tempo']
+                bpm_detail = detail
+                camelot = analysis.get('camelot')
                 bpm = None if detail['rescued'] else detail['bpm']
                 if bpm and detail.get('contested'):
                     bpm_alt = detail.get('alt_bpm')
@@ -1298,6 +1480,33 @@ def run_download(job):
                                     contested=bpm_contested)
             # Index + done-state in one transaction: a crash in between can no
             # longer leave a committed file whose job never recorded done.
+            def _int_or_none(value):
+                try:
+                    return int(value) if value not in (None, '') else None
+                except (TypeError, ValueError):
+                    return None
+
+            track_row = {
+                'video_id': video_id, 'path': str(destination), 'size': size,
+                'title': tags.get('title') or destination.stem,
+                'artist': tags.get('artist') or None, 'album': tags.get('album') or None,
+                'album_artist': tags.get('album_artist') or None, 'genre': tags.get('genre') or None,
+                'year': _int_or_none(str(tags.get('date') or '')[:4]),
+                'track_no': _int_or_none(tags.get('track_number')), 'disc_no': _int_or_none(tags.get('disc_number')),
+                'composer': tags.get('composer') or None, 'publisher': tags.get('publisher') or None,
+                'isrc': tags.get('isrc') or None,
+                'bpm': bpm, 'bpm_alt': bpm_alt, 'bpm_ambiguity': bpm_detail.get('ambiguity'),
+                'bpm_confidence': bpm_detail.get('confidence') if bpm_detail else None,
+                'key_sig': key, 'camelot': camelot,
+                'source_url': tags.get('source_url') or url, 'artwork_source': artwork_source,
+                'format': fmt, 'duration_sec': duration if isinstance(duration, (int, float)) else None,
+                'sample_rate': rate, 'channels': None,
+                'codec': {'wav': 'pcm_s24le', 'flac': 'flac', 'mp3': 'libmp3lame'}[fmt],
+                'bit_rate_kbps': 320 if fmt == 'mp3' else None,
+                'loudness_lufs': measured.get('measured_I') if isinstance(measured, dict) else None,
+                'true_peak_dbtp': measured.get('measured_TP') if isinstance(measured, dict) else None,
+                'file_mtime': destination.stat().st_mtime,
+            }
             STORE.commit_done(ident,
                               dict(state='done', stage='done', percent=100, message=message,
                                    filename=destination.name, folder=str(destination.parent),
@@ -1306,13 +1515,540 @@ def run_download(job):
                                    artwork_source=artwork_source, size_bytes=size,
                                    **({'metadata_error': metadata_error} if metadata_error else {}),
                                    **({'analysis_error': analysis_error} if analysis_error else {})),
-                              library=(video_id, destination, size))
+                              library=(video_id, destination, size), track=track_row)
     finally:
         for temp in (tempout, tempcover):
             try:
                 bmdfs.safe_unlink(temp, OUTPUT)
             except (OSError, bmdfs.BoundaryError):
                 pass
+
+
+# --------------------------------------------------------------- studios ----
+# Metadata Studio + Audio Studio (BMD 3.0 Prompt 8): side jobs (retag/process/
+# rename) sharing the one worker/queue/cancel machinery with downloads. Every
+# file mutation goes temp -> validate -> bmdfs.replace_with_backup (or
+# commit_new_file for conversions) and is recorded on the job payload.
+
+METADATA_FIELDS = ('title', 'artist', 'album', 'album_artist', 'genre', 'date',
+                   'track_number', 'disc_number', 'composer', 'publisher', 'isrc',
+                   'bpm', 'key')
+_KEY_RE = re.compile(r'^[A-G](#|b)?m?$')
+_CAMELOT_RE = re.compile(r'^\d{1,2}[AB]$')
+
+
+def validate_metadata_fields(fields):
+    """Validate+normalise a metadata edit dict (host boundary for studios).
+    Returns a clean dict; None clears a field. Raises ValueError otherwise."""
+    if not isinstance(fields, dict):
+        raise ValueError('Invalid metadata fields')
+    fields = {('date' if k == 'year' else k): v for k, v in fields.items()}
+    unknown = set(fields) - set(METADATA_FIELDS)
+    if unknown:
+        raise ValueError('Unknown metadata fields: ' + ', '.join(sorted(unknown)))
+    clean = {}
+    for name, value in fields.items():
+        if value is None or value == '':
+            clean[name] = None
+            continue
+        if name in ('title', 'artist', 'album', 'album_artist', 'genre', 'composer', 'publisher', 'isrc'):
+            if not isinstance(value, str) or len(value) > 240 \
+                    or any(ord(c) < 32 and c != '\t' for c in value):
+                raise ValueError(f'Invalid {name}')
+            clean[name] = value.strip() or None
+        elif name == 'date':
+            if isinstance(value, bool) or not isinstance(value, (str, int)):
+                raise ValueError('Invalid year')
+            text = str(value).strip()
+            if not re.fullmatch(r'\d{4}(-\d{2}(-\d{2})?)?', text) or not 1000 <= int(text[:4]) <= 2999:
+                raise ValueError('Invalid year')
+            clean[name] = text
+        elif name in ('track_number', 'disc_number'):
+            if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 999:
+                raise ValueError(f'Invalid {name}')
+            clean[name] = value
+        elif name == 'bpm':
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not 30 <= float(value) <= 300:
+                raise ValueError('Invalid bpm')
+            clean[name] = int(round(float(value)))
+        elif name == 'key':
+            if not isinstance(value, str) or not _KEY_RE.fullmatch(value.strip()):
+                raise ValueError('Invalid key')
+            clean[name] = value.strip()
+    return clean
+
+
+def tags_from_track(track):
+    return {'title': track.get('title') or '', 'artist': track.get('artist') or '',
+            'album': track.get('album') or '', 'album_artist': track.get('album_artist') or '',
+            'genre': track.get('genre') or '',
+            'date': str(track['year']) if track.get('year') else '',
+            'track_number': str(track['track_no']) if track.get('track_no') else '',
+            'disc_number': str(track['disc_no']) if track.get('disc_no') else '',
+            'composer': track.get('composer') or '', 'publisher': track.get('publisher') or '',
+            'isrc': track.get('isrc') or '', 'source_url': track.get('source_url') or '',
+            'bpm': track.get('bpm'), 'key': track.get('key_sig') or ''}
+
+
+def _public_tags(tags):
+    return {k: tags.get(k) for k in METADATA_FIELDS}
+
+
+def _track_patch_from_tags(track, tags, size=None, mtime=None):
+    patch = dict(track)
+    mapping = {'title': 'title', 'artist': 'artist', 'album': 'album', 'album_artist': 'album_artist',
+               'genre': 'genre', 'composer': 'composer', 'publisher': 'publisher', 'isrc': 'isrc',
+               'key': 'key_sig'}
+    for tag_name, col in mapping.items():
+        if tag_name in tags:
+            patch[col] = tags[tag_name] or None
+    if 'date' in tags:
+        m = re.match(r'(\d{4})', str(tags['date'] or ''))
+        patch['year'] = int(m.group(1)) if m else None
+    if 'track_number' in tags:
+        patch['track_no'] = int(tags['track_number']) if str(tags['track_number'] or '').isdigit() else None
+    if 'disc_number' in tags:
+        patch['disc_no'] = int(tags['disc_number']) if str(tags['disc_number'] or '').isdigit() else None
+    if 'bpm' in tags:
+        patch['bpm'] = tags['bpm']
+    patch['camelot'] = camelot_key(patch.get('key_sig')) if patch.get('key_sig') else None
+    if size is not None:
+        patch['size'] = size
+    if mtime is not None:
+        patch['file_mtime'] = mtime
+    return patch
+
+
+def _fetch_artwork_url(url):
+    import ipaddress
+    import socket
+    import music_metadata
+    if not isinstance(url, str) or not url.lower().startswith('https://'):
+        raise ValueError('Artwork URL must be https')
+    host = urlsplit(url).hostname or ''
+    try:
+        ip = ipaddress.ip_address(host)
+        addresses = [ip]
+    except ValueError:
+        try:
+            addresses = [ipaddress.ip_address(info[4][0]) for info in socket.getaddrinfo(host, 443, proto=socket.IPPROTO_TCP)]
+        except (OSError, ValueError) as exc:
+            raise ValueError('Artwork host cannot be resolved') from exc
+    if any(a.is_private or a.is_loopback or a.is_link_local or a.is_reserved or a.is_multicast for a in addresses):
+        raise ValueError('Artwork URL must not point at a private or local address')
+    req = urllib.request.Request(url, headers={'User-Agent': music_metadata._user_agent()})
+    try:
+        with urllib.request.build_opener(music_metadata._HttpsOnly()).open(req, timeout=15) as reply:
+            data = reply.read(music_metadata.MAX_COVER + 1)
+    except (OSError, ValueError) as exc:
+        raise ValueError('Artwork download failed') from exc
+    if not data or len(data) > music_metadata.MAX_COVER or not data.startswith(b'\xff\xd8\xff'):
+        raise ValueError('Artwork is not a usable JPEG')
+    return data
+
+
+def _studio_track(job):
+    track = STORE.track_get(job.get('track_id') or '')
+    if track is None:
+        raise PermanentError('Track is no longer in the library')
+    path = Path(track['path'])
+    if not path.is_file() or bmdfs.is_link(str(path)) or not bmdfs.is_within(path, OUTPUT):
+        raise PermanentError('Track file is missing')
+    return track, path
+
+
+def _claim_temp(outdir, ident, ext):
+    temp = outdir / ('.processing-' + ident + '.' + ext)
+    if temp.exists() or temp.is_symlink():
+        if bmdfs.is_link(str(temp)):
+            raise RuntimeError(f'Refusing to use a pre-existing link as a temporary file: {temp.name}')
+        bmdfs.safe_unlink(temp, OUTPUT)
+    fd = os.open(temp, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    os.close(fd)
+    return temp
+
+
+def _studio_encode_args(source, destination, tags, fmt, rate, afilter=None, cover=None,
+                      bitrate_kbps=None, stream_copy=False):
+    spec = format_spec(fmt)
+    cmd = [tool('ffmpeg'), '-hide_banner', '-nostdin', '-y', '-i', str(source)]
+    have_cover = bool(cover and spec['embeds_art'])
+    if have_cover:
+        cmd += ['-i', str(cover)]
+    cmd += ['-map', '0:a:0']
+    if have_cover:
+        cmd += ['-map', '1:v', '-c:v', 'copy', '-disposition:v', 'attached_pic']
+    if stream_copy:
+        cmd += ['-c:a', 'copy']
+    elif afilter:
+        cmd += ['-af', afilter]
+    if not have_cover and not stream_copy:
+        cmd += ['-vn']
+    cmd += ['-map_metadata', '-1']
+    cmd += _metadata_args(tags, spec['container'])
+    if stream_copy:
+        cmd += ['-f', spec['container'], str(destination)]
+    elif spec['container'] == 'wav':
+        cmd += ['-ar', str(rate), '-c:a', spec['codec'], '-rf64', 'auto', '-f', 'wav', str(destination)]
+    elif spec['container'] == 'flac':
+        cmd += ['-ar', str(rate), '-c:a', spec['codec'], '-compression_level',
+                str(spec.get('compression', 5)), '-f', 'flac', str(destination)]
+    else:
+        cmd += ['-ar', str(rate), '-c:a', spec['codec'], '-b:a',
+                f'{int(bitrate_kbps)}k' if bitrate_kbps else spec['bitrate'], '-f', 'mp3', str(destination)]
+    return cmd
+
+
+def _resolve_artwork(job, track, tags):
+    """Returns (cover_bytes|None, cover_path|None, artwork_source label)."""
+    spec_action = job.get('artwork') or {}
+    action = spec_action.get('action', 'keep') if isinstance(spec_action, dict) else 'keep'
+    if action == 'remove':
+        return None, 'removed by user'
+    if action == 'url':
+        return _fetch_artwork_url(spec_action.get('url')), 'user artwork URL'
+    if action == 'musicbrainz':
+        matched, match = match_track(tags, MB_CACHE)
+        cover = fetch_cover(match.get('release_id'), None) if match.get('release_id') else None
+        if cover:
+            return cover, 'MusicBrainz Cover Art Archive'
+        return extract_artwork_bytes(track), 'existing artwork (MusicBrainz had no usable cover)'
+    return extract_artwork_bytes(track), track.get('artwork_source') or 'existing artwork'
+
+
+def extract_artwork_bytes(track):
+    return extract_artwork(track)
+
+
+def _stream_codec(ident, path):
+    rc, output = command(ident, [tool('ffprobe'), '-v', 'error', '-select_streams', 'a:0',
+                                 '-show_entries', 'stream=codec_name', '-of', 'json', str(path)], 60)
+    try:
+        return json.loads(output)['streams'][0]['codec_name']
+    except (ValueError, KeyError, IndexError, TypeError):
+        return None
+
+
+def _validate_same_codec(ident, source, produced):
+    expected = _stream_codec(ident, source)
+    actual = _stream_codec(ident, produced)
+    if not expected or actual != expected:
+        raise RuntimeError(f'Retagged output codec mismatch ({actual} != {expected})')
+
+
+def run_retag(job):
+    ident = job['id']
+    track, source = _studio_track(job)
+    check_canceled(ident)
+    STORE.update(ident, stage='retagging', percent=20, message='Preparing tags…')
+    tags_before = tags_from_track(track)
+    tags = dict(tags_before)
+    # Re-validate at the worker: persisted payloads are not trusted blindly.
+    for key, value in validate_metadata_fields(job.get('fields') or {}).items():
+        tags[key] = '' if value is None else value
+    cover_bytes, artwork_source = _resolve_artwork(job, track, tags)
+    if (job.get('artwork') or {}).get('action') == 'musicbrainz':
+        matched, match = match_track(tags, MB_CACHE)
+        if match.get('status') not in ('unavailable', 'error'):
+            tags = {**matched, **{k: v for k, v in (job.get('fields') or {}).items() if v is not None}}
+    fmt = (track.get('format') or source.suffix.lower().lstrip('.') or 'wav').lower()
+    if fmt not in ('wav', 'flac', 'mp3'):
+        fmt = 'wav'
+    spec = format_spec(fmt)
+    outdir = source.parent
+    tempout = _claim_temp(outdir, ident, spec['ext'])
+    tempcover = None
+    try:
+        STORE.update(ident, stage='retagging', percent=55, message='Writing tags…')
+        if spec['container'] == 'wav':
+            shutil.copyfile(source, tempout)
+            if not embed_wav_metadata(tempout, tags, cover_bytes):
+                raise RuntimeError('WAV metadata could not be embedded')
+        else:
+            cover_path = None
+            if cover_bytes:
+                tempcover = _claim_temp(outdir, ident, 'cover.jpg')
+                tempcover.write_bytes(cover_bytes)
+                cover_path = tempcover
+            args = _studio_encode_args(source, tempout, tags, fmt, 48000, cover=cover_path,
+                                       stream_copy=True)
+            rc, text = command(ident, args, 600)
+            if rc:
+                raise RuntimeError('FFmpeg tag write failed: ' + _strip_url_queries(text)[-500:])
+        _validate_same_codec(ident, source, tempout)
+        bmdfs.fsync_file(tempout)
+        check_canceled(ident)
+        backup = outdir / (source.name + '.bmd-backup')
+        bmdfs.replace_with_backup(tempout, source, backup, OUTPUT)
+        stat = source.stat()
+        patch = _track_patch_from_tags(track, tags, size=stat.st_size, mtime=stat.st_mtime)
+        patch['artwork_source'] = artwork_source
+        STORE.complete_side_job(
+            ident, {'state': 'done', 'stage': 'done', 'percent': 100,
+                    'message': 'Tags updated.', 'size_bytes': stat.st_size,
+                    'artwork_source': artwork_source},
+            track_patch=patch,
+            history={'track_id': track['id'], 'batch_id': job.get('batch_id'),
+                     'before': _public_tags(tags_before), 'after': _public_tags(tags)})
+    finally:
+        for temp in (tempout, tempcover):
+            if temp is not None:
+                try:
+                    bmdfs.safe_unlink(temp, OUTPUT)
+                except (OSError, bmdfs.BoundaryError):
+                    pass
+
+
+def _process_filter(op, params):
+    if op == 'trim':
+        chain = []
+        if params.get('leading', True):
+            chain.append('silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.03')
+        if params.get('trailing', True):
+            chain.append('areverse,silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.03,areverse')
+        return ','.join(chain) or None
+    if op == 'limit':
+        tp = params.get('true_peak_dbtp', -1.5)
+        return f'loudnorm=I=-16:TP={float(tp)}:LRA=11:linear=false'
+    if op == 'cleanup':
+        return 'highpass=f=80,dynaudnorm=f=250:g=71,silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.03'
+    return None
+
+
+def run_process(job):
+    ident = job['id']
+    track, source = _studio_track(job)
+    op = job.get('op') or ''
+    params = job.get('params') or {}
+    check_canceled(ident)
+    before = {'format': track.get('format'), 'size_bytes': track.get('size'),
+              'loudness_lufs': track.get('loudness_lufs'), 'true_peak_dbtp': track.get('true_peak_dbtp')}
+    if op == 'restore_backup':
+        backup = source.parent / (source.name + '.bmd-backup')
+        if not backup.is_file() or bmdfs.is_link(str(backup)) or not bmdfs.is_within(backup, OUTPUT):
+            raise PermanentError('No backup exists for this track')
+        # True swap: current -> backup slot, backup -> current. Copy-based so a
+        # crash mid-swap can never leave the backup slot holding the wrong bytes
+        # under a trusted name (worst case both names hold complete files).
+        swap_tmp = _claim_temp(source.parent, ident, 'swap')
+        restore_tmp = _claim_temp(source.parent, ident, source.suffix.lower().lstrip('.') or 'wav')
+        try:
+            shutil.copyfile(source, swap_tmp)
+            shutil.copyfile(backup, restore_tmp)
+            bmdfs.fsync_file(swap_tmp)
+            bmdfs.fsync_file(restore_tmp)
+            check_canceled(ident)
+            os.replace(restore_tmp, source)   # source now holds the backed-up bytes
+            os.replace(swap_tmp, backup)      # backup slot now holds the displaced file (toggleable)
+        finally:
+            for temp in (swap_tmp, restore_tmp):
+                try:
+                    bmdfs.safe_unlink(temp, OUTPUT)
+                except (OSError, bmdfs.BoundaryError):
+                    pass
+        stat = source.stat()
+        STORE.complete_side_job(ident, {'state': 'done', 'stage': 'done', 'percent': 100,
+                                        'message': 'Backup restored.',
+                                        'result': {'op': op, 'before': before,
+                                                   'after': {'size_bytes': stat.st_size}}},
+                                track_patch={**track, 'size': stat.st_size, 'file_mtime': stat.st_mtime})
+        return
+    STORE.update(ident, stage='processing', percent=25, message=f'Processing ({op})…')
+    tags = tags_from_track(track)
+    fmt = (job.get('format') or track.get('format') or 'wav').lower()
+    if fmt not in ('wav', 'flac', 'mp3'):
+        raise PermanentError('Unsupported target format')
+    spec = format_spec(fmt)
+    rate, _duration = probe_source_info(ident, source)
+    outdir = source.parent
+    tempout = _claim_temp(outdir, ident, spec['ext'])
+    tempcover = None
+    try:
+        cover_bytes = extract_artwork_bytes(track)
+        cover_path = None
+        if cover_bytes and spec['embeds_art']:
+            tempcover = _claim_temp(outdir, ident, 'cover.jpg')
+            tempcover.write_bytes(cover_bytes)
+            cover_path = tempcover
+        if op == 'normalize':
+            measured = measure_loudness(ident, source)
+            args = encode_command(source, tempout, tags, fmt, True, rate, measured, False,
+                                  ffmpeg=tool('ffmpeg'), cover=cover_path)
+        else:
+            args = _studio_encode_args(source, tempout, tags, fmt, rate,
+                                       afilter=_process_filter(op, params), cover=cover_path,
+                                       bitrate_kbps=params.get('bitrate_kbps') if fmt == 'mp3' else None)
+        rc, text = command(ident, args, 1200)
+        if rc:
+            raise RuntimeError(f'FFmpeg {op} failed: ' + _strip_url_queries(text)[-500:])
+        validate_wav(ident, tempout, None)
+        bmdfs.fsync_file(tempout)
+        check_canceled(ident)
+        after_loud = None
+        if op in ('normalize', 'limit', 'cleanup'):
+            try:
+                measured_after = measure_loudness(ident, tempout)
+                if isinstance(measured_after, dict):
+                    after_loud = {'loudness_lufs': measured_after.get('measured_I'),
+                                  'true_peak_dbtp': measured_after.get('measured_TP')}
+            except Exception:
+                pass
+        if op == 'convert':
+            dest_dir, filename = choose_output(tags, track.get('video_id') or ('local' + ident[:6]), True, fmt)
+            dest_dir.mkdir(parents=True, exist_ok=True)
+            destination = unique_destination(dest_dir, filename)
+            bmdfs.commit_new_file(tempout, destination)
+            stat = destination.stat()
+            new_track = _track_patch_from_tags(track, tags, size=stat.st_size, mtime=stat.st_mtime)
+            new_track.pop('id', None)
+            new_track.update({'path': str(destination), 'format': fmt,
+                              'added': time.time(), 'video_id': track.get('video_id'),
+                              'analysed_at': None, 'analysis_version': None, 'fingerprint': None,
+                              'spectral_centroid_hz': None, 'spectral_rolloff_hz': None,
+                              'hf_energy_ratio': None, 'silence_ratio': None,
+                              'leading_silence_sec': None, 'trailing_silence_sec': None,
+                              'dynamic_range_db': None,
+                              'loudness_lufs': (after_loud or {}).get('loudness_lufs'),
+                              'true_peak_dbtp': (after_loud or {}).get('true_peak_dbtp')})
+            if after_loud:
+                new_track.update(after_loud)
+            STORE.complete_side_job(
+                ident, {'state': 'done', 'stage': 'done', 'percent': 100,
+                        'message': f'Converted to {fmt.upper()}: {destination.name}',
+                        'filename': destination.name, 'folder': str(dest_dir),
+                        'result': {'op': op, 'before': before,
+                                   'after': {'format': fmt, 'size_bytes': stat.st_size,
+                                             'path': str(destination), **(after_loud or {})}}},
+                track_patch=new_track)
+        else:
+            backup = outdir / (source.name + '.bmd-backup')
+            bmdfs.replace_with_backup(tempout, source, backup, OUTPUT)
+            stat = source.stat()
+            patch = {**track, 'size': stat.st_size, 'file_mtime': stat.st_mtime}
+            if after_loud:
+                patch.update(after_loud)
+            STORE.complete_side_job(
+                ident, {'state': 'done', 'stage': 'done', 'percent': 100,
+                        'message': f'{op.capitalize()} applied.',
+                        'size_bytes': stat.st_size,
+                        'result': {'op': op, 'before': before,
+                                   'after': {'format': fmt, 'size_bytes': stat.st_size,
+                                             **(after_loud or {})}}},
+                track_patch=patch)
+    finally:
+        for temp in (tempout, tempcover):
+            if temp is not None:
+                try:
+                    bmdfs.safe_unlink(temp, OUTPUT)
+                except (OSError, bmdfs.BoundaryError):
+                    pass
+
+
+_FILENAME_TOKENS = ('artist', 'album', 'album_artist', 'title', 'genre', 'year',
+                    'track', 'track_no', 'disc_no', 'bpm', 'key', 'camelot', 'format')
+
+
+def render_filename_template(template, values):
+    """Render a rename template to a safe relative path (no trusting input ever
+    escapes OUTPUT: every segment is safe_part-sanitised, depth capped)."""
+    if not isinstance(template, str) or not template.strip() or len(template) > 240:
+        raise ValueError('Invalid filename template')
+    segments = [s for s in template.replace('\\', '/').split('/')]
+    if len(segments) > 3:
+        raise ValueError('Filename template is too deep')
+    rendered = []
+    for segment in segments:
+        def _sub(match):
+            name = match.group(1)
+            if name not in _FILENAME_TOKENS:
+                raise ValueError(f'Unknown template token {{{name}}}')
+            return str(values.get(name) or '')
+        text = re.sub(r'\{(\w+)\}', _sub, segment)
+        text = text.strip(' .')
+        if text in ('', '.', '..'):
+            continue
+        rendered.append(safe_part(text, 90))
+    if not rendered:
+        raise ValueError('Filename template renders empty')
+    return '/'.join(rendered)
+
+
+def parse_filename(filename, pattern):
+    """Filename-to-metadata: extract fields using a {token} pattern (pure)."""
+    if not isinstance(pattern, str) or '{' not in pattern:
+        raise ValueError('Pattern needs at least one {token}')
+    tokens = re.findall(r'\{(\w+)\}', pattern)
+    unknown = [t for t in tokens if t not in _FILENAME_TOKENS]
+    if unknown:
+        raise ValueError('Unknown pattern token: ' + ', '.join(unknown))
+    regex = ''
+    pos = 0
+    for match in re.finditer(r'\{(\w+)\}', pattern):
+        regex += re.escape(pattern[pos:match.start()])
+        name = match.group(1)
+        regex += r'(?P<%s>\d+)' % name if name in ('track', 'track_no', 'disc_no', 'year') else r'(?P<%s>.+?)' % name
+        pos = match.end()
+    regex += re.escape(pattern[pos:]) + r'$'
+    m = re.match(regex, filename or '')
+    if not m:
+        raise ValueError('Filename does not match the pattern')
+    return m.groupdict()
+
+
+def _rename_values(track, source):
+    return {'artist': track.get('artist') or 'Unknown artist', 'album': track.get('album') or 'Singles',
+            'album_artist': track.get('album_artist') or track.get('artist') or 'Unknown artist',
+            'title': track.get('title') or source.stem, 'genre': track.get('genre') or '',
+            'year': track.get('year') or '', 'track': track.get('track_no') or '',
+            'track_no': track.get('track_no') or '', 'disc_no': track.get('disc_no') or '',
+            'bpm': int(track['bpm']) if track.get('bpm') else '', 'key': track.get('key_sig') or '',
+            'camelot': track.get('camelot') or '', 'format': track.get('format') or source.suffix.lower().lstrip('.')}
+
+
+def run_rename(job):
+    ident = job['id']
+    track, source = _studio_track(job)
+    check_canceled(ident)
+    template = job.get('template') or ''
+    values = _rename_values(track, source)
+    rendered = render_filename_template(template, values)
+    ext = source.suffix.lower().lstrip('.')
+    rel = rendered
+    if ext and rel.lower().endswith('.' + ext):
+        rel = rel[:-(len(ext) + 1)]
+    destination = OUTPUT.joinpath(*rel.split('/'))
+    destination = destination.with_name(destination.name + '.' + ext) if ext else destination
+    if _norm_path(destination) == _norm_path(source):
+        STORE.complete_side_job(ident, {'state': 'done', 'stage': 'done', 'percent': 100,
+                                        'message': 'Filename already matches the template.',
+                                        'result': {'old_path': str(source), 'new_path': str(source)}})
+        return
+    if not bmdfs.is_within(destination, OUTPUT):
+        raise PermanentError('Template escapes the music folder')
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination = unique_destination(destination.parent, destination.name)
+    os.rename(source, destination)
+    stat = destination.stat()
+    STORE.rename_track_path(track['id'], destination, stat.st_size, stat.st_mtime)
+    STORE.complete_side_job(ident, {'state': 'done', 'stage': 'done', 'percent': 100,
+                                    'message': f'Renamed to {destination.name}',
+                                    'filename': destination.name, 'folder': str(destination.parent),
+                                    'result': {'old_path': str(source), 'new_path': str(destination)}})
+
+
+def _norm_path(path):
+    return os.path.normcase(os.path.realpath(str(path)))
+
+
+def _run_job(job):
+    kind = job.get('kind') or 'download'
+    if kind == 'retag':
+        return run_retag(job)
+    if kind == 'process':
+        return run_process(job)
+    if kind == 'rename':
+        return run_rename(job)
+    return run_download(job)
 
 
 # --------------------------------------------------------------- worker ----
@@ -1370,7 +2106,7 @@ def process_job(ident):
                          message=f'Attempt {attempt}/{MAX_ATTEMPTS}…')
             LOG.info('Job %s (video %s): attempt %d/%d', ident, STORE.get(ident)['video_id'], attempt, MAX_ATTEMPTS)
             try:
-                run_download(STORE.get(ident))
+                _run_job(STORE.get(ident))
                 LOG.info('Job %s: %s', ident, STORE.get(ident)['message'])
                 break
             except Canceled:

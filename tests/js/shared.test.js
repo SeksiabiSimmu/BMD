@@ -269,3 +269,121 @@ test('focusKept restores focus only to the element that had it', () => {
     assert.equal(el._focused, false, 'a removed button is not focused');
   } finally { global.document = previous; }
 });
+
+// ---- BMD 3.0 player service (Prompt 6) -------------------------------------
+function fakeAudio() {
+  const handlers = {};
+  return {
+    src: '', currentTime: 0, duration: 180, volume: 1, playCalls: 0, pauseCalls: 0,
+    addEventListener(event, fn) { (handlers[event] ||= []).push(fn); },
+    emit(event) { (handlers[event] || []).forEach((fn) => fn()); },
+    play() { this.playCalls++; this.emit('play'); return Promise.resolve(); },
+    pause() { this.pauseCalls++; this.emit('pause'); },
+    load() {},
+  };
+}
+function fakeStorage(initial = {}) {
+  const data = {...initial};
+  return { data,
+    async get(key) { return {[key]: data[key]}; },
+    async set(values) { Object.assign(data, values); } };
+}
+function makePlayer({audio = fakeAudio(), stored} = {}) {
+  const broadcasts = [], states = [], errors = [];
+  let sessionCalls = 0;
+  const player = common.createPlayer({
+    rpc: async (method) => {
+      if (method === 'media.session') { sessionCalls++; return {base_url: 'http://127.0.0.1:9', token: 'tok' + sessionCalls}; }
+      return {};
+    },
+    storage: fakeStorage(stored ? {'bmd.player': stored} : {}),
+    sessionStorage: fakeStorage(),
+    broadcast: (m) => broadcasts.push(m),
+    createAudio: () => audio,
+    onState: (s) => states.push(s),
+    onError: (e) => errors.push(e),
+    mediaSession: null,
+  });
+  return {player, audio, broadcasts, states, errors, sessionCalls: () => sessionCalls};
+}
+const QUEUE = [
+  {id: 'a'.repeat(32), title: 'One', artist: 'A', duration_sec: 100},
+  {id: 'b'.repeat(32), title: 'Two', artist: 'B', duration_sec: 120},
+  {id: 'c'.repeat(32), title: 'Three', artist: 'C', duration_sec: 90},
+];
+
+test('player play streams via the media session URL and persists state', async () => {
+  const {player, audio, broadcasts} = makePlayer();
+  await player.init();
+  await player.play(QUEUE[0], QUEUE, 0, 'Library');
+  assert.equal(audio.src, `http://127.0.0.1:9/media/${QUEUE[0].id}?t=tok1`);
+  assert.equal(player.getState().playing, true);
+  assert.equal(player.getState().track_id, QUEUE[0].id);
+  assert.ok(broadcasts.some((m) => m.type === 'BMD_PLAYER' && m.action === 'state'));
+  assert.equal(audio.playCalls, 1);
+});
+
+test('player ended advances the queue; repeat-one replays; shuffle avoids current', async () => {
+  const {player, audio} = makePlayer();
+  await player.init();
+  await player.play(QUEUE[0], QUEUE, 0);
+  audio.emit('ended');
+  await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
+  assert.equal(player.getState().index, 1, 'ended advanced to the next track');
+  await player.setRepeat('one');
+  const before = audio.playCalls;
+  audio.emit('ended');
+  await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
+  assert.equal(player.getState().index, 1, 'repeat-one stays on the track');
+  assert.ok(audio.playCalls > before, 'repeat-one replayed');
+  await player.setRepeat('off');
+  await player.setShuffle(true);
+  const current = player.getState().index;
+  audio.emit('ended');
+  await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
+  assert.notEqual(player.getState().index, current, 'shuffle moved to a different track');
+});
+
+test('player toggle pauses and resumes the owned element', async () => {
+  const {player, audio} = makePlayer();
+  await player.init();
+  await player.play(QUEUE[0], QUEUE, 0);
+  await player.toggle();
+  assert.equal(audio.pauseCalls, 1);
+  assert.equal(player.getState().playing, false);
+  await player.toggle();
+  assert.equal(player.getState().playing, true);
+});
+
+test('player audio error re-sessions once, then surfaces an error', async () => {
+  const {player, audio, errors, sessionCalls} = makePlayer();
+  await player.init();
+  await player.play(QUEUE[0], QUEUE, 0);
+  assert.equal(sessionCalls(), 1);
+  audio.emit('error');
+  await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
+  assert.equal(sessionCalls(), 2, 'a fresh media session was minted after the error');
+  audio.emit('error');
+  await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
+  assert.equal(errors.length, 1, 'a second failure surfaces instead of looping');
+});
+
+test('player resume restores paused position from storage', async () => {
+  const stored = {track_id: QUEUE[1].id, title: 'Two', artist: 'B', queue: QUEUE, index: 1,
+    playing: false, position: 42, volume: 0.5, repeat: 'off', shuffle: false, context_label: 'Library'};
+  const {player, audio} = makePlayer({stored});
+  await player.init();
+  assert.equal(player.getState().position, 42);
+  assert.equal(player.getState().track_id, QUEUE[1].id);
+  await player.toggle();
+  assert.ok(audio.src.includes(QUEUE[1].id), 'resume loads the stored track');
+  assert.ok(audio.playCalls >= 1, 'resume plays on toggle');
+});
+
+test('non-owner surfaces broadcast controls instead of touching audio', async () => {
+  const {player, audio, broadcasts} = makePlayer();
+  await player.init();
+  await player.seek(30);
+  assert.equal(audio.currentTime, 0, 'no element was created or driven');
+  assert.ok(broadcasts.some((m) => m.action === 'seek' && m.position === 30));
+});

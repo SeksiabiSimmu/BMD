@@ -3,6 +3,11 @@
 Schema history
   user_version 0  v2.0.x database (jobs table only)  -> migrated in place after a backup
   user_version 1  v2.3.0: rank/ord paging columns, composite indexes, library index
+  user_version 2  BMD 3.0: jobs.priority, tracks index (+FTS5), playlists — additive only;
+                  the v1 `library` table is retained as the download-dedup authority
+  user_version 3  BMD 3.0 Prompt 7: tracks intelligence columns + analysis_reports (versioned)
+  user_version 4  BMD 3.0 Prompt 8: metadata_history (retag undo/batch) — additive only
+  user_version 5  BMD 3.0 Prompt 9: assistant conversations + tracks.user_tags — additive only
 """
 import base64
 import json
@@ -16,7 +21,7 @@ from pathlib import Path
 
 LOG = logging.getLogger('bmd.store')
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 5
 STATES = {'queued', 'running', 'done', 'error', 'canceled'}
 FINAL_STATES = {'done', 'error', 'canceled'}
 JOB_ID = re.compile(r'^[0-9a-f]{32}$')
@@ -76,12 +81,16 @@ class Store:
         try:
             self._apply_pragmas()
             self._check_readable()
-        except sqlite3.DatabaseError as exc:
-            if not _is_corruption(exc):
+        except (sqlite3.DatabaseError, UnicodeDecodeError) as exc:
+            # A corrupt page can also surface as UnicodeDecodeError from sqlite's
+            # own error path (pragma/query on bit-rotted text) — that is corruption
+            # by definition here, never a transient lock error.
+            if isinstance(exc, UnicodeDecodeError) or _is_corruption(exc):
+                self._quarantine(exc)
+                self.conn = self._connect()
+            else:
                 self.conn.close()
                 raise
-            self._quarantine(exc)
-            self.conn = self._connect()
         try:
             self._migrate()
             self.recovered = self.recover_interrupted()
@@ -160,6 +169,10 @@ class Store:
             c.execute('BEGIN IMMEDIATE')
             try:
                 self._ensure_library_schema(c)
+                self._ensure_v2_schema(c)
+                self._ensure_v3_schema(c)
+                self._ensure_v4_schema(c)
+                self._ensure_v5_schema(c)
                 c.execute('COMMIT')
             except BaseException:
                 c.execute('ROLLBACK')
@@ -167,7 +180,11 @@ class Store:
             return
         has_jobs = c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='jobs'").fetchone()
         if has_jobs:
-            backup = self.path.with_name(self.path.name + '.pre-2.3.bak')
+            # Per-step backup name: a v0->v2 migration makes BOTH backups (.pre-2.3
+            # for the v1 step's semantics is kept for the original step; v1->v2 uses
+            # .pre-3.0.bak). One verified backup suffices for the whole txn below.
+            suffix = {0: '.pre-2.3.bak', 1: '.pre-3.0.bak', 2: '.pre-3.0-v2.bak', 3: '.pre-3.0-v3.bak'}.get(version, '.pre-3.0-v4.bak')
+            backup = self.path.with_name(self.path.name + suffix)
 
             def _backup_ok(path):
                 try:
@@ -222,6 +239,10 @@ class Store:
             c.execute('CREATE INDEX IF NOT EXISTS jobs_state_ord ON jobs(state, ord, id)')
             c.execute('CREATE INDEX IF NOT EXISTS jobs_video ON jobs(video_id)')
             self._ensure_library_schema(c)
+            self._ensure_v2_schema(c)
+            self._ensure_v3_schema(c)
+            self._ensure_v4_schema(c)
+            self._ensure_v5_schema(c)
             c.execute(f'PRAGMA user_version={SCHEMA_VERSION}')
             c.execute('COMMIT')
         except BaseException:
@@ -239,6 +260,322 @@ class Store:
             c.execute('DROP TABLE library')
         c.execute('''CREATE TABLE IF NOT EXISTS library (
             video_id TEXT PRIMARY KEY, path TEXT NOT NULL, size INTEGER NOT NULL, added REAL NOT NULL)''')
+
+    # Track index columns (everything except the surrogate id). `path` is the
+    # upsert key: one row per file on disk, whatever its source. video_id is
+    # deliberately NOT unique here — the same recording in two formats is two
+    # files (the v1 `library` table remains the per-video dedup authority).
+    TRACK_COLUMNS = ('video_id', 'path', 'size', 'added', 'updated', 'title', 'artist', 'album',
+                     'album_artist', 'genre', 'year', 'track_no', 'disc_no', 'composer', 'publisher',
+                     'isrc', 'bpm', 'bpm_alt', 'bpm_ambiguity', 'bpm_confidence', 'key_sig', 'camelot',
+                     'source_url', 'artwork_source', 'format', 'duration_sec', 'sample_rate',
+                     'channels', 'codec', 'bit_rate_kbps', 'loudness_lufs', 'true_peak_dbtp',
+                     'clipping', 'file_mtime', 'user_tags')
+
+    def _ensure_v2_schema(self, c):
+        """BMD 3.0 additive schema: queue priority, the tracks library index with
+        FTS5, and playlists/collections. Idempotent and transaction-safe: every
+        statement is CREATE IF NOT EXISTS / guarded ALTER, so it runs identically
+        for fresh databases, v1 upgrades, and already-v2 repairs. FTS5fts may be
+        unavailable in exotic sqlite builds — search then falls back to LIKE and
+        `self._fts` records which mode is live (never a migration failure)."""
+        columns = {row[1] for row in c.execute('PRAGMA table_info(jobs)')}
+        if 'priority' not in columns:
+            c.execute('ALTER TABLE jobs ADD COLUMN priority INTEGER NOT NULL DEFAULT 1')
+        c.execute('CREATE INDEX IF NOT EXISTS jobs_priority ON jobs(priority DESC, ord, id) '
+                  "WHERE state='queued'")
+        c.execute('''CREATE TABLE IF NOT EXISTS tracks (
+            id TEXT PRIMARY KEY, video_id TEXT, path TEXT NOT NULL UNIQUE,
+            size INTEGER NOT NULL, added REAL NOT NULL, updated REAL NOT NULL,
+            title TEXT, artist TEXT, album TEXT, album_artist TEXT, genre TEXT,
+            year INTEGER, track_no INTEGER, disc_no INTEGER, composer TEXT,
+            publisher TEXT, isrc TEXT, bpm REAL, bpm_alt REAL, bpm_ambiguity TEXT,
+            bpm_confidence REAL, key_sig TEXT, camelot TEXT, source_url TEXT,
+            artwork_source TEXT, format TEXT, duration_sec REAL, sample_rate INTEGER,
+            channels INTEGER, codec TEXT, bit_rate_kbps INTEGER, loudness_lufs REAL,
+            true_peak_dbtp REAL, clipping TEXT, file_mtime REAL)''')
+        c.execute('CREATE INDEX IF NOT EXISTS tracks_video ON tracks(video_id)')
+        c.execute('CREATE INDEX IF NOT EXISTS tracks_artist ON tracks(artist, album, track_no)')
+        c.execute('CREATE INDEX IF NOT EXISTS tracks_added ON tracks(added DESC, id)')
+        c.execute('CREATE INDEX IF NOT EXISTS tracks_camelot ON tracks(camelot)')
+        c.execute('CREATE INDEX IF NOT EXISTS tracks_bpm ON tracks(bpm)')
+        c.execute('''CREATE TABLE IF NOT EXISTS playlists (
+            id TEXT PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'manual',
+            query_json TEXT, created REAL NOT NULL, updated REAL NOT NULL)''')
+        c.execute('''CREATE TABLE IF NOT EXISTS playlist_tracks (
+            playlist_id TEXT NOT NULL, track_id TEXT NOT NULL, position INTEGER NOT NULL,
+            added_at REAL NOT NULL, PRIMARY KEY (playlist_id, track_id))''')
+        c.execute('CREATE INDEX IF NOT EXISTS playlist_tracks_pos ON playlist_tracks(playlist_id, position)')
+        self._fts = False
+        try:
+            fts_existed = c.execute("SELECT 1 FROM sqlite_master WHERE name='tracks_fts'").fetchone() is not None
+            c.execute("CREATE VIRTUAL TABLE IF NOT EXISTS tracks_fts USING fts5("
+                      "title, artist, album, album_artist, content='tracks', content_rowid='rowid')")
+            for stmt in (
+                "CREATE TRIGGER IF NOT EXISTS tracks_ai AFTER INSERT ON tracks BEGIN "
+                "INSERT INTO tracks_fts(rowid, title, artist, album, album_artist) "
+                "VALUES (new.rowid, new.title, new.artist, new.album, new.album_artist); END",
+                "CREATE TRIGGER IF NOT EXISTS tracks_ad AFTER DELETE ON tracks BEGIN "
+                "INSERT INTO tracks_fts(tracks_fts, rowid, title, artist, album, album_artist) "
+                "VALUES ('delete', old.rowid, old.title, old.artist, old.album, old.album_artist); END",
+                "CREATE TRIGGER IF NOT EXISTS tracks_au AFTER UPDATE ON tracks BEGIN "
+                "INSERT INTO tracks_fts(tracks_fts, rowid, title, artist, album, album_artist) "
+                "VALUES ('delete', old.rowid, old.title, old.artist, old.album, old.album_artist); "
+                "INSERT INTO tracks_fts(rowid, title, artist, album, album_artist) "
+                "VALUES (new.rowid, new.title, new.artist, new.album, new.album_artist); END",
+            ):
+                c.execute(stmt)
+            if not fts_existed:
+                c.execute("INSERT INTO tracks_fts(tracks_fts) VALUES ('rebuild')")
+            self._fts = True
+        except sqlite3.Error as exc:
+            LOG.warning('FTS5 unavailable (%s); library search will use LIKE fallback', exc)
+
+    # Intelligence columns mirrored onto tracks (the full versioned report lives
+    # in analysis_reports; these are the latest values for list/UI queries).
+    INTELLIGENCE_COLUMNS = ('spectral_centroid_hz', 'spectral_rolloff_hz', 'hf_energy_ratio',
+                            'silence_ratio', 'leading_silence_sec', 'trailing_silence_sec',
+                            'dynamic_range_db', 'fingerprint', 'analysed_at', 'analysis_version')
+
+    def _ensure_v3_schema(self, c):
+        """Prompt 7 additive schema: intelligence columns on tracks + versioned
+        analysis_reports. Idempotent guarded ALTERs; safe on v2 and fresh DBs."""
+        columns = {row[1] for row in c.execute('PRAGMA table_info(tracks)')}
+        for col, kind in (('spectral_centroid_hz', 'REAL'), ('spectral_rolloff_hz', 'REAL'),
+                          ('hf_energy_ratio', 'REAL'), ('silence_ratio', 'REAL'),
+                          ('leading_silence_sec', 'REAL'), ('trailing_silence_sec', 'REAL'),
+                          ('dynamic_range_db', 'REAL'), ('fingerprint', 'TEXT'),
+                          ('analysed_at', 'REAL'), ('analysis_version', 'TEXT')):
+            if col not in columns:
+                c.execute(f'ALTER TABLE tracks ADD COLUMN {col} {kind}')
+        report_cols = {row[1] for row in c.execute('PRAGMA table_info(analysis_reports)')}
+        if report_cols and report_cols != {'id', 'track_id', 'algo_version', 'created',
+                                           'source_size', 'source_mtime', 'report_json'}:
+            c.execute('DROP TABLE analysis_reports')   # disposable history; tracks mirrors retain headlines
+        c.execute('''CREATE TABLE IF NOT EXISTS analysis_reports (
+            id TEXT PRIMARY KEY, track_id TEXT NOT NULL, algo_version TEXT NOT NULL,
+            created REAL NOT NULL, source_size INTEGER, source_mtime REAL,
+            report_json TEXT NOT NULL)''')
+        c.execute('CREATE INDEX IF NOT EXISTS analysis_reports_track '
+                  'ON analysis_reports(track_id, created DESC)')
+
+    def save_analysis_report(self, track_id, algo_version, report, mirror=None):
+        """Append a versioned report and mirror its headline fields onto the
+        track row, in one transaction. Returns the report row id. Mirror keys
+        are whitelisted (never interpolated unchecked); a track deleted
+        mid-analysis makes the save fail closed with KeyError."""
+        allowed = set(self.TRACK_COLUMNS) | set(self.INTELLIGENCE_COLUMNS)
+        mirror = mirror or {}
+        unknown = set(mirror) - allowed
+        if unknown:
+            raise ValueError(f'Unknown mirror columns: {sorted(unknown)}')
+        now = time.time()
+        ident = uuid.uuid4().hex
+        with self.lock:
+            self.conn.execute('BEGIN IMMEDIATE')
+            try:
+                if self.conn.execute('SELECT 1 FROM tracks WHERE id=?', (track_id,)).fetchone() is None:
+                    raise KeyError('Unknown track')
+                self.conn.execute(
+                    'INSERT INTO analysis_reports (id, track_id, algo_version, created, '
+                    'source_size, source_mtime, report_json) VALUES (?,?,?,?,?,?,?)',
+                    (ident, track_id, algo_version, now,
+                     report.get('source_size'), report.get('source_mtime'),
+                     json.dumps(report, ensure_ascii=False)))
+                if mirror:
+                    assignments = ', '.join(f'{col}=?' for col in mirror)
+                    self.conn.execute(f'UPDATE tracks SET {assignments}, updated=? WHERE id=?',
+                                      tuple(mirror.values()) + (now, track_id))
+                # Keep the newest 5 reports per track (history is evidence, not an archive).
+                self.conn.execute(
+                    'DELETE FROM analysis_reports WHERE track_id=? AND id NOT IN '
+                    '(SELECT id FROM analysis_reports WHERE track_id=? ORDER BY created DESC, rowid DESC LIMIT 5)',
+                    (track_id, track_id))
+                self.conn.execute('COMMIT')
+            except BaseException:
+                self.conn.execute('ROLLBACK')
+                raise
+            return ident
+
+    def latest_analysis_report(self, track_id):
+        with self.lock:
+            row = self.conn.execute(
+                'SELECT report_json FROM analysis_reports WHERE track_id=? ORDER BY created DESC, rowid DESC LIMIT 1',
+                (track_id,)).fetchone()
+            return json.loads(row[0]) if row else None
+
+    def _ensure_v4_schema(self, c):
+        """Prompt 8: metadata_history for retag undo (incl. batch undo via batch_id)."""
+        cols = {row[1] for row in c.execute('PRAGMA table_info(metadata_history)')}
+        expected = {'id', 'track_id', 'job_id', 'batch_id', 'created', 'before_json', 'after_json'}
+        if cols and cols != expected:
+            c.execute('DROP TABLE metadata_history')   # disposable undo history, mirrors retain current tags
+        c.execute("""CREATE TABLE IF NOT EXISTS metadata_history (
+            id TEXT PRIMARY KEY, track_id TEXT NOT NULL, job_id TEXT, batch_id TEXT,
+            created REAL NOT NULL, before_json TEXT NOT NULL, after_json TEXT NOT NULL)""")
+        c.execute('CREATE INDEX IF NOT EXISTS metadata_history_track ON metadata_history(track_id, created DESC)')
+        c.execute('CREATE INDEX IF NOT EXISTS metadata_history_batch ON metadata_history(batch_id)')
+
+    def enqueue_side_job(self, kind, track, extra=None):
+        """Create a queued retag/process/rename job for a tracks row (Prompt 8).
+        The jobs table is the processing history; video_id carries the track's
+        source id (or 'local') to satisfy the v1 NOT NULL column."""
+        ident, now = uuid.uuid4().hex, time.time()
+        video_id = track.get('video_id') or 'local'
+        job = dict(id=ident, video_id=video_id, url=track.get('source_url') or '',
+                   title=track.get('title') or 'Untitled', state='queued', stage='queued',
+                   percent=0, message='Waiting in queue…', attempts=0, created=now, updated=now,
+                   metadata=True, normalize=False, musicbrainz=False, artwork=True, organize=True,
+                   trim_start=False, format=track.get('format') or 'wav', priority=1, rate_limit='',
+                   metadata_match='pending', artwork_source='', album=track.get('album') or '',
+                   artist=track.get('artist') or '', filename=Path(track['path']).name,
+                   folder=str(Path(track['path']).parent), size_bytes=track.get('size') or 0,
+                   kind=kind, track_id=track['id'])
+        if extra:
+            job.update(extra)
+        with self.lock:
+            self.conn.execute(
+                'INSERT INTO jobs (id, video_id, state, created, updated, payload, rank, ord, priority) '
+                'VALUES (?,?,?,?,?,?,?,?,?)',
+                (ident, video_id, 'queued', now, now, json.dumps(job, ensure_ascii=False), 1, now, 1))
+            self.conn.commit()
+        return job
+
+    def complete_side_job(self, ident, values, track_patch=None, history=None):
+        """Finish a retag/process/rename job atomically: job state, optional
+        tracks upsert, optional metadata_history row — all or none."""
+        with self.lock:
+            job = self.get(ident)
+            if not job or job['state'] in ('done', 'canceled'):
+                return job
+            job.update(values)
+            try:
+                self.conn.execute('BEGIN IMMEDIATE')
+                if track_patch is not None:
+                    self._track_put_locked(track_patch)
+                if history is not None:
+                    self.conn.execute(
+                        'INSERT INTO metadata_history (id, track_id, job_id, batch_id, created, '
+                        'before_json, after_json) VALUES (?,?,?,?,?,?,?)',
+                        (uuid.uuid4().hex, history['track_id'], ident, history.get('batch_id'),
+                         time.time(), json.dumps(history.get('before') or {}, ensure_ascii=False),
+                         json.dumps(history.get('after') or {}, ensure_ascii=False)))
+                self._write_locked(job)
+                self.conn.execute('COMMIT')
+            except BaseException:
+                self.conn.execute('ROLLBACK')
+                raise
+            return job
+
+    def latest_metadata_history(self, track_id):
+        with self.lock:
+            cur = self.conn.execute(
+                'SELECT * FROM metadata_history WHERE track_id=? ORDER BY created DESC, rowid DESC LIMIT 1',
+                (track_id,))
+            row = self._row_dict(cur, cur.fetchone())
+            if row:
+                row['before'] = json.loads(row.pop('before_json'))
+                row['after'] = json.loads(row.pop('after_json'))
+            return row
+
+    def metadata_history_for_batch(self, batch_id):
+        with self.lock:
+            cur = self.conn.execute(
+                'SELECT * FROM metadata_history WHERE batch_id=? ORDER BY created, rowid', (batch_id,))
+            rows = []
+            cols = [c[0] for c in cur.description]
+            for raw in cur.fetchall():
+                row = dict(zip(cols, raw))
+                row['before'] = json.loads(row.pop('before_json'))
+                row['after'] = json.loads(row.pop('after_json'))
+                rows.append(row)
+            return rows
+
+    def rename_track_path(self, track_id, new_path, size, mtime):
+        """Atomically repoint a track (and its v1 dedup row) at a renamed file."""
+        with self.lock:
+            row = self.track_get(track_id)
+            if row is None:
+                raise KeyError('Unknown track')
+            self.conn.execute('BEGIN IMMEDIATE')
+            try:
+                self.conn.execute('UPDATE tracks SET path=?, size=?, file_mtime=?, updated=? WHERE id=?',
+                                  (str(new_path), int(size), mtime, time.time(), track_id))
+                if row.get('video_id'):
+                    self.conn.execute('UPDATE library SET path=?, size=? WHERE video_id=? AND path=?',
+                                      (str(new_path), int(size), row['video_id'], row['path']))
+                self.conn.execute('COMMIT')
+            except BaseException:
+                self.conn.execute('ROLLBACK')
+                raise
+            return self.track_get(track_id)
+
+    def _ensure_v5_schema(self, c):
+        """Prompt 9: assistant conversations (local chat history) + tracks.user_tags."""
+        columns = {row[1] for row in c.execute('PRAGMA table_info(tracks)')}
+        if 'user_tags' not in columns:
+            c.execute('ALTER TABLE tracks ADD COLUMN user_tags TEXT')
+        c.execute("""CREATE TABLE IF NOT EXISTS assistant_conversations (
+            id TEXT PRIMARY KEY, title TEXT, created REAL NOT NULL, updated REAL NOT NULL)""")
+        c.execute("""CREATE TABLE IF NOT EXISTS assistant_messages (
+            id TEXT PRIMARY KEY, conversation_id TEXT NOT NULL, role TEXT NOT NULL,
+            content TEXT NOT NULL, created REAL NOT NULL)""")
+        c.execute('CREATE INDEX IF NOT EXISTS assistant_messages_conv '
+                  'ON assistant_messages(conversation_id, created)')
+
+    def assistant_conversation_create(self, title=''):
+        ident, now = uuid.uuid4().hex, time.time()
+        with self.lock:
+            self.conn.execute('INSERT INTO assistant_conversations VALUES (?,?,?,?)',
+                              (ident, (title or '')[:120], now, now))
+            self.conn.commit()
+        return ident
+
+    def assistant_append(self, conversation_id, role, content):
+        with self.lock:
+            if self.conn.execute('SELECT 1 FROM assistant_conversations WHERE id=?',
+                                 (conversation_id,)).fetchone() is None:
+                raise KeyError('Unknown conversation')
+            self.conn.execute('INSERT INTO assistant_messages VALUES (?,?,?,?,?)',
+                              (uuid.uuid4().hex, conversation_id, role, content[:8000], time.time()))
+            self.conn.execute('UPDATE assistant_conversations SET updated=? WHERE id=?',
+                              (time.time(), conversation_id))
+            self.conn.commit()
+
+    def assistant_conversations(self):
+        with self.lock:
+            cur = self.conn.execute(
+                'SELECT c.id, c.title, c.created, c.updated, COUNT(m.id) AS messages FROM '
+                'assistant_conversations c LEFT JOIN assistant_messages m ON m.conversation_id=c.id '
+                'GROUP BY c.id ORDER BY c.updated DESC LIMIT 50')
+            cols = [c[0] for c in cur.description]
+            return [dict(zip(cols, r)) for r in cur.fetchall()]
+
+    def assistant_conversation(self, conversation_id):
+        with self.lock:
+            cur = self.conn.execute('SELECT * FROM assistant_conversations WHERE id=?', (conversation_id,))
+            row = self._row_dict(cur, cur.fetchone())
+            if row is None:
+                return None
+            cur = self.conn.execute(
+                'SELECT role, content, created FROM assistant_messages WHERE conversation_id=? '
+                'ORDER BY created, rowid', (conversation_id,))
+            row['messages'] = [dict(zip(('role', 'content', 'created'), r)) for r in cur.fetchall()]
+            return row
+
+    def assistant_conversation_delete(self, conversation_id):
+        with self.lock:
+            cur = self.conn.execute('DELETE FROM assistant_conversations WHERE id=?', (conversation_id,))
+            self.conn.execute('DELETE FROM assistant_messages WHERE conversation_id=?', (conversation_id,))
+            self.conn.commit()
+            return cur.rowcount > 0
+
+    def tracks_fingerprints(self):
+        """[(track_id, fingerprint_json)] for tracks that have been fingerprinted."""
+        with self.lock:
+            return self.conn.execute(
+                "SELECT id, fingerprint FROM tracks WHERE fingerprint IS NOT NULL AND fingerprint != ''"
+            ).fetchall()
 
     def recover_interrupted(self):
         """Jobs left 'running' by a crash or power loss go back to the queue."""
@@ -274,6 +611,7 @@ class Store:
                 'synchronous': self.conn.execute('PRAGMA synchronous').fetchone()[0],
                 'integrity': self.conn.execute('PRAGMA quick_check').fetchone()[0],
                 'library_entries': self.conn.execute('SELECT COUNT(*) FROM library').fetchone()[0],
+                'tracks': self.conn.execute('SELECT COUNT(*) FROM tracks').fetchone()[0],
                 'db_bytes': _size(''),
                 'wal_bytes': _size('-wal'),
             }
@@ -282,9 +620,10 @@ class Store:
     def _write_locked(self, job):
         job['updated'] = time.time()
         self.conn.execute(
-            'UPDATE jobs SET state=?, updated=?, payload=?, rank=?, ord=? WHERE id=?',
+            'UPDATE jobs SET state=?, updated=?, payload=?, rank=?, ord=?, priority=? WHERE id=?',
             (job['state'], job['updated'], json.dumps(job, ensure_ascii=False),
-             _rank(job['state']), _order(job['state'], job['created']), job['id']))
+             _rank(job['state']), _order(job['state'], job['created']),
+             int(job.get('priority', 1)), job['id']))
 
     def get(self, ident):
         with self.lock:
@@ -351,7 +690,7 @@ class Store:
         with self.lock:
             rows = self.conn.execute(
                 "SELECT id, video_id, created, updated, payload FROM jobs "
-                "WHERE state='queued' ORDER BY ord, id").fetchall()
+                "WHERE state='queued' ORDER BY priority DESC, ord, id").fetchall()
             for ident, video_id, created, updated, packed in rows:
                 job = _try_loads(packed)
                 if job is None:
@@ -377,13 +716,14 @@ class Store:
             self.conn.commit()
             return job
 
-    def commit_done(self, ident, values, library=None):
+    def commit_done(self, ident, values, library=None, track=None):
         """Mark a job done and index its file in ONE transaction (Stage C).
 
-        `library` is (video_id, path, size) or None. Either both writes land or
-        neither does: a crash between the file commit and this call can still
-        leave an unindexed file (reconcile re-indexes it), but the DB never
-        records done-without-index or index-without-done."""
+        `library` is (video_id, path, size) or None; `track` is an optional
+        tracks-row dict (BMD 3.0) written in the same transaction. Either all
+        writes land or none does: a crash between the file commit and this call
+        can still leave an unindexed file (reconcile re-indexes it), but the DB
+        never records done-without-index or index-without-done."""
         with self.lock:
             job = self.get(ident)
             if not job or job['state'] in ('done', 'canceled'):
@@ -395,6 +735,8 @@ class Store:
                     video_id, path, size = library
                     self.conn.execute('INSERT OR REPLACE INTO library VALUES (?,?,?,?)',
                                       (video_id, str(path), int(size), time.time()))
+                if track is not None:
+                    self._track_put_locked(track)
                 self._write_locked(job)
                 self.conn.execute('COMMIT')
             except BaseException:
@@ -404,7 +746,8 @@ class Store:
 
     def enqueue(self, items, metadata, normalize, musicbrainz=JOB_OPTION_DEFAULTS['musicbrainz'],
                 artwork=JOB_OPTION_DEFAULTS['artwork'], organize=JOB_OPTION_DEFAULTS['organize'],
-                trim_start=JOB_OPTION_DEFAULTS['trim_start'], find_existing=None, format='wav'):
+                trim_start=JOB_OPTION_DEFAULTS['trim_start'], find_existing=None, format='wav',
+                priority=1, rate_limit=''):
         result = {'added': [], 'duplicate': [], 'existing': []}
         with self.lock:
             count = self.conn.execute('SELECT COUNT(*) FROM jobs').fetchone()[0]
@@ -433,13 +776,14 @@ class Store:
                            updated=created, metadata=metadata, normalize=normalize,
                            musicbrainz=musicbrainz, artwork=artwork, organize=organize,
                            trim_start=trim_start, format=format,
+                           priority=int(priority), rate_limit=rate_limit or '',
                            metadata_match='pending', artwork_source='',
                            album='', artist='', filename='', folder='', size_bytes=0)
                 self.conn.execute(
-                    'INSERT INTO jobs (id, video_id, state, created, updated, payload, rank, ord) '
-                    'VALUES (?,?,?,?,?,?,?,?)',
+                    'INSERT INTO jobs (id, video_id, state, created, updated, payload, rank, ord, priority) '
+                    'VALUES (?,?,?,?,?,?,?,?,?)',
                     (ident, video_id, 'queued', created, created, json.dumps(job, ensure_ascii=False),
-                     1, created))
+                     1, created, int(priority)))
                 result['added'].append(ident)
             self.conn.commit()
         return result
@@ -463,7 +807,7 @@ class Store:
                 raise KeyError('Unknown job')
             if job['state'] not in {'error', 'canceled'}:
                 raise ValueError('Only failed or canceled jobs can be retried')
-            if find_existing and find_existing(job['video_id']):
+            if (job.get('kind') or 'download') == 'download' and find_existing and find_existing(job['video_id']):
                 raise ValueError('Output already exists; skip duplicate')
             job.pop('last_error', None)   # a retried job must not carry its previous failure
             job.update(state='queued', stage='queued', percent=0, attempts=0,
@@ -529,6 +873,198 @@ class Store:
         with self.lock:
             self.conn.execute('DELETE FROM library WHERE video_id=?', (video_id,))
             self.conn.commit()
+
+    # -- queue priority ---------------------------------------------------
+    def set_priority(self, ident, priority):
+        """Reprioritize a queued/running job (0 low, 1 normal, 2 high). The
+        payload is the durable copy; the jobs.priority column is its index."""
+        if isinstance(priority, bool) or not isinstance(priority, int) or not 0 <= priority <= 2:
+            raise ValueError('Invalid priority')
+        with self.lock:
+            job = self.get(ident)
+            if not job:
+                raise KeyError('Unknown job')
+            if job['state'] not in ('queued', 'running'):
+                raise ValueError('Only queued or running jobs can be reprioritized')
+            job['priority'] = priority
+            self._write_locked(job)
+            self.conn.commit()
+            return job
+
+    # -- tracks library index (BMD 3.0) ------------------------------------
+    @staticmethod
+    def _row_dict(cursor, row):
+        return dict(zip((col[0] for col in cursor.description), row)) if row else None
+
+    def _track_values(self, track):
+        now = time.time()
+        values = {col: track.get(col) for col in self.TRACK_COLUMNS}
+        values['path'] = str(track['path'])
+        if values['added'] is None:
+            values['added'] = now
+        values['updated'] = now
+        return values
+
+    def _track_put_locked(self, track):
+        values = self._track_values(track)
+        cols = self.TRACK_COLUMNS
+        assignments = ', '.join(f'{col}=excluded.{col}' for col in cols if col != 'path')
+        self.conn.execute(
+            f"INSERT INTO tracks (id, {', '.join(cols)}) VALUES ({', '.join(['?'] * (len(cols) + 1))}) "
+            f'ON CONFLICT(path) DO UPDATE SET {assignments}',
+            (track.get('id') or uuid.uuid4().hex, *[values[col] for col in cols]))
+        row = self.conn.execute('SELECT id FROM tracks WHERE path=?', (values['path'],)).fetchone()
+        return row[0] if row else track.get('id')
+
+    def track_put(self, track):
+        """Upsert one tracks row by path; returns the row id (preserved across updates)."""
+        with self.lock:
+            track_id = self._track_put_locked({**track, 'id': track.get('id') or uuid.uuid4().hex})
+            self.conn.commit()
+            return track_id
+
+    def tracks_put_many(self, tracks):
+        with self.lock:
+            for track in tracks:
+                self._track_put_locked(track)
+            self.conn.commit()
+            return len(tracks)
+
+    def track_get(self, track_id):
+        with self.lock:
+            cur = self.conn.execute('SELECT * FROM tracks WHERE id=?', (track_id,))
+            return self._row_dict(cur, cur.fetchone())
+
+    def track_by_path(self, path):
+        with self.lock:
+            cur = self.conn.execute('SELECT * FROM tracks WHERE path=?', (str(path),))
+            return self._row_dict(cur, cur.fetchone())
+
+    def track_paths(self):
+        """{path: (size, file_mtime)} for reconcile diffing (one short read txn)."""
+        with self.lock:
+            return {path: (size, mtime) for path, size, mtime in
+                    self.conn.execute('SELECT path, size, file_mtime FROM tracks').fetchall()}
+
+    def track_delete(self, track_id):
+        """Remove a track row (and its playlist entries). The audio file and any
+        other track sharing its video_id are untouched; the v1 dedup row goes
+        only when it points at this track's path."""
+        with self.lock:
+            cur = self.conn.execute('SELECT * FROM tracks WHERE id=?', (track_id,))
+            row = self._row_dict(cur, cur.fetchone())
+            if row is None:
+                return False
+            self.conn.execute('DELETE FROM playlist_tracks WHERE track_id=?', (track_id,))
+            self.conn.execute('DELETE FROM tracks WHERE id=?', (track_id,))
+            # The v1 dedup row deliberately survives: the file is still on disk,
+            # and reconcile uses library-without-tracks as the 'removed' marker.
+            self.conn.commit()
+            return True
+
+    def tracks_forget_paths(self, paths):
+        with self.lock:
+            ids = [r[0] for r in self.conn.execute(
+                'SELECT id FROM tracks WHERE path IN (%s)' % ','.join('?' * len(paths)),
+                [str(p) for p in paths]).fetchall()] if paths else []
+            if ids:
+                marks = ','.join('?' * len(ids))
+                self.conn.execute(f'DELETE FROM playlist_tracks WHERE track_id IN ({marks})', ids)
+                self.conn.execute(f'DELETE FROM analysis_reports WHERE track_id IN ({marks})', ids)
+                self.conn.execute(f'DELETE FROM metadata_history WHERE track_id IN ({marks})', ids)
+            self.conn.executemany('DELETE FROM tracks WHERE path=?', [(str(p),) for p in paths])
+            self.conn.commit()
+            return len(paths)
+
+    # -- playlists & collections (BMD 3.0) ----------------------------------
+    def playlist_create(self, name, kind='manual', query_json=None):
+        ident, now = uuid.uuid4().hex, time.time()
+        with self.lock:
+            self.conn.execute('INSERT INTO playlists VALUES (?,?,?,?,?,?)',
+                              (ident, name, kind, query_json, now, now))
+            self.conn.commit()
+        return self.get_playlist(ident)
+
+    def get_playlist(self, playlist_id):
+        with self.lock:
+            cur = self.conn.execute('SELECT * FROM playlists WHERE id=?', (playlist_id,))
+            row = self._row_dict(cur, cur.fetchone())
+            if row is None:
+                return None
+            if row['kind'] == 'manual':
+                cur = self.conn.execute(
+                    'SELECT t.* FROM playlist_tracks pt JOIN tracks t ON t.id=pt.track_id '
+                    'WHERE pt.playlist_id=? ORDER BY pt.position, pt.added_at', (playlist_id,))
+                row['tracks'] = [self._row_dict(cur, r) for r in cur.fetchall()]
+            else:
+                row['tracks'] = []   # smart collections resolve via library search at read time
+            return row
+
+    def playlists_list(self):
+        with self.lock:
+            cur = self.conn.execute(
+                'SELECT p.*, (SELECT COUNT(*) FROM playlist_tracks pt WHERE pt.playlist_id=p.id) AS manual_count '
+                'FROM playlists p ORDER BY p.created, p.id')
+            return [self._row_dict(cur, r) for r in cur.fetchall()]
+
+    def playlist_delete(self, playlist_id):
+        with self.lock:
+            cur = self.conn.execute('DELETE FROM playlists WHERE id=?', (playlist_id,))
+            self.conn.execute('DELETE FROM playlist_tracks WHERE playlist_id=?', (playlist_id,))
+            self.conn.commit()
+            return cur.rowcount > 0
+
+    def _playlist_row(self, playlist_id):
+        cur = self.conn.execute('SELECT * FROM playlists WHERE id=?', (playlist_id,))
+        return self._row_dict(cur, cur.fetchone())
+
+    def playlist_add(self, playlist_id, track_id):
+        with self.lock:
+            row = self._playlist_row(playlist_id)
+            if row is None:
+                raise KeyError('Unknown playlist')
+            if row['kind'] != 'manual':
+                raise ValueError('Smart collections are computed from a saved search')
+            if self.conn.execute('SELECT 1 FROM tracks WHERE id=?', (track_id,)).fetchone() is None:
+                raise KeyError('Unknown track')
+            position = self.conn.execute(
+                'SELECT COALESCE(MAX(position), -1) + 1 FROM playlist_tracks WHERE playlist_id=?',
+                (playlist_id,)).fetchone()[0]
+            self.conn.execute('INSERT OR IGNORE INTO playlist_tracks VALUES (?,?,?,?)',
+                              (playlist_id, track_id, position, time.time()))
+            self.conn.execute('UPDATE playlists SET updated=? WHERE id=?', (time.time(), playlist_id))
+            self.conn.commit()
+            return self.get_playlist(playlist_id)
+
+    def playlist_remove_track(self, playlist_id, track_id):
+        with self.lock:
+            if self._playlist_row(playlist_id) is None:
+                raise KeyError('Unknown playlist')
+            self.conn.execute('DELETE FROM playlist_tracks WHERE playlist_id=? AND track_id=?',
+                              (playlist_id, track_id))
+            self.conn.execute('UPDATE playlists SET updated=? WHERE id=?', (time.time(), playlist_id))
+            self.conn.commit()
+            return self.get_playlist(playlist_id)
+
+    def playlist_set_order(self, playlist_id, track_ids):
+        """Replace a manual playlist's membership+order in one transaction.
+        Every track id must exist; validation happens before any write."""
+        with self.lock:
+            row = self._playlist_row(playlist_id)
+            if row is None:
+                raise KeyError('Unknown playlist')
+            if row['kind'] != 'manual':
+                raise ValueError('Smart collections are computed from a saved search')
+            for track_id in track_ids:
+                if self.conn.execute('SELECT 1 FROM tracks WHERE id=?', (track_id,)).fetchone() is None:
+                    raise KeyError('Unknown track')
+            self.conn.execute('DELETE FROM playlist_tracks WHERE playlist_id=?', (playlist_id,))
+            now = time.time()
+            self.conn.executemany('INSERT INTO playlist_tracks VALUES (?,?,?,?)',
+                                  [(playlist_id, tid, pos, now) for pos, tid in enumerate(track_ids)])
+            self.conn.execute('UPDATE playlists SET updated=? WHERE id=?', (now, playlist_id))
+            self.conn.commit()
+            return self.get_playlist(playlist_id)
 
     def checkpoint(self):
         """Fold the WAL back into the main file (passive: never blocks writers)."""

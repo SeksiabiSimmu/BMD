@@ -1,0 +1,177 @@
+"""BMD 3.0 Prompt 10 failure-mode tests: DB locks, corrupt media, missing
+tools, cancellation mid-studio-process, and host-process death during
+media streaming. Registered in the CI standard tier."""
+import hashlib
+import http.client
+import json
+import os
+import shutil
+import sqlite3
+import struct
+import subprocess
+import sys
+import threading
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from test_app import Base
+
+import helper
+import intelligence
+import native_host
+
+HAS_FFMPEG = bool(shutil.which('ffmpeg') and shutil.which('ffprobe'))
+HELPER_DIR = Path(__file__).resolve().parents[1] / 'app' / 'helper'
+
+
+class DbLockTests(Base):
+    def test_dispatch_survives_a_brief_exclusive_lock(self):
+        # Another connection holds BEGIN EXCLUSIVE for 2 s: the store's
+        # busy_timeout (10 s) must ride it out, not error or hang forever.
+        result = {}
+
+        def call():
+            try:
+                result['data'] = native_host.dispatch('jobs', {'limit': 5})
+            except Exception as exc:
+                result['error'] = exc
+
+        other = sqlite3.connect(str(self.tmp / 'queue.sqlite3'), timeout=10)
+        other.execute('BEGIN EXCLUSIVE')
+        thread = threading.Thread(target=call, daemon=True)
+        thread.start()
+        time.sleep(2)
+        other.execute('ROLLBACK')
+        other.close()
+        thread.join(timeout=15)
+        self.assertFalse(thread.is_alive(), 'dispatch must not hang past the lock window')
+        self.assertNotIn('error', result, result.get('error'))
+        self.assertIn('jobs', result['data'])
+
+
+class CorruptAndMissingToolTests(Base):
+    def test_intelligence_on_garbage_file_records_errors_without_fabrication(self):
+        path = self.out / 'garbage.flac'
+        path.write_bytes(b'this is not audio' * 50)
+        tid = self.store.track_put({'path': str(path), 'size': path.stat().st_size,
+                                    'title': 'Garbage', 'format': 'flac',
+                                    'file_mtime': path.stat().st_mtime})
+        track = self.store.track_get(tid)
+        report = intelligence.analyse_track(track)
+        self.assertTrue(any(k.endswith('_error') for k in report), report.keys())
+        self.assertIsNone(report.get('fingerprint') or report.get('bpm_key'))
+        mirror = self.store.track_get(tid)
+        self.assertIsNone(mirror['fingerprint'], 'no fingerprint is fabricated for unreadable audio')
+        self.assertIsNone(mirror['loudness_lufs'])
+
+    def test_media_peaks_missing_tool_is_a_clean_error(self):
+        path = self.out / 'song.wav'
+        path.write_bytes(b'RIFF' + b'x' * 200)
+        tid = self.store.track_put({'path': str(path), 'size': path.stat().st_size,
+                                    'title': 'Song', 'format': 'wav'})
+        with mock.patch.object(helper, 'tool', side_effect=helper.MissingTool('ffmpeg missing')):
+            with self.assertRaises(ValueError):
+                native_host.dispatch('media.peaks', {'id': tid})
+
+
+@unittest.skipUnless(HAS_FFMPEG, 'ffmpeg/ffprobe not available (CI standard tier)')
+class StudioCancelTests(Base):
+    def test_cancel_mid_process_leaves_original_intact(self):
+        path = self.out / 'keep.flac'
+        subprocess.run([shutil.which('ffmpeg'), '-v', 'error', '-y', '-f', 'lavfi',
+                        '-i', 'sine=frequency=440:duration=2', '-ar', '44100', str(path)],
+                       check=True, capture_output=True)
+        before = hashlib.sha256(path.read_bytes()).hexdigest()
+        tid = self.store.track_put({'path': str(path), 'size': path.stat().st_size, 'title': 'Keep',
+                                    'artist': 'A', 'format': 'flac', 'file_mtime': path.stat().st_mtime})
+        job = self.store.enqueue_side_job('process', self.store.track_get(tid),
+                                          {'op': 'normalize', 'params': {}})
+        real_command = helper.command
+
+        def cancelling_command(job_id, args, timeout=900, binary=False):
+            helper.STORE.cancel(job_id)
+            helper.request_cancel(job_id)
+            return real_command(job_id, args, timeout, binary=binary)
+
+        with mock.patch.object(helper, 'command', cancelling_command):
+            helper.process_job(job['id'])
+        final = self.store.get(job['id'])
+        self.assertEqual(final['state'], 'canceled', final)
+        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), before)
+        self.assertFalse((self.out / 'keep.flac.bmd-backup').exists(),
+                         'no backup is left behind by an aborted process')
+
+
+class HostKillMediaTests(unittest.TestCase):
+    def test_media_stream_dies_with_the_host_process(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            out = root / 'out'
+            out.mkdir()
+            song = out / 'song.flac'
+            song.write_bytes(b'\x00' * 10000)
+            env = dict(os.environ)
+            env.update({'BMD_DATA_DIR': str(root / 'data'), 'BMD_OUTPUT': str(out),
+                        'BMD_INSTALL_ROOT': str(root / 'install'),
+                        'BMD_APP_ROOT': str(HELPER_DIR.parent),
+                        'BMD_NO_CONTACT_MARK': '1', 'PYTHONUTF8': '1',
+                        'PYTHONDONTWRITEBYTECODE': '1'})
+            for key in list(env):
+                if key.startswith('PYTHON') and key not in ('PYTHONUTF8', 'PYTHONDONTWRITEBYTECODE'):
+                    del env[key]
+            proc = subprocess.Popen([sys.executable, str(HELPER_DIR / 'native_host.py')],
+                                    stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                    stderr=subprocess.PIPE, cwd=str(root), env=env)
+
+            def read_exact(count):
+                chunks = []
+                while count:
+                    chunk = proc.stdout.read(count)
+                    if not chunk:
+                        raise EOFError('host closed the pipe')
+                    chunks.append(chunk)
+                    count -= len(chunk)
+                return b''.join(chunks)
+
+            def rpc(message):
+                raw = json.dumps(message).encode()
+                proc.stdin.write(struct.pack('<I', len(raw)) + raw)
+                proc.stdin.flush()
+                (size,) = struct.unpack('<I', read_exact(4))
+                return json.loads(read_exact(size) if size else b'{}')
+            try:
+                session = rpc({'id': 1, 'method': 'media.session', 'params': {}})['data']
+                track_id = 'a' * 32
+                db = root / 'data' / 'queue.sqlite3'
+                conn = sqlite3.connect(str(db), timeout=10)
+                conn.execute("INSERT INTO tracks (id, video_id, path, size, added, updated, title, format) "
+                             "VALUES (?,?,?,?,?,?,?,?)",
+                             (track_id, None, str(song), song.stat().st_size, 1.0, 1.0, 'Song', 'flac'))
+                conn.commit()
+                conn.close()
+                port = int(session['base_url'].rsplit(':', 1)[1])
+                conn_http = http.client.HTTPConnection('127.0.0.1', port, timeout=10)
+                conn_http.request('GET', f"/media/{track_id}?t={session['token']}")
+                resp = conn_http.getresponse()
+                self.assertEqual(resp.status, 200)
+                self.assertEqual(len(resp.read()), 10000)
+                conn_http.close()
+            finally:
+                proc.terminate()
+                proc.wait(timeout=10)
+                for stream in (proc.stdin, proc.stdout, proc.stderr):
+                    try:
+                        stream.close()
+                    except Exception:
+                        pass
+            with self.assertRaises(OSError):
+                conn_http = http.client.HTTPConnection('127.0.0.1', port, timeout=3)
+                conn_http.request('GET', f"/media/{track_id}?t={session['token']}")
+                conn_http.getresponse()
+
+
+if __name__ == '__main__':
+    unittest.main()

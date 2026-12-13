@@ -1,5 +1,34 @@
 # Changelog
 
+## 3.0.0
+
+BMD 3.0: the complete browser extension. Protocol v2 (negotiation, structured
+error codes, request-id idempotency, threaded slow lane), schema v5, integrated
+music library with search/playlists, in-extension player with loopback media
+streaming, audio intelligence (loudness/clipping/spectral/fingerprinting on the
+preserved production detectors), Metadata & Audio Studios with protected
+originals, optional AI assistant (off by default), DJ recommendations and local
+analytics. See docs/roadmap/bmd-3.0/ for the specification and audit trail.
+
+### Added
+- Music library (FTS search, facets, playlists/smart collections, duplicate
+  candidates, consistency checks) on schema v2-v5 additive migrations.
+- Integrated player with loopback-token media streaming, waveform/artwork
+  caches, queue/repeat/shuffle and cross-surface playback state.
+- Audio intelligence: LUFS/true-peak, clipping, silence, spectral features,
+  chroma fingerprinting; production BPM/key detectors unchanged.
+- Metadata Studio (batch tags/artwork, filename tools, undo history) and
+  Audio Studio (normalize/limit/trim/convert/restore with backup-protected
+  atomic commits).
+- Optional AI assistant (OpenAI-compatible/Ollama, off by default, confirm-only
+  action cards), deterministic DJ recommendations, local analytics.
+- Queue priority, bandwidth presets, protocol-v2 negotiation/idempotency.
+
+### Changed
+- Extension requires a protocol-2 helper (2.7.x helpers report incompatible
+  with a setup-repair hint). Version unified to 3.0.0 across all literals.
+
+
 ## 2.7.2
 
 Remediation release on top of 2.7.1 (Phase 2 audit fixes). Detector thresholds
