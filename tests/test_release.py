@@ -770,12 +770,17 @@ class SourceContractTests(unittest.TestCase):
         # strengthened FFmpeg-SOURCE-OFFER.txt (GPLv3 6(b)+6(d) text). Payload entries
         # verified by listing br.collect() output file-by-file at re-freeze.
         # (41 files / 845724 raw bytes; extension zip 94920 bytes).
+        # Re-frozen 2026-12-13 post-release hardening: +5055 raw bytes are the
+        # F1/F2/F4/F5 fixes (NULL-sortkey paging, timed PCM reads in intelligence.py
+        # and helper.py, media token bytes compare, NM frame guard) and the merged
+        # 2.7.x-upgrade/troubleshooting text in app/README.md. No files added.
+        # (41 files / 850779 raw bytes; extension zip 94920 bytes).
         tmp = tmpdir()
         try:
             src = copy_source(tmp / 'src')
             entries = br.collect(src)
             self.assertEqual(len(entries), 41)
-            self.assertLessEqual(sum(path.stat().st_size for _name, path in entries), 845724)
+            self.assertLessEqual(sum(path.stat().st_size for _name, path in entries), 850779)
             extension = br.extension_archive(entries)
             self.assertEqual(len(extension), 20)
             self.assertLessEqual(len(br.zip_bytes_of(extension)), 94920)
