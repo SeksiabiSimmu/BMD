@@ -2,7 +2,7 @@
 
 Download only content you own or have permission to save. Output: **WAV (24-bit PCM), FLAC (24-bit lossless) or MP3 (320 kbps)**, chosen per download. Tags, BPM, musical key and cover artwork are embedded in the file for every format. Optional loudness normalization, conservative MusicBrainz matching, playlist queue and browser actions. The dashboard is the full application: music library with search and playlists, an integrated player, deep audio analysis, metadata/audio studios, local analytics, and an optional AI assistant (off by default). A lossless export cannot restore the quality of lossy YouTube audio.
 
-> **Status: 3.0.1.** 2.6.1 was Windows-verified on a real Windows 10 PC (Brave 158), where install, the installation manager, repair, diagnose, uninstall and a live download were verified end to end. This tree passes the Python, JavaScript, browser (real Chromium/Brave builds, unpacked extension) and production-build suites; see `docs/DEVELOPMENT.md` in the repository for the commands. What still needs other machines: the power-loss cases, a PC without Brave, Windows 7 / 32-bit, clean-VM install/upgrade, and SmartScreen behavior of the unsigned file.
+> **Status: 3.0.1.** The automated Python, JavaScript, browser and production-build suites pass in CI for this tree; see the repository's `docs/DEVELOPMENT.md` for the commands. Automated suites are not installation testing on other machines: power-loss during install, a PC without Brave, a clean virtual machine, and SmartScreen behaviour of the unsigned file remain unverified. Windows 7 and 32-bit Windows are unsupported (exit code 8). Earlier real-machine verification history is preserved in the repository's git history, not repeated here.
 
 ## Install (Windows 10/11, 64-bit)
 

@@ -41,7 +41,8 @@ python tests/audit_bpm_key.py
 ```
 
 Research harnesses (`tests/beat_experiment.py`, `tests/flux_experiment.py`,
-`tests/timbre_experiment.py`) are runnable evidence for `BPM_KEY_AUDIT.md`, not
+`tests/timbre_experiment.py`) are runnable evidence for
+`evaluations/BPM_KEY_AUDIT.md`, not
 test suites; they are not picked up by unittest discovery.
 
 CI-enforced gates (Phase 2): `ruff check app scripts tests` blocks in the fast job
@@ -119,12 +120,22 @@ explicit maintainer step — do not do it casually from a development tree.
 - Deletions only via `bmdfs` boundary helpers; analysis/metadata failures must
   never fail a download. `payload_container.py` and `launcher_core.c` must stay
   byte-compatible.
-- Documentation governance: one authoritative document per subject (see
-  [`docs/README.md`](README.md) for the map). Update the existing document
-  instead of adding a per-phase report; keep temporary working reports
-  outside the repository, and put durable historical records under
-  `docs/history/` as summaries. Do not duplicate content between the README,
-  the shipped `app/README.md` and the guides — link to the authority.
+- Documentation governance (see [`README.md`](README.md) for the map):
+  1. One authoritative document per subject — update it, do not fork it.
+  2. No Markdown report for every development phase.
+  3. Temporary agent outputs stay outside the tracked repository.
+  4. Do not commit entire agent conversation logs.
+  5. Update existing guides when behaviour changes.
+  6. `CHANGELOG.md` entries are for meaningful user-facing changes (it is
+     the single version-history/release-notes source).
+  7. Technical investigation reports belong in `evaluations/` only when
+     they have lasting research value.
+  8. Historical project evidence belongs in git history (see
+     [`HISTORY.md`](HISTORY.md)), summarised there rather than copied.
+  9. Do not duplicate content between the README, the shipped
+     `app/README.md` and the guides — link to the authority.
+  10. Every internal Markdown link must resolve
+      (`python scripts/check_doc_links.py` enforces this in CI).
 
 ## Version bump checklist
 
@@ -143,7 +154,8 @@ PowerShell suites (several tests pin the literal):
 - `CHANGELOG.md` (new top `## x.y.z` section — the first version heading wins)
 - `app/README.md` (title version) and `README.md` (“This tree is version …”)
 - `app/helper/music_metadata.py` (user-agent version)
-- `RELEASE_NOTES.md` (title version) and `app/Uninstall.ps1` (header version)
+- `app/Uninstall.ps1` (header version). There is no separate release-notes
+  file: the new top `CHANGELOG.md` section above is the release record.
 
 Also update the test literals that pin the version (search for the old version
 string under `tests/`).

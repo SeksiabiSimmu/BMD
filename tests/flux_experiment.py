@@ -4,7 +4,7 @@ Question: does frequency-domain onset information (full-band spectral flux, low/
 flux, or a product-feasible one-pole filter-bank flux) peak at a different tempo than the
 RMS-envelope tempogram on the cases where the envelope detector makes octave errors?
 
-Answer (measured, synth + 9 real tracks, see BPM_KEY_AUDIT.md stage-4 addendum): no.
+Answer (measured, synth + 9 real tracks, see evaluations/BPM_KEY_AUDIT.md stage-4 addendum): no.
 Every flux variant reproduces the envelope detector's raw peak on the failing cases,
 including the kick band. Verdict: not integrated into production. This script is the
 runnable evidence; it uses only the standard library plus the audit generators.

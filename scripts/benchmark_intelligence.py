@@ -222,14 +222,14 @@ def main():
         f"peak traced memory {report['performance']['peak_memory_bytes_bpm_case']} bytes (one BPM case).",
         '',
         '> Synthetic signals are a regression/characterisation corpus, not a substitute for '
-        'human-labelled accuracy validation (0 labels to date — see BPM_KEY_AUDIT.md).',
+        'human-labelled accuracy validation (0 labels to date — see evaluations/BPM_KEY_AUDIT.md).',
         ('> Key figures above are path-dependent: this run used the Goertzel/KK fallback '
          '(no NumPy). The production HPCP+EDMA path measured 43.0% exact / 57.6% precision on the '
-         'GiantSteps holdout (BPM_KEY_AUDIT.md) — pure-sine synthetic progressions are a known '
+         'GiantSteps holdout (evaluations/BPM_KEY_AUDIT.md) — pure-sine synthetic progressions are a known '
          'weak spot for the fallback and must not be read as production accuracy in either direction.'
          if 'fallback' in report['environment']['key_path'] else
          '> This run used the NumPy HPCP path. Compare with the GiantSteps holdout figures in '
-         'BPM_KEY_AUDIT.md (43.0% exact / 57.6% precision) — synthetic pure-sine progressions are a '
+         'evaluations/BPM_KEY_AUDIT.md (43.0% exact / 57.6% precision) — synthetic pure-sine progressions are a '
          'characterisation corpus, not a substitute for human-labelled validation.'),
         '',
     ]

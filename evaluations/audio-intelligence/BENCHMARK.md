@@ -29,5 +29,5 @@ Spectral centroid ordering correct: True (220.9 Hz vs 2129.6 Hz).
 Fingerprint similarity: identical=1.0, transposed(+2 semitones)=0.0.
 Median case 0.375 s, max 0.937 s, peak traced memory 7739216 bytes (one BPM case).
 
-> Synthetic signals are a regression/characterisation corpus, not a substitute for human-labelled accuracy validation (0 labels to date — see BPM_KEY_AUDIT.md).
-> Key figures above are path-dependent: this run used the Goertzel/KK fallback (no NumPy). The production HPCP+EDMA path measured 43.0% exact / 57.6% precision on the GiantSteps holdout (BPM_KEY_AUDIT.md) — pure-sine synthetic progressions are a known weak spot for the fallback and must not be read as production accuracy in either direction.
+> Synthetic signals are a regression/characterisation corpus, not a substitute for human-labelled accuracy validation (0 labels to date — see evaluations/BPM_KEY_AUDIT.md).
+> Key figures above are path-dependent: this run used the Goertzel/KK fallback (no NumPy). The production HPCP+EDMA path measured 43.0% exact / 57.6% precision on the GiantSteps holdout (evaluations/BPM_KEY_AUDIT.md) — pure-sine synthetic progressions are a known weak spot for the fallback and must not be read as production accuracy in either direction.

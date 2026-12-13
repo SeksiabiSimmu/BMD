@@ -15,6 +15,7 @@ Thanks for helping with Brave Music Downloader. The short version:
 - Match the surrounding code’s naming, comment density and formatting; prefer
   small, evidence-backed fixes over rewrites.
 - Do not change BPM/key detection behaviour as part of unrelated work — see
-  `BPM_KEY_AUDIT.md` for the evidence base and its limits.
+  [`evaluations/BPM_KEY_AUDIT.md`](evaluations/BPM_KEY_AUDIT.md) for the
+  evidence base and its limits.
 - For security issues, follow [`SECURITY.md`](SECURITY.md) (private reporting)
   instead of opening a public issue.

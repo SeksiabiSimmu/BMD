@@ -4,7 +4,7 @@ Pins the measured behaviour of timbre.classify_events on synthetic events:
 clean isolated hits classify correctly for electronic kick / synth bass / snare,
 silence produces no events, and in a mixed pattern every kick-labelled event
 lands on a true kick. Known confusions (acoustic kick abstention, hat->snare,
-bass-pluck decay) are documented in BPM_KEY_AUDIT.md, not asserted as passes here.
+bass-pluck decay) are documented in evaluations/BPM_KEY_AUDIT.md, not asserted as passes here.
 """
 import random
 import sys

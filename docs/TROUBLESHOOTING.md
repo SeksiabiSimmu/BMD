@@ -1,9 +1,10 @@
 # Troubleshooting
 
-The authoritative install/upgrade/troubleshooting text ships with the app in
+Diagnostics and problem resolution live here. Install, upgrade, repair,
+command-line and uninstall instructions are authoritative in the shipped
 [`app/README.md`](../app/README.md) (also installed as
-`%LOCALAPPDATA%\BraveMusicDownloader\app\README.md`). This page is the
-repository copy plus pointers; keep the two in step when behaviour changes.
+`%LOCALAPPDATA%\BraveMusicDownloader\app\README.md`) — this page links
+there instead of copying those steps.
 
 ## First checks
 

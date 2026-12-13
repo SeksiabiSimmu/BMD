@@ -43,8 +43,11 @@ class BenchmarkArtifactTests(unittest.TestCase):
             self.assertIn(entry['classification'], CLASSES)
         self.assertEqual(doc['by_classification'], {})
 
-    def test_contract_and_architecture_docs_exist(self):
-        for name in ('parity-contract.md', 'browser-native-architecture.md', 'real-audio-parity.md'):
+    def test_benchmark_data_artifacts_are_retained(self):
+        # The phase-18 Markdown reports were archived in the Phase 01 docs
+        # consolidation (preserved at commit 4603dd6); the JSON evidence
+        # they describe stays pinned in evaluations/phase18/.
+        for name in ('real-audio-parity.json', 'mismatch-catalog.json'):
             self.assertTrue((PHASE18 / name).exists(), name)
 
 
