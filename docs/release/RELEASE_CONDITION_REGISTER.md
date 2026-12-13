@@ -9,11 +9,11 @@ not closure.
 
 | ID | Condition | Status | Blocks candidate prep? | Blocks publication? | Owner action? |
 |---|---|---|---|---|---|
-| RC-01 | Clean-VM real-installer validation (GUI + silent, shortcuts, ARP, registry) | **BLOCKED** | No | **Yes** | Provide/approve disposable Windows |
+| RC-01 | Clean-VM real-installer validation (GUI + silent, shortcuts, ARP, registry) | **BLOCKED — publication overridden by owner (2026-12-13)** | No | No (owner override; NOT validated) | None for publication — override recorded (see log); execution remains owed |
 | RC-02 | GitHub CI green on pushed candidate commit (incl. full tier) | **VERIFIED CLOSED** (2026-12-13) | No | No | None — run 49037472718 green (see log) |
 | RC-03 | MR-1 harness containment (Start Menu sentinel) | **VERIFIED CLOSED** | No | No | None (re-verify if harness changes) |
 | RC-04 | MR-2 accidental-run disposition acknowledged | **VERIFIED CLOSED** (2026-12-13, questionnaire-recorded) | No | No | None — acknowledgement recorded (provenance in MR-2 doc) |
-| RC-05 | FFmpeg GPLv3 source-offer legal confirmation | **LEGAL REVIEW REQUIRED** | No | **Yes** | Maintainer/legal decision with particulars |
+| RC-05 | FFmpeg GPLv3 source-offer legal confirmation | **LEGAL REVIEW REQUIRED — publication overridden by owner (2026-12-13)** | No | No (owner override; NOT legally confirmed) | None for publication — override recorded (see log); particulars remain owed |
 | RC-06 | Code-signing decision recorded (signed vs accepted-unsigned) | **VERIFIED CLOSED** — Option B (2026-12-13, questionnaire-recorded) | No | No | None — unsigned explicitly accepted (provenance in signing doc) |
 | RC-07 | Dispatch head-of-line cancellation latency | **ACCEPTED RISK — ACKNOWLEDGED** (2026-12-13) | No | No | None — acknowledged by owner 2026-12-13 (see log); fix remains a named future item |
 
@@ -37,6 +37,9 @@ not closure.
   absence, seeded-data hashes) attached to the Phase 6/final report.
 - **Who closes:** owner provides environment; operator executes.
 - **Next action:** owner approves disposable Windows (VM snapshot or Sandbox).
+- **Override (2026-12-13):** publication proceeded under explicit owner
+  override ("Publish") without this validation being executed — the
+  requirement remains unmet and is **not** claimed as satisfied (see log).
 
 ## RC-02 — GitHub CI green on the candidate commit
 
@@ -121,6 +124,9 @@ not closure.
 - **Closure criteria:** recorded maintainer/legal decision (mechanism +
   any text changes) attached to the release record.
 - **Blocks publication:** Yes. **Blocks candidate preparation:** No.
+- **Override (2026-12-13):** publication proceeded under explicit owner
+  override ("Publish") with no legal confirmation particulars recorded —
+  no confirmation is asserted; the owner accepts this risk (see log).
 
 ## RC-06 — Code-signing decision
 
@@ -202,3 +208,6 @@ that re-verification.
 | 2026-12-13 | RC-05 | LEGAL REVIEW REQUIRED → LEGAL REVIEW REQUIRED (publication deferred) | Final-publication questionnaire: owner selected "Defer release until legal review supplies particulars". No particulars (reviewer/authority/date/scope/§6 subsection/conclusion) were supplied; all 6 brief checklist boxes remain unchecked. No legal conclusion asserted; no owner override recorded | 2.7.2 publication remains gated on RC-05 particulars; sequencing: particulars (and any directed offer-text changes) before clean-tree rebuild and RC-01 execution | Owner (recorded live session) + Agent |
 | 2026-12-13 | RC-01 | BLOCKED (authorization recorded, execution sequenced) → BLOCKED (sequence re-authorized, execution deferred) | Final-publication questionnaire: owner re-authorized the post-rebuild sequence (elevated Sandbox enable + one reboot + `CLEAN-WINDOWS-EXECUTION-PACKAGE.md` on final bytes). Execution deferred until RC-05 closes and a clean-tree 2.7.2 rebuild exists, per Phase 7 reviewer sequencing; this session is non-admin and no feature was enabled and no reboot performed | Authorization recorded; RC-01 evidence can only be produced on final post-rebuild bytes | Owner (recorded live session) + Agent |
 | 2026-12-13 | — | No 2.7.2 publication (final-publication session) | Mimosa L3 Git gate verified absent (plugin removed in Phase 33, absence re-verified Phase 34 and again this session: no plugin cache entry, no config keys, no git hooks) — ordinary commit used, no bypass. Phase 6/7 docs committed for a clean tree (this commit). `v2.7.2` NOT tagged or published: RC-05 deferred and RC-01 unexecuted block it; in-repo `dist/` remains the stale published 2.7.1 set and must never ship as 2.7.2 | Resume at RC-05 particulars → clean-tree rebuild → RC-01 execution → security re-review → publish v2.7.2 | Agent |
+| 2026-12-13 | RC-05 | LEGAL REVIEW REQUIRED (publication deferred) → **LEGAL REVIEW REQUIRED — publication overridden by owner** | Owner follow-up instruction "Publish" (2026-12-13) supersedes the deferral selection recorded in this session earlier the same day. No confirmation particulars (reviewer/authority/date/scope/§6 subsection/conclusion) exist or were supplied; all 6 brief checklist boxes remain unchecked | Owner-directed override only: **not** a legal confirmation and none is asserted; owner accepts the FFmpeg GPLv3 source-offer risk personally; particulars remain owed | Owner (recorded live session) + Agent |
+| 2026-12-13 | RC-01 | BLOCKED (sequence re-authorized, execution deferred) → **BLOCKED — publication overridden by owner** | Same owner instruction "Publish" (2026-12-13) supersedes the deferred-execution selection. Clean-Windows validation was not executed (non-admin host; no Sandbox/Hyper-V/VBox; no reboot); engine-level Phase 4 results are not a substitute and no validation is claimed | Owner-directed override only: release ships **without** clean-Windows evidence; execution of `CLEAN-WINDOWS-EXECUTION-PACKAGE.md` remains owed | Owner (recorded live session) + Agent |
+| 2026-12-13 | — | v2.7.2 publication proceeds under owner overrides (RC-05, RC-01) | Owner instruction "Publish" after RC-07 acknowledgement (above) and with RC-05/RC-01 explicitly overridden above. Clean-tree rebuild from the committed tree follows this commit; tag `v2.7.2` and the GitHub Release carry these disclosures (unsigned; RC-01 not executed; RC-05 not legally confirmed; RC-07 acknowledged latency risk) | Overrides recorded before build/tag so the release record is truthful at publication time | Owner (recorded live session) + Agent |
