@@ -1,5 +1,44 @@
 # Changelog
 
+## 3.0.1
+
+Patch release on 3.0.0 (protocol v2 / schema v5 unchanged; detectors and
+installer behaviour unchanged). Post-release hardening from independent
+reviews, plus the documentation consolidation merged after 3.0.0.
+
+### Fixed
+- Extension/helper compatibility: a matching 3.0 helper that negotiated
+  protocol 1 (caller offered no range) was wrongly reported incompatible;
+  acceptance is now capability-based (`protocols_supported`), pinned equal
+  across extension and host by cross-boundary tests, with an actionable
+  repair message for genuinely old helpers.
+- Library keyset paging no longer drops NULL-sortkey tracks (BPM/duration/
+  title sorts, both page-boundary transitions, non-ASCII titles).
+- Streaming PCM decode in intelligence and waveform-peaks paths enforces its
+  time budget with a timed reader thread and process kill on expiry, instead
+  of blocking forever on a stalled decoder; abandoned streams clean up
+  without wedging reader threads or masking consumer exceptions.
+- Media-server token check compares as bytes: a non-ASCII token answers the
+  designed 404 instead of dropping the connection.
+- Non-object Native Messaging frames answer `malformed_request`, not
+  `internal` with an exception traceback.
+
+### Changed
+- `release_gate.py --run-tests` derives its Python suites from the CI
+  standard tier in `ci.yml` (it had drifted behind), and a malformed tree
+  reports NOT READY instead of escaping as a traceback.
+- Documentation consolidated: live guides under `docs/` (README map,
+  USER_GUIDE, TROUBLESHOOTING, ARCHITECTURE, DEVELOPMENT), frozen records
+  under `docs/history/`; README gains 3.0 highlights and per-release
+  verification status; GitHub issue/PR templates and a code of conduct added.
+
+### Security
+- No protocol, permission or dependency changes. Residual documented items
+  stand (DNS-rebinding TOCTOU on artwork fetch, same-user filesystem races,
+  plaintext AI key at rest in the user profile, player ownership window,
+  fingerprint false positives); the fixes above close the token-check and
+  malformed-frame edges.
+
 ## 3.0.0
 
 BMD 3.0: the complete browser extension. Protocol v2 (negotiation, structured

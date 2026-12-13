@@ -1,4 +1,4 @@
-"""Brave Music Downloader 3.0.0: audio queue and processing engine (WAV / FLAC / MP3).
+"""Brave Music Downloader 3.0.1: audio queue and processing engine (WAV / FLAC / MP3).
 
 Runs inside the native-messaging host (stdlib only). There is no network server.
 Use only with content you are authorized to save.
@@ -44,7 +44,7 @@ from store import JOB_ID, Store
 # last 50 s, silently analysing the file tail instead of the opening stretch.)
 _BINARY_TAIL_BYTES = DECODE_SECONDS * DECODE_RATE * 4
 
-VERSION = '3.0.0'
+VERSION = '3.0.1'
 OUTPUT = paths.OUTPUT
 JOB_CACHE = paths.JOB_CACHE
 MB_CACHE = paths.MB_CACHE

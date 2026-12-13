@@ -6,11 +6,11 @@ key and cover artwork embedded in the audio file itself. A Chromium (Brave) exte
 queues downloads; a small helper that runs on your own PC does the downloading and
 conversion. There is no server and no account.
 
-## Download — current version 3.0.0
+## Download — current version 3.0.1
 
-**[⬇ BraveMusicDownloader-Setup.exe](https://github.com/SeksiabiSimmu/BMD/releases/download/v3.0.0/BraveMusicDownloader-Setup.exe)** — the current official release ([v3.0.0 release page](https://github.com/SeksiabiSimmu/BMD/releases/tag/v3.0.0)). Double-click it and follow Install below. The installer is unsigned; compare its SHA-256 with `SHA256SUMS.txt` on the release page (SmartScreen: "More info → Run anyway").
+**[⬇ BraveMusicDownloader-Setup.exe](https://github.com/SeksiabiSimmu/BMD/releases/download/v3.0.1/BraveMusicDownloader-Setup.exe)** — the current official release ([v3.0.0 release page](https://github.com/SeksiabiSimmu/BMD/releases/tag/v3.0.1)). Double-click it and follow Install below. The installer is unsigned; compare its SHA-256 with `SHA256SUMS.txt` on the release page (SmartScreen: "More info → Run anyway").
 
-Also on the [same release page](https://github.com/SeksiabiSimmu/BMD/releases/tag/v3.0.0): `BraveMusicDownloader-extension-3.0.0.zip` (the extension alone, for a PC that already has the helper). Note on distribution: 2.7.0 also shipped a separate offline installer for PCs without internet; that artifact is historical. **From 2.7.1 on, BMD is online-only** — the one `Setup.exe` downloads its pinned tools over HTTPS during installation, and no offline installer is produced for current or future releases. Older releases remain in the repository history for reference.
+Also on the [same release page](https://github.com/SeksiabiSimmu/BMD/releases/tag/v3.0.1): `BraveMusicDownloader-extension-3.0.1.zip` (the extension alone, for a PC that already has the helper). Note on distribution: 2.7.0 also shipped a separate offline installer for PCs without internet; that artifact is historical. **From 2.7.1 on, BMD is online-only** — the one `Setup.exe` downloads its pinned tools over HTTPS during installation, and no offline installer is produced for current or future releases. Older releases remain in the repository history for reference.
 
 ## What's new in 3.0.0
 
@@ -32,7 +32,7 @@ See [`RELEASE_NOTES.md`](RELEASE_NOTES.md) for the full notes and [`docs/USER_GU
 
 ## Install
 
-1. Download [`BraveMusicDownloader-Setup.exe`](https://github.com/SeksiabiSimmu/BMD/releases/download/v3.0.0/BraveMusicDownloader-Setup.exe).
+1. Download [`BraveMusicDownloader-Setup.exe`](https://github.com/SeksiabiSimmu/BMD/releases/download/v3.0.1/BraveMusicDownloader-Setup.exe).
    Installation needs internet access: setup downloads Python, yt-dlp, Deno and
    FFmpeg from their pinned HTTPS sources and verifies each SHA-256. (The
    separate offline installer linked from the 2.7.0 page was a 2.7.0-era
@@ -158,7 +158,7 @@ do not upload, tag, or publish without the maintainer's go-ahead.
 
 ## Status and known limitations
 
-This tree is version 3.0.0 (see `VERSION` and `CHANGELOG.md`), and 3.0.0 is the current release to download.
+This tree is version 3.0.1 (see `VERSION` and `CHANGELOG.md`), and 3.0.1 is the current release to download.
 
 For 2.6.1, install, repair, diagnostics, uninstall and live downloads were verified
 on a real Windows 10 PC with Brave; 2.7.0 additionally passed the full local and
