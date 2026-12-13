@@ -1,0 +1,350 @@
+{
+  "product": "Brave Music Downloader",
+  "version": "3.0.0",
+  "release_candidate": true,
+  "source": {
+    "repo": "https://github.com/SeksiabiSimmu/BMD",
+    "branch": "release/3.0.0",
+    "commit": "293a0e3c6098a60a573de1694dba07dc89defa86",
+    "dirty": false
+  },
+  "build": {
+    "command": "python scripts/build_release.py --out <out> --zig <zig-0.14.1>",
+    "zig": {
+      "version": "0.14.1",
+      "sha256": "554f5378228923ffd558eac35e35eac35e21af020c73789d87afeabf4bfd16f2e6feed2c"
+    },
+    "SOURCE_DATE_EPOCH": "1577836800",
+    "reproducibility": "two fresh builds from the same commit produced byte-identical Setup.exe and extension zip (hashes in artifacts)"
+  },
+  "artifacts": [
+    {
+      "name": "BraveMusicDownloader-Setup.exe",
+      "bytes": 419531,
+      "sha256": "b95f88f1d8c5ca781510529c337fe62d284592db3ca8ecd05dd9debec68a5f12"
+    },
+    {
+      "name": "BraveMusicDownloader-extension-3.0.0.zip",
+      "bytes": 93708,
+      "sha256": "5e6086aaf9f0f95591133cb330abf89305652c33643a62fd88030391b7b7cccc"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 206,
+      "sha256": "faf4a2202a1f2fd7d491661e2a8adacc2363357ca349357c71641329e5496389"
+    },
+    {
+      "name": "release.json",
+      "bytes": 1912,
+      "sha256": "e939969a2389d9ef25c386a1170a3e00da5ee609971f9ba8ffd82564c3e1d21d"
+    }
+  ],
+  "release_json": {
+    "product": "Brave Music Downloader",
+    "version": "3.0.0",
+    "extension_id": "lliokngbogdlnnjffdfgdjabpmjpobab",
+    "tools": {
+      "python": "pinned",
+      "numpy": "pinned",
+      "yt-dlp": "pinned",
+      "deno": "pinned",
+      "ffmpeg": "pinned"
+    },
+    "source_commit": "293a0e3c6098a60a573de1694dba07dc89defa86",
+    "source_dirty": false,
+    "release_gate": "development (tools not fully pinned)",
+    "payload_files": 41,
+    "zig": "0.14.1",
+    "launcher": {
+      "bytes": 54272,
+      "sha256": "b1dd35897bf6a40ead6129cb53fcb5b5530202c94b5ce9d85abd42223fc98078"
+    },
+    "extension": {
+      "file": "BraveMusicDownloader-extension-3.0.0.zip",
+      "bytes": 93708,
+      "sha256": "5e6086aaf9f0f95591133cb330abf89305652c33643a62fd88030391b7b7cccc",
+      "files": 20
+    },
+    "installers": {
+      "BraveMusicDownloader-Setup.exe": {
+        "kind": "online",
+        "bytes": 419531,
+        "sha256": "b95f88f1d8c5ca781510529c337fe62d284592db3ca8ecd05dd9debec68a5f12",
+        "signed": false,
+        "entries": [
+          {
+            "name": "Setup.ps1",
+            "bytes": 87853,
+            "sha256": "78c4d85cf686cc4ee17c902950aa81575a5149b0098cf1d4dbd849276894526d",
+            "unpacked_by_launcher": true
+          },
+          {
+            "name": "Application.zip",
+            "bytes": 277091,
+            "sha256": "d76400228cd66aa2ba17b29995205f8ac14d876979614dcfe834f1cc80d455e4",
+            "unpacked_by_launcher": true
+          }
+        ]
+      }
+    },
+    "files": {
+      "BraveMusicDownloader-Setup.exe": "b95f88f1d8c5ca781510529c337fe62d284592db3ca8ecd05dd9debec68a5f12",
+      "BraveMusicDownloader-extension-3.0.0.zip": "5e6086aaf9f0f95591133cb330abf89305652c33643a62fd88030391b7b7cccc"
+    },
+    "signed": false,
+    "signature_note": "Not signed. Sign the finished installers with signtool (see README.md, Releasing); the container stays valid because it is found through the PE header."
+  },
+  "payload_files": [
+    {
+      "name": "LICENSE",
+      "bytes": 1070
+    },
+    {
+      "name": "README.md",
+      "bytes": 9626
+    },
+    {
+      "name": "Uninstall.ps1",
+      "bytes": 12749
+    },
+    {
+      "name": "bridge/NativeLauncher.cs",
+      "bytes": 6812
+    },
+    {
+      "name": "bridge/setup.ico",
+      "bytes": 13212
+    },
+    {
+      "name": "extension/LICENSE",
+      "bytes": 1070
+    },
+    {
+      "name": "extension/audio/audio_core_portable.js",
+      "bytes": 36404
+    },
+    {
+      "name": "extension/audio/audio_core_worker.js",
+      "bytes": 7487
+    },
+    {
+      "name": "extension/audio/audio_preprocess.js",
+      "bytes": 7231
+    },
+    {
+      "name": "extension/audio/ffmpeg_resample_kernel.js",
+      "bytes": 4980
+    },
+    {
+      "name": "extension/background.js",
+      "bytes": 28126
+    },
+    {
+      "name": "extension/common.js",
+      "bytes": 30501
+    },
+    {
+      "name": "extension/content.css",
+      "bytes": 1030
+    },
+    {
+      "name": "extension/content.js",
+      "bytes": 12461
+    },
+    {
+      "name": "extension/dashboard.css",
+      "bytes": 9995
+    },
+    {
+      "name": "extension/dashboard.html",
+      "bytes": 23307
+    },
+    {
+      "name": "extension/dashboard.js",
+      "bytes": 66415
+    },
+    {
+      "name": "extension/icons/icon128.png",
+      "bytes": 5634
+    },
+    {
+      "name": "extension/icons/icon16.png",
+      "bytes": 720
+    },
+    {
+      "name": "extension/icons/icon48.png",
+      "bytes": 2261
+    },
+    {
+      "name": "extension/manifest.json",
+      "bytes": 1787
+    },
+    {
+      "name": "extension/poller.js",
+      "bytes": 1095
+    },
+    {
+      "name": "extension/popup.css",
+      "bytes": 6972
+    },
+    {
+      "name": "extension/popup.html",
+      "bytes": 7636
+    },
+    {
+      "name": "extension/popup.js",
+      "bytes": 19318
+    },
+    {
+      "name": "helper/ai_service.py",
+      "bytes": 15763
+    },
+    {
+      "name": "helper/audio_core.py",
+      "bytes": 66522
+    },
+    {
+      "name": "helper/bmdfs.py",
+      "bytes": 9549
+    },
+    {
+      "name": "helper/helper.py",
+      "bytes": 114754
+    },
+    {
+      "name": "helper/intelligence.py",
+      "bytes": 23237
+    },
+    {
+      "name": "helper/library_service.py",
+      "bytes": 26516
+    },
+    {
+      "name": "helper/media_server.py",
+      "bytes": 8974
+    },
+    {
+      "name": "helper/music_metadata.py",
+      "bytes": 16788
+    },
+    {
+      "name": "helper/native_host.py",
+      "bytes": 44987
+    },
+    {
+      "name": "helper/paths.py",
+      "bytes": 1685
+    },
+    {
+      "name": "helper/store.py",
+      "bytes": 56475
+    },
+    {
+      "name": "installer/installer_core.py",
+      "bytes": 113483
+    },
+    {
+      "name": "installer/payload_container.py",
+      "bytes": 12102
+    },
+    {
+      "name": "tools.lock.json",
+      "bytes": 3125
+    },
+    {
+      "name": "tools/licenses/FFmpeg-SOURCE-OFFER.txt",
+      "bytes": 1330
+    },
+    {
+      "name": "tools/licenses/THIRD-PARTY-NOTICES.txt",
+      "bytes": 4036
+    }
+  ],
+  "extension_zip_files": [
+    {
+      "name": "LICENSE",
+      "bytes": 1070
+    },
+    {
+      "name": "audio/audio_core_portable.js",
+      "bytes": 36404
+    },
+    {
+      "name": "audio/audio_core_worker.js",
+      "bytes": 7487
+    },
+    {
+      "name": "audio/audio_preprocess.js",
+      "bytes": 7231
+    },
+    {
+      "name": "audio/ffmpeg_resample_kernel.js",
+      "bytes": 4980
+    },
+    {
+      "name": "background.js",
+      "bytes": 28126
+    },
+    {
+      "name": "common.js",
+      "bytes": 30501
+    },
+    {
+      "name": "content.css",
+      "bytes": 1030
+    },
+    {
+      "name": "content.js",
+      "bytes": 12461
+    },
+    {
+      "name": "dashboard.css",
+      "bytes": 9995
+    },
+    {
+      "name": "dashboard.html",
+      "bytes": 23307
+    },
+    {
+      "name": "dashboard.js",
+      "bytes": 66415
+    },
+    {
+      "name": "icons/icon128.png",
+      "bytes": 5634
+    },
+    {
+      "name": "icons/icon16.png",
+      "bytes": 720
+    },
+    {
+      "name": "icons/icon48.png",
+      "bytes": 2261
+    },
+    {
+      "name": "manifest.json",
+      "bytes": 1787
+    },
+    {
+      "name": "poller.js",
+      "bytes": 1095
+    },
+    {
+      "name": "popup.css",
+      "bytes": 6972
+    },
+    {
+      "name": "popup.html",
+      "bytes": 7636
+    },
+    {
+      "name": "popup.js",
+      "bytes": 19318
+    }
+  ],
+  "signing": {
+    "signed": false,
+    "decision": "RC-06 Option B stands for 3.0.0 (unsigned, recorded owner decision); payload container is Authenticode-compatible if a certificate is adopted later"
+  },
+  "sbom": "sbom.spdx.json"
+}

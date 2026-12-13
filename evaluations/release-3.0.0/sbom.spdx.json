@@ -1,0 +1,139 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "BraveMusicDownloader-3.0.0",
+  "documentNamespace": "https://github.com/SeksiabiSimmu/BMD/releases/3.0.0-rc/293a0e3c6098a60a573de1694dba07dc89defa86",
+  "creationInfo": {
+    "created": "2026-12-13T00:00:00Z",
+    "creators": [
+      "Tool: BMD release candidate (Prompt 12)"
+    ]
+  },
+  "packages": [
+    {
+      "name": "python",
+      "versionInfo": "3.12.10",
+      "SPDXID": "SPDXRef-python",
+      "filesAnalyzed": false,
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3"
+        }
+      ],
+      "downloadLocation": "https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:generic/python@3.12.10"
+        }
+      ]
+    },
+    {
+      "name": "numpy",
+      "versionInfo": "2.5.5",
+      "SPDXID": "SPDXRef-numpy",
+      "filesAnalyzed": false,
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "919eb420662b0b4ba34889df503f3d5329775b0c1d5f7e5f5af4fba8315b1e30"
+        }
+      ],
+      "downloadLocation": "https://files.pythonhosted.org/packages/d1/71/b1ce51834c21020d189332979d38ba7350eb6cd7ca8c8ec424a663b0ca6f/numpy-2.5.5-cp312-cp312-win_amd64.whl",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:generic/numpy@2.5.5"
+        }
+      ]
+    },
+    {
+      "name": "yt-dlp",
+      "versionInfo": "2026.11.23",
+      "SPDXID": "SPDXRef-yt-dlp",
+      "filesAnalyzed": false,
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "622ed48023cac1daa52a3bf3a6ac38f03514de214b5f0fa069389fd0f6d17e5c"
+        }
+      ],
+      "downloadLocation": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.11.23/yt-dlp.exe",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:generic/yt-dlp@2026.11.23"
+        }
+      ]
+    },
+    {
+      "name": "deno",
+      "versionInfo": "2.9.8",
+      "SPDXID": "SPDXRef-deno",
+      "filesAnalyzed": false,
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "cba84b26e0df5ae7f74fc66b86a95b866872a86292ebd84fa1e959927edd93bf"
+        }
+      ],
+      "downloadLocation": "https://github.com/denoland/deno/releases/download/v2.9.8/deno-x86_64-pc-windows-msvc.zip",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:generic/deno@2.9.8"
+        }
+      ]
+    },
+    {
+      "name": "ffmpeg",
+      "versionInfo": "9.1",
+      "SPDXID": "SPDXRef-ffmpeg",
+      "filesAnalyzed": false,
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd"
+        }
+      ],
+      "downloadLocation": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:generic/ffmpeg@9.1"
+        }
+      ]
+    },
+    {
+      "name": "zig",
+      "versionInfo": "0.14.1",
+      "SPDXID": "SPDXRef-zig",
+      "filesAnalyzed": false,
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "554f5378228923ffd558eac35e35eac35e21af020c73789d87afeabf4bfd16f2e6feed2c"
+        }
+      ],
+      "downloadLocation": "https://ziglang.org/download/0.14.1/zig-x86_64-windows-0.14.1.zip",
+      "comment": "Build toolchain only (compiles the setup launcher); not shipped."
+    }
+  ],
+  "hasExtractedLicensingInfos": [],
+  "documentDescribes": [
+    "SPDXRef-python",
+    "SPDXRef-numpy",
+    "SPDXRef-yt-dlp",
+    "SPDXRef-deno",
+    "SPDXRef-ffmpeg",
+    "SPDXRef-zig"
+  ],
+  "comment": "Shipped runtime dependencies are exactly the SHA-256-pinned tools in tools.lock.json (downloaded at install time). The application itself (extension + helper + installer) has zero third-party runtime dependencies beyond the Python standard library. Dev/test-only dependencies (numpy/mutagen/playwright/ruff in requirements-dev.txt) are not shipped and are inventoried in BMD_3_DEPENDENCY_INVENTORY.md."
+}
