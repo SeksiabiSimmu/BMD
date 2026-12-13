@@ -1,8 +1,8 @@
-# Brave Music Downloader — v2.7.2
+# Brave Music Downloader — v3.0.0
 
-Download only content you own or have permission to save. Output: **WAV (24-bit PCM), FLAC (24-bit lossless) or MP3 (320 kbps)**, chosen per download. Tags, BPM, musical key and cover artwork are embedded in the file for every format. Optional loudness normalization, conservative MusicBrainz matching, playlist queue and browser actions. A lossless export cannot restore the quality of lossy YouTube audio.
+Download only content you own or have permission to save. Output: **WAV (24-bit PCM), FLAC (24-bit lossless) or MP3 (320 kbps)**, chosen per download. Tags, BPM, musical key and cover artwork are embedded in the file for every format. Optional loudness normalization, conservative MusicBrainz matching, playlist queue and browser actions. The dashboard is the full application: music library with search and playlists, an integrated player, deep audio analysis, metadata/audio studios, local analytics, and an optional AI assistant (off by default). A lossless export cannot restore the quality of lossy YouTube audio.
 
-> **Status: 2.7.2.** 2.6.1 was Windows-verified on a real Windows 10 PC (Brave 158), where install, the installation manager, repair, diagnose, uninstall and a live download were verified end to end. This tree passes the Python, JavaScript, browser (real Chromium/Brave builds, unpacked extension) and production-build suites; see `DEVELOPMENT.md` for the commands. What still needs other machines: the power-loss cases, a PC without Brave, Windows 7 / 32-bit, clean-VM install/upgrade, and SmartScreen behavior of the unsigned file.
+> **Status: 3.0.0.** 2.6.1 was Windows-verified on a real Windows 10 PC (Brave 158), where install, the installation manager, repair, diagnose, uninstall and a live download were verified end to end. This tree passes the Python, JavaScript, browser (real Chromium/Brave builds, unpacked extension) and production-build suites; see `DEVELOPMENT.md` for the commands. What still needs other machines: the power-loss cases, a PC without Brave, Windows 7 / 32-bit, clean-VM install/upgrade, and SmartScreen behavior of the unsigned file.
 
 ## Install (Windows 10/11, 64-bit)
 
@@ -69,6 +69,7 @@ By default it **keeps** your music, settings and download history and **removes*
 - Downloads use HTTPS and every tool must match the SHA-256 pinned in `tools.lock.json` for this release (Python 3.12.10, yt-dlp 2026.11.23, Deno 2.9.8, FFmpeg 9.1). Each pinned value was cross-checked against something the publisher published separately: the checksum files of the yt-dlp, Deno and FFmpeg releases, and python.org's Sigstore signature. A pinned hash protects against corruption and against a manipulated download, not against a compromised publisher.
 - Only installs for the current Windows user. It does not change policies, disable antivirus, or change PATH.
 - YouTube extraction depends on yt-dlp and its challenge solver (Deno); it can break when YouTube changes. Run a newer setup to refresh tools.
+- The player streams your own library files from a loopback-only service inside the helper (per-boot token, pinned extension origin only); nothing is exposed to your network.
 - Browser permissions are minimal: no `tabs` permission (the extension reads the active tab's URL/title only for YouTube tabs via the YouTube host permissions), no all-sites access, and the native host only accepts this extension's pinned ID.
 
 ## Files

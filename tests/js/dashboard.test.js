@@ -24,15 +24,34 @@ const DASHBOARD_IDS = [
   'checkDependencies', 'format', 'advancedToggle', 'advancedSettings',
   'page-overview', 'page-downloads', 'page-import', 'page-settings', 'page-diagnostics',
   'appVersion', 'profileBits', 'profileFormat', 'profileNote',
+  'page-library', 'libSearch', 'libFormat', 'libSort', 'libSearchBtn', 'libList', 'libMore',
+  'libStatus', 'libStats', 'libRefresh', 'libDetail', 'libDetailTitle', 'libDetailBody',
+  'libPlaylistSelect', 'libAddToPlaylist', 'libRemove', 'libCloseDetail', 'libDetailStatus',
+  'plName', 'plCreate', 'plList', 'plStatus', 'libCheck', 'libCheckOut',
+  'cancelQueued', 'retryLoaded', 'rateLimit',
+  'playbackBar', 'pbArt', 'pbTitle', 'pbArtist', 'pbContext', 'pbShuffle', 'pbPrev',
+  'pbToggle', 'pbNext', 'pbRepeat', 'pbWave', 'pbSeek', 'pbTime', 'pbVolume', 'libPlay',
+  'libAnalyse', 'libIntelBody', 'libIntelStatus',
+  'mdTitle', 'mdArtist', 'mdAlbum', 'mdAlbumArtist', 'mdGenre', 'mdYear', 'mdTrackNo',
+  'mdComposer', 'mdIsrc', 'mdBpm', 'mdKey', 'mdPublisher', 'mdDiscNo', 'mdApply', 'mdUndo', 'mdStatus', 'mdIssues',
+  'mdArtUrl', 'mdArtUrlBtn', 'mdArtMb', 'mdArtRemove', 'fnName', 'fnPattern', 'fnParse',
+  'rnTemplate', 'rnApply', 'fnStatus', 'auOp', 'auTp', 'auTrimLead', 'auTrimTrail',
+  'auApplyProcess', 'auFormat', 'auBitrate', 'auConvert', 'auRestore', 'auStatus', 'auCompare',
+  'batchArtist', 'batchAlbum', 'batchApply', 'batchUndo', 'batchCount',
+  'page-analytics', 'anDays', 'anRefresh', 'anCards', 'anFormats', 'anBpm', 'anKeys',
+  'anTopArtists', 'anDownloads', 'anStatus', 'page-assistant', 'asEnabled', 'asProvider',
+  'asEndpoint', 'asEndpointHint', 'asModel', 'asKey', 'asKeyState', 'asSave', 'asStatus',
+  'asConvSelect', 'asNewConv', 'asAttachTrack', 'asAttachSearch', 'asThread', 'asInput',
+  'asSend', 'asChatStatus', 'djRecommendBtn', 'djPlaylistBtn', 'djResults', 'djStatus', 'mdUserTags',
 ];
 
-const NAV = ['overview', 'downloads', 'import', 'settings', 'diagnostics'];
+const NAV = ['overview', 'downloads', 'library', 'analytics', 'assistant', 'import', 'settings', 'diagnostics'];
 const FILTERS = ['all', 'queued', 'running', 'done', 'error', 'canceled'];
 
 function harness(opts = {}) {
   const tabs = opts.tabs ?? [];
   const runtime = { rpc: opts.rpc ?? ((method) => {
-    if (method === 'health') return { ok: true, data: { version: '2.5.0', transport: 'nativeMessaging', output: 'C:\\Music' } };
+    if (method === 'health') return { ok: true, data: { version: '3.0.0', transport: 'nativeMessaging', output: 'C:\\Music' } };
     if (method === 'jobs') return { ok: true, data: { jobs: [], counts: {}, next_cursor: null } };
     if (method === 'diagnostics') return { ok: true, data: diagnosticsReport() };
     return { ok: true, data: {} };
@@ -265,7 +284,7 @@ test('diagnostics page renders the tool cards and the library/cache lines', asyn
   // Open the diagnostics page (clicks the .nav button with data-page='diagnostics').
   await h.document.nav('diagnostics').click();
   await h.flush(); await h.flush(); await h.flush();
-  assert.match(h.byId.diagnosticConnection.textContent, /Connected · v2\.5\.0 · nativeMessaging/);
+  assert.match(h.byId.diagnosticConnection.textContent, /Connected · v3\.0\.0 · nativeMessaging/);
   assert.equal(h.byId.outputPath.textContent, 'C:\\Music');
   assert.match(h.byId.diagStatus.textContent, /All required executables detected/);
   // Two tool cards + one library card.
@@ -284,7 +303,7 @@ test('diagnostics reports a missing required tool as a problem to repair', async
     requirements_ok: false, issues: ['yt-dlp is missing'],
     tools: { yt_dlp: { installed: false, version: '', path: '', source: 'missing', owned: false } },
     database: null, cache_bytes: 0, free_bytes: 0, log_file: '',
-  } } : { ok: true, data: { version: '2.5.0', transport: 'nativeMessaging', output: '' } } });
+  } } : { ok: true, data: { version: '3.0.0', transport: 'nativeMessaging', output: '' } } });
   await h.flush(); await h.flush(); await h.flush();
   await h.document.nav('diagnostics').click();
   await h.flush(); await h.flush(); await h.flush();
@@ -295,7 +314,7 @@ test('an enabled update check shows the available release with verification guid
   const h = harness({ storage: { checkForUpdates: true }, rpc: (m) => {
     if (m === 'updatecheck') return { ok: true, data: { enabled: true, state: 'available', latest: '9.9.9', url: 'https://example.invalid/releases/v9.9.9', current: '2.7.2' } };
     if (m === 'diagnostics') return { ok: true, data: diagnosticsReport() };
-    if (m === 'health') return { ok: true, data: { version: '2.7.2', protocol: 1, transport: 'nativeMessaging', output: '' } };
+    if (m === 'health') return { ok: true, data: { version: '3.0.0', protocol: 2, transport: 'nativeMessaging', output: '' } };
     return { ok: true, data: { jobs: [], counts: {} } };
   } });
   await h.flush(); await h.flush(); await h.flush();
@@ -320,8 +339,8 @@ test('checkDependencies forces a reconnect (reconnect then health fallback)', as
   const calls = [];
   const h = harness({ rpc: (m) => {
     calls.push(m);
-    if (m === 'reconnect') return { ok: true, data: { version: '2.5.0', transport: 'nativeMessaging', output: 'C:\\Music' } };
-    if (m === 'health') return { ok: true, data: { version: '2.5.0', transport: 'nativeMessaging', output: 'C:\\Music' } };
+    if (m === 'reconnect') return { ok: true, data: { version: '3.0.0', transport: 'nativeMessaging', output: 'C:\\Music' } };
+    if (m === 'health') return { ok: true, data: { version: '3.0.0', transport: 'nativeMessaging', output: 'C:\\Music' } };
     if (m === 'diagnostics') return { ok: true, data: diagnosticsReport() };
     return { ok: true, data: {} };
   } });
@@ -339,7 +358,7 @@ test('formatBytes handles finite, huge and non-finite inputs', async () => {
   const h = harness({ rpc: (m) => m === 'diagnostics' ? { ok: true, data: {
     requirements_ok: true, issues: [], tools: {},
     database: null, cache_bytes: Number.POSITIVE_INFINITY, free_bytes: 0, log_file: '' } }
-    : { ok: true, data: { version: '2.5.0', transport: 'nativeMessaging', output: '' } } });
+    : { ok: true, data: { version: '3.0.0', transport: 'nativeMessaging', output: '' } } });
   await h.flush(); await h.flush(); await h.flush();
   await h.document.nav('diagnostics').click();
   await h.flush(); await h.flush(); await h.flush();
@@ -552,10 +571,10 @@ test('navigation marks the open page with aria-current and leaves the others unm
   const current = () => Object.fromEntries(NAV.map((name) => [name, h.document.nav(name).getAttribute('aria-current')]));
   // The dashboard opens on the Overview, where the HTML marks the first button itself.
   for (const name of NAV) h.document.nav(name).setAttribute('aria-current', name === 'overview' ? 'page' : 'false');
-  assert.deepEqual(current(), { overview: 'page', downloads: 'false', import: 'false', settings: 'false', diagnostics: 'false' });
+  assert.deepEqual(current(), { overview: 'page', downloads: 'false', library: 'false', analytics: 'false', assistant: 'false', import: 'false', settings: 'false', diagnostics: 'false' });
   await h.document.nav('settings').click();
   await h.flush();
-  assert.deepEqual(current(), { overview: 'false', downloads: 'false', import: 'false', settings: 'page', diagnostics: 'false' });
+  assert.deepEqual(current(), { overview: 'false', downloads: 'false', library: 'false', analytics: 'false', assistant: 'false', import: 'false', settings: 'page', diagnostics: 'false' });
   assert.equal(h.byId.heading.textContent, 'Audio settings');
   assert.equal(h.byId['page-settings'].hidden, false);
   assert.equal(h.byId['page-overview'].hidden, true);
@@ -605,4 +624,225 @@ test('a setting that cannot be saved says so instead of failing silently', async
   h.byId.normalize._listeners.change[0]();
   await h.flush();
   assert.match(h.byId.settingsStatus.textContent, /The setting was not saved: Quota exceeded/);
+});
+
+const LIB_TRACK = { id: 'a'.repeat(32), title: 'Midnight Run', artist: 'The Examples', album: 'Nights',
+  format: 'flac', duration_sec: 200, bpm: 128, camelot: '8A', file_present: true, path: 'C:\Music\midnight.flac',
+  size: 2048, genre: 'Electronic', year: 2024, loudness_lufs: -16.2, artwork_source: 'none', key_sig: 'Am' };
+
+function libraryRpc(overrides = {}) {
+  return (method) => {
+    if (method === 'health') return { ok: true, data: { version: '3.0.0', transport: 'nativeMessaging', output: 'C:\Music' } };
+    if (method === 'jobs') return { ok: true, data: { jobs: [], counts: {}, next_cursor: null } };
+    if (method === 'library.search') return { ok: true, data: { tracks: [LIB_TRACK], next_cursor: null } };
+    if (method === 'library.get') return { ok: true, data: LIB_TRACK };
+    if (method === 'library.stats') return { ok: true, data: { tracks: 1, bytes: 2048, missing_files: 0, by_format: [] } };
+    if (method === 'library.consistency') return { ok: true, data: { total: 1, missing_files: [], size_drift: [], untagged: [] } };
+    if (method === 'library.duplicates') return { ok: true, data: { groups: [{ class: 'exact_file_duplicate', track_ids: ['x', 'y'] }], hashed_files: 2 } };
+    if (method === 'playlists.list') return { ok: true, data: { playlists: [{ id: 'b'.repeat(32), name: 'Favourites', kind: 'manual', manual_count: 0 }] } };
+    if (method === 'playlists.get') return { ok: true, data: { id: 'b'.repeat(32), name: 'Favourites', kind: 'manual', tracks: [LIB_TRACK] } };
+    if (method === 'media.session') return { ok: true, data: { base_url: 'http://127.0.0.1:9', token: 'tok' } };
+    if (method === 'media.peaks') return { ok: true, data: { peaks: [0.1, 0.9, 0.4], duration_sec: 200 } };
+    if (method === 'intelligence.report') return { ok: true, data: { loudness_lufs: -16.2, true_peak_dbtp: -1.4, clipping: {classification: 'none'}, dynamic_range_db: 9.5, silence: {silence_ratio: 0.02}, spectral: {centroid_hz: 1800, rolloff_hz: 8000, hf_energy_ratio: 0.01, band_energies: [0.3,0.3,0.2,0.1,0.05,0.03,0.01,0.005,0.005]}, source: {codec: 'flac', bit_rate_kbps: 900}, algo_version: 'bmd-intelligence-1' } };
+    if (method === 'intelligence.analyse') return { ok: true, data: { loudness_lufs: -16.2, algo_version: 'bmd-intelligence-1' } };
+    if (method === 'metadata.validate') return { ok: true, data: { valid: true, issues: [] } };
+    if (method === 'metadata.update' || method === 'metadata.undo' || method === 'tracks.rename' || method.startsWith('audio.')) return { ok: true, data: { job: { id: 'd'.repeat(32) } } };
+    if (method === 'metadata.batch') return { ok: true, data: { batch_id: 'e'.repeat(32), jobs: [{ id: 'd'.repeat(32) }] } };
+    if (method === 'metadata.parse_filename') return { ok: true, data: { fields: { artist: 'Parsed Artist', title: 'Parsed Title' } } };
+    if (method === 'status') return { ok: true, data: { state: 'done', message: 'done', result: { op: 'normalize', before: { format: 'flac', size_bytes: 1, loudness_lufs: -30 }, after: { format: 'flac', size_bytes: 2, loudness_lufs: -16 } } } };
+    if (method === 'stats.overview') return { ok: true, data: { library: { tracks: 3, bytes: 6000, artists: 1, albums: 2, by_format: [{format: 'flac', count: 2, bytes: 4000}] }, downloads: { by_state: { done: 2, error: 1 }, success_rate: 0.667, by_day: [{day: '2026-12-13', state: 'done', count: 2}] }, bpm_distribution: [{range: '110-130', count: 1}], keys: { '8A': 1 }, top_artists: [{artist: 'The Examples', count: 3}], analysis: { analysed_pct: 33.3, has_bpm_pct: 33.3, has_key_pct: 33.3 }, metadata_completeness: { title_pct: 100, artist_pct: 100, album_pct: 66.7 }, duplicate_candidates: { same_size_groups: 1, same_title_artist_groups: 1 } } };
+    if (method === 'assistant.status') return { ok: true, data: { enabled: true, provider: 'ollama', model: 'test', key_set: false, endpoint_host: '127.0.0.1' } };
+    if (method === 'assistant.conversations') return { ok: true, data: { conversations: [] } };
+    if (method === 'assistant.chat') return { ok: true, data: { reply: 'Try this track.', conversation_id: 'c'.repeat(32), actions: [{type: 'enqueue_track', label: 'Queue it', params: {url: 'https://www.youtube.com/watch?v=abcdefghijk'}, requires_confirm: true}] } };
+    if (method === 'dj.recommend') return { ok: true, data: { seed: LIB_TRACK, recommendations: [{track: LIB_TRACK, score: 0.9, explanation: ['Same Camelot key 8A']}] } };
+    if (overrides[method]) return overrides[method]();
+    return { ok: true, data: {} };
+  };
+}
+
+test('library page searches and shows tracks with stats', async () => {
+  const h = harness({ rpc: libraryRpc() });
+  await h.flush(); await h.flush(); await h.flush();
+  await h.document.nav('library').click();
+  await h.flush(); await h.flush(); await h.flush();
+  assert.match(h.byId.libStats.textContent, /1 tracks/);
+  assert.equal(h.byId.libList.children.length, 1);
+  assert.match(h.byId.libList.textContent, /Midnight Run/);
+  assert.match(h.byId.libList.textContent, /128 BPM/);
+  const search = h.sent.find((m) => m.method === 'library.search');
+  assert.ok(search, 'library.search was issued on opening the page');
+});
+
+test('track detail shows intelligence fields and playlist add fires the right RPC', async () => {
+  const h = harness({ rpc: libraryRpc() });
+  await h.flush(); await h.flush(); await h.flush();
+  await h.document.nav('library').click();
+  await h.flush(); await h.flush(); await h.flush();
+  await h.byId.libList.children[0].children[1].click();  // trackwrap > [checkbox, row button]
+  await h.flush(); await h.flush(); await h.flush();
+  assert.match(h.byId.libDetailBody.textContent, /128 BPM/);
+  assert.match(h.byId.libDetailBody.textContent, /8A/);
+  assert.match(h.byId.libDetailBody.textContent, /-16\.2 LUFS/);
+  assert.equal(h.byId.libDetail.hidden, false);
+  h.byId.libPlaylistSelect.value = 'b'.repeat(32);  // shim selects do not auto-pick option 1
+  await h.document.click('libAddToPlaylist');
+  await h.flush();
+  const add = h.sent.find((m) => m.method === 'playlists.add');
+  assert.ok(add, 'playlists.add was issued');
+  assert.equal(add.params.track_id, LIB_TRACK.id);
+});
+
+test('library health check reports duplicates without deleting anything', async () => {
+  const h = harness({ rpc: libraryRpc() });
+  await h.flush(); await h.flush(); await h.flush();
+  await h.document.click('libCheck');
+  await h.flush(); await h.flush();
+  assert.match(h.byId.libCheckOut.textContent, /Exact duplicate files: 2 tracks/);
+  assert.match(h.byId.libCheckOut.textContent, /nothing was deleted/);
+});
+
+test('queued job cards offer Boost, which reprioritizes at high priority', async () => {
+  const job = { id: 'c'.repeat(32), title: 'Queued Song', state: 'queued', stage: 'queued', percent: 0, priority: 1 };
+  const h = harness({ rpc: (method) => {
+    if (method === 'health') return { ok: true, data: { version: '3.0.0', transport: 'nativeMessaging', output: 'C:\Music' } };
+    if (method === 'jobs') return { ok: true, data: { jobs: [job], counts: { queued: 1 }, next_cursor: null } };
+    return { ok: true, data: {} };
+  } });
+  await h.flush(); await h.flush(); await h.flush();
+  await h.document.nav('downloads').click();
+  await h.flush(); await h.flush();
+  const card = h.byId.downloadList.children[0];
+  const boost = card.children.flatMap((c) => c.children || []).find((b) => b.textContent === '↑ Boost')
+    || card.children.flatMap((c) => (c.children || []).flatMap((d) => d.children || [])).find((b) => b.textContent === '↑ Boost');
+  assert.ok(boost, 'Boost button rendered for a queued job below high priority');
+  await boost.click();
+  await h.flush(); await h.flush();
+  const sent = h.sent.find((m) => m.method === 'priority');
+  assert.ok(sent, 'priority RPC issued');
+  assert.equal(sent.params.id, job.id);
+  assert.equal(sent.params.priority, 2);
+});
+
+test('playback bar appears and fills when a library track is played', async () => {
+  const h = harness({ rpc: libraryRpc() });
+  await h.flush(); await h.flush(); await h.flush();
+  await h.document.nav('library').click();
+  await h.flush(); await h.flush(); await h.flush();
+  await h.byId.libList.children[0].children[1].click();  // trackwrap > [checkbox, row button]
+  await h.flush(); await h.flush(); await h.flush();
+  await h.document.click('libPlay');
+  await h.flush(); await h.flush(); await h.flush(); await h.flush();
+  assert.equal(h.byId.playbackBar.hidden, false, 'the persistent bar shows during playback');
+  assert.match(h.byId.pbTitle.textContent, /Midnight Run/);
+  assert.match(h.byId.pbArtist.textContent, /The Examples/);
+  assert.ok(h.sent.some((m) => m.method === 'media.session'), 'a media session was minted');
+  await h.document.click('pbToggle');
+  await h.flush(); await h.flush();
+  assert.match(h.byId.pbToggle.textContent, /▶|❚❚/);
+});
+
+test('track detail shows the intelligence report and deep analysis can be run', async () => {
+  const h = harness({ rpc: libraryRpc() });
+  await h.flush(); await h.flush(); await h.flush();
+  await h.document.nav('library').click();
+  await h.flush(); await h.flush(); await h.flush();
+  await h.byId.libList.children[0].children[1].click();  // trackwrap > [checkbox, row button]
+  await h.flush(); await h.flush(); await h.flush();
+  assert.match(h.byId.libIntelBody.textContent, /-16\.2 LUFS/);
+  assert.match(h.byId.libIntelBody.textContent, /900 kbps measured/);
+  await h.document.click('libAnalyse');
+  await h.flush(); await h.flush(); await h.flush();
+  assert.ok(h.sent.some((m) => m.method === 'intelligence.analyse'), 'deep analysis was requested');
+  assert.match(h.byId.libIntelStatus.textContent, /Analysis complete/);
+});
+
+test('metadata studio saves only changed fields and reports validation', async () => {
+  const h = harness({ rpc: libraryRpc() });
+  await h.flush(); await h.flush(); await h.flush();
+  await h.document.nav('library').click();
+  await h.flush(); await h.flush(); await h.flush();
+  await h.byId.libList.children[0].children[1].click();
+  await h.flush(); await h.flush(); await h.flush(); await h.flush();
+  assert.equal(h.byId.mdTitle.value, 'Midnight Run');
+  assert.equal(h.byId.mdKey.value, 'Am', 'Key field reads the key_sig column');
+  assert.match(h.byId.mdIssues.textContent, /looks complete/);
+  h.byId.mdTitle.value = 'Changed Title';
+  await h.document.click('mdApply');
+  await h.flush(); await h.flush(); await h.flush(); await h.flush();
+  const sent = h.sent.find((m) => m.method === 'metadata.update');
+  assert.ok(sent, 'metadata.update was issued');
+  assert.deepEqual(Object.keys(sent.params.fields), ['title']);
+  assert.equal(sent.params.fields.title, 'Changed Title');
+});
+
+test('filename parse fills the studio fields', async () => {
+  const h = harness({ rpc: libraryRpc() });
+  await h.flush(); await h.flush(); await h.flush();
+  await h.document.nav('library').click();
+  await h.flush(); await h.flush(); await h.flush();
+  await h.byId.libList.children[0].children[1].click();
+  await h.flush(); await h.flush(); await h.flush(); await h.flush();
+  await h.document.click('fnParse');
+  await h.flush(); await h.flush();
+  assert.equal(h.byId.mdArtist.value, 'Parsed Artist');
+  assert.equal(h.byId.mdTitle.value, 'Parsed Title');
+});
+
+test('audio studio process sends the chosen operation and renders comparison', async () => {
+  const h = harness({ rpc: libraryRpc() });
+  await h.flush(); await h.flush(); await h.flush();
+  await h.document.nav('library').click();
+  await h.flush(); await h.flush(); await h.flush();
+  await h.byId.libList.children[0].children[1].click();
+  await h.flush(); await h.flush(); await h.flush(); await h.flush();
+  h.byId.auOp.value = 'normalize';
+  await h.document.click('auApplyProcess');
+  await h.flush(); await h.flush(); await h.flush(); await h.flush(); await h.flush();
+  const sent = h.sent.find((m) => m.method === 'audio.process');
+  assert.ok(sent, 'audio.process was issued');
+  assert.equal(sent.params.op, 'normalize');
+  assert.match(h.byId.auCompare.textContent, /Loudness after/);
+});
+
+test('analytics page renders local statistics from the host', async () => {
+  const h = harness({ rpc: libraryRpc() });
+  await h.flush(); await h.flush(); await h.flush();
+  await h.document.nav('analytics').click();
+  await h.flush(); await h.flush(); await h.flush();
+  assert.match(h.byId.anCards.textContent, /Tracks/);
+  assert.match(h.byId.anCards.textContent, /67%/);
+  assert.match(h.byId.anFormats.textContent, /FLAC/);
+  assert.match(h.byId.anBpm.textContent, /110-130/);
+});
+
+test('assistant chat renders the reply and confirms actions explicitly', async () => {
+  const h = harness({ rpc: libraryRpc() });
+  await h.flush(); await h.flush(); await h.flush();
+  await h.document.nav('assistant').click();
+  await h.flush(); await h.flush(); await h.flush();
+  assert.match(h.byId.asStatus.textContent, /enabled \(ollama\)/);
+  h.byId.asInput.value = 'find 128 BPM in 8A';
+  await h.document.click('asSend');
+  await h.flush(); await h.flush(); await h.flush();
+  assert.match(h.byId.asThread.textContent, /Try this track/);
+  assert.ok(h.sent.some((m) => m.method === 'assistant.chat'), 'chat RPC issued');
+  const card = h.byId.asThread.children.flatMap((c) => (c.children || []).flatMap((d) => d.children || []))
+    .find((el) => el.textContent === 'Apply (confirm)');
+  assert.ok(card, 'action card has an explicit confirm button');
+  await card.click();
+  await h.flush(); await h.flush(); await h.flush();
+  assert.ok(h.sent.some((m) => m.method === 'enqueue'), 'confirming the card enqueues');
+});
+
+test('dj recommendations render with explanations', async () => {
+  const h = harness({ rpc: libraryRpc() });
+  await h.flush(); await h.flush(); await h.flush();
+  await h.document.nav('library').click();
+  await h.flush(); await h.flush(); await h.flush();
+  await h.byId.libList.children[0].children[1].click();
+  await h.flush(); await h.flush(); await h.flush(); await h.flush();
+  await h.document.click('djRecommendBtn');
+  await h.flush(); await h.flush(); await h.flush();
+  assert.match(h.byId.djResults.textContent, /Same Camelot key 8A/);
+  assert.match(h.byId.djStatus.textContent, /heuristic/);
 });

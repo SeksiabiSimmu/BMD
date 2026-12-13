@@ -11,3 +11,53 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .status.err{color:#ffb3b3}
 .subtle.arm{background:#6d2b2b;border-color:#a35a5a;color:#fff}
 input[aria-invalid="true"]{border-color:#e06c6c!important}
+/* BMD 3.0 Prompt 5: library view + bulk download actions */
+.libtools{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.libtools input[type=search]{flex:1;min-width:180px;border:1px solid #657da3;border-radius:10px;background:#0f1828;padding:11px;color:#fff}
+.libsel{width:auto;max-width:none}
+.trackrow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid #293a53;padding:11px 5px;color:inherit}
+.trackrow:first-child{border-top:0}
+.trackrow .jobmeta{display:block}
+.trackrow.selected{background:#1b2740}
+.bulkrow{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
+.plrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 5px;border-top:1px solid #293a53}
+.plrow:first-child{border-top:0}
+/* BMD 3.0 Prompt 6: persistent playback bar */
+.playback-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 18px;background:#101928;border-top:1px solid #2c3d5c}
+.playback-bar[hidden]{display:none}
+body.has-player main{padding-bottom:110px}
+.pb-meta{display:flex;flex-direction:column;min-width:150px;max-width:230px}
+.pb-meta strong,.pb-meta small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pb-controls{display:flex;gap:6px;align-items:center}
+.pb-controls button[aria-pressed="true"]{background:#346de1;color:#fff;border-color:#346de1}
+#pbWave{flex:none}
+#pbSeek{flex:1;min-width:90px;accent-color:#5185ff}
+#pbVolume{width:90px;accent-color:#5185ff}
+.pb-time{font-size:12px;color:#9eb2cf;white-space:nowrap;font-variant-numeric:tabular-nums}
+#pbArt{border-radius:6px;background:#1e2a44;object-fit:cover}
+@media(max-width:900px){#pbWave{display:none}.pb-meta{min-width:90px}}
+.trackwrap{display:flex;gap:8px;align-items:center;border-top:1px solid #293a53}
+.trackwrap:first-child{border-top:0}
+.trackwrap .trackrow{flex:1;border-top:0}
+.bulkrow input[type=text]{border:1px solid #657da3;border-radius:8px;background:#0f1828;padding:9px;color:#fff;min-width:120px}
+#libDetail .setting input[type=text],#libDetail .setting input[type=number]{border:1px solid #657da3;border-radius:8px;background:#0f1828;padding:9px;color:#fff;width:100%;min-width:0}
+.chatthread{max-height:46vh;overflow:auto;border:1px solid #2c405d;border-radius:10px;padding:12px;margin:12px 0;display:grid;gap:10px}
+.chatmsg{max-width:88%;padding:9px 12px;border-radius:12px;background:#1b2740}
+.chatmsg.user{justify-self:end;background:#2456c8}
+.chatmsg.assistant{justify-self:start}
+.actioncard{border:1px solid #51699b;border-radius:10px;padding:10px;margin-top:8px;background:#16233c}
+.barrow{display:flex;align-items:center;gap:10px;margin:5px 0;font-size:12px}
+.barbar-label{width:150px;flex:none;color:#9eb2cf;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.barbar{height:12px;background:#2b4c8c;border-radius:6px;min-width:2px}
+
+.setting input[type=text],.setting input[type=url],.setting input[type=password],.setting input[type=number]{min-height:36px}
+
+/* Prompt 14 polish: scope the 18px sizing to checkboxes (text inputs were squeezed), wraps + row overflow guards */
+.setting input[type=checkbox]{width:18px;height:18px}
+.setting input[type=text],.setting input[type=url],.setting input[type=password],.setting input[type=number],.setting input[type=search]{width:100%;min-height:36px}
+.inputrow{flex-wrap:wrap}
+.trackrow>span,.plrow>span{min-width:0;overflow-wrap:anywhere}
+.trackrow:hover{background:#1b2740}
+.playback-bar{flex-wrap:wrap}
+button:disabled{cursor:not-allowed}
+.actions button,.filter{min-height:28px}

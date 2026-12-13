@@ -384,7 +384,7 @@ class StoreTests(Base):
     def test_pragmas_and_index_plan(self):
         info = self.store.info()
         self.assertEqual((info['schema'], info['journal_mode'], info['synchronous'], info['integrity']),
-                         (1, 'wal', 2, 'ok'))
+                         (5, 'wal', 2, 'ok'))
         plan = ' '.join(r[3] for r in self.store.conn.execute(
             'EXPLAIN QUERY PLAN SELECT payload FROM jobs ORDER BY rank, ord, id LIMIT 10'))
         self.assertIn('jobs_page', plan)
@@ -410,7 +410,7 @@ class StoreTests(Base):
         c.close()
         store = store_mod.Store(db)
         info = store.info()
-        self.assertEqual(info['schema'], 1)
+        self.assertEqual(info['schema'], 5)
         self.assertEqual(info['library_entries'], 0, 'the incompatible old index is dropped')
         store.library_put('abc12345678', self.tmp / 'm.mp3', 7)
         self.assertEqual(store.library_get('abc12345678'), str(self.tmp / 'm.mp3'))
@@ -492,7 +492,7 @@ class StoreTests(Base):
         backup = db.with_name(db.name + '.pre-2.3.bak')
         backup.write_bytes(b'not a sqlite file')
         store = store_mod.Store(db)
-        self.assertEqual(store.info()['schema'], 1)
+        self.assertEqual(store.info()['schema'], 5)
         probe = sqlite3.connect(str(backup))
         try:
             self.assertEqual(probe.execute('PRAGMA quick_check').fetchone()[0], 'ok')
@@ -516,7 +516,7 @@ class StoreTests(Base):
         c.close()
         s = store_mod.Store(path)
         try:
-            self.assertEqual(s.info()['schema'], 1)
+            self.assertEqual(s.info()['schema'], 5)
             self.assertTrue(s.backup_path and s.backup_path.exists())
             jobs, _ = s.page(10)
             self.assertEqual([j['state'] for j in jobs], ['queued', 'queued', 'error', 'done'])
@@ -1783,7 +1783,7 @@ class NativeHostTests(Base):
                                 'format': 'wav', 'metadata': True, 'normalize': False,
                                 'items': [{'id': 'v%010d' % i, 'title': 't'} for i in range(5)]}},
                             {'id': 3, 'method': 'jobs', 'params': {'limit': 2}})
-        self.assertEqual(replies[0]['data']['version'], '2.7.2')
+        self.assertEqual(replies[0]['data']['version'], helper.VERSION)
         self.assertIn('pagination', replies[0]['data']['features'])
         self.assertEqual(len(replies[1]['data']['added']), 5)
         page = replies[2]['data']
@@ -1819,7 +1819,7 @@ class NativeHostTests(Base):
         self.assertFalse(replies[3]['ok'])
         self.assertFalse(replies[4]['ok'])
         self.assertFalse(replies[5]['ok'])
-        self.assertEqual(replies[6], {'id': None, 'ok': False, 'error': 'Malformed JSON'})
+        self.assertEqual(replies[6], {'id': None, 'ok': False, 'code': 'malformed_json', 'error': 'Malformed JSON'})
         self.assertEqual(replies[7]['id'], 7)
 
     def test_oversized_reply_is_an_error_for_that_request_not_host_death(self):
@@ -2564,12 +2564,12 @@ class ResilienceTests(Base):
     def test_cancel_during_finalize_recovers_without_a_duplicate(self):
         real_commit = self.store.commit_done
         state = {'cancelled': False}
-        def cancelling_commit(ident, values, library=None):
+        def cancelling_commit(ident, values, library=None, track=None):
             if not state['cancelled']:
                 state['cancelled'] = True
                 self.store.cancel(ident)          # user cancels at the last instant
                 helper.request_cancel(ident)
-            return real_commit(ident, values, library)
+            return real_commit(ident, values, library, track=track)
         with mock.patch.object(self.store, 'commit_done', cancelling_commit):
             ident = self.enqueue(vid='RS000000021')
             helper.process_job(ident)
@@ -2684,10 +2684,10 @@ class ResilienceTests(Base):
             for i in range(30):
                 ident = '%032x' % (i + 1)
                 store.conn.execute(
-                    'INSERT INTO jobs VALUES (?,?,?,?,?,?,?,?)',
+                    'INSERT INTO jobs VALUES (?,?,?,?,?,?,?,?,?)',
                     (ident, 'RS00000003%d' % i, 'done', 100.0 + i, 100.0 + i,
                      json.dumps({'id': ident, 'video_id': 'RS00000003%d' % i, 'state': 'done',
-                                 'blob': 'x' * 400}), 2, -100.0 - i))
+                                 'blob': 'x' * 400}), 2, -100.0 - i, 1))
             store.conn.commit()
         finally:
             store.conn.close()
@@ -2710,9 +2710,9 @@ class ResilienceTests(Base):
         store = store_mod.Store(path)
         try:
             bad_id = 'b' * 32
-            store.conn.execute('INSERT INTO jobs VALUES (?,?,?,?,?,?,?,?)',
+            store.conn.execute('INSERT INTO jobs VALUES (?,?,?,?,?,?,?,?,?)',
                                (bad_id, 'RS00000004%d' % 1, 'queued', 100.0, 100.0,
-                                '[' * 100_000, 1, 100.0))
+                                '[' * 100_000, 1, 100.0, 1))
             store.conn.commit()
             page_jobs, _cursor = store.page(limit=10)
             self.assertEqual(page_jobs[0]['state'], 'error')

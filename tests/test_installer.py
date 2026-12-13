@@ -519,7 +519,7 @@ class HostRoundTripTests(unittest.TestCase):
     def test_the_real_native_host_answers_a_health_request(self):
         host = ROOT / 'app' / 'helper' / 'native_host.py'
         data = ic.native_roundtrip([sys.executable, str(host)], env=self.env)
-        self.assertEqual(data['version'], '2.7.2')
+        self.assertEqual(data['version'], ic.VERSION)
         self.assertTrue((self.tmp / 'data' / 'queue.sqlite3').exists())
 
     def test_a_launcher_that_only_forwards_input_when_stdin_closes_is_detected(self):
@@ -745,7 +745,7 @@ class HelperStaysOutOfSetupsWayTests(unittest.TestCase):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def runs(self, env=None):
-        return ic.native_roundtrip(self.host, env=env or self.env, timeout=30)['version'] == '2.7.2'
+        return ic.native_roundtrip(self.host, env=env or self.env, timeout=30)['version'] == ic.VERSION
 
     def test_pid_alive_never_signals_and_handles_nonsense(self):
         self.assertTrue(ic.bmdfs.pid_alive(os.getpid()))
@@ -795,7 +795,7 @@ class InstallTests(InstallBase):
         self.assertEqual(self.leftovers(), [])
         self.assertFalse(self.layout.downloads.exists())
         saved = json.loads(self.layout.manifest.read_text())
-        self.assertEqual(saved['version'], '2.7.2')
+        self.assertEqual(saved['version'], ic.VERSION)
         owned = {c['name']: c for c in saved['components']}
         self.assertTrue(all(c['owned'] for c in owned.values()))
         self.assertEqual({k: v['verified_by'] for k, v in owned.items()},
@@ -998,7 +998,7 @@ class InstallTests(InstallBase):
                 self.install()
         self.layout.lockfile.unlink(missing_ok=True)
         self.assertEqual(ic.recover_interrupted(self.layout, self.registry), 'finished')
-        self.assertEqual(json.loads(self.layout.manifest.read_text())['version'], '2.7.2')
+        self.assertEqual(json.loads(self.layout.manifest.read_text())['version'], ic.VERSION)
         self.assertEqual(self.leftovers(), [])
 
     def test_bad_download_checksum_aborts_without_touching_the_old_app(self):

@@ -24,6 +24,7 @@ async function rpc(method, params = {}) {
     // Structured connection state from the service worker (Stage D): pages render
     // retry/data-safety guidance from these instead of parsing message text.
     if (response) {
+      error.code = response.code;
       error.sent = response.sent;
       error.answered = response.answered;
       error.retryAfterMs = response.retryAfterMs;
@@ -33,16 +34,17 @@ async function rpc(method, params = {}) {
   }
   return response.data;
 }
-// Whether a health reply describes a helper this extension can work with. The floor is
-// 2.3.0 (first helper accepting the `format` enqueue parameter); a protocol field, when
-// present (Stage D), must be a supported integer. An older helper without `protocol`
-// is judged by the version floor alone, exactly as before.
+// Whether a health reply describes a helper this extension can work with.
+// BMD 3.0 requires protocol >= 2 (negotiation/idempotency/structured errors):
+// a 2.7.x host (protocol 1) is reported incompatible so setup repair is the
+// obvious fix, instead of every 3.0 dashboard method failing at call time.
+// A reply without a protocol field is accepted only from a 3.0+ host version.
 function hostAcceptable(h) {
   if (!h || typeof h.version !== 'string' || !h.transport) return false;
-  if (h.protocol !== undefined && !(Number.isInteger(h.protocol) && h.protocol >= 1)) return false;
   const [major, minor] = h.version.split('.').map((n) => Number(n));
   if (!Number.isInteger(major) || !Number.isInteger(minor)) return false;
-  return major > 2 || (major === 2 && minor >= 3);
+  if (h.protocol !== undefined) return Number.isInteger(h.protocol) && h.protocol >= 2;
+  return major > 3 || (major === 3 && minor >= 0);
 }
 // "Retrying automatically in Ns." suffix for connection errors that carry a
 // backoff window; empty otherwise. Pairs with the message's own repair hint.
@@ -102,11 +104,14 @@ function playlistUrl(raw) {
 // ---- Settings --------------------------------------------------------------------------------------
 // Writes saved values into the page's controls. A value that is missing or has the wrong type leaves
 // its control at the default written in the HTML.
+const RATE_LIMIT_VALUES = ['', '250K', '500K', '1M', '2M', '5M'];
 function applySettings(values) {
   for (const name of OPTION_KEYS) {
     if (typeof values[name] === 'boolean') document.getElementById(name).checked = values[name];
   }
   if (FORMATS.includes(values.format)) document.getElementById('format').value = values.format;
+  const rateLimit = document.getElementById('rateLimit');
+  if (rateLimit && RATE_LIMIT_VALUES.includes(values.rate_limit)) rateLimit.value = values.rate_limit;
 }
 // Loads the saved settings, saves a control whenever it changes, and keeps the page in step when the
 // other page changes a value. onSaved(name) runs after a save, onChanged(values) after such a sync,
@@ -114,18 +119,20 @@ function applySettings(values) {
 async function bindSettings({onSaved = () => {}, onChanged = () => {}, onError = () => {}} = {}) {
   // A storage failure leaves the controls at their HTML defaults instead of bricking page init.
   let saved = {};
-  try { saved = await chrome.storage.local.get([...OPTION_KEYS,'format','advanced_open']); }
+  try { saved = await chrome.storage.local.get([...OPTION_KEYS,'format','rate_limit','advanced_open']); }
   catch (error) { console.warn('Saved settings were not loaded:', error.message); }
   applySettings(saved);
   // The last value known to be saved for each control. A failed save reverts the control to it,
   // so what the user sees never claims a preference the helper will not actually use.
   const known = {};
-  for (const name of [...OPTION_KEYS,'format']) if (saved[name] !== undefined) known[name] = saved[name];
+  for (const name of [...OPTION_KEYS,'format','rate_limit']) if (saved[name] !== undefined) known[name] = saved[name];
   const save = async (name, value) => {
     try { await chrome.storage.local.set({[name]: value}); known[name] = value; onSaved(name); }
     catch (error) {
-      const control = document.getElementById(name);
+      const control = document.getElementById(name) || document.getElementById('rateLimit');
+      if (!control) { onError(error); return; }
       if (name === 'format') control.value = known.format || 'wav';
+      else if (name === 'rate_limit') control.value = known.rate_limit || '';
       else control.checked = name in known ? known[name] : OPTION_DEFAULTS[name];
       onError(error);
     }
@@ -134,6 +141,8 @@ async function bindSettings({onSaved = () => {}, onChanged = () => {}, onError =
     const control = document.getElementById(name);
     control.addEventListener('change', () => save(name, name === 'format' ? control.value : control.checked));
   }
+  const rateControl = document.getElementById('rateLimit');
+  if (rateControl) rateControl.addEventListener('change', () => save('rate_limit', rateControl.value));
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
     const values = Object.fromEntries(Object.entries(changes).map(([name, change]) => [name, change.newValue]));
@@ -175,7 +184,11 @@ function focusKept(element) {
 // notification preference, which the service worker reads for itself.
 function enqueueOptions() {
   const checks = OPTION_KEYS.filter((name) => name !== 'notifications').map((name) => [name, document.getElementById(name).checked]);
-  return {format: document.getElementById('format').value, ...Object.fromEntries(checks)};
+  // Bandwidth preset: only the dashboard carries the select; the popup relies on
+  // the service worker applying the stored preset (background.js pageRequest).
+  const rateLimit = document.getElementById('rateLimit')?.value;
+  return {format: document.getElementById('format').value, ...Object.fromEntries(checks),
+          ...(rateLimit ? {rate_limit: rateLimit} : {})};
 }
 // What the helper returns for an enqueue: the job ids it added, the videos already in the queue and
 // the videos already saved. A list the helper did not send counts as empty.
@@ -194,7 +207,7 @@ function activeCount(counts) {
 function percentOf(job) { return Math.min(100, Math.max(0, Number(job.percent) || 0)); }
 // Everything a job card shows except its progress. A card whose stamp is unchanged is left as it is.
 function jobStamp(job) {
-  return JSON.stringify([job.state,job.title,job.filename,job.video_id,job.message,job.artist,job.album,job.artwork_source]);
+  return JSON.stringify([job.state,job.title,job.filename,job.video_id,job.message,job.artist,job.album,job.artwork_source,job.priority,job.kind,job.op]);
 }
 // One job card for both pages (extracted Stage 5 from the popup/dashboard twins). The pages
 // differ only in presentation, supplied via opts: CSS class names (classes.*), the root tag,
@@ -210,14 +223,24 @@ function jobCard(job, opts = {}) {
   state.textContent = opts.uppercaseState ? (job.state || '?').toUpperCase() : (job.state || '?');
   top.append(title, state);
   const desc = document.createElement('div'); desc.className = cls.desc || 'job-desc';
-  desc.textContent = (job.message || '') +
+  const kindLabel = job.kind && job.kind !== 'download'
+    ? ({retag: 'Retag', process: job.op ? ('Process · ' + job.op) : 'Process', rename: 'Rename'}[job.kind] || job.kind) + ' · '
+    : '';
+  desc.textContent = kindLabel + (job.message || '') +
     (job.state === 'done' && job.filename ? ` · ${job.artist || ''} / ${job.album || opts.albumFallback || ''} / ${job.filename}` : '') +
+    (job.priority === 2 && ['queued','running'].includes(job.state) ? ' · High priority' : '') +
     (opts.artworkSuffix && job.state === 'done' && job.artwork_source && job.artwork_source !== 'none' ? ` · Art: ${job.artwork_source}` : '');
   const progress = document.createElement('progress');
   if (cls.progress) progress.className = cls.progress;
   progress.max = 100; progress.value = percentOf(job);
   progress.setAttribute('aria-label', 'Progress for ' + (title.textContent || 'track'));
   const actions = document.createElement('div'); actions.className = cls.actions || 'job-actions';
+  if (job.state === 'queued' && job.priority !== 2) {
+    const boost = document.createElement('button'); boost.textContent = '↑ Boost';
+    boost.setAttribute('aria-label', 'Move ' + (title.textContent || 'track') + ' to high priority');
+    boost.addEventListener('click', () => { boost.disabled = true; opts.onAction('priority', job.id, boost); });
+    actions.append(boost);
+  }
   if (['queued', 'running'].includes(job.state)) {
     const cancel = document.createElement('button'); cancel.textContent = 'Cancel';
     cancel.setAttribute('aria-label', 'Cancel ' + (title.textContent || 'track'));
@@ -273,6 +296,255 @@ function syncList(container, items, keyOf, stampOf, build, update) {
   });
 }
 
+// ---- BMD 3.0 player service (Prompt 6) --------------------------------------
+// One playback state machine shared by every surface. Exactly one surface owns
+// the <audio> element at a time (the one that started playback); other surfaces
+// mirror state from chrome.storage.local (`bmd.player`) and control messages
+// (`BMD_PLAYER` runtime broadcasts) and never create a second audible stream.
+// Audio bytes never cross Native Messaging: the host's loopback media server
+// streams them (media.session hands out base_url + per-boot token).
+function fmtClock(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+  const total = Math.round(seconds);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+}
+function createPlayer(deps = {}) {
+  const rpcFn = deps.rpc || rpc;
+  const storage = deps.storage || (typeof chrome !== 'undefined' ? chrome.storage.local : null);
+  const sessionStore = deps.sessionStorage ||
+    (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.session ? chrome.storage.session : null);
+  const createAudio = deps.createAudio || (() => document.createElement('audio'));
+  const broadcast = deps.broadcast || ((message) => {
+    try { const p = chrome.runtime.sendMessage(message); if (p && p.catch) p.catch(() => {}); } catch { /* no other surface listening */ }
+  });
+  const onState = deps.onState || (() => {});
+  const onError = deps.onError || (() => {});
+  const mediaSession = 'mediaSession' in deps ? deps.mediaSession
+    : (typeof navigator !== 'undefined' ? navigator.mediaSession : null);
+  const defaultState = () => ({track_id: null, title: '', artist: '', format: '', queue: [], index: -1,
+    playing: false, position: 0, volume: 1, repeat: 'off', shuffle: false, context_label: '', updated_at: 0});
+  let state = defaultState();
+  let audio = null, owns = false, session = null, retriedSession = false, lastPersistAt = 0;
+  const instanceId = deps.instanceId || ('player-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 1e9).toString(36));
+
+  async function persist(force = false) {
+    const now = Date.now();
+    if (!force && now - lastPersistAt < 5000) return;
+    lastPersistAt = now;
+    if (audio && owns) state.position = audio.currentTime || state.position;
+    state.updated_at = now;
+    if (owns) { state.owner = instanceId; state.owner_at = now; }
+    try { await storage?.set({'bmd.player': {...state}}); } catch { /* storage is a mirror, not truth */ }
+    broadcast({type: 'BMD_PLAYER', action: 'state', state: {...state}});
+    onState({...state, owns});
+  }
+  async function ensureSession() {
+    if (session) return session;
+    try {
+      const stored = await sessionStore?.get('bmd.media');
+      if (stored?.bmdMedia?.token) session = stored.bmdMedia;
+    } catch { /* fall through to a fresh session */ }
+    if (!session || !session.base_url || !session.token) {
+      session = await rpcFn('media.session', {});
+      try { await sessionStore?.set({'bmd.media': session}); } catch { /* in-memory session still works */ }
+    }
+    return session;
+  }
+  function trackUrl(trackId, sess) { return `${sess.base_url}/media/${trackId}?t=${encodeURIComponent(sess.token)}`; }
+  function artworkUrl(trackId, sess) { return `${sess.base_url}/artwork/${trackId}?t=${encodeURIComponent(sess.token)}`; }
+  function bindAudio(el) {
+    const on = (event, fn) => { if (el.addEventListener) el.addEventListener(event, fn); else el['on' + event] = fn; };
+    on('play', () => { state.playing = true; retriedSession = false; persist(true); });
+    on('pause', () => { state.playing = false; persist(true); });
+    on('ended', () => { advance(false); });
+    on('timeupdate', () => { state.position = el.currentTime || 0; persist(false); onState({...state, owns}); });
+    on('loadedmetadata', () => {
+      if (state.position > 0 && Math.abs((el.currentTime || 0) - state.position) > 1) {
+        try { el.currentTime = state.position; } catch { /* seek before ready is best-effort */ }
+      }
+      updateMediaSession();
+    });
+    on('error', () => { handleAudioError().catch(() => {}); });
+  }
+  function ensureAudio() {
+    if (!audio) { audio = createAudio(); owns = true; bindAudio(audio); audio.volume = state.volume; bindMediaSession(); }
+    return audio;
+  }
+  async function handleAudioError() {
+    if (!owns || !state.track_id) return;
+    if (!retriedSession) {
+      // Stale session (host restarted, port/token rotated): mint a fresh one and retry once.
+      retriedSession = true;
+      session = null;
+      try { await loadCurrent(true); return; } catch { /* fall through to the error state */ }
+    }
+    state.playing = false;
+    await persist(true);
+    onError(new Error('Playback failed for ' + (state.title || 'this track') + ' — the file may be missing or unsupported.'));
+  }
+  async function loadCurrent(keepPosition = false) {
+    const el = ensureAudio();
+    const sess = await ensureSession();
+    const track = state.queue[state.index];
+    if (!track) throw new Error('Nothing to play');
+    el.src = trackUrl(track.id, sess);
+    state.track_id = track.id; state.title = track.title || ''; state.artist = track.artist || '';
+    state.format = track.format || '';
+    if (!keepPosition) state.position = 0;
+    try { el.load?.(); } catch { /* fake/shim elements may not implement load */ }
+    updateMediaSession();
+    return sess;
+  }
+  function nextIndex(manual) {
+    const len = state.queue.length;
+    if (!len) return -1;
+    if (!manual && state.repeat === 'one') return state.index;
+    if (state.shuffle && len > 1) {
+      let pick = state.index;
+      while (pick === state.index) pick = Math.floor(Math.random() * len);
+      return pick;
+    }
+    const next = state.index + 1;
+    if (next < len) return next;
+    if (manual || state.repeat === 'all') return 0;
+    return -1;
+  }
+  async function advance(manual) {
+    const next = nextIndex(manual);
+    if (next < 0) { state.playing = false; if (audio) { try { audio.pause?.(); } catch {} } await persist(true); return; }
+    state.index = next;
+    await loadCurrent(false);
+    await playAudio();
+  }
+  async function playAudio() {
+    const el = ensureAudio();
+    let played = true;
+    try { const p = el.play?.(); if (p && p.catch) await p; }
+    catch { played = false; }
+    state.playing = played;
+    await persist(true);
+    if (!played) onError(new Error('Playback was refused by the browser — press play again.'));
+  }
+  function bindMediaSession() {
+    if (!mediaSession || typeof mediaSession.setActionHandler !== 'function') return;
+    try {
+      mediaSession.setActionHandler('play', () => toggle().catch(() => {}));
+      mediaSession.setActionHandler('pause', () => toggle().catch(() => {}));
+      mediaSession.setActionHandler('previoustrack', () => prev().catch(() => {}));
+      mediaSession.setActionHandler('nexttrack', () => next().catch(() => {}));
+      mediaSession.setActionHandler('seekbackward', () => seek((audio?.currentTime || 0) - 10).catch(() => {}));
+      mediaSession.setActionHandler('seekforward', () => seek((audio?.currentTime || 0) + 10).catch(() => {}));
+    } catch { /* some engines throw for unsupported actions */ }
+  }
+  function updateMediaSession() {
+    if (!mediaSession || !state.track_id) return;
+    try {
+      if (typeof MediaMetadata !== 'undefined' && !('mediaMetadataCtor' in deps)) {
+        mediaSession.metadata = new MediaMetadata({title: state.title || 'Unknown title',
+          artist: state.artist || '', album: state.queue[state.index]?.album || ''});
+      }
+      if ('playbackState' in mediaSession) mediaSession.playbackState = state.playing ? 'playing' : 'paused';
+    } catch { /* metadata is best-effort */ }
+  }
+  async function play(track, queue, index, contextLabel = '') {
+    const items = (queue && queue.length ? queue : [track]).map((t) => ({
+      id: t.id, title: t.title || '', artist: t.artist || '', album: t.album || '',
+      format: t.format || '', duration_sec: t.duration_sec ?? null}));
+    state.queue = items;
+    state.index = index !== undefined ? index : Math.max(0, items.findIndex((t) => t.id === track.id));
+    if (state.index < 0) state.index = 0;
+    state.context_label = contextLabel;
+    retriedSession = false;
+    await loadCurrent(false);
+    await playAudio();
+  }
+  async function toggle() {
+    if (owns && audio) {
+      // A fresher owner elsewhere may have taken over while we were paused:
+      // relinquish instead of becoming a second audible stream.
+      if (!state.playing && state.owner && state.owner !== instanceId && state.owner_at
+          && (Date.now() - state.owner_at < 15000)) {
+        owns = false;
+        broadcast({type: 'BMD_PLAYER', action: 'toggle'});
+        return;
+      }
+      if (state.playing) { audio.pause?.(); } else { await playAudio(); }
+      return;
+    }
+    const ownerFresh = state.owner && state.owner !== instanceId && state.owner_at
+      && (Date.now() - state.owner_at < 15000);
+    if (state.playing && ownerFresh) { broadcast({type: 'BMD_PLAYER', action: 'toggle'}); return; }
+    if (state.track_id && state.queue[state.index]) { await loadCurrent(true); await playAudio(); return; }
+    broadcast({type: 'BMD_PLAYER', action: 'toggle'});
+  }
+  async function next() { if (owns) return advance(true); broadcast({type: 'BMD_PLAYER', action: 'next'}); }
+  async function prev() {
+    if (!owns) { broadcast({type: 'BMD_PLAYER', action: 'prev'}); return; }
+    if ((audio?.currentTime || 0) > 3) { await seek(0); return; }
+    const target = state.index > 0 ? state.index - 1 : (state.repeat === 'all' ? state.queue.length - 1 : 0);
+    state.index = target;
+    await loadCurrent(false);
+    await playAudio();
+  }
+  async function seek(seconds) {
+    if (!Number.isFinite(seconds)) return;
+    if (owns && audio) { try { audio.currentTime = Math.max(0, seconds); } catch {} state.position = seconds; await persist(true); return; }
+    broadcast({type: 'BMD_PLAYER', action: 'seek', position: seconds});
+  }
+  async function setVolume(value) {
+    state.volume = Math.min(1, Math.max(0, Number(value) || 0));
+    if (owns && audio) { audio.volume = state.volume; await persist(true); return; }
+    broadcast({type: 'BMD_PLAYER', action: 'volume', value: state.volume});
+    onState({...state, owns});
+  }
+  async function setRepeat(mode) {
+    state.repeat = ['off', 'all', 'one'].includes(mode) ? mode : 'off';
+    await persist(true);
+  }
+  async function setShuffle(value) { state.shuffle = !!value; await persist(true); }
+  function handleMessage(message) {
+    if (message?.type !== 'BMD_PLAYER') return;
+    if (message.action === 'state' && message.state) {
+      if (!owns) { state = {...defaultState(), ...message.state}; onState({...state, owns}); }
+      return;
+    }
+    if (!owns) return;
+    if (message.action === 'toggle') toggle().catch(() => {});
+    else if (message.action === 'next') next().catch(() => {});
+    else if (message.action === 'prev') prev().catch(() => {});
+    else if (message.action === 'seek') seek(message.position).catch(() => {});
+    else if (message.action === 'volume') {
+      state.volume = Math.min(1, Math.max(0, Number(message.value) || 0));
+      if (audio) audio.volume = state.volume;
+      persist(true).catch(() => {});
+    }
+  }
+  async function init() {
+    try {
+      const stored = await storage?.get('bmd.player');
+      if (stored?.['bmd.player']) {
+        state = {...defaultState(), ...stored['bmd.player']};
+        if (state.playing && (!state.owner_at || Date.now() - state.owner_at > 30000))
+          state.playing = false;   // owner is gone: mirror would show pause for silence
+      }
+    } catch { /* fresh state */ }
+    try {
+      const storedSession = await sessionStore?.get('bmd.media');
+      if (storedSession?.bmdMedia?.token) session = storedSession.bmdMedia;
+    } catch { /* session minted lazily on first play */ }
+    // Listener registration stays with the page (common.js must not register
+    // message listeners — see tests/js/shared.test.js); pages pass onMessage.
+    try { deps.onMessage?.(handleMessage); } catch { /* broadcasts are best-effort */ }
+    onState({...state, owns: false});
+    return {...state};
+  }
+  return {
+    init, play, toggle, next, prev, seek, setVolume, setRepeat, setShuffle, handleMessage,
+    getState: () => ({...state, owns}), isOwner: () => owns, artworkUrl,
+    artworkUrlFor: async (trackId) => artworkUrl(trackId, await ensureSession()),
+  };
+}
+
 if (typeof module !== 'undefined') {
-  module.exports = { youtubeParts, videoUrl, canonicalVideo, playlistUrl, OPTION_DEFAULTS, hostAcceptable, retryHint, applySettings, enqueueOptions, enqueueCounts, enqueueSummary, activeCount, percentOf, jobStamp, jobCard, previewRow, syncList, focusKept };
+  module.exports = { youtubeParts, videoUrl, canonicalVideo, playlistUrl, OPTION_DEFAULTS, hostAcceptable, retryHint, applySettings, enqueueOptions, enqueueCounts, enqueueSummary, activeCount, percentOf, jobStamp, jobCard, previewRow, syncList, focusKept, createPlayer, fmtClock };
 }

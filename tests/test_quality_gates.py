@@ -70,6 +70,25 @@ class NativeMethodParityTests(unittest.TestCase):
             self.assertIsNotNone(match, f'{name} set not found in background.js')
             allowed |= set(re.findall(r"'([^']+)'", match.group(1)))
         self.assertEqual(allowed, native_host.METHODS)
+        # Reconciled 2026-12-13: final count is 49 (host ident. SW). Earlier docs
+        # claiming "49->47" in the polish diff were wrong — no method was removed
+        # by the polish; the 51->49 removal happened in the integration stage.
+        self.assertEqual(len(native_host.METHODS), 49)
+
+    def test_every_js_rpc_literal_is_whitelisted(self):
+        # Dynamic call sites (jobAction/bulk/audioJob pass method variables) escape set
+        # equality; pin the literals and the jobCard verbs that flow through them.
+        import native_host
+        called = set()
+        ext = ROOT / 'app' / 'extension'
+        for name in ('popup.js', 'dashboard.js', 'common.js'):
+            source = (ext / name).read_text(encoding='utf-8')
+            called |= set(re.findall(r"rpc\('([a-z][a-z.]+)'", source))
+        common = (ext / 'common.js').read_text(encoding='utf-8')
+        called |= set(re.findall(r"onAction\('([a-z]+)'", common))
+        called.discard('reconnect')   # SW-synthetic, handled before native dispatch
+        self.assertLessEqual(called, native_host.METHODS, sorted(called - native_host.METHODS))
+        self.assertTrue(called, 'expected to find rpc literals')
 
 
 if __name__ == '__main__':

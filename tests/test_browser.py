@@ -44,7 +44,8 @@ WATCH = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Som
 # Every other page of the mock site: navigation targets, to prove the button follows the URL.
 OTHER = ("<!doctype html><html><head><meta charset='utf-8'><title>YouTube</title></head><body><h1>Home</h1>"
          "<ytd-watch-metadata><div id='top-level-buttons-computed'></div></ytd-watch-metadata></body></html>")
-PAGES = {'overview': 'Overview', 'downloads': 'Download queue', 'import': 'Playlist import',
+PAGES = {'overview': 'Overview', 'downloads': 'Download queue', 'library': 'Music library',
+         'analytics': 'Analytics', 'assistant': 'AI assistant', 'import': 'Playlist import',
          'settings': 'Audio settings', 'diagnostics': 'Diagnostics'}
 PROFILES = {'wav': ['24', '24-bit PCM WAV'], 'flac': ['24', '24-bit FLAC'], 'mp3': ['320', 'MP3 · 320 kbps']}
 HOST_SETTLED = "() => { const t = document.getElementById('hostStatus').textContent; return !!t && !t.startsWith('Checking'); }"
@@ -383,7 +384,7 @@ class ExtensionInChromium(unittest.TestCase):
         # the whole text against the two bare words, which cannot ever be true while connected -
         # it only ever passed on a machine without a helper.)
         dash.wait_for_function("() => { const t = document.getElementById('diagnosticConnection').textContent;"
-                               " return t.startsWith('Connected') || t === 'Disconnected'; }",
+                               " return t.startsWith('Connected') || t === 'Disconnected' || t.startsWith('Incompatible'); }",
                                timeout=60000, polling=100)
         dash.wait_for_timeout(500)
         line, status = dash.evaluate("""() => [document.getElementById('diagnosticConnection').textContent,

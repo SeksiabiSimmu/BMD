@@ -129,7 +129,7 @@ async function act(method,id,button) {
   if (requestBusy) { if (button) button.disabled = false; return; }
   requestBusy=true;
   try {
-    await rpc(method,{id});
+    await rpc(method, method === 'priority' ? {id, priority: 2} : {id});
     await refreshQueue();
   } catch (error) {
     setText('queueStatus',error.message);
@@ -360,6 +360,7 @@ for (const button of document.querySelectorAll('.tab')) {
     let worker = null;
     try {
       const file = fileInput.files[0];
+      if (file.size > 50 * 1024 * 1024) { show('Browser preview: file is over 50 MB — pick a shorter track.'); return; }
       const buf = await file.arrayBuffer();
       const ctx = new OfflineAudioContext(1, 1, 48000);
       const decoded = await ctx.decodeAudioData(buf.slice(0));
@@ -389,4 +390,26 @@ for (const button of document.querySelectorAll('.tab')) {
       sync();
     }
   });
+})();
+
+// BMD 3.0 mini player (Prompt 6): mirrors the shared playback state; the popup
+// only owns the <audio> element if the user presses play here (closing the
+// popup then stops playback — the dashboard is the persistent surface).
+(function initMiniPlayer() {
+  const box = el('miniPlayer'), titleEl = el('miniTitle'), toggleBtn = el('miniToggle'), nextBtn = el('miniNext');
+  if (!box || !titleEl || !toggleBtn || !nextBtn || typeof createPlayer !== 'function') return;
+  const player = createPlayer({
+    onMessage: (fn) => { try { chrome.runtime.onMessage?.addListener?.(fn); } catch { /* mirrors via storage only */ } },
+    onState: (state) => {
+      box.hidden = !state.track_id;
+      if (state.track_id) {
+        titleEl.textContent = `${state.title || 'Unknown'} — ${state.artist || ''}`;
+        toggleBtn.textContent = state.playing ? '❚❚ Pause' : '▶ Play';
+      }
+    },
+    onError: (error) => { titleEl.textContent = error.message; },
+  });
+  toggleBtn.addEventListener('click', () => player.toggle().catch(() => {}));
+  nextBtn.addEventListener('click', () => player.next().catch(() => {}));
+  player.init().catch(() => {});
 })();

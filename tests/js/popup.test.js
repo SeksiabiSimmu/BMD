@@ -29,7 +29,7 @@ const POPUP_IDS = [
 function harness(opts = {}) {
   const tabs = opts.tabs ?? [{ url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', title: 'Rick Astley - Never Gonna Give You Up' }];
   const rpcImpl = opts.rpc ?? ((method) => {
-    if (method === 'health') return { ok: true, data: { version: '2.5.0', transport: 'nativeMessaging' } };
+    if (method === 'health') return { ok: true, data: { version: '3.0.0', transport: 'nativeMessaging' } };
     if (method === 'jobs') return { ok: true, data: { jobs: [], counts: {}, next_cursor: null } };
     return { ok: true, data: {} };
   });
@@ -99,11 +99,11 @@ test('init() on a non-YouTube tab prompts the user and keeps the track button di
   assert.equal(h.byId.trackStatus.textContent, 'Individual watch pages are supported.');
 });
 
-test('host-version gate: a 2.5.0 helper is accepted (the regression fix)', async () => {
+test('host-version gate: a 3.0 helper is accepted (the regression fix)', async () => {
   const h = harness();
   await h.flush(); await h.flush();
   // init() already clicks checkHost, so hostStatus reflects the real decision.
-  assert.equal(h.byId.hostStatus.textContent, 'Connected via Native Messaging · v2.5.0');
+  assert.equal(h.byId.hostStatus.textContent, 'Connected via Native Messaging · v3.0.0');
   assert.ok(h.byId.connected.classList.contains('online'), 'the connection dot is online');
   assert.equal(h.byId.enqueueTrack.disabled, false, 'with a video + a live host, enqueue is enabled');
 });
@@ -139,7 +139,7 @@ test('host-version gate: a 2.2.x host is rejected — it answers health but reje
 
 test('a helper that answers health but disconnects on jobs leaves the dot offline', async () => {
   const h = harness({ rpc: (m) => m === 'health'
-    ? { ok: true, data: { version: '2.5.0', transport: 'nativeMessaging' } }
+    ? { ok: true, data: { version: '3.0.0', transport: 'nativeMessaging' } }
     : { ok: false, error: 'Native helper disconnected' } });
   await h.flush(); await h.flush(); await h.flush();
   assert.match(h.byId.queueStatus.textContent, /Native helper disconnected/, 'the reason is shown once, not behind a second "unavailable"');
@@ -308,7 +308,7 @@ test('Phase 5: without a helper the queue list itself says unavailable, not Load
 
 test('Phase 5: a successful enqueue also leaves its summary on the Queue tab it switches to', async () => {
   const h = harness({ rpc: (m) => {
-    if (m === 'health') return { ok: true, data: { version: '2.5.0', transport: 'nativeMessaging' } };
+    if (m === 'health') return { ok: true, data: { version: '3.0.0', transport: 'nativeMessaging' } };
     if (m === 'enqueue') return { ok: true, data: { added: ['x'], duplicate: [], existing: [] } };
     return { ok: true, data: { jobs: [], counts: {} } };
   } });
@@ -496,7 +496,7 @@ test('storage.onChanged updates popup format and checkboxes when changed elsewhe
 
 test('the connection dot names its state for screen readers and tooltips, not by colour alone', async () => {
   const h = harness({ rpc: (m) => m === 'health'
-    ? { ok: true, data: { version: '2.5.0', transport: 'nativeMessaging' } }
+    ? { ok: true, data: { version: '3.0.0', transport: 'nativeMessaging' } }
     : { ok: false, error: 'Native helper disconnected' } });
   await h.flush(); await h.flush();
   assert.match(h.byId.hostStatus.textContent, /^Connected/);
@@ -521,7 +521,7 @@ test('an enqueue that lost its answer shows the helper\'s message and re-reads t
 });
 
 const HEALTHY = (respond) => (m) => m === 'health'
-  ? { ok: true, data: { version: '2.5.0', transport: 'nativeMessaging' } } : respond(m);
+  ? { ok: true, data: { version: '3.0.0', transport: 'nativeMessaging' } } : respond(m);
 
 test('a refresh that changes only a running job\'s progress keeps its card, and its buttons, in place', async () => {
   let percent = 10, state = 'running';
@@ -583,5 +583,14 @@ test('a tab that is a playlist and no video opens on the Playlist tab', async ()
   const h = harness({ tabs: [{ url: 'https://www.youtube.com/playlist?list=PLtest12345678', title: 'Mix' }] });
   await h.flush(); await h.flush();
   assert.equal(h.byId['pane-playlist'].hidden, false);
+  assert.equal(h.byId.enqueueTrack.disabled, true);
+});
+
+test('host-version gate: a 2.7.2 protocol-1 helper is rejected as incompatible', async () => {
+  const h = harness({ rpc: (m) => m === 'health'
+    ? { ok: true, data: { version: '2.7.2', protocol: 1, transport: 'nativeMessaging' } }
+    : { ok: true, data: { jobs: [], counts: {} } } });
+  await h.flush(); await h.flush();
+  assert.match(h.byId.hostStatus.textContent, /incompatible.*2\.7\.2/);
   assert.equal(h.byId.enqueueTrack.disabled, true);
 });

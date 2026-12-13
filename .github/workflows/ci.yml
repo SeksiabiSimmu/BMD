@@ -45,7 +45,7 @@ jobs:
 
       - name: Fast suites (pure functions, synthetic fixtures, static gates)
         run: |
-          python -m unittest test_music_metadata_pure test_paths_overrides test_link_rules_agree test_agreement_pins test_quality_gates test_detection test_timbre test_beat_tracker test_bpm_e1_candidate test_key_experiment test_container test_phase12 test_phase13 test_phase14 test_phase15 test_phase16 test_phase17 test_phase18 test_phase19 test_phase20 test_phase21 test_phase22 test_stage8 test_stage9 test_stage10 test_stage11
+          python -m unittest test_music_metadata_pure test_paths_overrides test_link_rules_agree test_agreement_pins test_quality_gates test_detection test_timbre test_beat_tracker test_bpm_e1_candidate test_key_experiment test_container test_phase12 test_phase13 test_phase14 test_phase15 test_phase16 test_phase17 test_phase18 test_phase19 test_phase20 test_phase21 test_phase22 test_stage8 test_stage9 test_stage10 test_stage11 test_protocol_v2 test_library_v2 test_ai_v2
           python scripts/check_doc_links.py
           python scripts/check_import_cycles.py
 
@@ -96,7 +96,7 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
 
       - name: Standard suites (real-ffmpeg integration + installer flows)
-        run: python -m unittest test_app test_installer test_setup_flow test_manage test_metadata_embed
+        run: python -m unittest test_app test_installer test_setup_flow test_manage test_metadata_embed test_media_v2 test_intelligence test_studio_v2 test_hardening
 
       - name: JavaScript suites
         run: node --test "tests/js/*.test.js"

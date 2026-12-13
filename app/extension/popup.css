@@ -16,3 +16,5 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .hint.err{color:#ffb3b3}
 .ghost.arm{background:#6d2b2b;border-color:#a35a5a;color:#fff}
 input[aria-invalid="true"]{border-color:#e06c6c}
+.mini-player{border-top:1px solid #2c405d;margin-top:14px;padding-top:12px}
+.advanced-toggle{min-height:28px}

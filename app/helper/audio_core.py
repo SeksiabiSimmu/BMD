@@ -26,7 +26,7 @@ from typing import Optional, Sequence, TypedDict
 
 import bmdfs
 
-LOG = logging.getLogger(__name__)
+LOG = logging.getLogger('bmd.audio_core')
 
 LOUDEST_TARGET = -16
 TRUE_PEAK = -1.5
