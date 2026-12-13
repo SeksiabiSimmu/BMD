@@ -7,8 +7,8 @@
 | Item | Value |
 |---|---|
 | Branch | `release/3.0.0` |
-| Code commit (artifacts built from) | `293a0e3c6098a60a573de1694dba07dc89defa86` |
-| HEAD at report time | `3758414` (docs-only SBOM/provenance commit on top; payload-identical) |
+| Code commit (artifacts built from) | `3768d92737805bb44eda4e6bc38db67e36464ee9` (audit fixes on `293a0e3`) |
+| HEAD at report time | `3758414`→`c42c0bb` docs commits, then audit-fix commit `3768d92`; this report + SBOM regenerated for the final build |
 | Base | `2dbf1f0` (v2.7.2 publication) |
 | Working tree at build | clean (`source_dirty: false` in release.json) |
 | Build | Fresh `git clone` → `scripts/build_release.py --zig <0.14.1>`, `SOURCE_DATE_EPOCH=1577836800` |
@@ -18,10 +18,10 @@
 
 | Artifact | Bytes | SHA-256 |
 |---|---|---|
-| `BraveMusicDownloader-Setup.exe` | 419,531 | `b95f88f1d8c5ca781510529c337fe62d284592db3ca8ecd05dd9debec68a5f12` |
+| `BraveMusicDownloader-Setup.exe` | 419,626 | `7fae38cf049859f0bd7c44acb239b99b3627b2c4991675e4a2c21f71678498aa` |
 | `BraveMusicDownloader-extension-3.0.0.zip` | 93,708 | `5e6086aaf9f0f95591133cb330abf89305652c33643a62fd88030391b7b7cccc` |
-| `SHA256SUMS.txt` | 206 | `faf4a2202a1f2fd7d491661e2a8adacc2363357ca349357c71641329e5496389` |
-| `release.json` | 1,882 | `9188be5b44e6d1de292b6742b3727c20b08a8bed4f1c32ad75d3415bf6059485` (pinned-gate build; Setup/zip hashes unchanged) |
+| `SHA256SUMS.txt` | 206 | `bdf22f097285b571ba96ee802b2cb110b2ee2a04b909d78b86cd673bcabc3891` |
+| `release.json` | 1,882 | `cd1c7cf3fa3424cbca76b8260792cf49975da3d933da8b66eba4ac758b32078f` (pinned-gate build of `3768d92`) |
 
 Reproducibility: both builds produced **identical hashes** for Setup.exe and the extension zip. `Setup.exe /SELFTEST` passes (rc=0, both packed files match SHA-256). `/EXTRACT` inspection: payload ships all 3.0 modules, zero research-module leakage. Full detail: `evaluations/release-3.0.0/provenance.json`; SBOM: `evaluations/release-3.0.0/sbom.spdx.json` (tools.lock.json components with versions/SHA-256 + Zig build tool; application itself has no third-party runtime deps beyond stdlib).
 
