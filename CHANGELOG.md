@@ -8,7 +8,7 @@ music library with search/playlists, in-extension player with loopback media
 streaming, audio intelligence (loudness/clipping/spectral/fingerprinting on the
 preserved production detectors), Metadata & Audio Studios with protected
 originals, optional AI assistant (off by default), DJ recommendations and local
-analytics. See docs/roadmap/bmd-3.0/ for the specification and audit trail.
+analytics. See docs/history/roadmap-bmd-3.0/ for the specification and audit trail.
 
 ### Added
 - Music library (FTS search, facets, playlists/smart collections, duplicate

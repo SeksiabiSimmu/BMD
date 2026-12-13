@@ -4,7 +4,7 @@
 
 - Python 3.12+ (the shipped helper is standard-library based; NumPy ships as a
   pinned tool and is used when present, with a stdlib Goertzel/KK fallback —
-  see `ARCHITECTURE.md`)
+  see [`ARCHITECTURE.md`](ARCHITECTURE.md))
 - Zig 0.14.1 (builds the C setup program; CI downloads it from ziglang.org)
 - Node 20+ (JavaScript test suites only)
 - FFmpeg/ffprobe (the audio-pipeline tests drive the real encoder)
@@ -23,14 +23,11 @@ python scripts/restore_binaries.py
 
 ```
 PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -t tests
-node --test tests/js/poller.test.js tests/js/background.test.js tests/js/popup.test.js \
-           tests/js/dashboard.test.js tests/js/content.test.js tests/js/shared.test.js \
-           tests/js/audio_core_portable.test.js tests/js/audio_core_worker.test.js \
-           tests/js/audio_preprocess.test.js
+node --test "tests/js/*.test.js"
 python scripts/check_extension.py app/extension
 python scripts/check_doc_links.py
 python scripts/check_import_cycles.py
-pwsh -File tests/ps/Test-Setup.ps1
+python -m unittest test_setup_ps   # PowerShell harness via its Python wrapper (sets up payload/server)
 ```
 
 Suites that need a missing tool **skip with their reason** — a skip is never a
@@ -122,6 +119,12 @@ explicit maintainer step — do not do it casually from a development tree.
 - Deletions only via `bmdfs` boundary helpers; analysis/metadata failures must
   never fail a download. `payload_container.py` and `launcher_core.c` must stay
   byte-compatible.
+- Documentation governance: one authoritative document per subject (see
+  [`docs/README.md`](README.md) for the map). Update the existing document
+  instead of adding a per-phase report; keep temporary working reports
+  outside the repository, and put durable historical records under
+  `docs/history/` as summaries. Do not duplicate content between the README,
+  the shipped `app/README.md` and the guides — link to the authority.
 
 ## Version bump checklist
 

@@ -12,6 +12,19 @@ conversion. There is no server and no account.
 
 Also on the [same release page](https://github.com/SeksiabiSimmu/BMD/releases/tag/v3.0.0): `BraveMusicDownloader-extension-3.0.0.zip` (the extension alone, for a PC that already has the helper). Note on distribution: 2.7.0 also shipped a separate offline installer for PCs without internet; that artifact is historical. **From 2.7.1 on, BMD is online-only** — the one `Setup.exe` downloads its pinned tools over HTTPS during installation, and no offline installer is produced for current or future releases. Older releases remain in the repository history for reference.
 
+## What's new in 3.0.0
+
+The extension is now the whole application (the Python helper stays an internal local engine):
+
+- **Music library** — every download indexed and searchable (full-text + filters/facets), playlists and smart collections, duplicate candidates (exact-hash proof vs heuristic, never auto-merged).
+- **Integrated player** — dashboard playback bar + popup mini-player with queue/repeat/shuffle, Media Session controls and position resume, streamed from a token-gated loopback service.
+- **Audio intelligence** — per-track LUFS/true-peak, clipping, silence, spectral features and an acoustic fingerprint, as factual indicators (production BPM/key detection unchanged).
+- **Metadata & Audio Studios** — in-place tag/artwork editing with undo, batch tools, normalize/limit/trim/convert with protected originals.
+- **Optional AI assistant & analytics** — your-own-endpoint assistant (off by default, confirm-only actions) and a local-only analytics dashboard. No Side Panel in 3.0.0: playback persistence lives in an open dashboard tab.
+- **Protocol v2** — negotiated handshake, structured errors, request idempotency, threaded slow lane; schema v5 additive (your data is kept).
+
+See [`RELEASE_NOTES.md`](RELEASE_NOTES.md) for the full notes and [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) for day-to-day use.
+
 ## Requirements
 
 - Windows 10/11, 64-bit
@@ -55,7 +68,10 @@ The full command-line options (`/S`, `/REPAIR`, `/UNINSTALL`, `/DIAGNOSE`,
 - **Dashboard** (Full dashboard): queue single tracks or whole playlists, watch
   the queue, filter and page through history, cancel/retry jobs, change audio
   settings (format, metadata embedding, loudness normalization, artwork,
-  MusicBrainz matching, notifications), and run diagnostics.
+  MusicBrainz matching, notifications), browse and play the music library,
+  use the Metadata/Audio Studios, audio intelligence, AI assistant and
+  analytics pages, and run diagnostics. See the
+  [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) for the full walkthrough.
 
 The chosen format applies to every entry point. Metadata and artwork are embedded
 in the file — WAV carries an ID3v2.3 `id3 ` chunk, FLAC Vorbis comments, MP3 ID3v2 —
@@ -78,8 +94,9 @@ extension only sees YouTube pages.
 
 ## Privacy and security
 
-- No telemetry, no analytics, no account, no external service. Downloads happen
-  only when you queue them, through the helper on your own machine.
+- No telemetry and no cloud analytics, no account, no external service.
+  Downloads happen only when you queue them, through the helper on your own
+  machine; the dashboard analytics are computed locally from your own library.
 - The extension keeps its queue, settings and logs locally. The install log is at
   `%LOCALAPPDATA%\BraveMusicDownloader\Install.log`.
 - Every tool the installer fetches must match the SHA-256 pinned in
@@ -114,7 +131,7 @@ Requirements: Python 3.12+, Zig 0.14.1, Node 20+ (JavaScript tests), FFmpeg/ffpr
 (audio-pipeline tests), PowerShell 7 (`pwsh`, setup-script tests); Playwright's
 Chromium only for the browser suite. Full instructions — setup, test suites, the
 release build, debugging and conventions — are in
-[`DEVELOPMENT.md`](DEVELOPMENT.md). In short: run
+[`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md). In short: run
 `python scripts/restore_binaries.py` once after cloning, then
 `PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -t tests`,
 `node --test "tests/js/*.test.js"` (every JavaScript suite, discovered by glob — the same form CI runs)
@@ -150,7 +167,12 @@ CI suites, real-browser checks, a framed live download, and packaged
 full local suites during its remediation — Python tiers, JavaScript, the
 PowerShell harness, the C launcher tests, browser checks in Chromium and in
 real Brave, and a twice-built byte-identical production build (see
-`docs/release/PHASE_2_REMEDIATION_REPORT.md`) — but has no clean-VM run yet.
+`docs/history/release-3.0-phases/PHASE_2_REMEDIATION_REPORT.md`). 3.0.0 passed
+the full local suites in the pinned environment and every CI tier
+(fast/standard/security/full) on its tagged commit, with a twice-built
+byte-identical clean build (see `docs/history/release-v3.0.0/PUBLICATION_REPORT.md`)
+— but neither 2.7.2 nor 3.0.0 has a clean-VM install run yet (recorded owner
+override; not claimed as tested).
 Still unverified (needs other machines/VMs): power-loss
 during install, installation with no internet (the online setup cannot fetch
 its pinned tools there), a PC without Brave,
@@ -170,16 +192,21 @@ as best-effort measurements, not facts.
 
 ## Documentation
 
+The full map is in [`docs/README.md`](docs/README.md). The live documents:
+
 | Document | Contents |
 | --- | --- |
-| [`app/README.md`](app/README.md) | Installation, command-line options, uninstall, troubleshooting (installed with the app) |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Components, download flow, installer chain, invariants |
-| [`DEVELOPMENT.md`](DEVELOPMENT.md) | Setup, tests, build, debugging, conventions, version-bump checklist |
+| [`app/README.md`](app/README.md) | Installation, upgrade, command-line options, uninstall, troubleshooting (installed with the app) |
+| [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) | Day-to-day use: library, player, studios, intelligence, AI assistant, analytics |
+| [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) | Diagnostics, logs and common failures |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Components, download flow, protocol v2, installer chain, invariants |
+| [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) | Setup, tests, build, debugging, conventions, version-bump checklist |
 | [`SECURITY.md`](SECURITY.md) | Vulnerability reporting, data handling, security model |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Contribution short version |
+| [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Community standards |
 | [`CHANGELOG.md`](CHANGELOG.md) | Version history |
 | [`BPM_KEY_AUDIT.md`](BPM_KEY_AUDIT.md) | BPM/key detection audit: eight stages, experiments, validation results and limitations |
-| [`docs/history/README.md`](docs/history/README.md) | Historical development record: consolidated phase/stage reports and archived release documents (evidence map to retained `evaluations/` artifacts) |
+| [`docs/history/README.md`](docs/history/README.md) | Historical development record: archived phase/stage reports, 3.0 specifications and release evidence (evidence map to retained `evaluations/` artifacts) |
 
 ## License
 
