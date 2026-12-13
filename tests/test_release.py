@@ -775,12 +775,15 @@ class SourceContractTests(unittest.TestCase):
         # and helper.py, media token bytes compare, NM frame guard) and the merged
         # 2.7.x-upgrade/troubleshooting text in app/README.md. No files added.
         # (41 files / 850779 raw bytes; extension zip 94920 bytes).
+        # Review close-out (+1772): SQL-computed title cursor key (W1), stop-event
+        # reader threads + kill-first finally in both PCM seams (W2/W3).
+        # (41 files / 852551 raw bytes; extension zip 94920 bytes).
         tmp = tmpdir()
         try:
             src = copy_source(tmp / 'src')
             entries = br.collect(src)
             self.assertEqual(len(entries), 41)
-            self.assertLessEqual(sum(path.stat().st_size for _name, path in entries), 850779)
+            self.assertLessEqual(sum(path.stat().st_size for _name, path in entries), 852551)
             extension = br.extension_archive(entries)
             self.assertEqual(len(extension), 20)
             self.assertLessEqual(len(br.zip_bytes_of(extension)), 94920)

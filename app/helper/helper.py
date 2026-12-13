@@ -526,23 +526,37 @@ def _iter_pcm16_samples(path, deadline_seconds=300):
                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                             creationflags=_flags(), env=tool_env())
     chunks = queue.Queue(maxsize=8)
+    stop = threading.Event()
+
+    def _put(item):
+        # Timed put: after abandonment (stop set) the reader must exit instead
+        # of wedging forever on a full queue nobody drains.
+        while not stop.is_set():
+            try:
+                chunks.put(item, timeout=0.2)
+                return True
+            except queue.Full:
+                continue
+        return False
 
     def _reader():
         try:
-            while True:
+            while not stop.is_set():
                 chunk = proc.stdout.read(65536)
                 if not chunk:
                     break
-                chunks.put(chunk)
+                if not _put(chunk):
+                    return
         except Exception:
             pass
         finally:
-            chunks.put(None)
+            _put(None)
 
     threading.Thread(target=_reader, daemon=True).start()
     deadline = time.monotonic() + deadline_seconds if deadline_seconds else None
     rc = None
     timed_out = False
+    completed = False
     try:
         while True:
             timeout = None if deadline is None else max(0.0, deadline - time.monotonic())
@@ -552,6 +566,7 @@ def _iter_pcm16_samples(path, deadline_seconds=300):
                 timed_out = True
                 raise TimeoutError('ffmpeg decode exceeded its time budget') from None
             if chunk is None:
+                completed = True
                 break
             samples = array.array('h')
             samples.frombytes(chunk[:len(chunk) - (len(chunk) % 2)])
@@ -559,14 +574,25 @@ def _iter_pcm16_samples(path, deadline_seconds=300):
                 samples.byteswap()
             yield from samples
     finally:
-        try:
-            rc = proc.wait(timeout=10)
-        except Exception:
+        # Kill first (a stalled process must not delay cleanup by a wait
+        # timeout), and only report a decode failure on the completed path:
+        # an abandoned generator (GeneratorExit) or a consumer exception in
+        # flight must propagate as itself, not as 'ffmpeg decode failed'.
+        stop.set()
+        if proc.poll() is None:
             proc.kill()
-            rc = proc.wait(timeout=5)
+            try:
+                rc = proc.wait(timeout=5)
+            except Exception:
+                rc = -1
+        else:
+            try:
+                rc = proc.wait(timeout=10)
+            except Exception:
+                rc = -1
         if proc.stdout:
             proc.stdout.close()
-        if rc and not timed_out:
+        if completed and rc and not timed_out:
             raise RuntimeError('ffmpeg decode failed')
 
 

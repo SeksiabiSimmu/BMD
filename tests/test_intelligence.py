@@ -228,7 +228,11 @@ class StalledDecodeTests(unittest.TestCase):
 
         def wait(self, timeout=None):
             if not self.killed:
+                # Behave like a real hung process: honour the timeout (capped
+                # so the test stays fast), then raise TimeoutExpired.
                 import subprocess as _sp
+                import time as _time
+                _time.sleep(min(timeout or 0, 2))
                 raise _sp.TimeoutExpired('ffmpeg-fake', timeout)
             return -9
 

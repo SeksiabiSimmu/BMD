@@ -260,18 +260,31 @@ def _iter_pcm16(path, rate, max_seconds=None, channels=1, deadline_seconds=600):
     # on a stalled ffmpeg, wedging the calling (threaded-lane) thread. The
     # deadline bounds the whole stream; expiry kills the process (finally).
     chunks = queue.Queue(maxsize=8)
+    stop = threading.Event()
+
+    def _put(item):
+        # Timed put: after abandonment (stop set) the reader must exit instead
+        # of wedging forever on a full queue nobody drains.
+        while not stop.is_set():
+            try:
+                chunks.put(item, timeout=0.2)
+                return True
+            except queue.Full:
+                continue
+        return False
 
     def _reader():
         try:
-            while True:
+            while not stop.is_set():
                 chunk = proc.stdout.read(65536)
                 if not chunk:
                     break
-                chunks.put(chunk)
+                if not _put(chunk):
+                    return
         except Exception:
             pass
         finally:
-            chunks.put(None)
+            _put(None)
 
     threading.Thread(target=_reader, daemon=True).start()
     deadline = time.monotonic() + deadline_seconds if deadline_seconds else None
@@ -299,6 +312,7 @@ def _iter_pcm16(path, rate, max_seconds=None, channels=1, deadline_seconds=600):
         if exhausted and proc.wait(timeout=10) not in (0, None):
             raise RuntimeError('ffmpeg decode failed')
     finally:
+        stop.set()
         if proc.poll() is None:
             proc.kill()
             try:

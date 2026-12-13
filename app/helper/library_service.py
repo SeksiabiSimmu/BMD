@@ -127,7 +127,11 @@ def search_tracks(store, query='', filters=None, sort='added', limit=50, cursor=
             else:
                 where.append(f'({sort_col} > ? OR ({sort_col} IS ? AND t.id > ?))')
                 args += [key, key, ident]
-        sql = 'SELECT t.* FROM tracks t'
+        # The title sort key is SQL LOWER(title) (ASCII-only); select it verbatim
+        # for the cursor instead of re-lowering in Python, whose Unicode lower()
+        # disagrees on non-ASCII titles and would drop rows at page boundaries.
+        sql = 'SELECT t.*, LOWER(t.title) AS _sort_key FROM tracks t' if sort == 'title' \
+            else 'SELECT t.* FROM tracks t'
         if where:
             sql += ' WHERE ' + ' AND '.join(where)
         sql += f' ORDER BY {sort_col} {direction}, t.id {direction} LIMIT ?'
@@ -144,11 +148,12 @@ def search_tracks(store, query='', filters=None, sort='added', limit=50, cursor=
     next_cursor = None
     if more and rows:
         last = rows[-1]
-        key = last[sort_col.split('.')[-1].strip('LOWER()')] if not sort_col.startswith('LOWER') \
-            else (last['title'].lower() if last['title'] is not None else None)
+        key = last['_sort_key'] if sort == 'title' \
+            else last[sort_col.split('.')[-1].strip('LOWER()')]
         next_cursor = _encode_cursor(key, last['id'])
     for row in rows:
         row.pop('fingerprint', None)   # large, never needed by list/search surfaces
+        row.pop('_sort_key', None)     # internal cursor column, not an API field
     return {'tracks': _with_present(rows), 'next_cursor': next_cursor}
 
 

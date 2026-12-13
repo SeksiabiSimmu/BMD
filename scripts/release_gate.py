@@ -56,7 +56,7 @@ def build_gates():
     except br.ReleaseError as exc:
         report('FAIL', 'build gates', str(exc))
         return None
-    except (KeyError, TypeError, ValueError) as exc:
+    except (KeyError, TypeError, ValueError, AttributeError, OSError) as exc:
         # A malformed tree (missing manifest key, wrong JSON types) must report
         # NOT READY, not escape as a traceback the gate never summarizes.
         report('FAIL', 'build gates', f'malformed tree: {exc!r}')

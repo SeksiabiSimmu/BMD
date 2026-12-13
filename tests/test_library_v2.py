@@ -132,6 +132,23 @@ class SearchTests(LibraryTestBase):
         self.assertEqual(hits['tracks'][0]['id'], hot['id'])
         self.assertEqual({t['id'] for t in hits['tracks'][-2:]}, {cold1['id'], cold2['id']})
 
+    def test_cursor_walk_title_sort_non_ascii(self):
+        # W1 regression: SQLite LOWER() folds ASCII only, Python lower() folds
+        # Unicode — the cursor must carry the SQL-computed key or rows after a
+        # non-ASCII title page boundary (Éclair -> Épée) become unreachable.
+        ids = {self.add_track('a1.flac', title='apple')['id'],
+               self.add_track('a2.flac', title='Éclair')['id'],
+               self.add_track('a3.flac', title='Épée')['id']}
+        seen, cursor = [], None
+        for _ in range(6):
+            page = library_service.search_tracks(self.store, sort='title', limit=2, cursor=cursor)
+            seen += [t['id'] for t in page['tracks']]
+            cursor = page['next_cursor']
+            if not cursor:
+                break
+        self.assertEqual(set(seen), ids)
+        self.assertEqual(len(seen), 3)
+
     def test_hostile_query_is_literal_not_sql(self):
         self.add_track()
         hits = library_service.search_tracks(self.store, query='"; DROP TABLE tracks; --')
