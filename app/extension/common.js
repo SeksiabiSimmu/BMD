@@ -127,6 +127,15 @@ function providerEndpointOk(raw) {
     return u.protocol === 'https:' || (u.protocol === 'http:' && ['127.0.0.1', 'localhost', '::1'].includes(u.hostname));
   } catch { return false; }
 }
+// Artwork preview URL (mirrors the helper's https-only rule in
+// native_host._artwork_spec): returns the normalized href or null. The
+// parsed/normalized form — never raw typed text — feeds <img src>.
+function httpsImageUrl(raw) {
+  try {
+    const u = new URL(String(raw ?? '').trim());
+    return u.protocol === 'https:' ? u.href : null;
+  } catch { return null; }
+}
 
 // ---- Settings --------------------------------------------------------------------------------------
 // Writes saved values into the page's controls. A value that is missing or has the wrong type leaves
@@ -582,5 +591,5 @@ function createPlayer(deps = {}) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { youtubeParts, videoUrl, canonicalVideo, playlistUrl, providerEndpointOk, OPTION_DEFAULTS, hostAcceptable, retryHint, applySettings, enqueueOptions, enqueueCounts, enqueueSummary, activeCount, percentOf, jobStamp, jobCard, previewRow, syncList, focusKept, createPlayer, fmtClock };
+  module.exports = { youtubeParts, videoUrl, canonicalVideo, playlistUrl, providerEndpointOk, httpsImageUrl, OPTION_DEFAULTS, hostAcceptable, retryHint, applySettings, enqueueOptions, enqueueCounts, enqueueSummary, activeCount, percentOf, jobStamp, jobCard, previewRow, syncList, focusKept, createPlayer, fmtClock };
 }

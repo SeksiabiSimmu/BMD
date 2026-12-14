@@ -1393,8 +1393,8 @@ async function init() {
     const t = event.target;
     if (t?.id?.startsWith('md')) t.removeAttribute?.('aria-invalid');
     if (t?.id === 'mdArtUrl') {
-      const prev = E('mdArtPreview'); const u = t.value.trim();
-      if (prev) { if (/^https:\/\//i.test(u)) { prev.src = u; prev.hidden = false; } else prev.hidden = true; }
+      const prev = E('mdArtPreview'); const u = httpsImageUrl(t.value);
+      if (prev) { if (u) { prev.src = u; prev.hidden = false; } else prev.hidden = true; }
     }
     updateRnPreview();
     if (libSelected && !E('mdApply')?.disabled) {

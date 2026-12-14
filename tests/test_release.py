@@ -793,15 +793,17 @@ class SourceContractTests(unittest.TestCase):
         # (41 files / 905061 raw bytes; extension zip 107345 bytes).
         # +53 raw: diagnostics re-entry guard replaces button-disabling (Phase 10).
         # (41 files / 905114 raw bytes; extension zip 107383 bytes).
+        # +378 raw: httpsImageUrl sanitizer in common.js (CodeQL DOM-XSS fix).
+        # (41 files / 905492 raw bytes; extension zip 107492 bytes).
         tmp = tmpdir()
         try:
             src = copy_source(tmp / 'src')
             entries = br.collect(src)
             self.assertEqual(len(entries), 41)
-            self.assertLessEqual(sum(path.stat().st_size for _name, path in entries), 905114)
+            self.assertLessEqual(sum(path.stat().st_size for _name, path in entries), 905492)
             extension = br.extension_archive(entries)
             self.assertEqual(len(extension), 20)
-            self.assertLessEqual(len(br.zip_bytes_of(extension)), 107383)
+            self.assertLessEqual(len(br.zip_bytes_of(extension)), 107492)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
