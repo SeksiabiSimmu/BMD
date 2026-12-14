@@ -118,6 +118,15 @@ function playlistUrl(raw) {
   const id = u.searchParams.get('list') || '';
   return PLAYLIST_ID.test(id) ? 'https://www.youtube.com/playlist?list=' + id : null;
 }
+// AI provider endpoint rule (mirrors ai_service._validate_endpoint): https
+// anywhere, http only on loopback. Pure check used by the dashboard form;
+// the helper re-validates before anything is stored or called.
+function providerEndpointOk(raw) {
+  try {
+    const u = new URL(String(raw ?? '').trim());
+    return u.protocol === 'https:' || (u.protocol === 'http:' && ['127.0.0.1', 'localhost', '::1'].includes(u.hostname));
+  } catch { return false; }
+}
 
 // ---- Settings --------------------------------------------------------------------------------------
 // Writes saved values into the page's controls. A value that is missing or has the wrong type leaves
@@ -340,9 +349,9 @@ function createPlayer(deps = {}) {
   const mediaSession = 'mediaSession' in deps ? deps.mediaSession
     : (typeof navigator !== 'undefined' ? navigator.mediaSession : null);
   const defaultState = () => ({track_id: null, title: '', artist: '', format: '', queue: [], index: -1,
-    playing: false, position: 0, volume: 1, repeat: 'off', shuffle: false, context_label: '', updated_at: 0});
+    playing: false, loading: false, position: 0, volume: 1, repeat: 'off', shuffle: false, context_label: '', updated_at: 0});
   let state = defaultState();
-  let audio = null, owns = false, session = null, retriedSession = false, lastPersistAt = 0;
+  let audio = null, owns = false, session = null, sessionPromise = null, retriedSession = false, lastPersistAt = 0;
   const instanceId = deps.instanceId || ('player-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 1e9).toString(36));
 
   async function persist(force = false) {
@@ -358,22 +367,30 @@ function createPlayer(deps = {}) {
   }
   async function ensureSession() {
     if (session) return session;
-    try {
-      const stored = await sessionStore?.get('bmd.media');
-      if (stored?.bmdMedia?.token) session = stored.bmdMedia;
-    } catch { /* fall through to a fresh session */ }
-    if (!session || !session.base_url || !session.token) {
-      session = await rpcFn('media.session', {});
-      try { await sessionStore?.set({'bmd.media': session}); } catch { /* in-memory session still works */ }
-    }
-    return session;
+    // Single-flight: concurrent callers (e.g. 50 library rows asking for
+    // artwork at once) share one session mint instead of racing 50 RPCs.
+    if (sessionPromise) return sessionPromise;
+    sessionPromise = (async () => {
+      try {
+        const stored = await sessionStore?.get('bmd.media');
+        if (stored?.bmdMedia?.token) session = stored.bmdMedia;
+      } catch { /* fall through to a fresh session */ }
+      if (!session || !session.base_url || !session.token) {
+        session = await rpcFn('media.session', {});
+        try { await sessionStore?.set({'bmd.media': session}); } catch { /* in-memory session still works */ }
+      }
+      return session;
+    })();
+    try { return await sessionPromise; } finally { sessionPromise = null; }
   }
   function trackUrl(trackId, sess) { return `${sess.base_url}/media/${trackId}?t=${encodeURIComponent(sess.token)}`; }
   function artworkUrl(trackId, sess) { return `${sess.base_url}/artwork/${trackId}?t=${encodeURIComponent(sess.token)}`; }
   function bindAudio(el) {
     const on = (event, fn) => { if (el.addEventListener) el.addEventListener(event, fn); else el['on' + event] = fn; };
-    on('play', () => { state.playing = true; retriedSession = false; persist(true); });
-    on('pause', () => { state.playing = false; persist(true); });
+    on('play', () => { state.playing = true; state.loading = false; retriedSession = false; persist(true); });
+    on('pause', () => { state.playing = false; state.loading = false; persist(true); });
+    on('waiting', () => { state.loading = true; persist(true); });
+    on('playing', () => { state.loading = false; persist(true); });
     on('ended', () => { advance(false); });
     on('timeupdate', () => { state.position = el.currentTime || 0; persist(false); onState({...state, owns}); });
     on('loadedmetadata', () => {
@@ -397,6 +414,7 @@ function createPlayer(deps = {}) {
       try { await loadCurrent(true); return; } catch { /* fall through to the error state */ }
     }
     state.playing = false;
+    state.loading = false;
     await persist(true);
     onError(new Error('Playback failed for ' + (state.title || 'this track') + ' — the file may be missing or unsupported.'));
   }
@@ -564,5 +582,5 @@ function createPlayer(deps = {}) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { youtubeParts, videoUrl, canonicalVideo, playlistUrl, OPTION_DEFAULTS, hostAcceptable, retryHint, applySettings, enqueueOptions, enqueueCounts, enqueueSummary, activeCount, percentOf, jobStamp, jobCard, previewRow, syncList, focusKept, createPlayer, fmtClock };
+  module.exports = { youtubeParts, videoUrl, canonicalVideo, playlistUrl, providerEndpointOk, OPTION_DEFAULTS, hostAcceptable, retryHint, applySettings, enqueueOptions, enqueueCounts, enqueueSummary, activeCount, percentOf, jobStamp, jobCard, previewRow, syncList, focusKept, createPlayer, fmtClock };
 }
