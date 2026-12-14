@@ -45,7 +45,7 @@ WATCH = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Som
 OTHER = ("<!doctype html><html><head><meta charset='utf-8'><title>YouTube</title></head><body><h1>Home</h1>"
          "<ytd-watch-metadata><div id='top-level-buttons-computed'></div></ytd-watch-metadata></body></html>")
 PAGES = {'overview': 'Overview', 'downloads': 'Download queue', 'library': 'Music library',
-         'analytics': 'Analytics', 'assistant': 'AI assistant', 'import': 'Playlist import',
+         'analytics': 'Analytics', 'assistant': 'AI assistant',
          'settings': 'Audio settings', 'diagnostics': 'Diagnostics'}
 PROFILES = {'wav': ['24', '24-bit PCM WAV'], 'flac': ['24', '24-bit FLAC'], 'mp3': ['320', 'MP3 · 320 kbps']}
 HOST_SETTLED = "() => { const t = document.getElementById('hostStatus').textContent; return !!t && !t.startsWith('Checking'); }"
@@ -373,6 +373,26 @@ class ExtensionInChromium(unittest.TestCase):
         dash = self.open_dashboard()
         self.addCleanup(dash.close)
         self.assertIn('Nothing to show while the helper is disconnected', dash.locator('#recent').inner_text())
+
+    def test_overview_health_strip_and_downloads_import_tab(self):
+        dash = self.open_dashboard()
+        self.addCleanup(dash.close)
+        # The health strip carries the connection verdict and the job counts.
+        self.assertTrue(dash.locator('#ovConnText').inner_text())
+        self.assertTrue(dash.locator('#statActive').is_visible())
+        # Playlist import lives under Downloads as a tab.
+        dash.click('.nav[data-page="downloads"]')
+        self.assertEqual(dash.locator('#heading').inner_text(), 'Download queue')
+        self.assertTrue(dash.locator('#dlTabQueue').is_visible())
+        self.assertFalse(dash.locator('#dlTabImport').is_visible())
+        dash.click('#dlTabImportBtn')
+        self.assertTrue(dash.locator('#dlTabImport').is_visible())
+        self.assertTrue(dash.locator('#playlistUrl').is_visible())
+        # A bad playlist link is refused in the page, before any RPC.
+        dash.fill('#playlistUrl', 'not a playlist url')
+        dash.click('#preview')
+        self.assertEqual(dash.locator('#playlistUrl').get_attribute('aria-invalid'), 'true')
+        self.assertIn('playlist URL', dash.locator('#importStatus').inner_text())
 
     def test_diagnostics_names_the_connection_it_found(self):
         dash = self.open_dashboard()

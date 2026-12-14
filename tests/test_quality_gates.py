@@ -9,7 +9,30 @@ import unittest
 from support import ROOT, load_script, managed_tmpdir
 
 check_doc_links = load_script('check_doc_links')
+check_doc_consistency = load_script('check_doc_consistency')
 check_import_cycles = load_script('check_import_cycles')
+
+
+class DocConsistencyTests(unittest.TestCase):
+    def test_repository_docs_are_consistent_with_implementation(self):
+        self.assertEqual(check_doc_consistency.find_doc_problems(ROOT), [])
+
+    def test_missing_nav_label_dead_path_and_duplicate_history_are_reported(self):
+        with managed_tmpdir() as tmp:
+            (tmp / 'app/extension').mkdir(parents=True)
+            (tmp / 'app/extension/dashboard.html').write_text(
+                '<button class="nav"><span class="nav-label">Overview</span></button>'
+                '<button class="nav"><span class="nav-label">Settings</span></button>\n', encoding='utf-8')
+            (tmp / 'docs').mkdir()
+            (tmp / 'docs/USER_GUIDE.md').write_text(
+                '# Guide\n\nOverview only. See `app/nope.py` and RELEASE_NOTES.md.\n', encoding='utf-8')
+            (tmp / 'VERSION').write_text('3.0.1\n', encoding='utf-8')
+            (tmp / 'CHANGELOG.md').write_text('# Changelog\n\n## 3.0.1\n', encoding='utf-8')
+            (tmp / 'README.md').write_text('https://example.invalid/releases/download/v3.0.1/x\n', encoding='utf-8')
+            problems = check_doc_consistency.find_doc_problems(tmp)
+            self.assertTrue(any('Settings' in p for p in problems), problems)
+            self.assertTrue(any('app/nope.py' in p for p in problems), problems)
+            self.assertTrue(any('RELEASE_NOTES.md' in p for p in problems), problems)
 
 
 class DocLinkTests(unittest.TestCase):

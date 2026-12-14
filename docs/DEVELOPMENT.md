@@ -88,6 +88,73 @@ nothing. `scripts/build_launcher.py` builds just the setup program;
 Publishing (uploading artifacts, tagging, creating a GitHub release) is a separate,
 explicit maintainer step — do not do it casually from a development tree.
 
+## UI development (dashboard)
+
+The dashboard is vanilla HTML/CSS/JS in `app/extension/` — no build step, no
+framework, no external assets. Pages load exactly three classic scripts in
+order (`common.js`, `poller.js`, then the page script); that order is pinned
+by `tests/js/shared.test.js`. Do not split `dashboard.js` without updating
+that pin, the vm test harness (`PAGE_SOURCES` in
+`tests/js/dashboard.test.js`), and the packaging checks together.
+
+**Rule: every UI behavior change must include appropriate regression tests
+and corresponding documentation updates** (the guide that describes the
+behavior — `docs/USER_GUIDE.md`, `docs/TROUBLESHOOTING.md`, or this file).
+
+### Serena (mandatory for UI work)
+
+Serena is the semantic-navigation source of truth for this repo. Verify it
+before relying on it — do not trust a listening port alone:
+
+1. Call `initial_instructions`, then `activate_project` for this repo
+   (`C:\Users\Simon\Documents\Antigravity\BMD-main-final`).
+2. Confirm the activation lists the expected language servers and run one
+   real lookup (e.g. `lsp.find_symbol` on `dashboard.js`, or
+   `find_referencing_symbols`).
+3. Project config lives in `.serena/project.yml`; local-only overrides
+   (gitignored) in `.serena/project.local.yml` — currently python,
+   typescript, cpp, powershell. `csharp` is disabled there because the
+   Roslyn server needs .NET 10 on the PATH Serena sees (a 10.0 runtime
+   exists under `~/.local/dotnet10`; put it first on PATH and uncomment to
+   re-enable). A failed language server poisons the whole LSP manager, so
+   keep the list to servers that actually start.
+4. ZCode launches Serena over stdio; an HTTP instance can also be started
+   with the installed CLI (`serena start-mcp-server --transport
+   streamable-http --port 9121 --project-from-cwd`) for verification.
+   Restart only the Serena server when its config changes — project
+   memories (`.serena/memories/`) must be preserved.
+
+### Design system & CSS conventions
+
+All design tokens live in `:root` in `app/extension/dashboard.css` (colour
+tiers, spacing, radii, type, control heights). New rules must use tokens, not
+raw hex/spacing values; token pairs are held to WCAG AA contrast. Component
+state coverage is mandatory: hover, `:focus-visible` (never remove the
+focus ring), active, disabled, and `aria-busy` loading where applicable.
+Legacy class hooks (`.primary`, `.subtle`, `.nav`, `.filter`, `.status`,
+`.arm`, job/track/chat classes) are load-bearing for the JS and the DOM-shim
+tests — restyle them, do not rename them casually. Grid/flex children that
+hold long content need `min-width: 0` (375px overflow regression, Phase 10).
+
+### Testing & verifying UI behavior
+
+- Unit: `node --test "tests/js/*.test.js"` — dashboard logic runs in a vm
+  against `tests/js/dom-shim.js` with a fake `chrome.*`. Add ids to
+  `DASHBOARD_IDS` when markup gains elements the scripts touch.
+- Browser: `tests/test_browser.py` loads the real unpacked extension in
+  Chromium (part of the CI `full` tier; locally it needs a browser +
+  helper and skips with reasons otherwise — a skip is never a pass).
+- Manual/Playwright smoke: serve a *copy* of `app/extension/` over HTTP with
+  a `chrome.*` stub injected before `common.js` (stub `health`, `jobs`,
+  `library.*`, `media.session`, …; count RPCs via a `window.__counts`
+  wrapper). Verify controls by *using* them (clicks, tab switches, invalid
+  input, disconnected state, narrow viewports 390/768/1024/1280/1366 and
+  console errors) — a page merely rendering proves almost nothing.
+- Performance: measure with `performance.now()` around navigation/render in
+  the harness before optimizing; the known hot spots are cold media-session
+  mints (single-flight in `createPlayer`) and stale-response races
+  (generation guards), not DOM rendering (≈12ms for 50 rows).
+
 ## Debugging
 
 - Helper log: `%LOCALAPPDATA%\BraveMusicDownloader\logs\helper.log` (also in the

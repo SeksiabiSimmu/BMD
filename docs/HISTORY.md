@@ -30,6 +30,15 @@ was a patch release: capability-based helper compatibility, library
 paging, decode-timeout and malformed-input hardening, and documentation
 consolidation.
 
+After 3.0.1, the dashboard was redesigned (UI Phases 03–10, shipped in
+3.1.0): a token-based design system and seven-destination
+shell, health-strip Overview, tabbed Downloads with playlist import, a
+Music Library detail drawer (intelligence/metadata/audio/DJ subviews),
+grouped Metadata and Audio Studios, range-honest analytics, a hardened
+optional AI assistant, grouped Settings, and a summary-first Diagnostics
+page — verified by the redesigned JS/browser suites and research below.
+No protocol, schema or installer changes accompanied it.
+
 ## Research milestones
 
 BPM/key detection was developed through staged experiments on synthetic

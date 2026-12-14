@@ -4,54 +4,66 @@
 <body>
 <div class="layout">
   <aside>
-    <div class="brand"><div class="mark" aria-hidden="true">♫</div><div><strong>BRAVE MUSIC</strong><small>Studio · <span id="appVersion"></span></small></div></div>
+    <div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><div><strong>BRAVE MUSIC</strong><small>Studio · <span id="appVersion"></span></small></div></div>
     <nav aria-label="Main navigation">
-      <button class="nav active" data-page="overview" aria-current="page">◫ &nbsp;Overview</button>
-      <button class="nav" data-page="downloads" aria-current="false">↓ &nbsp;Download queue</button>
-      <button class="nav" data-page="library" aria-current="false">♫ &nbsp;Music library</button>
-      <button class="nav" data-page="analytics" aria-current="false">▦ &nbsp;Analytics</button>
-      <button class="nav" data-page="assistant" aria-current="false">✦ &nbsp;AI assistant</button>
-      <button class="nav" data-page="import" aria-current="false">☷ &nbsp;Playlist import</button>
-      <button class="nav" data-page="settings" aria-current="false">⚙ &nbsp;Audio settings</button>
-      <button class="nav" data-page="diagnostics" aria-current="false">✚ &nbsp;Diagnostics</button>
+      <button class="nav active" data-page="overview" aria-current="page" data-tooltip="Overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span class="nav-label">Overview</span></button>
+      <button class="nav" data-page="downloads" aria-current="false" data-tooltip="Downloads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg><span class="nav-label">Downloads</span></button>
+      <button class="nav" data-page="library" aria-current="false" data-tooltip="Music Library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span class="nav-label">Music Library</span></button>
+      <button class="nav" data-page="analytics" aria-current="false" data-tooltip="Analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg><span class="nav-label">Analytics</span></button>
+      <button class="nav" data-page="assistant" aria-current="false" data-tooltip="AI Assistant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2L12 3z"/></svg><span class="nav-label">AI Assistant</span></button>
+      <button class="nav" data-page="settings" aria-current="false" data-tooltip="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2"/></svg><span class="nav-label">Settings</span></button>
+      <button class="nav" data-page="diagnostics" aria-current="false" data-tooltip="Diagnostics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span class="nav-label">Diagnostics</span></button>
     </nav>
     <div class="sidefoot"><div class="connection"><span class="signal" id="signal" aria-hidden="true"></span><span id="connection" role="status">Checking helper</span></div><small>Local native-messaging connection</small></div>
   </aside>
   <main>
-    <header><div><div class="eyebrow">YOUR LOCAL MUSIC STUDIO</div><h1 id="heading" tabindex="-1">Overview</h1></div><button class="subtle" id="refresh">↻ Refresh</button></header>
+    <header><div><div class="eyebrow">YOUR LOCAL MUSIC STUDIO</div><h1 id="heading" tabindex="-1">Overview</h1><p class="page-desc" id="pageDesc"></p></div><button class="subtle" id="refresh">↻ Refresh</button></header>
     <section id="page-overview" class="page">
-      <div class="stats">
-        <div class="stat"><span>Active jobs</span><strong id="statActive">—</strong><small>Queued + processing</small></div>
-        <div class="stat"><span>Completed</span><strong id="statDone">—</strong><small>Tracks saved</small></div>
-        <div class="stat"><span>Errors</span><strong id="statError">—</strong><small>Jobs needing attention</small></div>
-        <div class="stat"><span>Canceled</span><strong id="statCanceled">—</strong><small>Stopped manually</small></div>
+      <div class="healthstrip panel" aria-label="Status">
+        <div class="health-main">
+          <span class="signal" id="ovSignal" aria-hidden="true"></span>
+          <div><strong id="ovConnText">Checking helper…</strong><small id="ovConnHint">Local native-messaging connection</small></div>
+          <button class="subtle" id="goDiagnostics2" hidden>Open Diagnostics</button>
+        </div>
+        <div class="health-stats">
+          <div><span>Active</span><strong id="statActive">—</strong></div>
+          <div><span>Completed</span><strong id="statDone">—</strong></div>
+          <div><span>Errors</span><strong id="statError">—</strong></div>
+          <div><span>Canceled</span><strong id="statCanceled">—</strong></div>
+        </div>
       </div>
-      <div class="columns">
-        <section class="panel"><h2>Quick download</h2><p>Add a permitted YouTube video link. The format and processing options come from the settings page.</p>
-          <label for="singleUrl">Video URL</label><input type="url" id="singleUrl" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" aria-describedby="singleStatus">
-          <button class="primary" id="singleAdd">＋ Add to queue</button><div class="status" id="singleStatus" role="status"></div>
-        </section>
-          <section class="panel"><h2>Audio profile</h2><div class="profile"><div class="disc" id="profileBits">24</div><div><strong id="profileFormat">24-bit PCM WAV</strong><p id="profileNote">Uncompressed and lossless: the largest files. Tags, BPM, key and cover are embedded in the file.</p><small>Optional 2-pass EBU R128 loudness normalization · −16 LUFS • −1.5 dBTP</small></div></div>
+      <section class="panel quickdown"><h2>Quick download</h2><p>Add a permitted YouTube video link. The format and processing options come from the settings page.</p>
+        <label for="singleUrl">Video URL</label><input type="url" id="singleUrl" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" aria-describedby="singleStatus">
+        <button class="primary" id="singleAdd">＋ Add to queue</button><div class="status" id="singleStatus" role="status"></div>
+      </section>
+      <div class="columns overview-cols">
+        <section class="panel"><div class="sectionhead"><h2>Recent activity</h2><button class="subtle" id="goQueue">View full queue</button></div><div id="overviewStatus" class="status" role="status"></div><div id="recent" class="joblist"><p>Loading…</p></div></section>
+        <section class="panel"><h2>Audio profile</h2><div class="profile"><div class="disc" id="profileBits">24</div><div><strong id="profileFormat">24-bit PCM WAV</strong><p id="profileNote">Uncompressed and lossless: the largest files. Tags, BPM, key and cover are embedded in the file.</p><small>Optional 2-pass EBU R128 loudness normalization · −16 LUFS • −1.5 dBTP</small></div></div>
           <div class="rule"></div><p>No export can restore quality that the YouTube source does not have. Change the format under Audio settings.</p>
           <button class="subtle" id="goSettings">Configure options</button>
         </section>
       </div>
-      <section class="panel"><div class="sectionhead"><h2>Recent activity</h2><button class="subtle" id="goQueue">View full queue</button></div><div id="overviewStatus" class="status" role="status"></div><button class="subtle" id="goDiagnostics2" hidden>Open Diagnostics</button><div id="recent" class="joblist"><p>Loading…</p></div></section>
     </section>
     <section id="page-downloads" class="page" hidden>
+      <div class="tabs" role="tablist" aria-label="Downloads">
+        <button class="tab" id="dlTabQueueBtn" role="tab" aria-selected="true" aria-controls="dlTabQueue">Queue</button>
+        <button class="tab" id="dlTabImportBtn" role="tab" aria-selected="false" aria-controls="dlTabImport" tabindex="-1">Import playlist</button>
+      </div>
+      <div id="dlTabQueue" role="tabpanel">
       <section class="panel"><div class="sectionhead"><div><h2>Download queue</h2><p>Persistent queue, status, retries and cancel controls</p></div><button class="subtle" id="clearFinished" title="Remove finished, failed, and canceled jobs from history. Downloaded files are not deleted.">Clear finished</button></div>
         <div class="filters" role="group" aria-label="Filter jobs"><button class="filter active" data-filter="all" aria-pressed="true">All</button><button class="filter" data-filter="active" aria-pressed="false">Active</button><button class="filter" data-filter="done" aria-pressed="false">Done</button><button class="filter" data-filter="error" aria-pressed="false">Errors</button><button class="filter" data-filter="canceled" aria-pressed="false">Canceled</button></div>
         <div id="downloadList" class="joblist"><p>Loading…</p></div><button class="subtle" id="loadMore" hidden>Load more</button><div class="status" id="queueStatus" role="status"></div>
         <div class="bulkrow"><button class="subtle" id="cancelQueued">Cancel loaded queued</button><button class="subtle" id="retryLoaded">Retry loaded failed</button></div>
       </section>
-    </section>
-    <section id="page-import" class="page" hidden>
-      <section class="panel"><h2>Playlist importer</h2><p>Preview up to 200 tracks, select the ones you want, and add them to your download queue.</p>
+      </div>
+      <div id="dlTabImport" role="tabpanel" hidden>
+      <section id="page-import" class="panel"><h2>Playlist importer</h2><p>Preview up to 200 tracks, select the ones you want, and add them to your download queue.</p>
         <label for="playlistUrl">YouTube / YouTube Music playlist URL</label><div class="inputrow"><input type="url" id="playlistUrl" placeholder="https://www.youtube.com/playlist?list=..." aria-describedby="importStatus"><button class="primary inline" id="preview">Preview</button></div>
         <div class="status" id="importStatus" role="status"></div>
         <div id="playlistPreview" hidden><div class="sectionhead"><h3 id="playlistName">Playlist</h3><label class="pickall"><input type="checkbox" id="selectAll" checked> Select all</label></div>
           <p id="selectedCount" role="status"></p><div id="previewItems" class="previewlist"></div><button class="primary" id="importSelected">＋ Add selected tracks</button>
         </div></section>
+      </div>
     </section>
     <section id="page-library" class="page" hidden>
       <section class="panel"><div class="sectionhead"><h2>Music library</h2><button class="subtle" id="libRefresh">↻ Refresh</button></div>
@@ -67,37 +79,77 @@
         <div class="bulkrow"><span id="batchCount" class="status" role="status">0 selected</span><input type="text" id="batchArtist" placeholder="Batch artist" aria-label="Batch artist value"><input type="text" id="batchAlbum" placeholder="Batch album" aria-label="Batch album value"><button class="subtle" id="batchApply">Apply to selected</button><button class="subtle" id="batchUndo">Undo last batch</button></div>
         <div id="libStatus" class="status" role="status"></div>
       </section>
-      <section class="panel" id="libDetail" hidden><div class="sectionhead"><h2 id="libDetailTitle" tabindex="-1">Track details</h2><button class="subtle" id="libCloseDetail">Close</button></div>
+      <section class="panel detail-drawer" id="libDetail" hidden>
+        <div class="detail-head">
+          <div class="detail-art" id="libDetailArt" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><img id="libDetailArtImg" alt="" hidden></div>
+          <div class="detail-titles"><h2 id="libDetailTitle" tabindex="-1">Track details</h2><p id="libDetailSub"></p></div>
+          <button class="primary inline" id="libPlay">▶ Play</button>
+          <button class="subtle" id="libCloseDetail">Close</button>
+        </div>
+        <div id="dirtyBar" class="dirtybar" hidden><span>Unsaved metadata edits will be lost.</span><button class="subtle inline" id="dirtyDiscard">Discard changes</button><button class="subtle inline" id="dirtyKeep">Keep editing</button></div>
+        <div class="tabs detail-tabs" role="tablist" aria-label="Track detail">
+          <button class="tab dtab" id="dtOverviewBtn" role="tab" aria-selected="true" aria-controls="detailTabOverview">Overview</button>
+          <button class="tab dtab" id="dtIntelligenceBtn" role="tab" aria-selected="false" aria-controls="detailTabIntelligence" tabindex="-1">Audio intelligence</button>
+          <button class="tab dtab" id="dtMetadataBtn" role="tab" aria-selected="false" aria-controls="detailTabMetadata" tabindex="-1">Metadata</button>
+          <button class="tab dtab" id="dtAudioBtn" role="tab" aria-selected="false" aria-controls="detailTabAudio" tabindex="-1">Audio Studio</button>
+          <button class="tab dtab" id="dtDjBtn" role="tab" aria-selected="false" aria-controls="detailTabDj" tabindex="-1">DJ tools</button>
+        </div>
+        <div id="detailTabOverview" role="tabpanel">
         <div id="libDetailBody" class="meta"></div>
-        <div class="inputrow"><button class="primary inline" id="libPlay">▶ Play</button><select id="libPlaylistSelect" class="select libsel" aria-label="Playlist to add to"></select><button class="subtle inline" id="libAddToPlaylist">Add to playlist</button><button class="subtle inline" id="libRemove">Remove from library</button></div>
+        <div class="inputrow"><select id="libPlaylistSelect" class="select libsel" aria-label="Playlist to add to"></select><button class="subtle inline" id="libAddToPlaylist">Add to playlist</button></div>
         <div id="libDetailStatus" class="status" role="status"></div>
+        <div class="inputrow"><button class="subtle inline" id="libRemove">Remove from library</button></div>
+        </div>
+        <div id="detailTabIntelligence" role="tabpanel" hidden>
         <h3>Audio intelligence</h3>
         <div id="libIntelBody" class="meta"></div>
         <div class="inputrow"><button class="subtle inline" id="libAnalyse">Run deep analysis</button><span id="libIntelStatus" class="status" role="status"></span></div>
+        </div>
+        <div id="detailTabMetadata" role="tabpanel" hidden>
         <h3>Metadata Studio</h3>
         <div id="mdIssues" class="status" role="status"></div>
-        <div class="settingsgrid">
+        <fieldset class="mset"><legend>Basic metadata</legend><div class="settingsgrid">
           <label class="setting"><span><b>Title</b></span><input type="text" id="mdTitle"></label>
+          <label class="setting"><span><b>Genre</b></span><input type="text" id="mdGenre"></label>
+        </div></fieldset>
+        <fieldset class="mset"><legend>Artist and album</legend><div class="settingsgrid">
           <label class="setting"><span><b>Artist</b></span><input type="text" id="mdArtist"></label>
           <label class="setting"><span><b>Album</b></span><input type="text" id="mdAlbum"></label>
           <label class="setting"><span><b>Album artist</b></span><input type="text" id="mdAlbumArtist"></label>
-          <label class="setting"><span><b>Genre</b></span><input type="text" id="mdGenre"></label>
+          <label class="setting"><span><b>Composer</b></span><input type="text" id="mdComposer"></label>
+        </div></fieldset>
+        <fieldset class="mset"><legend>Track information</legend><div class="settingsgrid">
           <label class="setting"><span><b>Year</b></span><input type="number" id="mdYear" min="1000" max="2999"></label>
           <label class="setting"><span><b>Track no.</b></span><input type="number" id="mdTrackNo" min="0" max="999"></label>
-          <label class="setting"><span><b>Composer</b></span><input type="text" id="mdComposer"></label>
-          <label class="setting"><span><b>ISRC</b></span><input type="text" id="mdIsrc"></label>
+          <label class="setting"><span><b>Disc no.</b></span><input type="number" id="mdDiscNo" min="0" max="999"></label>
+        </div></fieldset>
+        <fieldset class="mset"><legend>BPM and key</legend><div class="settingsgrid">
           <label class="setting"><span><b>BPM</b></span><input type="number" id="mdBpm" min="30" max="300"></label>
           <label class="setting"><span><b>Key</b></span><input type="text" id="mdKey" placeholder="Am"></label>
+        </div><p class="group-hint">Detected values are measured estimates, not guaranteed facts — change them only if you are sure.</p></fieldset>
+        <fieldset class="mset"><legend>Publisher and identifiers</legend><div class="settingsgrid">
           <label class="setting"><span><b>Publisher</b></span><input type="text" id="mdPublisher"></label>
-          <label class="setting"><span><b>Disc no.</b></span><input type="number" id="mdDiscNo" min="0" max="999"></label>
+          <label class="setting"><span><b>ISRC</b></span><input type="text" id="mdIsrc"></label>
+        </div></fieldset>
+        <fieldset class="mset"><legend>User-defined tags</legend><div class="settingsgrid">
           <label class="setting"><span><b>Your tags</b><small>Library only — never written into files</small></span><input type="text" id="mdUserTags" placeholder="e.g. workout, favourite"></label>
-        </div>
+        </div></fieldset>
         <div class="inputrow"><button class="primary inline" id="mdApply">Save tags</button><button class="subtle inline" id="mdUndo">Undo last change</button><span id="mdStatus" class="status" role="status"></span></div>
-        <div class="inputrow"><input type="url" id="mdArtUrl" placeholder="Artwork image URL (https, JPEG)" aria-label="Artwork image URL (https, JPEG)"><button class="subtle inline" id="mdArtUrlBtn">Set artwork URL</button><button class="subtle inline" id="mdArtMb">From MusicBrainz</button><button class="subtle inline" id="mdArtRemove">Remove artwork</button></div>
+        <h3>Artwork</h3>
+        <p class="group-hint">Existing artwork is shown in the drawer header. Paste an HTTPS image URL to preview it here before applying, or fetch matching artwork from MusicBrainz (the helper validates the image).</p>
+        <div class="inputrow artprevrow"><img id="mdArtPreview" class="art-preview" alt="Artwork preview" hidden><input type="url" id="mdArtUrl" placeholder="Artwork image URL (https, JPEG)" aria-label="Artwork image URL (https, JPEG)"><button class="subtle inline" id="mdArtUrlBtn">Set artwork URL</button><button class="subtle inline" id="mdArtMb">From MusicBrainz</button><button class="subtle inline" id="mdArtRemove">Remove artwork</button></div>
+        <p id="mdArtHint" class="status" role="status"></p>
         <h3>Filename tools</h3>
         <div class="inputrow"><input type="text" id="fnName" aria-label="Current filename"><select id="fnPattern" class="select libsel" aria-label="Filename pattern"><option value="{artist} - {title}">{artist} - {title}</option><option value="{track_no} {artist} - {title}">{track_no} {artist} - {title}</option><option value="{title} ({year})">{title} ({year})</option></select><button class="subtle inline" id="fnParse">Parse into fields</button></div>
         <div class="inputrow"><input type="text" id="rnTemplate" value="{artist}/{album}/{track_no} - {title}" aria-label="Rename template"><button class="subtle inline" id="rnApply">Rename file</button><span id="fnStatus" class="status" role="status"></span></div>
+        <p class="rn-preview">Resulting filename: <strong id="rnPreview">—</strong></p>
+        <p class="group-hint" id="rnHint">Available variables: {artist} {album} {album_artist} {title} {genre} {year} {track} {track_no} {disc_no} {bpm} {key} {camelot} {format}. Any other {variable} is rejected by the helper. The preview uses the field values above; the helper sanitizes each name part and applies the final filename.</p>
+        </div>
+        <div id="detailTabAudio" role="tabpanel" hidden>
         <h3>Audio Studio</h3>
+        <p class="group-hint">Input file: <strong id="auInput">—</strong></p>
+        <p class="group-hint">Processing writes a validated temp file, backs up the original as <code>&lt;name&gt;.bmd-backup</code>, then swaps it in — <b>Restore backup</b> swaps back. Convert instead creates a new file and keeps the original.</p>
+        <p class="group-hint" id="auOpHelp"></p>
         <div class="inputrow">
           <select id="auOp" class="select libsel" aria-label="Processing operation"><option value="normalize">Normalize loudness (−16 LUFS)</option><option value="limit">True-peak limit</option><option value="trim">Trim silence</option><option value="cleanup">Cleanup (experimental)</option></select>
           <label><input type="number" id="auTp" value="-1.5" step="0.5" min="-6" max="0" style="width:70px"> dBTP ceiling</label>
@@ -113,9 +165,12 @@
           <span id="auStatus" class="status" role="status"></span>
         </div>
         <div id="auCompare" class="meta"></div>
+        </div>
+        <div id="detailTabDj" role="tabpanel" hidden>
         <h3>DJ intelligence</h3>
         <div class="inputrow"><button class="subtle inline" id="libSuggest">Suggest actions</button><button class="subtle inline" id="djRecommendBtn">Recommend compatible tracks</button><button class="subtle inline" id="djPlaylistBtn">Build DJ playlist</button><span id="djStatus" class="status" role="status"></span></div>
         <div id="djResults" class="joblist"></div>
+        </div>
       </section>
       <section class="panel"><h2>Playlists &amp; collections</h2>
         <div class="inputrow"><input type="text" id="plName" placeholder="New playlist name" aria-label="New playlist name"><button class="primary inline" id="plCreate">Create</button></div>
@@ -136,20 +191,20 @@
         <h3>Tempo distribution</h3><div id="anBpm"></div>
         <h3>Key distribution (Camelot)</h3><div id="anKeys"></div>
         <h3>Top artists</h3><div id="anTopArtists"></div>
-        <h3>Downloads</h3><div id="anDownloads"></div>
+        <h3 id="anDownloadsTitle">Downloads</h3><div id="anDownloads"></div>
         <div id="anStatus" class="status" role="status"></div>
       </section>
     </section>
     <section id="page-assistant" class="page" hidden>
       <section class="panel"><h2>AI assistant configuration</h2>
         <p>Optional and off by default. Library data is sent only when you enable a provider and send a message — and only the track/search context you attach below. The API key is stored only on this computer and never shown back.</p>
-        <div class="settingsgrid">
+        <fieldset class="settingsgrid mset" id="asConfigGrid"><legend class="sr-only">Assistant configuration</legend>
           <label class="setting"><span><b>Enable assistant</b></span><input type="checkbox" id="asEnabled"></label>
           <label class="setting"><span><b>Provider</b></span><select id="asProvider" class="select libsel"><option value="none">None (disabled)</option><option value="openai-compatible">OpenAI-compatible (your API)</option><option value="ollama">Ollama (local, on this PC)</option></select></label>
           <label class="setting"><span><b>Endpoint URL</b><small id="asEndpointHint">Blank keeps the stored endpoint</small></span><input type="text" id="asEndpoint" placeholder="https://… or http://127.0.0.1:11434"></label>
           <label class="setting"><span><b>Model</b></span><input type="text" id="asModel" placeholder="model name"></label>
           <label class="setting"><span><b>API key (write-only)</b><small id="asKeyState">Not set</small></span><input type="password" id="asKey" autocomplete="off"></label>
-        </div>
+        </fieldset>
         <div class="inputrow"><button class="primary inline" id="asSave">Save configuration</button><span id="asStatus" class="status" role="status"></span></div>
       </section>
       <section class="panel"><div class="sectionhead"><h2>Chat</h2><div><select id="asConvSelect" class="select libsel" aria-label="Conversation"></select> <button class="subtle" id="asNewConv">New chat</button> <button class="subtle" id="asDeleteConv">Delete conversation</button></div></div>
@@ -160,7 +215,7 @@
       </section>
     </section>
     <section id="page-settings" class="page" hidden>
-      <section class="panel"><h2>Audio preferences</h2><p>Settings are shared with the Brave popup, page button and keyboard shortcut.</p>
+      <section class="panel"><h2>Audio output</h2><p>Settings are shared with the Brave popup, page button and keyboard shortcut. Changes save automatically.</p>
         <div class="settingsgrid">
           <label class="setting setting-wide"><span><b>Output format</b><small>Metadata, BPM, musical key and artwork are written into the file for all formats</small></span>
             <select id="format" class="select">
@@ -169,19 +224,24 @@
               <option value="mp3">MP3 · 320 kbps (compatible)</option>
             </select>
           </label>
+          <label class="setting"><span><b>Embed metadata</b><small>Tags, BPM, key and cover art inside the file</small></span><input type="checkbox" id="metadata" checked></label>
+          <label class="setting"><span><b>Save cover artwork</b><small>Embedded in the file for every format</small></span><input type="checkbox" id="artwork" checked></label>
+          <label class="setting"><span><b>Normalize loudness</b><small>EBU R128 · −16 LUFS · −1.5 dBTP</small></span><input type="checkbox" id="normalize" checked></label>
+        </div>
+      </section>
+      <section class="panel"><h2>Download behavior</h2>
+        <div class="settingsgrid">
+          <label class="setting"><span><b>Organize music library</b><small>Artist / Album (or Singles) / Track</small></span><input type="checkbox" id="organize" checked></label>
+          <label class="setting"><span><b>Desktop notifications</b><small>Queue results while the popup is closed; checked every minute</small></span><input type="checkbox" id="notifications" checked></label>
+          <label class="setting"><span><b>Match MusicBrainz metadata</b><small>Conservative matching, falls back to source tags · queries MusicBrainz online</small></span><input type="checkbox" id="musicbrainz"></label>
         </div>
         <button id="advancedToggle" class="advanced-toggle" aria-expanded="false" aria-controls="advancedSettings">
           <span class="caret">▸</span> Advanced options
         </button>
         <div id="advancedSettings" class="advanced-settings" hidden>
+          <p class="group-hint">Less frequently used options</p>
           <div class="settingsgrid">
-            <label class="setting"><span><b>Embed metadata</b><small>Tags, BPM, key and cover art inside the file</small></span><input type="checkbox" id="metadata" checked></label>
-            <label class="setting"><span><b>Normalize loudness</b><small>EBU R128 · −16 LUFS · −1.5 dBTP</small></span><input type="checkbox" id="normalize" checked></label>
-            <label class="setting"><span><b>Match MusicBrainz metadata</b><small>Conservative matching, falls back to source tags · queries MusicBrainz online</small></span><input type="checkbox" id="musicbrainz"></label>
-            <label class="setting"><span><b>Save cover artwork</b><small>Embedded in the file for every format</small></span><input type="checkbox" id="artwork" checked></label>
-            <label class="setting"><span><b>Organize music library</b><small>Artist / Album (or Singles) / Track</small></span><input type="checkbox" id="organize" checked></label>
             <label class="setting"><span><b>Trim leading silence</b><small>Optional; off by default to protect quiet musical intros</small></span><input type="checkbox" id="trim_start"></label>
-            <label class="setting"><span><b>Desktop notifications</b><small>Queue results while the popup is closed; checked every minute</small></span><input type="checkbox" id="notifications" checked></label>
             <label class="setting"><span><b>Download bandwidth limit</b><small>Caps yt-dlp speed for new downloads; empty = unlimited</small></span>
               <select id="rateLimit" class="select libsel"><option value="">Unlimited</option><option value="250K">250 KB/s</option><option value="500K">500 KB/s</option><option value="1M">1 MB/s</option><option value="2M">2 MB/s</option><option value="5M">5 MB/s</option></select></label>
           </div>
@@ -193,11 +253,14 @@
       <section class="panel"><div class="sectionhead"><h2>Installation health</h2><button id="checkDependencies" class="primary inline">Run checks</button></div>
         <p>Opening this page runs a quick check. “Run checks” also reconnects to the helper and verifies each installed file against the installation record.</p>
         <p>The helper is registered using Native Messaging, restricted to this extension ID. No localhost server or access token is used.</p>
-        <div class="meta"><div>Connection</div><strong id="diagnosticConnection">Checking…</strong><div>Save folder</div><strong id="outputPath">—</strong></div>
+        <div class="diag-summary" id="diagSummary" data-state="checking">
+          <span class="diag-pill" id="diagPill">Running check…</span>
+          <div><strong id="diagSummaryText">Checking the helper connection…</strong><p id="diagNextStep" class="group-hint"></p></div>
+        </div>
+        <div class="meta"><div>Connection</div><strong id="diagnosticConnection">Checking…</strong><div>Helper version</div><strong id="helperVersion">—</strong><div>Protocol</div><strong id="diagProtocol">—</strong><div>Extension ID</div><strong id="extensionId">—</strong><div>Save folder</div><strong id="outputPath">—</strong></div>
         <div class="tools" id="tools"></div><p class="status" id="diagStatus" role="status"></p>
         <p><label><input type="checkbox" id="checkForUpdates"> Check online for a newer release (notify only — nothing is downloaded automatically)</label></p>
         <p class="status" id="updateStatus" role="status"></p>
-        <p>To repair missing tools or the helper registration, run the Brave Music Downloader setup again; it keeps your music, settings and history. Then reload the extension in Brave.</p>
       </section>
     </section>
     <footer>Download only content you own or have permission to save. MusicBrainz matching sends track titles and artist names to a third-party service when enabled.</footer>
@@ -216,6 +279,7 @@
     <input type="range" id="pbSeek" min="0" max="1000" value="0" aria-label="Seek">
     <span id="pbTime" class="pb-time">0:00 / 0:00</span>
     <input type="range" id="pbVolume" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+    <div class="pb-error" id="pbError" role="alert" hidden></div>
   </div>
 </div>
 <script src="common.js"></script>

@@ -1,8 +1,8 @@
-# Brave Music Downloader — v3.0.1
+# Brave Music Downloader — v3.1.0
 
 Download only content you own or have permission to save. Output: **WAV (24-bit PCM), FLAC (24-bit lossless) or MP3 (320 kbps)**, chosen per download. Tags, BPM, musical key and cover artwork are embedded in the file for every format. Optional loudness normalization, conservative MusicBrainz matching, playlist queue and browser actions. The dashboard is the full application: music library with search and playlists, an integrated player, deep audio analysis, metadata/audio studios, local analytics, and an optional AI assistant (off by default). A lossless export cannot restore the quality of lossy YouTube audio.
 
-> **Status: 3.0.1.** The automated Python, JavaScript, browser and production-build suites pass in CI for this tree; see the repository's `docs/DEVELOPMENT.md` for the commands. Automated suites are not installation testing on other machines: power-loss during install, a PC without Brave, a clean virtual machine, and SmartScreen behaviour of the unsigned file remain unverified. Windows 7 and 32-bit Windows are unsupported (exit code 8). Earlier real-machine verification history is preserved in the repository's git history, not repeated here.
+> **Status: 3.1.0.** The automated Python, JavaScript, browser and production-build suites pass in CI for this tree; see the repository's `docs/DEVELOPMENT.md` for the commands. Automated suites are not installation testing on other machines: power-loss during install, a PC without Brave, a clean virtual machine, and SmartScreen behaviour of the unsigned file remain unverified. Windows 7 and 32-bit Windows are unsupported (exit code 8). Earlier real-machine verification history is preserved in the repository's git history, not repeated here.
 
 ## Install (Windows 10/11, 64-bit)
 
@@ -19,11 +19,11 @@ Download only content you own or have permission to save. Output: **WAV (24-bit 
 ## Upgrading from 2.7.x
 
 1. Your extension settings carry over automatically (same storage keys), your download history database migrates in place (schema v1 → v5, with a verified backup taken first), and your music files are never touched.
-2. Run the 3.0.1 setup and click **Install** (or **Repair** over the existing install). Unchanged pinned tools are reused when their hashes still match, so most upgrades download only the app.
+2. Run the 3.1.0 setup and click **Install** (or **Repair** over the existing install). Unchanged pinned tools are reused when their hashes still match, so most upgrades download only the app.
 3. **Reload the extension** in `brave://extensions` (reload arrow) — required: the 3.0 extension needs the protocol-2 helper. Until you do, the popup/dashboard may say the helper is *incompatible* (e.g. "Incompatible helper v2.7.2 — run setup to update the helper"); that is expected with a mixed install, not a failure of either component.
-4. Run Diagnostics → Run checks; it should name the 3.0.1 helper.
+4. Run Diagnostics → Run checks; it should name the 3.1.0 helper.
 
-Downgrading below 3.0.1 after a schema-v5 database exists is refused by the old helper by design (it cannot read newer schemas); restore the `.pre-3.0*.bak` backup next to `queue.sqlite3` only if you must roll back, and expect to re-queue affected jobs.
+Downgrading to 2.7.x after a schema-v5 database exists is refused by the old helper by design (it cannot read newer schemas); restore the `.pre-3.0*.bak` backup next to `queue.sqlite3` only if you must roll back, and expect to re-queue affected jobs.
 
 ## Command line
 
@@ -52,7 +52,7 @@ Exit codes: 0 done · 1 failed · 2 cancelled · 3 installer damaged · 4 a down
 
 ## Choosing the output format
 
-The popup and the dashboard's **Audio settings** page both have a format dropdown (WAV · 24-bit PCM, FLAC · 24-bit lossless, MP3 · 320 kbps). The choice is remembered and used by every entry point — the page button, the right-click menu, the keyboard shortcut, the popup and the dashboard. Metadata (title, artist, album, BPM, musical key, source URL) and the cover artwork are embedded in the file itself for all three formats — WAV carries them in an ID3v2.3 `id3 ` chunk after the audio data. The remaining options (metadata embedding, loudness normalization, MusicBrainz matching, artwork, library organization, leading-silence trimming, notifications) are under the **Advanced options** toggle.
+The popup and the dashboard's **Settings** page both have a format dropdown (WAV · 24-bit PCM, FLAC · 24-bit lossless, MP3 · 320 kbps). The choice is remembered and used by every entry point — the page button, the right-click menu, the keyboard shortcut, the popup and the dashboard. Metadata (title, artist, album, BPM, musical key, source URL) and the cover artwork are embedded in the file itself for all three formats — WAV carries them in an ID3v2.3 `id3 ` chunk after the audio data. Settings are grouped as **Audio output** (format, metadata embedding, artwork, loudness normalization), **Download behavior** (library organization, notifications, opt-in MusicBrainz matching), and an **Advanced options** disclosure (leading-silence trimming, bandwidth limit).
 
 ## Uninstall
 

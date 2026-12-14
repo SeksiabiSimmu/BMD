@@ -776,15 +776,34 @@ class SourceContractTests(unittest.TestCase):
         # wrongly reported incompatible), its mirror note in native_host.py, and the
         # actionable popup rejection message. No files added.
         # (41 files / 854520 raw bytes; extension zip 95478 bytes).
+        # Re-frozen 2026-12-14 for UI Phases 03-09 (dashboard redesign): token-based
+        # design system + shell, Overview health strip, queue/import tabs, library
+        # drawer with subviews, grouped Metadata/Audio Studios, grouped intelligence,
+        # analytics range honesty, AI hardening, settings grouping and diagnostics
+        # summary states, plus the media-session single-flight fix. Frontend-only;
+        # no files added, no backend/protocol changes.
+        # (41 files / 904556 raw bytes; extension zip 107273 bytes).
+        # Phase 10 acceptance fixes (+186 raw / +72 zip): grid min-width overflow
+        # guard at 375px, preview badge state filter, reconnect fallback hardening.
+        # (41 files / 904742 raw bytes; extension zip 107345 bytes).
+        # Phase 11 docs (+68 raw): shipped app/README settings-group wording.
+        # (41 files / 904810 raw bytes; extension zip 107345 bytes).
+        # +251 raw: _tool_version cold-start retry in helper.py (Phase 10
+        # hardening; extension zip unchanged).
+        # (41 files / 905061 raw bytes; extension zip 107345 bytes).
+        # +53 raw: diagnostics re-entry guard replaces button-disabling (Phase 10).
+        # (41 files / 905114 raw bytes; extension zip 107383 bytes).
+        # +378 raw: httpsImageUrl sanitizer in common.js (CodeQL DOM-XSS fix).
+        # (41 files / 905492 raw bytes; extension zip 107492 bytes).
         tmp = tmpdir()
         try:
             src = copy_source(tmp / 'src')
             entries = br.collect(src)
             self.assertEqual(len(entries), 41)
-            self.assertLessEqual(sum(path.stat().st_size for _name, path in entries), 854520)
+            self.assertLessEqual(sum(path.stat().st_size for _name, path in entries), 905492)
             extension = br.extension_archive(entries)
             self.assertEqual(len(extension), 20)
-            self.assertLessEqual(len(br.zip_bytes_of(extension)), 95478)
+            self.assertLessEqual(len(br.zip_bytes_of(extension)), 107492)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

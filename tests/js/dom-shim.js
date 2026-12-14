@@ -46,6 +46,13 @@ function makeElement(tag) {
     contains(c) { return this._set.has(c); },
     toString() { return [...this._set].join(' '); },
   };
+  // className assignment must sync the classList set, as in a real DOM:
+  // production code sets className strings and queries by class.
+  Object.defineProperty(el, 'className', {
+    configurable: true,
+    get() { return [...el.classList._set].join(' '); },
+    set(v) { el.classList._set = new Set(String(v ?? '').split(/\s+/).filter(Boolean)); },
+  });
   el.setAttribute = (name, value) => { el[name] = value; };
   el.focus = () => { el._focused = true; };
   el.getAttribute = (name) => el[name];
@@ -66,6 +73,14 @@ function makeElement(tag) {
   };
   el.appendChild = (node) => { detach(node); node.parentNode = el; el.children.push(node); return node; };
   el.insertBefore = (node, ref) => { insert(node, ref ? el.children.indexOf(ref) : el.children.length); return node; };
+  el.prepend = (...nodes) => { let at = 0; for (const node of nodes) if (node && typeof node === 'object') insert(node, at++); };
+  el.after = (node) => { if (!el.parentNode) return; const i = el.parentNode.children.indexOf(el); el.parentNode.insertBefore(node, el.parentNode.children[i + 1] || null); };
+  el.before = (node) => { if (el.parentNode) el.parentNode.insertBefore(node, el); };
+  Object.defineProperty(el, 'innerHTML', {
+    configurable: true,
+    get() { return el._html || ''; },
+    set(v) { el._html = String(v ?? ''); },
+  });
   el.removeChild = (node) => {
     const i = el.children.indexOf(node);
     if (i !== -1) { el.children.splice(i, 1); node.parentNode = null; }
@@ -149,7 +164,7 @@ function buildDocument(ids, options = {}) {
       return out;
     },
   };
-  for (const id of ids) byId[id] = makeElement('div');
+  for (const id of ids) { const el = makeElement('div'); el.id = id; byId[id] = el; }
   const wire = (list, key, cls) => {
     if (!list) return;
     for (const name of list) {

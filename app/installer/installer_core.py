@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Brave Music Downloader 3.0.1: installer / uninstaller engine (stdlib only).
+"""Brave Music Downloader 3.1.0: installer / uninstaller engine (stdlib only).
 
 The native launcher only unpacks the bootstrap files and starts PowerShell; Setup.ps1 only
 bootstraps a verified portable Python and then runs this file. All risky logic (downloads,
@@ -49,7 +49,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'helper'))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bmdfs  # noqa: E402
 
-VERSION = '3.0.1'
+VERSION = '3.1.0'
 HOST_NAME = 'com.bravemusic.downloader'
 EXTENSION_NAME = 'Brave Music Downloader'
 # 2.3.0 and earlier shipped the extension as "Brave Music Downloader (WAV)". An upgrade
