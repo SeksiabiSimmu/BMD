@@ -1,4 +1,4 @@
-"""Brave Music Downloader 3.0.1: audio queue and processing engine (WAV / FLAC / MP3).
+"""Brave Music Downloader 3.1.0: audio queue and processing engine (WAV / FLAC / MP3).
 
 Runs inside the native-messaging host (stdlib only). There is no network server.
 Use only with content you are authorized to save.
@@ -44,7 +44,7 @@ from store import JOB_ID, Store
 # last 50 s, silently analysing the file tail instead of the opening stretch.)
 _BINARY_TAIL_BYTES = DECODE_SECONDS * DECODE_RATE * 4
 
-VERSION = '3.0.1'
+VERSION = '3.1.0'
 OUTPUT = paths.OUTPUT
 JOB_CACHE = paths.JOB_CACHE
 MB_CACHE = paths.MB_CACHE
@@ -2280,13 +2280,18 @@ _VERSION_FLAGS = {'ffmpeg': '-version', 'ffprobe': '-version'}
 
 def _tool_version(path, name=''):
     flag = _VERSION_FLAGS.get((name or Path(path).stem).lower(), '--version')
-    try:
-        run = subprocess.run([path, flag], capture_output=True, text=True, timeout=8,
-                             errors='replace', creationflags=_flags(), env=tool_env())
-        line = (run.stdout or run.stderr).splitlines()
-        return run.returncode == 0, (line[0] if line else '')[:140]
-    except (OSError, subprocess.TimeoutExpired):
-        return False, 'Execution failed'
+    for attempt in range(2):
+        try:
+            run = subprocess.run([path, flag], capture_output=True, text=True, timeout=8,
+                                 errors='replace', creationflags=_flags(), env=tool_env())
+            line = (run.stdout or run.stderr).splitlines()
+            return run.returncode == 0, (line[0] if line else '')[:140]
+        except subprocess.TimeoutExpired:
+            if attempt == 0:
+                continue  # cold PyInstaller extraction (yt-dlp/deno) can exceed 8s under load; retry warm
+            return False, 'Execution failed'
+        except OSError:
+            return False, 'Execution failed'
 
 
 # Shared with the installer via bmdfs (single streaming implementation).

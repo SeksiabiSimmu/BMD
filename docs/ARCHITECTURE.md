@@ -130,6 +130,47 @@ parity tolerances come from fixture diffs, not assumptions. The URL scrubber
 and file hashing live once in `bmdfs.py`, shared by helper, installer and
 metadata code.
 
+## Dashboard UI architecture (as built)
+
+The dashboard is three classic scripts in dependency order — `common.js`
+(shared link rules, settings binding, job cards, player service; also loaded
+by the popup and the service worker via `importScripts`), `poller.js`
+(visibility-aware polling), then `dashboard.js` (page controllers) — pinned
+by `tests/js/shared.test.js`. There is no bundler or framework; any split of
+`dashboard.js` must update that pin and the vm test harness together.
+
+- **Shell:** seven sidebar destinations (Overview, Downloads, Music Library,
+  Analytics, AI Assistant, Settings, Diagnostics) with `page()` switching,
+  heading focus moves, and per-page descriptions. Playlist import is a tab
+  inside Downloads (`dlTab`); the track detail drawer carries its own tab
+  list (`dtab`: Overview, Audio intelligence, Metadata, Audio Studio,
+  DJ tools) under a persistent track header.
+- **Design system:** all tokens live in `:root` in `dashboard.css`
+  (surfaces, borders, text tiers, accent/success/warning/danger, focus ring,
+  spacing/radii/type/control sizes). Components are the legacy class hooks
+  (`.primary/.subtle/.nav/.filter/.select/.panel/.status/.arm`, …) restyled
+  from tokens — new rules should use tokens, not raw hex. Layout: sidebar →
+  icon rail (≤1100px) → top strip (≤900px); grid items carry `min-width: 0`
+  so panels can shrink at narrow widths.
+- **State & single-flight:** queue paging is generation-guarded
+  (`pagingGeneration`), library search/selection likewise
+  (`libGeneration`/`selectGeneration`), and async actions lock their triggers
+  (`mutationInFlight`, `analyticsInFlight`, `asBusy`, `importInFlight`).
+  `createPlayer` (common.js) mints its media session single-flight and is
+  shared by dashboard and popup; exactly one surface owns the `<audio>`
+  element, others mirror `bmd.player` storage + `BMD_PLAYER` broadcasts.
+  Page bottom padding tracks the measured playback-bar height
+  (`--player-h` via `ResizeObserver`).
+- **Performance shape:** 2.2s visibility-gated poller; the service worker
+  coalesces identical `jobs` reads (2.5s cache, per param-shape); library
+  search debounces 300ms; lists render through `syncList` keyed rebuilds.
+  Measured (Phase 09, stub RPC): recognizing 50 library rows ≈12ms, page
+  switches ≈11ms — native RPC latency dominates real-world timing.
+- **Settled states:** every list surface renders loading → empty/unavailable
+  explicitly (queue, library, analytics, diagnostics summary with
+  Healthy/Attention/Missing/Incompatible/Unknown + next step). Errors are
+  reported next to their trigger; player errors live in the playback bar.
+
 ## Native Messaging protocol v2
 
 The host (`native_host.py`) and the service worker negotiate protocol 1–2 at
@@ -142,8 +183,7 @@ URL-query-stripped messages. Slow methods (`media.*`, `intelligence.*`,
 `dj.*`, studio jobs) run on a bounded threaded lane (semaphore 4) so `cancel`
 is answered immediately on the fast lane; queue state survives a host restart
 in SQLite. The full as-built specification is preserved in git history at commit
-`4603dd6` (`docs/history/roadmap-bmd-3.0/BMD_3_PROTOCOL_SPECIFICATION.md`;
-see [`HISTORY.md`](HISTORY.md)).
+`4603dd6` (see [`HISTORY.md`](HISTORY.md) for the archive location).
 
 ## Installer chain
 

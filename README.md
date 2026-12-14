@@ -9,13 +9,13 @@ A Chromium (Brave) extension queues downloads; a small helper that runs
 on your own PC does the downloading and conversion. There is no server
 and no account.
 
-This tree is version 3.0.1 (see `VERSION` and [`CHANGELOG.md`](CHANGELOG.md)).
+This tree is version 3.1.0 (see `VERSION` and [`CHANGELOG.md`](CHANGELOG.md)).
 
 ## Download
 
-**[⬇ BraveMusicDownloader-Setup.exe](https://github.com/SeksiabiSimmu/BMD/releases/download/v3.0.1/BraveMusicDownloader-Setup.exe)**
+**[⬇ BraveMusicDownloader-Setup.exe](https://github.com/SeksiabiSimmu/BMD/releases/download/v3.1.0/BraveMusicDownloader-Setup.exe)**
 — the current official release on the
-[v3.0.1 release page](https://github.com/SeksiabiSimmu/BMD/releases/tag/v3.0.1),
+[v3.1.0 release page](https://github.com/SeksiabiSimmu/BMD/releases/tag/v3.1.0),
 which also carries the extension-only zip and `SHA256SUMS.txt`.
 
 The installer is unsigned and downloads its pinned tools (Python, yt-dlp,
@@ -33,9 +33,12 @@ internet connection. Verify the download against `SHA256SUMS.txt`
   off by default), clean filenames that never overwrite.
 - **Library & player** — every download indexed and searchable
   (full-text + filters/facets), playlists and smart collections,
-  duplicate candidates for your review, and an integrated player
-  (dashboard bar + popup mini-player, Media Session controls) streamed
-  from a token-gated loopback service.
+  duplicate candidates for your review, a track-detail drawer
+  (overview, intelligence, metadata, audio, DJ tabs), and an integrated
+  player (dashboard bar + popup mini-player, Media Session controls)
+  streamed from a token-gated loopback service.
+
+![BMD dashboard Overview: connection health strip, quick download, recent activity and audio profile](docs/assets/screenshots/overview.png)
 - **Audio intelligence** — per-track LUFS/true-peak, clipping, silence,
   spectral features and acoustic fingerprint as factual indicators.
   Production BPM/key detection is unchanged and best-effort (see

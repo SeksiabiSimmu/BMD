@@ -5,6 +5,65 @@ authoritative version history; the detailed implementation and publication
 record for each release is preserved in git history (see
 [`docs/HISTORY.md`](docs/HISTORY.md)).
 
+## 3.1.0 — 2026-12-14
+
+Dashboard redesign release. Protocol v2 and schema v5 are unchanged; the
+download pipeline, detectors and installer behavior are unchanged. No files
+added to the payload; dependency pins unchanged.
+
+### Added
+- Diagnostics summary verdict (Healthy / Attention required / Missing /
+  Incompatible / Running check / Unknown) with version, protocol and
+  extension-ID rows, per-tool integrity pills, and state-specific next steps.
+- Overview health strip (connection verdict, repair action, inline counts)
+  and prominent quick download.
+- Track-detail drawer subviews: intelligence report grouped by
+  loudness/clipping/spectrum/fingerprint/detection, with measured-estimate
+  captions for BPM/key.
+
+### Changed
+- Token-based design system and seven-destination shell (Overview, Downloads,
+  Music Library, Analytics, AI Assistant, Settings, Diagnostics); playlist
+  import moved under Downloads as a tab; library rows show artwork/thumbnails
+  and current-track marking.
+- Metadata Studio grouped into fieldsets with client-side validation,
+  unsaved-change warnings, artwork preview, and live rename-template preview
+  with invalid-variable explanations.
+- Audio Studio explains each operation, input file and backup behavior, and
+  enables only the parameters each operation uses.
+- Analytics downloads chart is range-honest (weekly aggregation over 31 days,
+  range in the heading) with settled empty/unavailable states.
+- AI assistant: provider-gated configuration fields, endpoint validation,
+  missing-key warning, single-flight chat, explanatory suggestion cards with
+  Dismiss, and empty-conversation recovery. Still off by default, key
+  write-only.
+- Settings grouped as Audio output / Download behavior / Advanced, with
+  saved-state feedback and a visible warning when saved settings cannot load.
+- Documentation modernization: rewritten user/troubleshooting guides,
+  architecture/development UI sections, genuine screenshots, and a
+  documentation consistency checker wired into CI.
+
+### Fixed
+- Media session minting is single-flight (a 50-track library render issued
+  50 redundant `media.session` RPCs; now 1).
+- Library search/selection and analytics refreshes are single-flight /
+  generation-guarded against stale overwrites; bulk cancel is two-step armed
+  with in-flight locking.
+- Tool-version probes retry once on cold-start timeout (diagnostics no
+  longer reports a healthy yt-dlp broken under load).
+- 375px panel overflow, hollow reconnect-reply classification, and
+  preview "In queue" badge state filter.
+
+### Known limitations
+- The installer remains unsigned; verify downloads against `SHA256SUMS.txt`.
+- BPM/key accuracy remains not human-validated (0 human labels).
+- Clean-machine Windows installation was not executed for this build (no
+  disposable VM available) — no clean-VM claim is made. FFmpeg GPLv3 formal
+  legal confirmation has not been recorded; the verbatim-download +
+  source-offer posture from 3.0.x carries over.
+- Queue-row artwork and Audio Studio A/B audition await backend affordances
+  (job→track linkage, media serving for backups).
+
 ## 3.0.1 — 2026-12-13
 
 Patch release on 3.0.0. Protocol v2 and database schema v5 are unchanged;

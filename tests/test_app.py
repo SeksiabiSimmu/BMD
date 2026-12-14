@@ -1988,6 +1988,26 @@ class DiagnosticsTests(Base):
             self.assertEqual(version, 'version')
             self.assertEqual(run.call_args[0][0], [f'C:/tools/{name}.exe', flag])
 
+    def test_tool_version_retries_once_on_cold_start_timeout(self):
+        # Regression (Phase 10 browser suite): a cold PyInstaller yt-dlp probe
+        # timed out at 8s under load and diagnostics reported a healthy tool
+        # broken. One warm retry recovers; persistent timeouts still fail.
+        completed = subprocess.CompletedProcess([], 0, stdout='2026.11.23\n', stderr='')
+        cold = subprocess.TimeoutExpired(['yt-dlp', '--version'], 8)
+        with mock.patch.object(helper.subprocess, 'run', side_effect=[cold, completed]) as run:
+            ok, version = helper._tool_version('C:/tools/yt-dlp.exe', 'yt-dlp')
+        self.assertTrue(ok)
+        self.assertEqual(version, '2026.11.23')
+        self.assertEqual(run.call_count, 2)
+        with mock.patch.object(helper.subprocess, 'run', side_effect=cold) as run:
+            ok, _version = helper._tool_version('C:/tools/yt-dlp.exe', 'yt-dlp')
+        self.assertFalse(ok)
+        self.assertEqual(run.call_count, 2, 'persistent timeout retries exactly once')
+        with mock.patch.object(helper.subprocess, 'run', side_effect=OSError('nope')) as run:
+            ok, _version = helper._tool_version('C:/tools/yt-dlp.exe', 'yt-dlp')
+        self.assertFalse(ok)
+        self.assertEqual(run.call_count, 1, 'non-timeout failures are not retried')
+
     def test_reports_ownership_source_and_missing_tools(self):
         manifest = {'version': '2.3.0', 'components': [
             {'name': 'yt-dlp', 'owned': True, 'verified_by': 'publisher'}]}
