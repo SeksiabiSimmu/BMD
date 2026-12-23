@@ -4,4 +4,4 @@
 numpy==2.5.5
 mutagen==1.48.1
 playwright==1.66.0
-ruff==0.17.7
+ruff==0.17.8
